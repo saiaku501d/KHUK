@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { createChannel, EditProblem, readChannels, updateChannel, writeChannels, channelFromForm } from './lib/channel-editor.mjs';
 import { editorPage, knownValues, listPage } from './lib/editor-pages.mjs';
+import { isMain } from './lib/is-main.mjs';
 
 const root = new URL('../', import.meta.url);
 const defaults = {
@@ -134,7 +135,7 @@ export function createPanelServer(options = {}) {
   return server;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const server = createPanelServer();
   server.on('error', error => {
     console.error(`Панель не запустилася: ${error.message}`);

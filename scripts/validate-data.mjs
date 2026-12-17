@@ -1,6 +1,7 @@
 // Checks src/data/channels.json before the build (npm run build runs it first) and on its own: npm run validate:data.
 import { readFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
+import { isMain } from './lib/is-main.mjs';
 
 const file = new URL('../src/data/channels.json', import.meta.url);
 const channels = JSON.parse(await readFile(file, 'utf8'));
@@ -83,7 +84,7 @@ export function validateChannels(list, groups = tagGroups) {
   return problems;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const problems = validateChannels(channels);
   if (problems.length) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);

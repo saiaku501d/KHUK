@@ -196,3 +196,20 @@ test('посилання «Редагувати в панелі» — лише �
   const page = await readFile(new URL('../src/pages/channels/[slug].astro', import.meta.url), 'utf8');
   assert.match(page, /<LocalEditLink id=\{channel\.id\} \/>/);
 });
+
+test('скрипти впізнають прямий запуск і на Windows (file:///E:/… проти E:\\…)', async () => {
+  const { isMain } = await import('../scripts/lib/is-main.mjs');
+  assert.ok(isMain('file:///E:/Khty/KHUK/scripts/editor-panel.mjs', 'E:\\Khty\\KHUK\\scripts\\editor-panel.mjs', true));
+  assert.ok(isMain('file:///E:/Khty/KHUK/scripts/editor-panel.mjs', 'e:\\khty\\KHUK\\scripts\\editor-panel.mjs', true));
+  assert.ok(!isMain('file:///E:/Khty/KHUK/scripts/editor-panel.mjs', 'E:\\Khty\\KHUK\\scripts\\validate-data.mjs', true));
+  assert.ok(isMain('file:///home/u/KHUK/scripts/x.mjs', '/home/u/KHUK/scripts/x.mjs', false));
+  assert.ok(!isMain('file:///home/u/KHUK/scripts/x.mjs', undefined, false));
+});
+
+test('npm run validate:data справді перевіряє дані, а не мовчки завершується', async () => {
+  const { execFile } = await import('node:child_process');
+  const { promisify } = await import('node:util');
+  const { fileURLToPath } = await import('node:url');
+  const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/validate-data.mjs', import.meta.url))]);
+  assert.match(stdout, /Дані в порядку: \d+ каналів/);
+});
