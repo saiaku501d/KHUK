@@ -1,0 +1,268 @@
+// The pages of the local editing panel (scripts/editor-panel.mjs): plain HTML forms that work without the script;
+// /panel.js only adds rows of links and warns about leaving unsaved changes.
+import {
+  depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
+  levelNote,
+} from '../../src/lib/channels.ts';
+import { platformFromUrl, platformList, platformName } from '../../src/lib/platforms.ts';
+import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
+
+/** The Astro dev server (npm run dev): the panel links each channel to its page there. */
+export const siteBase = 'http://127.0.0.1:4321';
+
+export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[ch]);
+const attr = escapeHtml;
+const checked = on => (on ? ' checked' : '');
+
+/** Views of the list: what a moderator is looking for. */
+export const listViews = {
+  all: { label: 'Усі', test: () => true },
+  untagged: { label: 'Без тегів', test: channel => channel.tags.length === 0 },
+  nolevel: { label: 'Без рівня відвертості', test: channel => channel.level === null },
+  nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.depicted.length === 0 },
+  unverified: { label: 'Неперевірені', test: channel => !channel.verified },
+  inactive: { label: 'Неактивні', test: channel => Boolean(channel.inactive) },
+};
+
+const styles = `
+  :root { color-scheme: dark; --bg:#121015; --panel:#1b1820; --panel-2:#231f2a; --line:#3a3342; --text:#f3eff6; --muted:#a99fb3;
+    --accent:#e0567a; --accent-soft:#ff9db5; --ok:#5ed69a; --bad:#ff7b7b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+  a { color: var(--accent-soft); }
+  header.top { display:flex; gap:16px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header.top strong { margin-right:auto; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .muted, .hint { color: var(--muted); font-size: .85rem; }
+  .notice { padding:10px 14px; border-radius:8px; border:1px solid var(--ok); background:#173323; margin:12px 0; }
+  .error { padding:10px 14px; border-radius:8px; border:1px solid var(--bad); background:#3a1a1f; margin:12px 0; }
+  .error ul { margin:6px 0 0; padding-left:20px; }
+  section.box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:14px 0; }
+  label { display:block; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
+  .field > span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:3px; }
+  input[type=text], input[type=url], input[type=search], input[type=date], input:not([type]), select, textarea {
+    width:100%; padding:7px 9px; border-radius:7px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); font:inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  .choices { display:flex; flex-wrap:wrap; gap:6px 14px; }
+  .choices label { display:inline-flex; gap:6px; align-items:center; }
+  fieldset { border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:8px 12px 10px; }
+  legend { color: var(--muted); font-size:.8rem; padding:0 4px; }
+  table { width:100%; border-collapse: collapse; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align: middle; }
+  th { font-size:.78rem; color:var(--muted); font-weight:600; }
+  .links { table-layout: fixed; }
+  .links td { padding:4px; }
+  .links input, .links select { min-width: 0; }
+  button, .button { display:inline-block; padding:8px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent);
+    color:#fff; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
+  button.secondary { background: transparent; color: var(--accent-soft); }
+  .actions { position: sticky; bottom: 0; display:flex; gap:10px; align-items:center; padding:12px 0; background: var(--bg); }
+  .cover { display:flex; gap:14px; align-items:flex-start; }
+  .cover img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin:14px 0; }
+  .filters .field { min-width: 220px; }
+  .badge { display:inline-block; font-size:.75rem; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .badge.bad { border-color: var(--bad); color: var(--bad); }
+`;
+
+export function layout(title, body) {
+  return `<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${escapeHtml(title)} · Панель Хтивого каталогу</title>
+<style>${styles}</style>
+<script src="/panel.js" defer></script>
+</head>
+<body>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Канали</a><a href="/new">Додати канал</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
+<main>${body}</main>
+</body>
+</html>`;
+}
+
+const noticeBlock = notice => (notice ? `<p class="notice" role="status">${escapeHtml(notice)}</p>` : '');
+const errorBlock = error => (error ? `<div class="error" role="alert"><strong>${escapeHtml(error.message)}</strong>${
+  // «#18 liiol: links[3]: …» → «links[3]: …»: the form is already about this record.
+  error.problems?.length ? `<ul>${error.problems.map(line => `<li>${escapeHtml(line.replace(/^#\d+ [^:\s]*: /, ''))}</li>`).join('')}</ul>` : ''}${
+  error.twin ? ` <a href="/channel?id=${encodeURIComponent(error.twin.id)}">Відкрити «${escapeHtml(error.twin.name)}»</a>` : ''}</div>` : '');
+
+/** The list of channels with a search and the moderator's views. */
+export function listPage(channels, { query = '', view = 'all', notice = '' } = {}) {
+  const words = query.toLocaleLowerCase('uk').split(/\s+/).filter(Boolean);
+  const current = Object.hasOwn(listViews, view) ? view : 'all';
+  const haystack = channel => [channel.name, channel.slug, channel.category, channel.subcategory, channel.comment,
+    ...channel.tags, ...channel.links.map(link => link.url)].join(' ').toLocaleLowerCase('uk');
+  const shown = channels
+    .filter(listViews[current].test)
+    .filter(channel => words.every(word => haystack(channel).includes(word)))
+    .toSorted((a, b) => a.name.localeCompare(b.name, 'uk'));
+  const options = Object.entries(listViews).map(([key, { label, test }]) =>
+    `<option value="${key}"${key === current ? ' selected' : ''}>${escapeHtml(label)} (${channels.filter(test).length})</option>`).join('');
+  const rows = shown.map(channel => `<tr>
+      <td><a href="/channel?id=${encodeURIComponent(channel.id)}">${escapeHtml(channel.name)}</a>${
+        channel.verified ? '' : ' <span class="badge bad">не перевірено</span>'}${channel.inactive ? ' <span class="badge">неактивний</span>' : ''}</td>
+      <td>${escapeHtml(channel.category ?? '—')}</td>
+      <td>${escapeHtml(channel.level ? levelLabels[channel.level] : '—')}</td>
+      <td>${channel.tags.length ? escapeHtml(channel.tags.join(', ')) : '<span class="muted">—</span>'}</td>
+      <td class="muted">${escapeHtml(formatDate(channel.updatedAt) ?? '—')}</td>
+    </tr>`).join('');
+  return layout('Канали', `
+    <h1>Канали</h1>
+    <p class="muted">Зміни одразу записуються в <code>src/data/channels.json</code> і проходять ту саму перевірку, що й збірка. Комітьте їх, як звичайно.</p>
+    ${noticeBlock(notice)}
+    <form class="filters" method="get" action="/">
+      <label class="field"><span>Пошук</span><input type="search" name="q" value="${attr(query)}" placeholder="Назва, адреса, тег…"></label>
+      <label class="field"><span>Показати</span><select name="show">${options}</select></label>
+      <button type="submit" class="secondary">Знайти</button>
+    </form>
+    <p class="muted">Знайдено: ${shown.length} із ${channels.length}</p>
+    <table>
+      <thead><tr><th>Назва</th><th>Категорія</th><th>Рівень</th><th>Теги</th><th>Оновлено</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="5" class="muted">Нічого не знайдено.</td></tr>'}</tbody>
+    </table>`);
+}
+
+const field = (label, name, value, { hint = '', type = 'text', list = '', extra = '' } = {}) => `
+  <label class="field"><span>${escapeHtml(label)}</span><input type="${type}" name="${name}" value="${attr(value)}"${
+    list ? ` list="${list}"` : ''}${extra}>${hint ? `<span class="hint">${escapeHtml(hint)}</span>` : ''}</label>`;
+
+function linkRow(link, index) {
+  const auto = link?.url ? platformFromUrl(link.url) : null;
+  // The platform the address shows is chosen by «За адресою», so a corrected address brings its platform along.
+  const picked = link && link.platform !== auto ? link.platform : '';
+  const platforms = [`<option value="">За адресою${auto ? ` (${escapeHtml(platformName(auto))})` : ''}</option>`,
+    ...platformList().map(({ key, name }) => `<option value="${key}"${key === picked ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
+  const at = name => `link.${index}.${name}`;
+  return `<tr>
+    <td><select name="${at('platform')}" aria-label="Платформа">${platforms}</select></td>
+    <td><input type="url" name="${at('url')}" value="${attr(link?.url)}" placeholder="https://…" aria-label="Адреса"></td>
+    <td><input name="${at('label')}" value="${attr(link?.label)}" aria-label="Підпис"></td>
+    <td><input name="${at('below')}" value="${attr(link?.subscribers?.below)}" inputmode="numeric" aria-label="Підписників до"></td>
+    <td><input name="${at('count')}" value="${attr(link?.subscribers?.count)}" inputmode="numeric" aria-label="Підписників точно"></td>
+    <td><input type="date" name="${at('checkedAt')}" value="${attr(link?.subscribers?.checkedAt?.slice(0, 10))}" aria-label="Коли перевірено"></td>
+  </tr>`;
+}
+
+const choiceList = (name, values, labels, selected, titles = {}) => values.map(value =>
+  `<label${titles[value] ? ` title="${attr(titles[value])}"` : ''}><input type="checkbox" name="${name}" value="${value}"${checked(selected.includes(value))}> ${escapeHtml(labels[value])}</label>`).join('');
+const radioList = (name, entries, selected) => entries.map(([value, label, title]) =>
+  `<label${title ? ` title="${attr(title)}"` : ''}><input type="radio" name="${name}" value="${value}"${checked(value === (selected ?? ''))}> ${escapeHtml(label)}</label>`).join('');
+
+/**
+ * The form of one channel. `channel` is the record or, after a mistake, what was entered; `version` is the fingerprint
+ * of the record as it was opened. For a new channel `channel` is null.
+ */
+export function editorPage(channel, { token, version = '', tagGroups, known, notice = '', error = null }) {
+  const isNew = !channel?.id;
+  const record = channel ?? {
+    id: '', slug: '', name: '', links: [], category: null, subcategory: null, explicitness: null, level: null, depicted: [],
+    interactions: [], tags: [], format: [], comment: null, cover: null, coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
+  };
+  const formats = [...new Set([...known.formats, ...record.format])];
+  const otherFormats = record.format.filter(value => !known.formats.includes(value));
+  const datalist = (id, values) => `<datalist id="${id}">${values.map(value => `<option value="${attr(value)}">`).join('')}</datalist>`;
+  const links = [...record.links, null, null];
+  const title = isNew ? 'Новий канал' : record.name || 'Канал';
+  const body = `
+    <h1>${escapeHtml(title)}</h1>
+    <p class="muted">${isNew ? 'Новий запис отримає id з головного посилання, дату додавання й адресу сторінки з назви.'
+      : `<a href="${siteBase}/channels/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${record.verified ? 'опубліковано' : 'не опубліковано'}`}</p>
+    ${noticeBlock(notice)}
+    ${errorBlock(error)}
+    <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor>
+      <input type="hidden" name="token" value="${attr(token)}">
+      ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}
+
+      <section class="box">
+        <h2>Основне</h2>
+        <div class="grid">
+          ${field('Назва', 'name', record.name, { extra: ' required' })}
+          ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з назви.' : 'Зміна ламає старі посилання на сторінку.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
+          ${field('Категорія', 'category', record.category, { list: 'categories' })}
+          ${field('Підкатегорія', 'subcategory', record.subcategory, { list: 'subcategories' })}
+        </div>
+        ${datalist('categories', known.categories)}${datalist('subcategories', known.subcategories)}
+        <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>
+      </section>
+
+      <section class="box">
+        <h2>Посилання</h2>
+        <p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Щоб прибрати посилання, очистьте адресу. Лише власні ресурси каналу чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
+        <table class="links" data-links>
+          <colgroup><col style="width:17%"><col style="width:35%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:15%"></colgroup>
+          <thead><tr><th>Платформа</th><th>Адреса</th><th>Підпис</th><th>Підписників до</th><th>Точно</th><th>Перевірено</th></tr></thead>
+          <tbody>${links.map(linkRow).join('')}</tbody>
+        </table>
+        <template data-link-row>${linkRow(null, '__index__')}</template>
+        <p><button type="button" class="secondary" data-add-link hidden>Додати рядок</button></p>
+      </section>
+
+      <section class="box">
+        <h2>Відвертість і хто зображений</h2>
+        <fieldset><legend>Рівень відвертості — що переважає на каналі</legend><div class="choices" title="${attr(levelNote)}">${radioList('level',
+          [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.level)}</div></fieldset>
+        <fieldset><legend>Частка відвертого</legend><div class="choices">${radioList('explicitness',
+          [['', 'Не вказано'], ...explicitnessValues.map(value => [value, explicitnessLabels[value], explicitnessDescriptions[value]])], record.explicitness)}</div></fieldset>
+        <fieldset><legend>Хто зображений</legend><div class="choices">${choiceList('depicted', depictedValues, depictedLabels, record.depicted)}</div></fieldset>
+        <fieldset><legend>Взаємодії</legend><div class="choices">${choiceList('interactions', interactionValues, interactionLabels, record.interactions)}</div></fieldset>
+      </section>
+
+      <section class="box">
+        <h2>Теги</h2>
+        <p class="hint">Новий тег спершу додають у групу в <code>src/data/tags.json</code>.</p>
+        ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${choiceList('tags', group.tags,
+          Object.fromEntries(group.tags.map(tag => [tag, tag])), record.tags)}</div></fieldset>`).join('')}
+      </section>
+
+      <section class="box">
+        <h2>Формат і коментар</h2>
+        <fieldset><legend>Формат</legend><div class="choices">${choiceList('format', known.formats,
+          Object.fromEntries(formats.map(value => [value, value])), record.format)}</div>
+          <label class="field" style="margin-top:8px"><span>Інший формат (через кому)</span><input name="formatOther" value="${attr(otherFormats.join(', '))}"></label></fieldset>
+        <label class="field"><span>Коментар — те, що не лягло в теги й інші поля</span><textarea name="comment" rows="4">${escapeHtml(record.comment)}</textarea></label>
+      </section>
+
+      <section class="box">
+        <h2>Обкладинка</h2>
+        <div class="cover">
+          ${record.cover ? `<img src="${attr(record.cover)}" alt="" referrerpolicy="no-referrer">` : ''}
+          <div style="flex:1">
+            ${field('Адреса зображення (https)', 'cover', record.cover, { type: 'url' })}
+            <p><label><input type="checkbox" name="coverNsfw" value="1"${checked(record.coverNsfw)}> NSFW — показувати заглушку замість обкладинки</label></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2>Активність</h2>
+        <p><label><input type="checkbox" name="inactive" value="1"${checked(record.inactive)}> Канал неактивний</label></p>
+        <div class="grid">
+          ${field('Неактивний з', 'inactiveSince', record.inactive?.since?.slice(0, 10), { type: 'date', hint: 'За останньою активністю; порожньо — сьогоднішня дата.' })}
+          ${field('Опис', 'inactiveNote', record.inactive?.note)}
+        </div>
+      </section>
+
+      ${isNew ? '' : `<p class="muted">id ${escapeHtml(record.id)} · додано ${escapeHtml(formatDate(record.submittedAt) ?? '—')} · запис оновлено ${escapeHtml(formatDate(record.updatedAt) ?? '—')}. Дата оновлення ставиться сама, якщо щось змінилося.</p>`}
+      <div class="actions"><button type="submit">${isNew ? 'Додати канал' : 'Зберегти'}</button><a href="/">До списку</a></div>
+    </form>`;
+  return layout(title, body);
+}
+
+/** The values the forms offer: formats, categories and subcategories already in the catalog. */
+export function knownValues(channels) {
+  const count = values => [...values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map())]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'uk')).map(([value]) => value);
+  return {
+    formats: count(channels.flatMap(channel => channel.format)),
+    categories: count(channels.map(channel => channel.category).filter(Boolean)),
+    subcategories: count(channels.map(channel => channel.subcategory).filter(Boolean)),
+  };
+}

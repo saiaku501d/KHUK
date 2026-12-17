@@ -24,7 +24,8 @@
 
 - `src/data/channels.json` holds the catalog: one channel per row of the source sheet «Сирі дані».
 - It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,
-  so it is run only on purpose; edits are made in the JSON itself until a two-way sync exists.
+  so it is run only on purpose; edits are made in the JSON itself or in the local panel (`npm run admin:local`,
+  `scripts/editor-panel.mjs`) until a two-way sync exists.
 - Only channels with `verified: true` are published.
 - When a record changes, set its `updatedAt` (the page shows «Запис оновлено» from it). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.

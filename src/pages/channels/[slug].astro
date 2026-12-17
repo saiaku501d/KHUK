@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChannelCover from '../../components/ChannelCover.astro';
 import PageToolbar from '../../components/PageToolbar.astro';
+import LocalEditLink from '../../components/LocalEditLink.astro';
 import rawChannels from '../../data/channels.json';
 import {
   channelLinks, depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions,
@@ -46,7 +47,7 @@ const description = [channel.category, subscribersLabel(primarySubscribers(chann
   <main class="page">
     <div class="top-row">
       <nav class="crumbs" aria-label="Навігація"><a href="/channels/">← До каталогу</a></nav>
-      <PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt} />
+      <PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt}><LocalEditLink id={channel.id} /></PageToolbar>
     </div>
 
     <article class="channel">

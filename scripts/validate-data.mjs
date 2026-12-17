@@ -6,6 +6,9 @@ const file = new URL('../src/data/channels.json', import.meta.url);
 const channels = JSON.parse(await readFile(file, 'utf8'));
 const tagGroups = JSON.parse(await readFile(new URL('../src/data/tags.json', import.meta.url), 'utf8'));
 
+/** Russian resources, which the catalog never links to (AGENTS.md, «Link policy»): their domains and services. */
+const russianHost = url => /(^|\.)(ru|su|xn--p1ai|vk\.com|vk\.me|ok\.ru|dzen\.ru|yandex\.[a-z]+|mail\.ru)$/i.test(URL.parse(url)?.hostname ?? '');
+
 /** Problems of the data, each a line «where: what». Exported for the tests. */
 export function validateChannels(list, groups = tagGroups) {
   const problems = [];
@@ -35,6 +38,7 @@ export function validateChannels(list, groups = tagGroups) {
       channel.links.forEach((link, i) => {
         const at = `links[${i}]`;
         if (!isUrl(link?.url)) return problem(`${at}: «${link?.url}» не є адресою http(s)`);
+        if (russianHost(link.url)) problem(`${at}: ${link.url} — російський ресурс, такі посилання каталог не публікує`);
         if (!isKnownPlatform(link.platform)) problem(`${at}: невідома платформа «${link.platform}»`);
         else if (!['website', 'other'].includes(link.platform) && platformFromUrl(link.url) !== link.platform)
           problem(`${at}: адреса ${link.url} не з платформи «${link.platform}»`);
