@@ -21,7 +21,7 @@ npm ci
 npm run dev
 ```
 
-Сайт відкриється на http://127.0.0.1:4321/.
+Сайт відкриється на http://127.0.0.1:4321/ (каталог — http://127.0.0.1:4321/channels/).
 
 ## Команди
 
@@ -34,6 +34,7 @@ npm run dev
 | `npx astro check` | Перевірка типів |
 | `npm run validate:data` | Перевірка `src/data/channels.json` |
 | `npm run import:sheet` | Імпорт таблиці «Сирі дані» (див. нижче) |
+| `node scripts/render-tags-proposal.mjs` | Пропозиція тегів `docs/tags-proposal.md` з чернетки `data/review/tags-draft.json` |
 
 ## Дані
 

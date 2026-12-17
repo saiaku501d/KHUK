@@ -94,3 +94,19 @@ export function channelFacets(channel: Channel) {
     level: channel.level ? [channel.level] : [],
   };
 }
+
+/** The channels added or changed last: by the date of the latest form answer, newest first. */
+export function latestChannels(channels: readonly Channel[], count: number) {
+  return [...channels]
+    .sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')) || a.name.localeCompare(b.name, 'uk'))
+    .slice(0, count);
+}
+
+/** Categories with the number of their channels, largest first; the address of the catalog filtered by each. */
+export function categorySummary(channels: readonly Channel[]) {
+  const counts = new Map<string, number>();
+  for (const channel of channels) if (channel.category) counts.set(channel.category, (counts.get(channel.category) ?? 0) + 1);
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'uk'))
+    .map(([category, count]) => ({ category, count, href: `/channels/?${new URLSearchParams({ category })}` }));
+}
