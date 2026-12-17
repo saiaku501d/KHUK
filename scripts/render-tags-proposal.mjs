@@ -77,7 +77,10 @@ for (const [slug, entry] of entries) {
 }
 lines.push('');
 
-lines.push('## Питання до затвердження', '', ...draft.questions.map((question, i) => `${i + 1}. ${question}`), '');
+lines.push('## Ухвалені рішення', '', ...(draft.decisions ?? []).map(decision => `- ${decision}`), '');
+lines.push('## Питання до затвердження', '', ...(draft.questions.length
+  ? draft.questions.map((question, i) => `${i + 1}. ${question}`)
+  : ['Відкритих питань немає: пропозиція готова до занесення в дані.']), '');
 
 await writeFile(new URL('docs/tags-proposal.md', root), `${lines.join('\n')}\n`);
 console.log(`docs/tags-proposal.md: ${known.size} тегів, ${withTags.length} каналів з тегами.`);
