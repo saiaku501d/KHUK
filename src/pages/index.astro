@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ChannelCard from '../components/ChannelCard.astro';
+import rawChannels from '../data/channels.json';
+import { channelFacets, explicitnessLabels, publishedChannels, type Channel } from '../lib/channels';
+import { compareItems, defaultSort, facetNames, sortOptions, type FacetName } from '../lib/catalog-filter';
+import { platformName, sortLinks } from '../lib/platforms';
+
+const channels = publishedChannels(rawChannels as Channel[]);
+const cards = channels.map(channel => ({ channel, facets: channelFacets(channel) }));
+// The default order is the one the page is built in, so the list looks right before the script runs.
+const sorted = cards
+  .map(card => ({ card, item: {
+    facets: card.facets, search: '', name: card.channel.name.toLocaleLowerCase('uk-UA'),
+    updated: card.channel.updatedAt ?? '', subscribers: card.channel.subscribersBelow ?? 0,
+  } }))
+  .sort((a, b) => compareItems(defaultSort)(a.item, b.item))
+  .map(({ card }) => card);
+
+const facetTitles: Record<FacetName, string> = {
+  category: 'Категорія',
+  subcategory: 'Підкатегорія',
+  platform: 'Платформа',
+  subscribers: 'Підписників',
+  explicitness: 'Відвертість каналу',
+  format: 'Формат',
+  level: 'Рівень відвертості',
+};
+
+/** Values of a facet that occur in the catalog, with labels and counts, in a stable order. */
+function facetValues(name: FacetName) {
+  const counts = new Map<string, number>();
+  for (const card of cards) for (const value of card.facets[name]) counts.set(value, (counts.get(value) ?? 0) + 1);
+  const label = (value: string) => {
+    if (name === 'platform') return platformName(value);
+    if (name === 'subscribers') return `до ${Number(value).toLocaleString('uk-UA')}`;
+    if (name === 'explicitness') return explicitnessLabels[value as keyof typeof explicitnessLabels] ?? value;
+    return value;
+  };
+  let values = [...counts.keys()];
+  if (name === 'subscribers') values.sort((a, b) => Number(a) - Number(b));
+  else if (name === 'platform') values = sortLinks(values.map(value => ({ platform: value, url: value }))).map(link => link.platform);
+  else if (name === 'explicitness') values.sort((a, b) => Object.keys(explicitnessLabels).indexOf(a) - Object.keys(explicitnessLabels).indexOf(b));
+  else values.sort((a, b) => (counts.get(b)! - counts.get(a)!) || a.localeCompare(b, 'uk'));
+  return values.map(value => ({ value, label: label(value), count: counts.get(value)! }));
+}
+
+// A facet with nothing to choose from is not shown.
+const facets = facetNames.map(name => ({ name, title: facetTitles[name], values: facetValues(name) }))
+  .filter(facet => facet.values.length > 0);
+---
+
+<BaseLayout>
+  <main class="catalog" id="catalog">
+    <div class="catalog-head">
+      <h1>Хтивий каталог <span class="count" id="catalog-count">{channels.length}</span></h1>
+      <p class="lead">Українські канали, автори та спільноти з відвертим контентом.</p>
+    </div>
+
+    <div class="catalog-tools">
+      <label class="visually-hidden" for="catalog-search">Пошук</label>
+      <input id="catalog-search" type="search" autocomplete="off" placeholder="Пошук за назвою, категорією, коментарем…" />
+      <label class="visually-hidden" for="catalog-sort">Порядок</label>
+      <select id="catalog-sort">
+        {Object.entries(sortOptions).map(([value, label]) => <option value={value} selected={value === defaultSort}>{label}</option>)}
+      </select>
+    </div>
+
+    <div class="catalog-layout">
+      <details class="filters" id="catalog-filters" open>
+        <summary>Фільтри <span id="catalog-active-count"></span></summary>
+        <form id="catalog-facets" onsubmit="return false">
+          {facets.map(facet => (
+            <fieldset>
+              <legend>{facet.title}</legend>
+              {facet.values.map(item => (
+                <label class="facet-option">
+                  <input type="checkbox" name={facet.name} value={item.value} />
+                  <span class="facet-label">{item.label}</span>
+                  <span class="facet-count" data-count-for={`${facet.name}\u0000${item.value}`}>{item.count}</span>
+                </label>
+              ))}
+            </fieldset>
+          ))}
+          <button type="button" class="reset" id="catalog-reset">Скинути все</button>
+        </form>
+      </details>
+
+      <section class="results" aria-label="Канали">
+        <ul class="grid" id="catalog-results">
+          {sorted.map((card, index) => <ChannelCard channel={card.channel} facets={card.facets} eager={index < 8} />)}
+        </ul>
+        <p class="empty" id="catalog-empty" hidden>Нічого не знайдено. Спробуйте прибрати частину фільтрів.</p>
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { compareItems, facetNames, matches, readQuery, writeQuery, getSort, type CatalogItem, type FacetName, type Selection } from '../lib/catalog-filter';
+
+  const root = document.getElementById('catalog');
+  if (root) {
+    const search = root.querySelector<HTMLInputElement>('#catalog-search')!;
+    const sort = root.querySelector<HTMLSelectElement>('#catalog-sort')!;
+    const list = root.querySelector<HTMLElement>('#catalog-results')!;
+    const empty = root.querySelector<HTMLElement>('#catalog-empty')!;
+    const counter = root.querySelector<HTMLElement>('#catalog-count')!;
+    const activeCount = root.querySelector<HTMLElement>('#catalog-active-count')!;
+    const filters = root.querySelector<HTMLDetailsElement>('#catalog-filters')!;
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('#catalog-facets input[type="checkbox"]')];
+    const countCells = new Map([...root.querySelectorAll<HTMLElement>('[data-count-for]')].map(cell => [cell.dataset.countFor!, cell]));
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')].map(element => ({
+      element,
+      item: {
+        facets: JSON.parse(element.dataset.facets ?? '{}'),
+        search: element.dataset.search ?? '',
+        name: element.dataset.name ?? '',
+        updated: element.dataset.updated ?? '',
+        subscribers: Number(element.dataset.subscribers) || 0,
+      } as CatalogItem,
+    }));
+
+    // Filters start folded on narrow screens, where they would push the list down.
+    if (matchMedia('(max-width: 800px)').matches) filters.open = false;
+
+    const selection = (): Selection => {
+      const chosen: Selection = {};
+      for (const input of inputs) if (input.checked) (chosen[input.name as FacetName] ??= []).push(input.value);
+      return chosen;
+    };
+
+    function update(pushAddress = true) {
+      const chosen = selection();
+      const query = search.value;
+      const order = getSort(sort.value);
+      const visible = cards.filter(card => matches(card.item, chosen, query));
+      const shown = new Set(visible);
+      for (const card of cards) card.element.hidden = !shown.has(card);
+      [...visible].sort((a, b) => compareItems(order)(a.item, b.item)).forEach(card => list.append(card.element));
+      // Hidden cards go after the visible ones, so the order of the visible is what the eye sees.
+      cards.filter(card => !shown.has(card)).forEach(card => list.append(card.element));
+      counter.textContent = String(visible.length);
+      empty.hidden = visible.length > 0;
+      const active = inputs.filter(input => input.checked).length;
+      activeCount.textContent = active ? `· ${active}` : '';
+
+      // Each option counts the channels it would show with the other facets as they are.
+      for (const name of facetNames) {
+        const others = { ...chosen, [name]: [] };
+        const base = cards.filter(card => matches(card.item, others, query));
+        for (const input of inputs.filter(input => input.name === name)) {
+          const n = base.filter(card => card.item.facets[name].includes(input.value)).length;
+          const cell = countCells.get(`${name}\u0000${input.value}`);
+          if (cell) cell.textContent = String(n);
+          input.closest('label')?.classList.toggle('facet-zero', n === 0 && !input.checked);
+        }
+      }
+
+      if (pushAddress) {
+        const params = writeQuery(chosen, query, order).toString();
+        history.replaceState(null, '', params ? `?${params}` : location.pathname);
+      }
+    }
+
+    // The address keeps the choice, so a filtered list can be shared or reopened.
+    const initial = readQuery(new URLSearchParams(location.search));
+    search.value = initial.query;
+    sort.value = initial.sort;
+    for (const input of inputs) input.checked = Boolean(initial.selection[input.name as FacetName]?.includes(input.value));
+    update(false);
+
+    search.addEventListener('input', () => update());
+    sort.addEventListener('change', () => update());
+    for (const input of inputs) input.addEventListener('change', () => update());
+    root.querySelector('#catalog-reset')?.addEventListener('click', () => {
+      for (const input of inputs) input.checked = false;
+      search.value = '';
+      update();
+    });
+  }
+</script>
+
+<style>
+  .catalog { max-width: 1420px; margin: 0 auto; padding: 24px; box-sizing: border-box; }
+  .catalog-head h1 { margin: 0; font-size: 1.7rem; }
+  .count { font-size: 1rem; color: var(--muted); font-weight: 600; vertical-align: middle; }
+  .lead { margin: 6px 0 18px; color: var(--muted); }
+  .catalog-tools { display: flex; gap: 10px; margin-bottom: 18px; }
+  .catalog-tools input, .catalog-tools select {
+    height: 42px; box-sizing: border-box; background: var(--panel); color: var(--text);
+    border: 1px solid #4a405a; border-radius: 8px; padding: 0 12px; font: inherit;
+  }
+  .catalog-tools input { flex: 1; min-width: 0; }
+  .catalog-layout { display: grid; grid-template-columns: 250px 1fr; gap: 22px; align-items: start; }
+  .filters {
+    position: sticky; top: calc(var(--header-height) + 12px);
+    max-height: calc(100vh - var(--header-height) - 24px); overflow: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  }
+  .filters summary { font-weight: 700; cursor: pointer; }
+  fieldset { border: 0; margin: 12px 0 0; padding: 0; }
+  legend { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+  .facet-option { display: flex; align-items: center; gap: 8px; padding: 4px 2px; font-size: .9rem; cursor: pointer; }
+  .facet-option input { accent-color: var(--accent); margin: 0; }
+  .facet-label { flex: 1; min-width: 0; }
+  .facet-count { color: var(--muted); font-size: .8rem; }
+  .facet-zero { opacity: .45; }
+  .reset {
+    margin-top: 14px; width: 100%; height: 36px; border-radius: 8px; border: 1px solid #4a405a;
+    background: transparent; color: var(--text); font: inherit; cursor: pointer;
+  }
+  .reset:hover { background: var(--panel-2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin: 0; padding: 0; }
+  .empty { color: var(--muted); padding: 24px 0; }
+  @media (max-width: 800px) {
+    .catalog { padding: 16px 14px; }
+    .catalog-layout { grid-template-columns: 1fr; }
+    .filters { position: static; max-height: none; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  }
+</style>

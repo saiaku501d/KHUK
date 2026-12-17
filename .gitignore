@@ -1,0 +1,26 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment variables
+.env
+.env.production
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+.idea/
+
+# Raw downloads of the source spreadsheet (npm run import:sheet -- --save-raw)
+data/raw/
+
+# Cloudflare wrangler cache
+.wrangler/

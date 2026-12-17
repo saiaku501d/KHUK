@@ -1,0 +1,139 @@
+---
+import AgeGate from '../components/AgeGate.astro';
+import { ageGateDays, ageGateKey } from '../lib/age-gate';
+import { documentTitle, siteDescription, siteName } from '../lib/site';
+
+interface Props {
+  /** The page's own title, without the site's name (the layout adds it); none on the home page. */
+  title?: string;
+  description?: string;
+  /** Pages search engines should not list (404). */
+  noindex?: boolean;
+}
+
+const { title, description = siteDescription, noindex = false } = Astro.props;
+// With the site's address (SITE_URL), each page names its canonical address. Open Graph has no image on purpose:
+// covers may be explicit.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{documentTitle(title)}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:title" content={title ?? siteName} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <!-- Adult content: for search engines' safe search and for parental filters. -->
+    <meta name="rating" content="adult" />
+    <meta name="rating" content="RTA-5042-1996-1400-1577-RTA" />
+    <!-- Hides the 18+ screen before the page shows when this browser has confirmed the age (see AgeGate). -->
+    <script is:inline define:vars={{ ageGateKey, ageGateDays }}>
+      try {
+        const at = Date.parse(localStorage.getItem(ageGateKey) ?? "");
+        if (Number.isFinite(at) && at <= Date.now() && Date.now() - at < ageGateDays * 864e5)
+          document.documentElement.setAttribute("data-age-confirmed", "");
+      } catch {}
+    </script>
+  </head>
+
+  <body>
+    <AgeGate />
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-current={currentPath === '/' ? 'page' : undefined}>{siteName}</a>
+        <nav class="sections" aria-label="Розділи каталогу">
+          <a href="/" aria-current={currentPath === '/' || currentPath.startsWith('/channels') ? 'page' : undefined}>Канали</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="site-content">
+      <slot />
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p><strong>{siteName}</strong> · 18+</p>
+        <p class="footer-note">
+          Каталог не зберігає й не поширює матеріалів: лише відомості про канали й авторів та посилання на їхні власні ресурси.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --header-height: 52px;
+    --bg: #121015;
+    --panel: #1b1820;
+    --panel-2: #231f2a;
+    --line: #342e3d;
+    --text: #f3eff6;
+    --muted: #a99fb3;
+    --accent: #e0567a;
+    --accent-soft: #ff9db5;
+    --link: #f0a8c0;
+    color-scheme: dark;
+    scroll-padding-top: calc(var(--header-height) + 12px);
+  }
+  * { scrollbar-width: thin; scrollbar-color: #463d52 transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+
+<style>
+  .site-content { flex: 1; min-width: 0; }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #1b1820f2;
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    box-sizing: border-box;
+    max-width: 1420px;
+    min-height: var(--header-height);
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .brand { color: var(--text); font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .sections { display: flex; gap: 4px; }
+  .sections a { color: var(--muted); text-decoration: none; font-size: .92rem; padding: 7px 12px; border-radius: 7px; }
+  .sections a:hover { background: var(--panel-2); color: var(--text); }
+  .sections a[aria-current='page'] { color: var(--text); font-weight: 600; }
+  .site-footer { margin-top: 32px; background: var(--panel); border-top: 1px solid var(--line); }
+  .footer-inner { max-width: 1420px; margin: 0 auto; padding: 18px 24px; box-sizing: border-box; color: var(--muted); font-size: .88rem; }
+  .footer-inner p { margin: 4px 0; }
+  .footer-inner strong { color: var(--text); }
+  @media (max-width: 600px) {
+    .header-inner { padding: 0 14px; gap: 12px; }
+    .footer-inner { padding: 16px 14px; }
+  }
+</style>

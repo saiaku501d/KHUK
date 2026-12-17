@@ -1,0 +1,25 @@
+{
+  "$comment": "Разовий імпорт таблиці «Сирі дані» (npm run import:sheet). Заголовки колонок — як у таблиці; поля — як у src/data/channels.json.",
+  "spreadsheetId": "17ho2Y0wPC1gtf6NT-Cp4RlcM_EEGm37sMjY6u9BHgeU",
+  "gid": "537167603",
+  "timeZone": "Europe/Kyiv",
+  "columns": {
+    "submittedAt": "Позначка часу",
+    "name": "Назва",
+    "url": "Посилання",
+    "links": "Посилання (додаткові)",
+    "category": "Категорія",
+    "subcategory": "Підкатегорія",
+    "subscribersBelow": "Кількість підписників (менше за)",
+    "explicitness": "Канал присвячений відвертому контенту",
+    "comment": "Коментар",
+    "cover": "Обкладинка",
+    "format": "Формат",
+    "level": "Рівень відвертості",
+    "verified": "Перевірено"
+  },
+  "explicitness": {
+    "Повністю": "full",
+    "Частково": "partial"
+  }
+}

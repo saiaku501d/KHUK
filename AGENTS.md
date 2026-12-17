@@ -1,0 +1,40 @@
+# Project instructions
+
+- Framework: Astro (the same stack as the KKHUI catalog: https://github.com/saiaku501d/KKHUI, a read-only reference).
+- Inspect the existing architecture before editing.
+- Implement requested features end-to-end.
+- Preserve existing working functionality.
+- Reuse existing components and conventions.
+- Avoid unnecessary dependencies and refactoring.
+- Add tests for important new behavior.
+- Run build and relevant checks after changes.
+- Fix errors introduced by your changes.
+- Never commit secrets or environment files.
+- Work in feature branches, not directly in main.
+- Do not merge or deploy to production without approval.
+- Explain completed work in Ukrainian.
+- Report any checks that could not be performed.
+
+# Checks
+
+- Tests: `npm test`. Data validation: `npm run validate:data`. Types: `npx astro check`.
+- `npm run build` runs `validate:data` first and fails if the data is invalid.
+
+# Data
+
+- `src/data/channels.json` holds the catalog: one channel per row of the source sheet «Сирі дані».
+- It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,
+  so it is run only on purpose; edits are made in the JSON itself until a two-way sync exists.
+- Only channels with `verified: true` are published.
+- In this cloud environment Node's `fetch` needs `NODE_USE_ENV_PROXY=1` to reach docs.google.com.
+
+# Link policy
+
+- Public links point only to the channel's or the author's own resources: channels, social networks, support pages
+  (Patreon and similar), link hubs. Never file hosts, leaks, forum threads with downloads or Russian resources.
+- The catalog stores no materials: only information about channels and authors, covers and category tags.
+
+# Decisions and plans
+
+- Read `docs/decisions.md` (accepted decisions and why) and `docs/roadmap.md` (plans and open questions) before changing behaviour.
+- When a decision changes or a plan is done, update these files in the same change.

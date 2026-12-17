@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChannelCover from '../../components/ChannelCover.astro';
+import rawChannels from '../../data/channels.json';
+import {
+  channelLinks, explicitnessDescriptions, explicitnessLabels, formatDate, publishedChannels, subscribersLabel, type Channel,
+} from '../../lib/channels';
+import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
+
+export function getStaticPaths() {
+  return publishedChannels(rawChannels as Channel[]).map(channel => ({ params: { slug: channel.slug }, props: { channel } }));
+}
+
+interface Props { channel: Channel }
+const { channel } = Astro.props;
+
+const links = channelLinks(channel);
+const added = formatDate(channel.submittedAt);
+const updated = formatDate(channel.updatedAt);
+const facts = [
+  { term: 'Категорія', value: channel.category },
+  { term: 'Підкатегорія', value: channel.subcategory },
+  { term: 'Аудиторія', value: subscribersLabel(channel.subscribersBelow) },
+  { term: 'Відвертість', value: channel.explicitness ? explicitnessLabels[channel.explicitness] : null,
+    note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
+  { term: 'Формат', value: channel.format.length ? channel.format.join(', ') : null },
+  { term: 'Рівень відвертості', value: channel.level },
+].filter(fact => fact.value);
+const description = [channel.category, subscribersLabel(channel.subscribersBelow)].filter(Boolean).join(' · ')
+  || 'Канал у Хтивому каталозі.';
+---
+
+<BaseLayout title={channel.name} description={`${channel.name}: ${description}`}>
+  <main class="page">
+    <nav class="crumbs" aria-label="Навігація"><a href="/">← До каталогу</a></nav>
+
+    <article class="channel">
+      <div class="channel-cover"><ChannelCover channel={channel} size="page" eager /></div>
+
+      <div class="channel-main">
+        <h1>{channel.name}</h1>
+        {channel.category && (
+          <p class="subtitle">{channel.category}{channel.subcategory && <> · {channel.subcategory}</>}</p>
+        )}
+
+        <ul class="links">
+          {links.map(link => (
+            <li>
+              <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" class:list={['link', { 'link-main': link.main }]}
+                style={`--brand: ${platformColor(link.platform)}`}>
+                {platformHasIcon(link.platform)
+                  ? <span class="link-icon" style={`--icon: url('/platform-icons/${platformIcon(link.platform)}.svg')`} aria-hidden="true"></span>
+                  : <span class="link-letter" aria-hidden="true">{link.label.charAt(0)}</span>}
+                <span>{link.label}</span>
+                <span class="link-host">{URL.parse(link.url)?.host.replace(/^www\./, '')}{URL.parse(link.url)?.pathname.replace(/\/$/, '')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {facts.length > 0 && (
+          <dl class="facts">
+            {facts.map(fact => (
+              <div>
+                <dt>{fact.term}</dt>
+                <dd title={fact.note}>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {channel.comment && (
+          <section class="comment">
+            <h2>Коментар</h2>
+            {channel.comment.split('\n').map(line => <p>{line}</p>)}
+          </section>
+        )}
+
+        <p class="dates">
+          {added && <>Додано до каталогу {added}</>}
+          {updated && updated !== added && <> · оновлено {updated}</>}
+        </p>
+      </div>
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  .page { max-width: 1000px; margin: 0 auto; padding: 20px 24px; box-sizing: border-box; }
+  .crumbs a { color: var(--muted); text-decoration: none; font-size: .92rem; }
+  .crumbs a:hover { color: var(--text); }
+  .channel { display: grid; grid-template-columns: 280px 1fr; gap: 28px; margin-top: 16px; align-items: start; }
+  h1 { margin: 0; font-size: 1.9rem; overflow-wrap: anywhere; }
+  .subtitle { margin: 6px 0 0; color: var(--muted); }
+  .links { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .link {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
+    background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none;
+  }
+  .link:hover { border-color: var(--brand); }
+  .link-main { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); }
+  .link-icon {
+    width: 18px; height: 18px; flex: none; background: var(--brand);
+    mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat;
+  }
+  .link-letter { width: 18px; text-align: center; font-weight: 800; color: var(--brand); flex: none; }
+  .link-host { margin-left: auto; color: var(--muted); font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 20px 0 0; }
+  .facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+  dt { font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  dd { margin: 4px 0 0; font-weight: 600; }
+  .comment h2 { font-size: 1rem; margin: 22px 0 6px; }
+  .comment p { margin: 4px 0; line-height: 1.55; color: #ddd3e4; }
+  .dates { margin-top: 22px; color: var(--muted); font-size: .85rem; }
+  @media (max-width: 700px) {
+    .page { padding: 16px 14px; }
+    .channel { grid-template-columns: 1fr; }
+    .channel-cover { max-width: 260px; }
+  }
+</style>
