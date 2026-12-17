@@ -79,7 +79,7 @@ test('імпорт: порожні рядки пропускаються, пол
     header,
     row({ submittedAt: '14.12.2026 15:26:38', name: 'Куточок Софійки', url: 'https://t.me/kutochoksonc', category: 'Арт',
       subscribersBelow: '200', explicitness: 'Повністю', cover: 'NSFW', format: 'Фото', comment: 'Фурі;\n Ґеї ', verified: 'TRUE',
-      links: 'https://t.me/kutochoksonc\nhttps://www.patreon.com/x' }),
+      level: 'Еротика', links: 'https://t.me/kutochoksonc\nhttps://linktr.ee/x\nhttps://discord.gg/y\nhttps://www.patreon.com/x' }),
     row({ verified: 'FALSE' }),
   ].join('\n');
   const channels = importChannels(csv, config);
@@ -88,10 +88,19 @@ test('імпорт: порожні рядки пропускаються, пол
   assert.match(channel.id, /^ch-[0-9a-f]{8}$/);
   assert.equal(channel.slug, 'kutochok-sofiiky');
   assert.equal(channel.explicitness, 'full');
-  assert.equal(channel.subscribersBelow, 200);
+  assert.equal(channel.level, 'erotic', 'рівень — кодом');
+  assert.deepEqual(channel.depicted, []);
   assert.equal(channel.coverNsfw, true);
   assert.equal(channel.verified, true);
   assert.equal(channel.comment, 'Фурі;\nҐеї');
   assert.deepEqual(channel.format, ['Фото']);
-  assert.deepEqual(channel.links, ['https://www.patreon.com/x'], 'головне посилання не дублюється серед додаткових');
+  // Links in the display order (Telegram, link hubs, …, Discord last); the main one is not repeated; the form's
+  // subscriber bound belongs to the main link.
+  assert.deepEqual(channel.links, [
+    { platform: 'telegram', url: 'https://t.me/kutochoksonc', subscribers: { below: 200 } },
+    { platform: 'linktree', url: 'https://linktr.ee/x' },
+    { platform: 'patreon', url: 'https://www.patreon.com/x' },
+    { platform: 'discord', url: 'https://discord.gg/y' },
+  ]);
+  assert.equal('url' in channel, false);
 });

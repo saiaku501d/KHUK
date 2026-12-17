@@ -1,0 +1,473 @@
+{
+  "$comment": "Чернетка тегів з колонки «Коментар» (на затвердження). docs/tags-proposal.md будується з цього файлу: node scripts/render-tags-proposal.mjs. Рівні відвертості, неактивність, «Хто зображений» і «Взаємодії» вже перенесено в src/data/channels.json (міграція 2026-12-17). Після затвердження теги й формати звідси заносяться в дані; у comment лишається лише remainder.",
+  "groups": [
+    {
+      "id": "theme",
+      "label": "Тематика",
+      "tags": [
+        "Фурі",
+        "Пишні форми",
+        "Неко",
+        "Монстри",
+        "Гуро",
+        "Естетика"
+      ]
+    },
+    {
+      "id": "kink",
+      "label": "Практики й фетиші",
+      "tags": [
+        "БДСМ",
+        "Фемдом",
+        "Бондаж",
+        "Кінбаку/шибарі",
+        "Публічна оголеність",
+        "Різні фетиші"
+      ]
+    },
+    {
+      "id": "fandom",
+      "label": "Фандоми й джерела натхнення",
+      "tags": [
+        "Аніме",
+        "Blue Archive",
+        "Mariverse",
+        "Вітубери",
+        "Ігри"
+      ]
+    },
+    {
+      "id": "origin",
+      "label": "Походження контенту",
+      "tags": [
+        "ШІ-генерація",
+        "Із джерелами",
+        "Без джерел"
+      ]
+    },
+    {
+      "id": "offtopic",
+      "label": "Не лише відверте",
+      "tags": [
+        "Меми",
+        "Політика",
+        "Спорт",
+        "Авто/мото",
+        "Цитати",
+        "Блог",
+        "Новини",
+        "Стріми"
+      ]
+    },
+    {
+      "id": "activity",
+      "label": "Діяльність каналу",
+      "tags": [
+        "Переклади",
+        "Офіційний канал проєкту",
+        "Чат",
+        "Просвітництво",
+        "Заходи",
+        "Продаж костюмів",
+        "Огляди ігор",
+        "Аніме-фігурки"
+      ]
+    }
+  ],
+  "questions": [],
+  "channels": {
+    "my-own-summer": {
+      "tags": [
+        "Естетика",
+        "Меми"
+      ]
+    },
+    "euhvodhcdomv": {
+      "tags": [
+        "Політика",
+        "Естетика"
+      ]
+    },
+    "show-me-your-pics": {
+      "tags": [
+        "Меми",
+        "Політика"
+      ]
+    },
+    "osobysta-vidvertist": {},
+    "the-ink-code": {
+      "format": [
+        "Фото",
+        "Відео"
+      ],
+      "tags": [
+        "Меми"
+      ]
+    },
+    "territory-of-naked-people": {
+      "format": [
+        "Фото"
+      ]
+    },
+    "pryiemnyi-kontent": {
+      "format": [
+        "Фото",
+        "Відео"
+      ]
+    },
+    "ua-foto-and-video-gallery-swing": {
+      "format": [
+        "Фото",
+        "Відео"
+      ]
+    },
+    "cholovichi-bazhannia": {
+      "format": [
+        "Фото",
+        "Ґіф",
+        "Відео"
+      ]
+    },
+    "vona-vam-ne-kimiekomi": {
+      "format": [
+        "Косплей"
+      ],
+      "tags": [
+        "Блог"
+      ]
+    },
+    "khtyvyi-zhovten": {
+      "tags": [
+        "Переклади"
+      ]
+    },
+    "bl-studiia-bara-ukrainskoiu-jock-studio-nu-carnival-ta-inshe": {},
+    "namalovani-tsytsky": {},
+    "aleksapsi-maryldevis-pereklady-pc-ihor-ta-vizualnykh-novel": {
+      "tags": [
+        "Чат",
+        "Переклади",
+        "Ігри"
+      ]
+    },
+    "halereia-rozpusty": {
+      "tags": [
+        "Естетика"
+      ]
+    },
+    "crrybaby": {
+      "tags": [
+        "Гуро"
+      ],
+      "remainder": "Трохи кишок"
+    },
+    "we-support-sluts-and-whores-on-this-page": {
+      "tags": [
+        "Різні фетиші"
+      ]
+    },
+    "purr-purr": {
+      "tags": [
+        "Фемдом"
+      ]
+    },
+    "chuluviky": {},
+    "kotarium-nsfw": {
+      "tags": [
+        "Меми"
+      ],
+      "remainder": "Переважно звичайні меми з вкрапленням NSFW-контенту"
+    },
+    "shibari-ua": {
+      "tags": [
+        "Кінбаку/шибарі"
+      ]
+    },
+    "crunchys-box": {
+      "tags": [
+        "Фемдом",
+        "Бондаж"
+      ]
+    },
+    "nadiia-na-sex": {
+      "tags": [
+        "Просвітництво",
+        "Заходи"
+      ]
+    },
+    "maru-motuzky": {
+      "tags": [
+        "Кінбаку/шибарі"
+      ]
+    },
+    "kinbaku-ukraina": {
+      "tags": [
+        "Кінбаку/шибарі",
+        "Бондаж"
+      ]
+    },
+    "muzhyk-online": {
+      "tags": [
+        "Спорт",
+        "Авто/мото",
+        "Цитати"
+      ]
+    },
+    "realmenua": {
+      "tags": [
+        "Спорт",
+        "Авто/мото",
+        "Цитати"
+      ]
+    },
+    "khtyvyi-arkhiv": {
+      "tags": [
+        "Blue Archive"
+      ],
+      "remainder": "Переважно Blue Archive"
+    },
+    "osuzhdayu": {
+      "format": [
+        "Фото",
+        "Відео"
+      ]
+    },
+    "otse-tsytsky": {
+      "format": [
+        "Фото",
+        "Відео"
+      ],
+      "remainder": "Короткі відео"
+    },
+    "beautiful-girls": {
+      "format": [
+        "Фото",
+        "Відео"
+      ],
+      "remainder": "Короткі відео"
+    },
+    "fappy-content": {
+      "format": [
+        "Ґіф"
+      ]
+    },
+    "sakuyami": {
+      "tags": [
+        "ШІ-генерація"
+      ]
+    },
+    "publichno-oholeni": {
+      "format": [
+        "Фото",
+        "Відео"
+      ],
+      "tags": [
+        "Публічна оголеність"
+      ]
+    },
+    "isensio": {
+      "tags": [
+        "Пишні форми"
+      ]
+    },
+    "radist-z-bolem": {
+      "tags": [
+        "БДСМ"
+      ]
+    },
+    "tianochky-ta-internet": {
+      "format": [
+        "Косплей"
+      ]
+    },
+    "niudsovyi-front": {},
+    "55489744154chan": {},
+    "larostin": {
+      "tags": [
+        "Фурі"
+      ]
+    },
+    "khot-bih-mens-18-fujiartist": {},
+    "holy-shit-2": {
+      "tags": [
+        "Аніме"
+      ],
+      "remainder": "Переважно аніме"
+    },
+    "kult-tsytsok-tymofiia": {},
+    "ptushchyni-khtyvky": {
+      "tags": [
+        "Фурі"
+      ]
+    },
+    "whoremallows-stash": {
+      "tags": [
+        "Фурі"
+      ]
+    },
+    "bitek": {
+      "tags": [
+        "Фурі"
+      ]
+    },
+    "kortian0chky": {
+      "tags": [
+        "Фурі"
+      ],
+      "remainder": "Інколи з фурі"
+    },
+    "ranillopa": {
+      "tags": [
+        "Фурі"
+      ]
+    },
+    "nekogatari-novyny-zi-svitu-fihurok": {
+      "tags": [
+        "Аніме-фігурки",
+        "Новини"
+      ]
+    },
+    "khentainyi-krok": {},
+    "pitsa-z-neko": {
+      "tags": [
+        "Неко"
+      ]
+    },
+    "harni-panianochky": {
+      "tags": [
+        "Без джерел"
+      ],
+      "remainder": "Зі теґами"
+    },
+    "hairy-peach": {
+      "tags": [
+        "Із джерелами"
+      ]
+    },
+    "dzhakomo-khrushchenko": {
+      "tags": [
+        "Пишні форми"
+      ]
+    },
+    "meaty-shitpost": {
+      "remainder": "кіберемокор"
+    },
+    "cyber-dark": {
+      "tags": [
+        "Переклади"
+      ]
+    },
+    "fuvi": {
+      "tags": [
+        "Вітубери"
+      ]
+    },
+    "sofon": {},
+    "lu-lan": {
+      "tags": [
+        "Фурі"
+      ]
+    },
+    "ari": {
+      "tags": [
+        "Вітубери"
+      ]
+    },
+    "tereza": {
+      "format": [
+        "Арт",
+        "Косплей"
+      ]
+    },
+    "sebreesi": {
+      "remainder": "Зовсім не сумно"
+    },
+    "jolibond": {
+      "tags": [
+        "Mariverse"
+      ]
+    },
+    "mathleet": {
+      "format": [
+        "Арт"
+      ],
+      "tags": [
+        "Вітубери"
+      ]
+    },
+    "yoii": {
+      "format": [
+        "Арт"
+      ],
+      "tags": [
+        "Вітубери"
+      ]
+    },
+    "maisternia-zefirota": {
+      "tags": [
+        "Вітубери"
+      ]
+    },
+    "na-bandershtati": {
+      "tags": [
+        "Офіційний канал проєкту"
+      ]
+    },
+    "skhovyshche-mangy-khentai-manga-ukrainskoiu": {
+      "tags": [
+        "Офіційний канал проєкту"
+      ]
+    },
+    "khentaiukr": {
+      "format": [
+        "Відео"
+      ],
+      "tags": [
+        "Офіційний канал проєкту",
+        "Меми"
+      ]
+    },
+    "skhovyshche-bandery": {
+      "format": [
+        "Арт"
+      ],
+      "remainder": "Фрейми манґи"
+    },
+    "vorefiles": {
+      "tags": [
+        "Переклади"
+      ]
+    },
+    "vlad-k-r-u": {
+      "tags": [
+        "Ігри",
+        "Новини",
+        "Стріми"
+      ]
+    },
+    "kirik-rent-and-sale": {
+      "tags": [
+        "Продаж костюмів"
+      ],
+      "remainder": "Продаж костюмів?"
+    },
+    "dzhumadzha": {},
+    "dfffg": {
+      "tags": [
+        "Монстри"
+      ]
+    },
+    "dznya": {},
+    "boberma-games": {
+      "tags": [
+        "Огляди ігор",
+        "Ігри"
+      ]
+    }
+  },
+  "decisions": [
+    "«Фрейми манґи» — не формат: лишається текстом у коментарі каналу, формат — «Арт».",
+    "Теги з назв каналів не додаємо: лише з коментарів; решту — під час модерації.",
+    "Теги в адресі сторінки — українськими назвами, як категорії; щоб посилання не перетворювалося на %D0%…, каталог матиме кнопку «Скопіювати посилання» з читабельною адресою."
+  ]
+}

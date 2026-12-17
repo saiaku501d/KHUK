@@ -1,11 +1,25 @@
 // Filters and sorting of the catalog page. The same functions run in the browser (the page's script) and in tests.
 
-/** Facets of the catalog: within one facet the chosen values widen (OR), between facets they narrow (AND). */
-export const facetNames = ['category', 'subcategory', 'platform', 'subscribers', 'explicitness', 'format', 'level'] as const;
+/**
+ * Facets of the catalog. A value goes round off → ✓ include → ✕ exclude → off (as in the KKHUI catalog). Within one
+ * facet the ✓ values widen (any of them) and every ✕ value is left out; the facets apply together.
+ */
+export const facetNames = [
+  'category', 'subcategory', 'platform', 'subscribers', 'level', 'depicted', 'interactions', 'explicitness', 'format', 'status',
+] as const;
 export type FacetName = typeof facetNames[number];
 
 export type CardFacets = Record<FacetName, string[]>;
-export type Selection = Partial<Record<FacetName, string[]>>;
+export type FilterState = '' | 'include' | 'exclude';
+export const filterStates: FilterState[] = ['', 'include', 'exclude'];
+/** The state after a click on a value. */
+export const nextState = (state: FilterState): FilterState => filterStates[(filterStates.indexOf(state) + 1) % filterStates.length];
+
+export type Selection = {
+  include: Partial<Record<FacetName, string[]>>;
+  exclude: Partial<Record<FacetName, string[]>>;
+};
+export const emptySelection = (): Selection => ({ include: {}, exclude: {} });
 
 export type CatalogItem = {
   facets: CardFacets;
@@ -30,8 +44,10 @@ export const normalizeSearch = (text: string) => text.toLocaleLowerCase('uk-UA')
 /** Whether an item passes the chosen facets and every word of the search. */
 export function matches(item: CatalogItem, selection: Selection, query = '') {
   for (const name of facetNames) {
-    const chosen = selection[name];
-    if (chosen?.length && !chosen.some(value => item.facets[name].includes(value))) return false;
+    const own = item.facets[name];
+    const wanted = selection.include[name];
+    if (wanted?.length && !wanted.some(value => own.includes(value))) return false;
+    if (selection.exclude[name]?.some(value => own.includes(value))) return false;
   }
   const words = normalizeSearch(query).split(' ').filter(Boolean);
   return words.every(word => item.search.includes(word));
@@ -55,12 +71,17 @@ export function compareItems(sort: SortKey) {
   };
 }
 
-/** The selection and search in the page address: «?category=Арт&category=Косплей&q=фурі&sort=name». */
+/**
+ * The selection and search in the page address: «name=value» for ✓, «not-name=value» for ✕, e.g.
+ * «?category=Арт&not-platform=instagram&q=фурі&sort=name».
+ */
 export function readQuery(params: URLSearchParams) {
-  const selection: Selection = {};
+  const selection = emptySelection();
   for (const name of facetNames) {
-    const values = params.getAll(name).filter(Boolean);
-    if (values.length) selection[name] = values;
+    const include = params.getAll(name).filter(Boolean);
+    const exclude = params.getAll(`not-${name}`).filter(value => value && !include.includes(value));
+    if (include.length) selection.include[name] = include;
+    if (exclude.length) selection.exclude[name] = exclude;
   }
   return { selection, query: params.get('q') ?? '', sort: getSort(params.get('sort')) };
 }
@@ -68,7 +89,10 @@ export function readQuery(params: URLSearchParams) {
 export function writeQuery(selection: Selection, query: string, sort: SortKey) {
   const params = new URLSearchParams();
   if (query.trim()) params.set('q', query.trim());
-  for (const name of facetNames) for (const value of selection[name] ?? []) params.append(name, value);
+  for (const name of facetNames) {
+    for (const value of selection.include[name] ?? []) params.append(name, value);
+    for (const value of selection.exclude[name] ?? []) params.append(`not-${name}`, value);
+  }
   if (sort !== defaultSort) params.set('sort', sort);
   return params;
 }

@@ -1,6 +1,7 @@
 // Pure helpers of the one-time import of the spreadsheet «Сирі дані» (scripts/import-sheet.mjs).
 // Kept apart from the script so that tests can run them without the network.
 import { createHash } from 'node:crypto';
+import { platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
 
 /** RFC 4180 CSV: quoted fields may hold commas, doubled quotes and line breaks. Returns rows of strings. */
 export function parseCsv(text) {
@@ -204,11 +205,42 @@ export function assignSlugs(channels) {
   });
 }
 
+/**
+ * A merged row in the catalog's model (src/lib/channels.ts): links in the display order with their platforms, the
+ * form's subscriber bound on the main link, the level as a code. Who is depicted is not in the sheet: left empty.
+ */
+export function toModel(row, config) {
+  const links = sortLinks([row.url, ...row.links].filter(Boolean).map(url => ({ platform: platformFromUrl(url), url })));
+  if (row.subscribersBelow) {
+    const main = links.find(link => link.url === row.url);
+    if (main) main.subscribers = { below: row.subscribersBelow };
+  }
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    links,
+    category: row.category,
+    subcategory: row.subcategory,
+    explicitness: row.explicitness,
+    level: config.levels?.[row.level ?? ''] ?? null,
+    depicted: [],
+    interactions: [],
+    format: row.format,
+    comment: row.comment,
+    cover: row.cover,
+    coverNsfw: row.coverNsfw,
+    verified: row.verified,
+    submittedAt: row.submittedAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
 /** The whole import: CSV text → channels sorted from the newest, with unique slugs. */
 export function importChannels(csvText, config) {
   const channels = csvRecords(csvText).map(record => rowToChannel(record, config)).filter(Boolean);
   const merged = mergeDuplicates(channels)
     .sort((a, b) => String(a.submittedAt).localeCompare(String(b.submittedAt)) || a.id.localeCompare(b.id));
   // Slugs go oldest first, so that an older channel keeps the plain one when two names meet.
-  return assignSlugs(merged).reverse();
+  return assignSlugs(merged).reverse().map(row => toModel(row, config));
 }

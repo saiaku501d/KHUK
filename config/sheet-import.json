@@ -18,6 +18,11 @@
     "level": "Рівень відвертості",
     "verified": "Перевірено"
   },
+  "levels": {
+    "Легка еротика": "light",
+    "Еротика": "erotic",
+    "Відверто": "explicit"
+  },
   "explicitness": {
     "Повністю": "full",
     "Частково": "partial"
