@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  channelFromForm, createChannel, EditProblem, kyivNow, linksFromForm, recordVersion, updateChannel,
+  channelFromForm, createChannel, EditProblem, kyivNow, linksFromForm, recordVersion, sourceDescriptionsFromForm, updateChannel,
 } from '../scripts/lib/channel-editor.mjs';
 import { editorPage, knownValues, listPage } from '../scripts/lib/editor-pages.mjs';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
@@ -18,7 +18,7 @@ const now = '2026-12-17T21:00:00+02:00';
 const channel = {
   id: 'ch-00000001', slug: 'kotyky', name: 'Котики', links: [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } }],
   category: 'Арт', subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: ['Арт'],
-  comment: null, cover: null, coverNsfw: false, verified: true, submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
+  comment: null, description: null, sourceDescriptions: [], cover: null, coverNsfw: false, verified: true, submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
 };
 const other = { ...channel, id: 'ch-00000002', slug: 'inshyi', name: 'Інший', links: [{ platform: 'telegram', url: 'https://t.me/inshyi' }] };
 
@@ -27,7 +27,10 @@ function formOf(record, changes = {}) {
   const form = new URLSearchParams({
     id: record.id, version: recordVersion(record), name: record.name, slug: record.slug, category: record.category ?? '',
     subcategory: record.subcategory ?? '', level: record.level ?? '', explicitness: record.explicitness ?? '', comment: record.comment ?? '',
-    cover: record.cover ?? '', formatOther: '',
+    cover: record.cover ?? '', formatOther: '', description: record.description ?? '',
+  });
+  record.sourceDescriptions.forEach((source, i) => {
+    for (const key of ['url', 'language', 'observedOn', 'text']) form.set(`source.${i}.${key}`, source[key]);
   });
   if (record.verified) form.set('verified', '1');
   if (record.coverNsfw) form.set('coverNsfw', '1');
@@ -212,4 +215,31 @@ test('npm run validate:data справді перевіряє дані, а не 
   const { fileURLToPath } = await import('node:url');
   const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/validate-data.mjs', import.meta.url))]);
   assert.match(stdout, /Дані в порядку: \d+ каналів/);
+});
+
+test('панель: описи — власний і з ресурсів каналу; порожній текст прибирає опис, мову й дату заповнено', () => {
+  const form = new URLSearchParams({
+    'source.0.url': 'https://t.me/kotyky', 'source.0.language': '', 'source.0.observedOn': '', 'source.0.text': ' Тут живуть котики й їхні історії. ',
+    'source.1.url': 'https://t.me/kotyky', 'source.1.language': 'uk', 'source.1.observedOn': '2026-12-01', 'source.1.text': '   ',
+    'source.2.url': 'https://t.me/kotyky', 'source.2.language': '', 'source.2.observedOn': '2026-12-02', 'source.2.text': 'Cats and their stories',
+  });
+  assert.deepEqual(sourceDescriptionsFromForm(form, now), [
+    { url: 'https://t.me/kotyky', language: 'uk', observedOn: '2026-12-17', text: 'Тут живуть котики й їхні історії.' },
+    { url: 'https://t.me/kotyky', language: 'en', observedOn: '2026-12-02', text: 'Cats and their stories' },
+  ]);
+
+  const described = { ...channel, description: 'Котики.\n\n- руді\n- сірі', sourceDescriptions: [
+    { url: 'https://t.me/kotyky', language: 'uk', observedOn: '2026-12-01', text: 'Опис з Telegram' },
+  ] };
+  assert.equal(updateChannel([described], formOf(described), { tagGroups, now }).changed, false, 'незмінена форма з описами');
+  const cleared = updateChannel([described], formOf(described, { description: '', 'source.0.text': '' }), { tagGroups, now });
+  assert.equal(cleared.channel.description, null);
+  assert.deepEqual(cleared.channel.sourceDescriptions, []);
+  // A description must belong to a link of the channel: removing the link without its description is refused.
+  assert.throws(() => updateChannel([described], formOf(described, { 'link.0.url': 'https://t.me/novi' }), { tagGroups, now }),
+    error => error.problems.some(line => line.includes('не посилання цього каналу')));
+  const html = editorPage(described, { token: 't', tagGroups, known: knownValues([described]) });
+  assert.match(html, /name="description"[^>]*>Котики\./);
+  assert.match(html, /name="source\.0\.text"[^>]*>Опис з Telegram/);
+  assert.match(html, /<template data-row="source">/);
 });

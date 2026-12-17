@@ -229,6 +229,8 @@ export function toModel(row, config) {
     tags: [],
     format: row.format,
     comment: row.comment,
+    description: null,
+    sourceDescriptions: [],
     cover: row.cover,
     coverNsfw: row.coverNsfw,
     verified: row.verified,

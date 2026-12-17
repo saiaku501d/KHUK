@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChannelCover from '../../components/ChannelCover.astro';
 import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
+import DescriptionTabs from '../../components/DescriptionTabs.astro';
+import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
 import {
   channelLinks, depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions,
@@ -81,6 +83,8 @@ const description = [channel.category, subscribersLabel(primarySubscribers(chann
           ))}
         </ul>
 
+        <DescriptionTabs tabs={descriptionTabs(channel)} />
+
         {facts.length > 0 && (
           <dl class="facts">
             {facts.map(fact => (
@@ -113,7 +117,7 @@ const description = [channel.category, subscribersLabel(primarySubscribers(chann
 </BaseLayout>
 
 <style>
-  .page { max-width: 1000px; margin: 0 auto; padding: 14px 24px 20px; box-sizing: border-box; }
+  .page { max-width: var(--page-width); margin: 0 auto; padding: 14px 24px 20px; box-sizing: border-box; }
   .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
   .crumbs a { color: var(--muted); text-decoration: none; font-size: .92rem; }
   .crumbs a:hover { color: var(--text); }

@@ -6,6 +6,7 @@ import {
 } from '../../src/lib/channels.ts';
 import { platformFromUrl, platformList, platformName } from '../../src/lib/platforms.ts';
 import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
+import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
 
 /** The Astro dev server (npm run dev): the panel links each channel to its page there. */
 export const siteBase = 'http://127.0.0.1:4321';
@@ -34,7 +35,7 @@ const styles = `
   a { color: var(--accent-soft); }
   header.top { display:flex; gap:16px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); background:var(--panel); }
   header.top strong { margin-right:auto; }
-  main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+  main { max-width: 1420px; margin: 0 auto; padding: 20px 24px 60px; }
   h1 { font-size: 1.5rem; margin: 0 0 6px; }
   h2 { font-size: 1.05rem; margin: 0 0 10px; }
   .muted, .hint { color: var(--muted); font-size: .85rem; }
@@ -62,6 +63,8 @@ const styles = `
     color:#fff; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
   button.secondary { background: transparent; color: var(--accent-soft); }
   .actions { position: sticky; bottom: 0; display:flex; gap:10px; align-items:center; padding:12px 0; background: var(--bg); }
+  .subhead { font-size: .95rem; margin: 16px 0 4px; }
+  .source { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; display:grid; gap:8px; }
   .cover { display:flex; gap:14px; align-items:flex-start; }
   .cover img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
   .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin:14px 0; }
@@ -151,6 +154,27 @@ function linkRow(link, index) {
   </tr>`;
 }
 
+/** One description from a resource: which link, language, when the text was taken, the text. */
+function sourceRow(source, index, links) {
+  const at = name => `source.${index}.${name}`;
+  const known = links.some(link => link.url === source?.url);
+  const linkOptions = [
+    ...links.map(link => `<option value="${attr(link.url)}"${link.url === source?.url ? ' selected' : ''}>${escapeHtml(`${link.label || platformName(link.platform)} · ${link.url}`)}</option>`),
+    // A description of a link that is gone stays visible, so the check can name it.
+    ...(source && !known ? [`<option value="${attr(source.url)}" selected>${escapeHtml(`немає серед посилань · ${source.url}`)}</option>`] : []),
+  ].join('');
+  const languages = [`<option value="">Визначити автоматично</option>`, ...Object.entries(descriptionLanguages).map(([code, label]) =>
+    `<option value="${code}"${code === source?.language ? ' selected' : ''}>${escapeHtml(label)}</option>`)].join('');
+  return `<div class="source">
+    <div class="grid">
+      <label class="field"><span>Посилання-джерело</span><select name="${at('url')}">${linkOptions || '<option value="">Спершу збережіть посилання</option>'}</select></label>
+      <label class="field"><span>Мова</span><select name="${at('language')}">${languages}</select></label>
+      <label class="field"><span>Коли текст узято</span><input type="date" name="${at('observedOn')}" value="${attr(source?.observedOn)}"></label>
+    </div>
+    <label class="field"><span>Текст</span><textarea name="${at('text')}" rows="${Math.min(14, Math.max(3, String(source?.text ?? '').split('\n').length + 1))}" maxlength="${descriptionLimit}">${escapeHtml(source?.text)}</textarea></label>
+  </div>`;
+}
+
 const choiceList = (name, values, labels, selected, titles = {}) => values.map(value =>
   `<label${titles[value] ? ` title="${attr(titles[value])}"` : ''}><input type="checkbox" name="${name}" value="${value}"${checked(selected.includes(value))}> ${escapeHtml(labels[value])}</label>`).join('');
 const radioList = (name, entries, selected) => entries.map(([value, label, title]) =>
@@ -196,13 +220,24 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
       <section class="box">
         <h2>Посилання</h2>
         <p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Щоб прибрати посилання, очистьте адресу. Лише власні ресурси каналу чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
-        <table class="links" data-links>
+        <table class="links" data-rows="link">
           <colgroup><col style="width:17%"><col style="width:35%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:15%"></colgroup>
           <thead><tr><th>Платформа</th><th>Адреса</th><th>Підпис</th><th>Підписників до</th><th>Точно</th><th>Перевірено</th></tr></thead>
           <tbody>${links.map(linkRow).join('')}</tbody>
         </table>
-        <template data-link-row>${linkRow(null, '__index__')}</template>
-        <p><button type="button" class="secondary" data-add-link hidden>Додати рядок</button></p>
+        <template data-row="link">${linkRow(null, '__index__')}</template>
+        <p><button type="button" class="secondary" data-add="link" hidden>Додати рядок</button></p>
+      </section>
+
+      <section class="box">
+        <h2>Опис</h2>
+        <p class="hint">На сторінці каналу описи стоять вкладками, як у KKHUI: спершу опис каталогу, далі тексти з ресурсів каналу. Абзаци — через порожній рядок; рядки з «-», «•» чи «1.» стають списком. До ${descriptionLimit} знаків кожен.</p>
+        <label class="field"><span>Опис каталогу — власний текст про канал</span><textarea name="description" rows="6" maxlength="${descriptionLimit}">${escapeHtml(record.description)}</textarea></label>
+        <h3 class="subhead">Описи з ресурсів каналу</h3>
+        <p class="hint">Текст, узятий із власного ресурсу каналу (опис Telegram-каналу, «About» на Patreon тощо). Щоб прибрати опис, очистьте його текст. Мову без вибору визначить панель; російські тексти на сайті не показуються.</p>
+        <div data-rows="source">${[...(record.sourceDescriptions ?? []), null].map((source, index) => sourceRow(source, index, record.links)).join('')}</div>
+        <template data-row="source">${sourceRow(null, '__index__', record.links)}</template>
+        <p><button type="button" class="secondary" data-add="source" hidden>Додати опис з ресурсу</button></p>
       </section>
 
       <section class="box">

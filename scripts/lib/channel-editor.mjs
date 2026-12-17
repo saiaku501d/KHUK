@@ -5,6 +5,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
+import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
 
 export const levels = ['light', 'erotic', 'explicit'];
 export const explicitnessValues = ['full', 'partial'];
@@ -14,7 +15,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
   'id', 'slug', 'name', 'links', 'category', 'subcategory', 'explicitness', 'level', 'depicted', 'interactions', 'tags',
-  'format', 'comment', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
+  'format', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
 ];
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
@@ -77,6 +78,22 @@ export function linksFromForm(form) {
   return sortLinks(links);
 }
 
+/**
+ * Descriptions from the channel's resources: rows «source.N.*», those with an empty text dropped (that is how one is
+ * removed). An unchosen language is guessed from the text, an empty date is the day of the change.
+ */
+export function sourceDescriptionsFromForm(form, now = kyivNow()) {
+  const rows = new Set([...form.keys()].map(key => /^source\.(\d+)\./.exec(key)?.[1]).filter(Boolean));
+  return [...rows].sort((a, b) => a - b).flatMap(row => {
+    const field = name => form.get(`source.${row}.${name}`);
+    const body = text(field('text'));
+    if (!body) return [];
+    const picked = field('language');
+    const language = Object.hasOwn(descriptionLanguages, picked ?? '') ? picked : detectLanguage(body) || 'other';
+    return [{ url: text(field('url')) ?? '', language, observedOn: text(field('observedOn')) ?? now.slice(0, 10), text: body }];
+  });
+}
+
 /** A date field shows only the day: a stored time of the same day stays, so an untouched form changes nothing. */
 function keepTimes(links, before) {
   return links.map(link => {
@@ -117,6 +134,8 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     tags: chosen(form, 'tags', dictionary),
     format,
     comment: text(form.get('comment')),
+    description: text(form.get('description')),
+    sourceDescriptions: sourceDescriptionsFromForm(form, now),
     cover,
     coverNsfw: form.get('coverNsfw') === '1',
     inactive,

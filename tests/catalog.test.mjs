@@ -9,13 +9,14 @@ import {
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { ageConfirmationValid } from '../src/lib/age-gate.ts';
 import { validateChannels } from '../scripts/validate-data.mjs';
+import { descriptionBlocks, descriptionTabs, detectLanguage } from '../src/lib/descriptions.ts';
 
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const channels = JSON.parse(file('src/data/channels.json'));
 
 const base = {
   id: 'ch-00000000', slug: 'test', name: 'Тест', links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
-  category: 'Арт', subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: [], comment: null,
+  category: 'Арт', subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: [], comment: null, description: null, sourceDescriptions: [],
   cover: null, coverNsfw: false,
   verified: true, submittedAt: '2026-12-01T10:00:00+02:00', updatedAt: '2026-12-01T10:00:00+02:00',
 };
@@ -205,4 +206,68 @@ test('чернетка тегів розбирає кожен коментар �
     for (const tag of entry.tags ?? []) assert.ok(known.has(tag), `${slug}: «${tag}»`);
   }
   assert.equal(new Set(draft.groups.flatMap(group => group.tags)).size, draft.groups.flatMap(group => group.tags).length, 'тег у двох групах');
+});
+
+test('описи: вкладки — опис каталогу, далі ресурси в порядку посилань; російські не показуються; українська — першою', () => {
+  const links = [
+    { platform: 'telegram', url: 'https://t.me/a' },
+    { platform: 'twitter', url: 'https://x.com/a' },
+    { platform: 'patreon', url: 'https://www.patreon.com/a', label: 'Patreon автора' },
+  ];
+  const source = (url, language, text) => ({ url, language, observedOn: '2026-12-01', text });
+  const tabs = descriptionTabs({ links, description: null, sourceDescriptions: [
+    source('https://www.patreon.com/a', 'uk', 'Підтримка'),
+    source('https://x.com/a', 'en', 'Hello'),
+    source('https://t.me/a', 'ru', 'Привет'),
+    source('https://t.me/gone', 'uk', 'Посилання вже немає'),
+  ] });
+  assert.deepEqual(tabs.map(tab => [tab.label, tab.language]), [['Patreon автора', 'uk'], ['X (Twitter)', 'en']]);
+  const own = descriptionTabs({ links, description: '  Власний опис  ', sourceDescriptions: [source('https://x.com/a', 'uk', 'Текст')] });
+  assert.deepEqual(own.map(tab => tab.label), ['Опис каталогу', 'X (Twitter)']);
+  assert.equal(own[0].text, 'Власний опис');
+  assert.deepEqual(descriptionTabs({ links, description: null, sourceDescriptions: [] }), []);
+});
+
+test('описи: абзаци й списки, мова тексту', () => {
+  assert.deepEqual(descriptionBlocks('Перший абзац\nдругий рядок\n\n- раз\n• два\n\n1. один\n2) два\n— Пряма мова'), [
+    { type: 'p', text: 'Перший абзац\nдругий рядок' },
+    { type: 'ul', items: ['раз', 'два'] },
+    { type: 'ol', items: ['один', 'два'] },
+    { type: 'p', text: '— Пряма мова' },
+  ]);
+  assert.equal(detectLanguage('Привіт, це їхній канал'), 'uk');
+  assert.equal(detectLanguage('Это их канал, ещё'), 'ru');
+  assert.equal(detectLanguage('Hello there'), 'en');
+  assert.equal(detectLanguage('ok'), '');
+});
+
+test('перевірка даних: описи належать посиланням каналу, мова й дата — у форматі', () => {
+  const tg = 'https://t.me/test';
+  const problems = validateChannels([{ ...base, description: '', sourceDescriptions: [
+    { url: 'https://t.me/other', language: 'uk', observedOn: '2026-12-01', text: 'а' },
+    { url: tg, language: 'ua', observedOn: '01.12.2026', text: ' ' },
+    { url: tg, language: 'uk', observedOn: '2026-12-01', text: 'б' },
+    { url: tg, language: 'uk', observedOn: '2026-12-02', text: 'в' },
+  ] }]);
+  const has = text => assert.ok(problems.some(line => line.includes(text)), `${text}\n${problems.join('\n')}`);
+  has('description: рядок або null');
+  has('sourceDescriptions[0].url: «https://t.me/other» — не посилання цього каналу');
+  has('sourceDescriptions[1].language');
+  has('sourceDescriptions[1].observedOn');
+  has('sourceDescriptions[1].text');
+  has('sourceDescriptions[3]: другий опис того самого посилання');
+});
+
+test('усі сторінки, шапка й підвал — однієї ширини з каталогом', () => {
+  assert.match(file('src/layouts/BaseLayout.astro'), /--page-width: 1420px;/);
+  const containers = {
+    'src/pages/index.astro': '.home', 'src/pages/channels/index.astro': '.catalog-page',
+    'src/pages/channels/[slug].astro': '.page', 'src/pages/404.astro': '.not-found',
+  };
+  for (const [path, selector] of Object.entries(containers)) {
+    const rule = new RegExp(`\\${selector} \\{[^}]*max-width: var\\(--page-width\\)`);
+    assert.match(file(path), rule, path);
+  }
+  for (const path of ['src/layouts/BaseLayout.astro', ...Object.keys(containers)])
+    assert.doesNotMatch(file(path), /[^(]max-width: 1[0-9]{3}px/, `${path}: ширина сторінки — лише через --page-width`);
 });

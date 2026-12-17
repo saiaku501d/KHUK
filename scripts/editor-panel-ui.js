@@ -1,16 +1,18 @@
-// The local panel's only script (served as /panel.js). The forms work without it; it adds rows of links and asks
-// before leaving a form with unsaved changes.
+// The local panel's only script (served as /panel.js). The forms work without it; it adds rows (links, descriptions
+// from resources) and asks before leaving a form with unsaved changes.
 for (const form of document.querySelectorAll('form[data-editor]')) {
-  const body = form.querySelector('[data-links] tbody');
-  const template = form.querySelector('template[data-link-row]');
-  const add = form.querySelector('[data-add-link]');
-  if (body && template && add) {
+  for (const add of form.querySelectorAll('[data-add]')) {
+    const kind = add.dataset.add;
+    const rows = form.querySelector(`[data-rows="${kind}"]`);
+    const template = form.querySelector(`template[data-row="${kind}"]`);
+    if (!rows || !template) continue;
     add.hidden = false;
     add.addEventListener('click', () => {
-      const used = [...form.querySelectorAll('[name^="link."]')].map(input => Number(input.name.split('.')[1]));
+      const used = [...form.querySelectorAll(`[name^="${kind}."]`)].map(input => Number(input.name.split('.')[1]));
       const index = Math.max(-1, ...used) + 1;
-      body.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__index__', String(index)));
-      body.lastElementChild?.querySelector('input[type=url]')?.focus();
+      const target = rows.querySelector('tbody') ?? rows;
+      target.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__index__', String(index)));
+      target.lastElementChild?.querySelector('input[type=url], textarea')?.focus();
     });
   }
 

@@ -36,6 +36,19 @@ export type Inactive = {
   note?: string;
 };
 
+/** The language of a text taken from a resource; Russian ones are kept in the data but never shown. */
+export type DescriptionLanguage = 'uk' | 'en' | 'ru' | 'other';
+
+/** A description copied from one of the channel's own links (its Telegram bio, a Patreon «About» and the like). */
+export type SourceDescription = {
+  /** The address of one of the channel's links: its platform and the «Джерело» link come from it. */
+  url: string;
+  language: DescriptionLanguage;
+  /** When the text was taken (YYYY-MM-DD). */
+  observedOn: string;
+  text: string;
+};
+
 export type Channel = {
   id: string;
   slug: string;
@@ -52,6 +65,10 @@ export type Channel = {
   tags: string[];
   format: string[];
   comment: string | null;
+  /** The catalog's own description of the channel. */
+  description: string | null;
+  /** Descriptions from the channel's own resources, each a tab beside the catalog's own (DescriptionTabs). */
+  sourceDescriptions: SourceDescription[];
   /** An image address; null with coverNsfw = true means «show the NSFW placeholder». */
   cover: string | null;
   coverNsfw: boolean;

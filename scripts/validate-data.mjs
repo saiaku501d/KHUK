@@ -1,6 +1,7 @@
 // Checks src/data/channels.json before the build (npm run build runs it first) and on its own: npm run validate:data.
 import { readFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
+import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { isMain } from './lib/is-main.mjs';
 
 const file = new URL('../src/data/channels.json', import.meta.url);
@@ -58,6 +59,26 @@ export function validateChannels(list, groups = tagGroups) {
     }
     for (const key of ['category', 'subcategory', 'comment']) if (!isText(channel[key])) problem(`${key}: рядок або null`);
     if (!strings(channel.format)) problem('format: масив непорожніх рядків');
+    if (!isText(channel.description)) problem('description: рядок або null');
+    else if (channel.description?.length > descriptionLimit) problem(`description: довше за ${descriptionLimit} знаків`);
+    if (!Array.isArray(channel.sourceDescriptions)) problem('sourceDescriptions: має бути списком');
+    else {
+      const own = new Set((Array.isArray(channel.links) ? channel.links : []).map(link => link?.url));
+      const seenSources = new Set();
+      channel.sourceDescriptions.forEach((source, i) => {
+        const at = `sourceDescriptions[${i}]`;
+        if (typeof source !== 'object' || source === null) return problem(`${at}: має бути об’єктом`);
+        // A description belongs to one of the channel's own links: that is its source and its tab.
+        if (!own.has(source.url)) problem(`${at}.url: «${source.url}» — не посилання цього каналу`);
+        if (!Object.hasOwn(descriptionLanguages, source.language ?? '')) problem(`${at}.language: ${Object.keys(descriptionLanguages).join(', ')}`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(source.observedOn ?? '') || Number.isNaN(Date.parse(source.observedOn))) problem(`${at}.observedOn: дата YYYY-MM-DD`);
+        if (typeof source.text !== 'string' || !source.text.trim()) problem(`${at}.text: непорожній текст`);
+        else if (source.text.length > descriptionLimit) problem(`${at}.text: довше за ${descriptionLimit} знаків`);
+        const key = `${source.url} ${source.language}`;
+        if (seenSources.has(key)) problem(`${at}: другий опис того самого посилання тією самою мовою`);
+        seenSources.add(key);
+      });
+    }
     if (!Array.isArray(channel.tags)) problem('tags: має бути списком');
     else channel.tags.forEach((tag, index) => {
       if (!knownTags.has(tag)) problem(`tags: «${tag}» немає в src/data/tags.json`);
