@@ -48,6 +48,8 @@ export type Channel = {
   level: Level | null;
   depicted: Depicted[];
   interactions: Interaction[];
+  /** Names from the dictionary src/data/tags.json, in its order. */
+  tags: string[];
   format: string[];
   comment: string | null;
   /** An image address; null with coverNsfw = true means «show the NSFW placeholder». */
@@ -169,6 +171,7 @@ export function channelFacets(channel: Channel) {
     level: channel.level ? [channel.level] : [],
     depicted: channel.depicted,
     interactions: channel.interactions,
+    tag: channel.tags,
     explicitness: channel.explicitness ? [channel.explicitness] : [],
     format: channel.format,
     status: channel.inactive ? ['inactive'] : [],

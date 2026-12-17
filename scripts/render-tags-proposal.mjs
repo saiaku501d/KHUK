@@ -4,6 +4,10 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
 const draft = JSON.parse(await readFile(new URL('data/review/tags-draft.json', root), 'utf8'));
+if (draft.appliedAt) {
+  console.error(`Теги занесено в дані ${draft.appliedAt}: пропозиція — історичний документ. Теги тепер правляться в src/data/tags.json і channels.json.`);
+  process.exit(1);
+}
 const channels = JSON.parse(await readFile(new URL('src/data/channels.json', root), 'utf8'));
 const bySlug = new Map(channels.map(channel => [channel.slug, channel]));
 

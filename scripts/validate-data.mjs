@@ -4,10 +4,14 @@ import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platform
 
 const file = new URL('../src/data/channels.json', import.meta.url);
 const channels = JSON.parse(await readFile(file, 'utf8'));
+const tagGroups = JSON.parse(await readFile(new URL('../src/data/tags.json', import.meta.url), 'utf8'));
 
 /** Problems of the data, each a line «where: what». Exported for the tests. */
-export function validateChannels(list) {
+export function validateChannels(list, groups = tagGroups) {
   const problems = [];
+  const tagNames = groups.flatMap(group => group.tags);
+  const knownTags = new Set(tagNames);
+  if (knownTags.size !== tagNames.length) problems.push('tags.json: тег у двох групах або двічі');
   if (!Array.isArray(list)) return ['channels.json: має бути масивом'];
   const seen = { id: new Map(), slug: new Map() };
   const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
@@ -49,6 +53,11 @@ export function validateChannels(list) {
     }
     for (const key of ['category', 'subcategory', 'comment']) if (!isText(channel[key])) problem(`${key}: рядок або null`);
     if (!strings(channel.format)) problem('format: масив непорожніх рядків');
+    if (!Array.isArray(channel.tags)) problem('tags: має бути списком');
+    else channel.tags.forEach((tag, index) => {
+      if (!knownTags.has(tag)) problem(`tags: «${tag}» немає в src/data/tags.json`);
+      else if (channel.tags.indexOf(tag) !== index) problem(`tags: «${tag}» двічі`);
+    });
     if (![null, 'full', 'partial'].includes(channel.explicitness)) problem(`explicitness «${channel.explicitness}»: full, partial або null`);
     if (![null, 'light', 'erotic', 'explicit'].includes(channel.level)) problem(`level «${channel.level}»: light, erotic, explicit або null`);
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;

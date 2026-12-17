@@ -8,6 +8,8 @@ import {
   levelLabels, levelNote, primarySubscribers, publishedChannels, subscribersLabel, type Channel,
 } from '../../lib/channels';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
+import { readableQuery } from '../../lib/catalog-filter';
+import tagGroups from '../../data/tags.json';
 
 export function getStaticPaths() {
   return publishedChannels(rawChannels as Channel[]).map(channel => ({ params: { slug: channel.slug }, props: { channel } }));
@@ -32,6 +34,10 @@ const facts = [
   { term: 'Взаємодії', value: channel.interactions.length ? channel.interactions.map(value => interactionLabels[value]).join(', ') : null },
   { term: 'Формат', value: channel.format.length ? channel.format.join(', ') : null },
 ].filter(fact => fact.value);
+// Tags in the order of the dictionary, each leading to the catalog filtered by it.
+const tags = tagGroups.flatMap(group => group.tags.filter(tag => channel.tags.includes(tag)).map(tag => ({
+  tag, group: group.label, href: `/channels/?${readableQuery(new URLSearchParams({ tag }))}`,
+})));
 const description = [channel.category, subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
   || 'Канал у Хтивому каталозі.';
 ---
@@ -85,6 +91,15 @@ const description = [channel.category, subscribersLabel(primarySubscribers(chann
           </dl>
         )}
 
+        {tags.length > 0 && (
+          <section class="tags" aria-label="Теги">
+            <h2>Теги</h2>
+            <ul>
+              {tags.map(item => <li><a href={item.href} title={`${item.group}: усі канали з тегом`}>{item.tag}</a></li>)}
+            </ul>
+          </section>
+        )}
+
         {channel.comment && (
           <section class="comment">
             <h2>Коментар</h2>
@@ -124,7 +139,10 @@ const description = [channel.category, subscribersLabel(primarySubscribers(chann
   .facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
   dt { font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   dd { margin: 4px 0 0; font-weight: 600; }
-  .comment h2 { font-size: 1rem; margin: 22px 0 6px; }
+  .tags h2, .comment h2 { font-size: 1rem; margin: 22px 0 6px; }
+  .tags ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .tags a { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); text-decoration: none; font-size: .88rem; }
+  .tags a:hover, .tags a:focus-visible { border-color: var(--accent); color: var(--accent); }
   .comment p { margin: 4px 0; line-height: 1.55; color: #ddd3e4; }
   @media (max-width: 700px) {
     .page { padding: 12px 14px 16px; }

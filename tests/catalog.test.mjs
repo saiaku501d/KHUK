@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compareItems, emptySelection, matches, nextState, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
+import { compareItems, emptySelection, matches, nextState, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
 import {
   categorySummary, channelFacets, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, subscribersLabel,
   subscribersValue,
@@ -15,13 +15,13 @@ const channels = JSON.parse(file('src/data/channels.json'));
 
 const base = {
   id: 'ch-00000000', slug: 'test', name: 'Тест', links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
-  category: 'Арт', subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], format: [], comment: null,
+  category: 'Арт', subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: [], comment: null,
   cover: null, coverNsfw: false,
   verified: true, submittedAt: '2026-12-01T10:00:00+02:00', updatedAt: '2026-12-01T10:00:00+02:00',
 };
 const item = (facets, extra = {}) => ({
   facets: {
-    category: [], subcategory: [], platform: [], subscribers: [], level: [], depicted: [], interactions: [], explicitness: [], format: [],
+    category: [], subcategory: [], tag: [], platform: [], subscribers: [], level: [], depicted: [], interactions: [], explicitness: [], format: [],
     status: [], ...facets,
   },
   search: '', name: '', updated: '', subscribers: 0, ...extra,
@@ -39,7 +39,9 @@ test('перевірка даних ловить типові помилки', (
     { ...base, cover: 'https://i.postimg.cc/a.png', coverNsfw: true, inactive: { note: 'без дати' } },
     { ...base, id: 'ch-00000001', slug: 'b', links: [{ platform: 'patreon', url: 'https://www.patreon.com/a' }, tg], depicted: ['women', 'women'] },
     { ...base, id: 'ch-00000002', slug: 'c', links: [{ platform: 'twitter', url: 'https://t.me/a' }, { ...tg, subscribers: { below: 0 } }], interactions: ['gay'] },
-  ]);
+    { ...base, id: 'ch-00000003', slug: 'd', links: [{ platform: 'telegram', url: 'https://t.me/d' }], tags: ['Фурі', 'Фурі', 'Вигаданий тег'] },
+    { ...base, id: 'ch-00000004', slug: 'e', links: [{ platform: 'telegram', url: 'https://t.me/e' }], tags: 'Фурі' },
+  ], [{ id: 'theme', label: 'Тематика', tags: ['Фурі'] }]);
   const has = text => assert.ok(problems.some(line => line.includes(text)), `${text}\n${problems.join('\n')}`);
   has('slug «Bad Slug»');
   has('не є адресою http(s)');
@@ -53,6 +55,9 @@ test('перевірка даних ловить типові помилки', (
   has('не з платформи «twitter»');
   has('subscribers: below і/або count');
   has('interactions');
+  has('tags: «Вигаданий тег» немає в src/data/tags.json');
+  has('tags: «Фурі» двічі');
+  has('tags: має бути списком');
 });
 
 test('публікуються лише перевірені канали', () => {
@@ -168,6 +173,26 @@ test('головна: останні додані й оновлені, кате�
   const layout = file('src/layouts/BaseLayout.astro');
   assert.match(layout, /<a href="\/channels\/"/);
   assert.match(file('src/pages/index.astro'), /latestChannels\(channels, 12\)/);
+});
+
+test('теги: словник без повторів, канали — лише з тегами словника, фільтр «tag» у адресі', () => {
+  const groups = JSON.parse(file('src/data/tags.json'));
+  const known = groups.flatMap(group => group.tags);
+  assert.equal(new Set(known).size, known.length);
+  assert.ok(channels.some(channel => channel.tags.length > 0));
+  for (const channel of channels) for (const tag of channel.tags) assert.ok(known.includes(tag), `${channel.slug}: «${tag}»`);
+  assert.deepEqual(channelFacets({ ...base, tags: ['Фурі', 'ЛГБТ+'] }).tag, ['Фурі', 'ЛГБТ+']);
+  const params = writeQuery({ include: { tag: ['Фурі'] }, exclude: { tag: ['Мариверс'] } }, '', 'updated');
+  assert.deepEqual(readQuery(params).selection, { include: { tag: ['Фурі'] }, exclude: { tag: ['Мариверс'] } });
+});
+
+test('«Скопіювати посилання»: українські слова лишаються словами, службові знаки кодуються', () => {
+  const params = writeQuery({ include: { tag: ['Фурі', 'ЛГБТ+'] }, exclude: { category: ['Арт & фото'] } }, 'чорна кішка', 'updated');
+  const query = readableQuery(params);
+  assert.equal(query, 'q=чорна%20кішка&not-category=Арт%20%26%20фото&tag=Фурі&tag=ЛГБТ%2B');
+  // The readable address reads back to the same choice.
+  assert.deepEqual(readQuery(new URLSearchParams(query)), readQuery(params));
+  assert.equal(readableQuery(new URLSearchParams()), '');
 });
 
 test('чернетка тегів розбирає кожен коментар і називає лише теги з груп', () => {

@@ -226,6 +226,7 @@ export function toModel(row, config) {
     level: config.levels?.[row.level ?? ''] ?? null,
     depicted: [],
     interactions: [],
+    tags: [],
     format: row.format,
     comment: row.comment,
     cover: row.cover,

@@ -12,7 +12,7 @@
 - Never commit secrets or environment files.
 - Work in feature branches, not directly in main.
 - Do not merge or deploy to production without approval.
-- Explain completed work in Ukrainian.
+- Explain completed work in Ukrainian. Commit messages, pull request titles and descriptions are in Ukrainian too.
 - Report any checks that could not be performed.
 
 # Checks

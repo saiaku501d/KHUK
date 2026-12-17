@@ -34,7 +34,7 @@ npm run dev
 | `npx astro check` | Перевірка типів |
 | `npm run validate:data` | Перевірка `src/data/channels.json` |
 | `npm run import:sheet` | Імпорт таблиці «Сирі дані» (див. нижче) |
-| `node scripts/render-tags-proposal.mjs` | Пропозиція тегів `docs/tags-proposal.md` з чернетки `data/review/tags-draft.json` |
+| `node scripts/render-tags-proposal.mjs` | Пропозиція тегів `docs/tags-proposal.md` з чернетки `data/review/tags-draft.json` (після занесення тегів у дані не перезаписує її) |
 
 ## Дані
 
@@ -51,8 +51,9 @@ npm run dev
 | `explicitness` | Частка відвертого: `full` — увесь вміст, `partial` — частина |
 | `depicted` | Хто зображений: `women`, `men`, `futa` |
 | `interactions` | Взаємодії: `solo`, `mf` (Ч/Ж), `mm` (Ч/Ч), `ff` (Ж/Ж) |
+| `tags` | Теги зі словника `src/data/tags.json` (групи: тематика, практики, фандоми, походження, не лише відверте, діяльність каналу) |
 | `format` | Формат |
-| `comment` | Коментар |
+| `comment` | Коментар: те, що не лягло в теги й інші поля, або `null` |
 | `cover`, `coverNsfw` | Адреса обкладинки; `coverNsfw: true` — показати заглушку NSFW |
 | `inactive` | Лише для неактивних: `since` — обов'язкова дата, `note` — опис |
 | `verified` | Чи перевірено; на сайті лише `true` |
@@ -60,6 +61,8 @@ npm run dev
 
 Порядок посилань задає реєстр платформ у `src/lib/platforms.ts`: Telegram, збірки посилань (LinkTree, Carrd), сайт,
 соцмережі, арт-майданчики, підтримка, Discord. Перевірка даних стежить, щоб посилання в записі стояли в цьому порядку.
+
+Новий тег спершу додають у групу в `src/data/tags.json`, потім — у `tags` каналу: перевірка даних не пропустить тег поза словником.
 Коли змінюєте запис, оновлюйте `updatedAt`: з нього береться «Запис оновлено» на сторінці каналу.
 
 ### Імпорт таблиці
