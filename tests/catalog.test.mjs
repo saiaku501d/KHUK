@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compareItems, matches, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
+import { compareItems, emptySelection, matches, nextState, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
 import { channelFacets, channelLinks, coverView, publishedChannels, subscribersLabel } from '../src/lib/channels.ts';
 import { platformFromUrl } from '../src/lib/platforms.ts';
 import { ageConfirmationValid } from '../src/lib/age-gate.ts';
@@ -41,15 +41,27 @@ test('публікуються лише перевірені канали', () =
   assert.deepEqual(publishedChannels([base, { ...base, id: 'ch-1', verified: false }]).map(c => c.id), ['ch-00000000']);
 });
 
-test('фільтри: усередині групи — «або», між групами — «і»; пошук — усі слова', () => {
+test('фільтри: ✓ у групі — «або», ✕ — «без цього», групи разом — «і»; пошук — усі слова', () => {
   const art = item({ category: ['Арт'], platform: ['telegram'] }, { search: 'куточок софійки арт' });
   const cosplay = item({ category: ['Косплей'], platform: ['instagram', 'telegram'] }, { search: 'косплей берг' });
-  assert.equal(matches(art, { category: ['Арт', 'Косплей'] }), true);
-  assert.equal(matches(cosplay, { category: ['Арт', 'Косплей'] }), true);
-  assert.equal(matches(art, { category: ['Арт'], platform: ['instagram'] }), false);
-  assert.equal(matches(cosplay, { platform: ['instagram'] }), true);
-  assert.equal(matches(art, {}, 'Софійки  куточок'), true);
-  assert.equal(matches(art, {}, 'софійки берг'), false);
+  const only = include => ({ include, exclude: {} });
+  assert.equal(matches(art, only({ category: ['Арт', 'Косплей'] })), true);
+  assert.equal(matches(cosplay, only({ category: ['Арт', 'Косплей'] })), true);
+  assert.equal(matches(art, only({ category: ['Арт'], platform: ['instagram'] })), false);
+  assert.equal(matches(cosplay, only({ platform: ['instagram'] })), true);
+  assert.equal(matches(art, emptySelection(), 'Софійки  куточок'), true);
+  assert.equal(matches(art, emptySelection(), 'софійки берг'), false);
+  // ✕ leaves out a channel that has the value, even when it also has a chosen ✓ one.
+  assert.equal(matches(cosplay, { include: {}, exclude: { platform: ['instagram'] } }), false);
+  assert.equal(matches(art, { include: {}, exclude: { platform: ['instagram'] } }), true);
+  assert.equal(matches(cosplay, { include: { platform: ['telegram'] }, exclude: { platform: ['instagram'] } }), false);
+  assert.equal(matches(art, { include: { category: ['Арт'] }, exclude: { category: ['Косплей'] } }), true);
+});
+
+test('клік перемикає значення по колу: вимкнено → ✓ → ✕ → вимкнено', () => {
+  assert.equal(nextState(''), 'include');
+  assert.equal(nextState('include'), 'exclude');
+  assert.equal(nextState('exclude'), '');
 });
 
 test('сортування: нові спершу, канали без розміру аудиторії — в кінці', () => {
@@ -62,11 +74,14 @@ test('сортування: нові спершу, канали без розм�
   assert.deepEqual([c, b, a].sort(compareItems('name')).map(x => x.name), ['а', 'б', 'в']);
 });
 
-test('вибір фільтрів зберігається в адресі сторінки', () => {
-  const params = writeQuery({ category: ['Арт', 'Косплей'], platform: ['telegram'] }, ' фурі ', 'name');
-  assert.equal(params.toString(), 'q=%D1%84%D1%83%D1%80%D1%96&category=%D0%90%D1%80%D1%82&category=%D0%9A%D0%BE%D1%81%D0%BF%D0%BB%D0%B5%D0%B9&platform=telegram&sort=name');
-  assert.deepEqual(readQuery(params), { selection: { category: ['Арт', 'Косплей'], platform: ['telegram'] }, query: 'фурі', sort: 'name' });
+test('вибір фільтрів зберігається в адресі: ✓ — «name», ✕ — «not-name»', () => {
+  const selection = { include: { category: ['Арт', 'Косплей'] }, exclude: { platform: ['instagram'] } };
+  const params = writeQuery(selection, ' фурі ', 'name');
+  assert.deepEqual([...params], [['q', 'фурі'], ['category', 'Арт'], ['category', 'Косплей'], ['not-platform', 'instagram'], ['sort', 'name']]);
+  assert.deepEqual(readQuery(params), { selection, query: 'фурі', sort: 'name' });
   assert.equal(readQuery(new URLSearchParams('sort=bogus')).sort, 'updated');
+  // One value cannot be both ✓ and ✕: ✓ wins.
+  assert.deepEqual(readQuery(new URLSearchParams('category=Арт&not-category=Арт')).selection, { include: { category: ['Арт'] }, exclude: {} });
 });
 
 test('канал: платформи, посилання, обкладинка й аудиторія', () => {
@@ -90,6 +105,10 @@ test('екран 18+ на кожній сторінці і підтвердже�
   const layout = file('src/layouts/BaseLayout.astro');
   assert.match(layout, /<AgeGate \/>/);
   assert.match(layout, /<meta name="rating" content="adult" \/>/);
+  // Filters as in KKHUI: the column on the right, ✓/✕ chips.
+  const catalog = file('src/pages/index.astro');
+  assert.match(catalog, /grid-template-columns: minmax\(0, 1fr\) 280px/);
+  assert.ok(catalog.indexOf('class="catalog-main"') < catalog.indexOf('id="catalog-facets"'), 'фільтри — після списку, праворуч');
   for (const page of ['src/pages/index.astro', 'src/pages/channels/[slug].astro', 'src/pages/404.astro'])
     assert.match(file(page), /BaseLayout/, page);
 });
