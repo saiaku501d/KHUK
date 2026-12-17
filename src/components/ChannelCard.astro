@@ -1,7 +1,10 @@
 ---
+/**
+ * A channel in a list: the cover with badges (level of explicitness on the left, «Неактивний» on the right), the name,
+ * the audience and the category. What else becomes a badge is to be planned: the space is small.
+ */
 import ChannelCover from './ChannelCover.astro';
-import { explicitnessLabels, mainPlatform, subscribersLabel, type Channel } from '../lib/channels';
-import { platformIcon, platformName } from '../lib/platforms';
+import { formatDate, levelDescriptions, levelLabels, primarySubscribers, subscribersLabel, subscribersValue, type Channel } from '../lib/channels';
 import type { CardFacets } from '../lib/catalog-filter';
 import { normalizeSearch } from '../lib/catalog-filter';
 
@@ -12,12 +15,11 @@ interface Props {
 }
 
 const { channel, facets, eager = false } = Astro.props;
-const platform = mainPlatform(channel);
 const search = normalizeSearch([
-  channel.name, channel.category ?? '', channel.subcategory ?? '', channel.comment ?? '', channel.level ?? '',
-  ...channel.format, channel.url, ...channel.links,
+  channel.name, channel.category ?? '', channel.subcategory ?? '', channel.comment ?? '', ...channel.format,
+  ...channel.links.map(link => link.url),
 ].join(' '));
-const subscribers = subscribersLabel(channel.subscribersBelow);
+const subscribers = subscribersLabel(primarySubscribers(channel));
 ---
 
 <li
@@ -27,24 +29,25 @@ const subscribers = subscribersLabel(channel.subscribersBelow);
   data-search={search}
   data-name={channel.name.toLocaleLowerCase('uk-UA')}
   data-updated={channel.updatedAt ?? ''}
-  data-subscribers={channel.subscribersBelow ?? 0}
+  data-subscribers={subscribersValue(channel)}
 >
   <a class="card-link" href={`/channels/${channel.slug}/`}>
-    <ChannelCover channel={channel} eager={eager} />
+    <div class="cover-wrap">
+      <ChannelCover channel={channel} eager={eager} />
+      {channel.level && (
+        <span class:list={['badge', 'badge-level', `level-${channel.level}`]} title={levelDescriptions[channel.level]}>{levelLabels[channel.level]}</span>
+      )}
+      {channel.inactive && <span class="badge badge-inactive" title={`Неактивний з ${formatDate(channel.inactive.since)}`}>Неактивний</span>}
+    </div>
     <span class="card-body">
       <span class="card-title">{channel.name}</span>
-      <span class="card-meta">
-        <span class="platform" title={platformName(platform)}>
-          <span class="platform-icon" style={`--icon: url('/platform-icons/${platformIcon(platform)}.svg')`} aria-hidden="true"></span>
-          {platformName(platform)}
+      {subscribers && <span class="card-meta">{subscribers}</span>}
+      {(channel.category || channel.subcategory) && (
+        <span class="chips">
+          {channel.category && <span class="chip">{channel.category}</span>}
+          {channel.subcategory && <span class="chip chip-soft">{channel.subcategory}</span>}
         </span>
-        {subscribers && <span>{subscribers}</span>}
-      </span>
-      <span class="chips">
-        {channel.category && <span class="chip">{channel.category}</span>}
-        {channel.subcategory && <span class="chip chip-soft">{channel.subcategory}</span>}
-        {channel.explicitness && <span class:list={['chip', `chip-${channel.explicitness}`]}>{explicitnessLabels[channel.explicitness]}</span>}
-      </span>
+      )}
     </span>
   </a>
 </li>
@@ -67,17 +70,22 @@ const subscribers = subscribersLabel(channel.subscribersBelow);
     transition: border-color .15s, background .15s;
   }
   .card-link:hover { border-color: #5a4a66; background: var(--panel-2); }
+  .cover-wrap { position: relative; display: block; }
+  .badge {
+    position: absolute; top: 7px; max-width: calc(50% - 10px); box-sizing: border-box;
+    padding: 3px 7px; border-radius: 6px; font-size: .7rem; font-weight: 700; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    backdrop-filter: blur(4px); box-shadow: 0 1px 4px #0008;
+  }
+  .badge-level { left: 7px; }
+  .badge-inactive { right: 7px; background: #26232bd9; color: #d9d2de; border: 1px solid #5d5566; }
+  .level-light { background: #3b2e1fd9; color: #f5d6a8; border: 1px solid #8a6a3f; }
+  .level-erotic { background: #5a2a44d9; color: #ffc6d8; border: 1px solid #b0607e; }
+  .level-explicit { background: #7a1f2ed9; color: #ffd6dc; border: 1px solid #e0566e; }
   .card-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .card-title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-  .card-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: .82rem; }
-  .platform { display: inline-flex; align-items: center; gap: 5px; }
-  .platform-icon {
-    width: 14px; height: 14px; background: currentColor;
-    mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat;
-  }
+  .card-meta { color: var(--muted); font-size: .82rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip { font-size: .74rem; padding: 2px 8px; border-radius: 99px; background: #2e2736; color: #ddd2e4; }
   .chip-soft { background: transparent; border: 1px solid #3e3548; }
-  .chip-full { background: #4a1f30; color: #ffc0d0; }
-  .chip-partial { background: #3b2e1f; color: #f5d6a8; }
 </style>

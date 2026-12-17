@@ -3,16 +3,24 @@
     "id": "ch-ebea0784",
     "slug": "kutochok-sofiiky",
     "name": "Куточок Софійки",
-    "url": "https://t.me/kutochoksonc",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/kutochoksonc",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [
       "Фото"
     ],
-    "level": "Еротика",
     "comment": null,
     "cover": "https://i.postimg.cc/gcn4xbHz/Kutocok-Sofijki.png",
     "coverNsfw": false,
@@ -24,16 +32,24 @@
     "id": "ch-58b5436f",
     "slug": "my-own-summer",
     "name": "my_own_summer",
-    "url": "https://t.me/shovemewithyourhands",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/shovemewithyourhands",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [
       "Фото"
     ],
-    "level": "Еротика",
     "comment": "Естетика; меми",
     "cover": "https://i.postimg.cc/k45VBwxb/my-own-summer.png",
     "coverNsfw": false,
@@ -45,16 +61,24 @@
     "id": "ch-021ca9e6",
     "slug": "vidbytok-svidomosti",
     "name": "Відбиток свідомості",
-    "url": "https://t.me/fictionalandreal",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/fictionalandreal",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [
       "Фото"
     ],
-    "level": "Еротика",
     "comment": null,
     "cover": "https://i.postimg.cc/ncS3zwB4/Vidbitok-svidomosti.png",
     "coverNsfw": false,
@@ -66,16 +90,24 @@
     "id": "ch-9a8291df",
     "slug": "euhvodhcdomv",
     "name": "ɐ̛̺u̗̼ʎ̪ͅʌ̦̝o̫ɹ̼͢ʎ̙s̻͘ɹo̝͘ʇ͍̗ʌ̦̱",
-    "url": "https://t.me/euhvodhcdomv",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/euhvodhcdomv",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [
       "Фото"
     ],
-    "level": "Еротика",
     "comment": "Політика; Естетика",
     "cover": "https://i.postimg.cc/dVTLCLZV/ɐ-u-ʎ-ʌ-o-ɹ-ʎ-s-ɹo-ʇ-ʌ.png",
     "coverNsfw": false,
@@ -87,16 +119,26 @@
     "id": "ch-9029e129",
     "slug": "show-me-your-pics",
     "name": "show me your pics",
-    "url": "https://t.me/iloveseveryn",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/iloveseveryn",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 500,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [
+      "men"
+    ],
+    "interactions": [],
     "format": [
       "Фото"
     ],
-    "level": "Еротика",
     "comment": "Чоловіки; Меми; Політика",
     "cover": "https://i.postimg.cc/NMX4PgzP/show-me-your-pics.png",
     "coverNsfw": false,
@@ -108,16 +150,24 @@
     "id": "ch-0b55c851",
     "slug": "wiowio",
     "name": "wiowio",
-    "url": "https://t.me/wioqlllll",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/wioqlllll",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [
       "Фото"
     ],
-    "level": "Еротика",
     "comment": null,
     "cover": "https://i.postimg.cc/TwdSz5nk/wiowio.png",
     "coverNsfw": false,
@@ -129,14 +179,22 @@
     "id": "ch-264d975d",
     "slug": "osobysta-vidvertist",
     "name": "ОСОБИСТА ВІДВЕРТІСТЬ",
-    "url": "https://t.me/diamond_ss8",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/diamond_ss8",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Еротика",
     "cover": "https://i.postimg.cc/8ChBrrvp/OSOBISTA-VIDVERTIST'̱.png",
     "coverNsfw": false,
@@ -148,14 +206,22 @@
     "id": "ch-a7a2e11c",
     "slug": "the-ink-code",
     "name": "𝕿𝖍𝖊 𝕴𝖓𝖐 𝕮𝖔𝖉𝖊",
-    "url": "https://t.me/the_ink_code",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/the_ink_code",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Еротика\nФото\nВідео\nЗвичайні меми",
     "cover": "https://i.postimg.cc/7Y064Mr2/𝕿𝖍𝖊-𝕴𝖓𝖐-𝕮𝖔𝖉𝖊.png",
     "coverNsfw": false,
@@ -167,14 +233,22 @@
     "id": "ch-4c9af03e",
     "slug": "territory-of-naked-people",
     "name": "𝗧𝗘𝗥𝗥𝗜𝗧𝗢𝗥𝗬 𝗢𝗙 𝗡𝗔𝗞𝗘𝗗 𝗣𝗘𝗢𝗣𝗟𝗘",
-    "url": "https://t.me/best_nust",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/best_nust",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Фото",
     "cover": null,
     "coverNsfw": true,
@@ -186,14 +260,22 @@
     "id": "ch-406656a6",
     "slug": "pryiemnyi-kontent",
     "name": "Приємний Контент",
-    "url": "https://t.me/Nice_C18",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Nice_C18",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Фото\nВідео",
     "cover": null,
     "coverNsfw": true,
@@ -205,14 +287,22 @@
     "id": "ch-2abe08bc",
     "slug": "ua-foto-and-video-gallery-swing",
     "name": "UA - Foto and Video Gallery Swing",
-    "url": "https://t.me/uacucandwaif",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/uacucandwaif",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Фото\nВідео",
     "cover": null,
     "coverNsfw": true,
@@ -224,14 +314,22 @@
     "id": "ch-11b1004b",
     "slug": "cholovichi-bazhannia",
     "name": "Чоловічі бажання",
-    "url": "https://t.me/channel_male_desire",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/channel_male_desire",
+        "subscribers": {
+          "below": 10000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 10000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Фото, Ґіф, Відео",
     "cover": null,
     "coverNsfw": true,
@@ -243,16 +341,26 @@
     "id": "ch-14c6aeb8",
     "slug": "pro-liubov",
     "name": "PRO Любов",
-    "url": "https://t.me/prolybov33",
     "links": [
-      "https://mangadex.org/group/24b02fb6-29c7-41c1-8814-b0750a736f8c/kavasko"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/prolybov33",
+        "subscribers": {
+          "below": 200
+        }
+      },
+      {
+        "platform": "mangadex",
+        "url": "https://mangadex.org/group/24b02fb6-29c7-41c1-8814-b0750a736f8c/kavasko"
+      }
     ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/fRd4cQGv/PRO-Lubov.png",
     "coverNsfw": false,
@@ -264,14 +372,22 @@
     "id": "ch-4524d8ec",
     "slug": "vona-vam-ne-kimiekomi",
     "name": "Вона вам не кімєкомі",
-    "url": "https://t.me/nekimekomi",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/nekimekomi",
+        "subscribers": {
+          "below": 25000
+        }
+      }
+    ],
     "category": "Косплей",
     "subcategory": null,
-    "subscribersBelow": 25000,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Блог, (максимум) еротичні косплеї",
     "cover": "https://i.postimg.cc/1RW16hjx/Vona-vam-ne-kimekomi.png",
     "coverNsfw": false,
@@ -283,14 +399,22 @@
     "id": "ch-de668171",
     "slug": "rubenesque-stasya-portraits-of-perversion",
     "name": "Rubenesque Stasya: Portraits of Perversion",
-    "url": "https://t.me/rubenesquestasya",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/rubenesquestasya",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Приватне",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": true,
@@ -302,14 +426,22 @@
     "id": "ch-03998f5d",
     "slug": "khtyvyi-zhovten",
     "name": "Хтивий жовтень",
-    "url": "https://t.me/+s31ZXv2OfVNkYjky",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/+s31ZXv2OfVNkYjky",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Також переклад манґи",
     "cover": "https://i.postimg.cc/G3TxPvM2/Htivij-zovten'.png",
     "coverNsfw": false,
@@ -321,14 +453,26 @@
     "id": "ch-ec765e2d",
     "slug": "bl-studiia-bara-ukrainskoiu-jock-studio-nu-carnival-ta-inshe",
     "name": "BL Студія | ⚣Бара українською | Jock Studio, NU Carnival та інше",
-    "url": "https://t.me/BLStudioUA",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/BLStudioUA",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "mm"
+    ],
+    "format": [],
     "comment": "Ґеї; Українськомовний канал з BL контентом",
     "cover": "https://i.postimg.cc/13NvPJQD/BL-Studia.png",
     "coverNsfw": false,
@@ -340,14 +484,22 @@
     "id": "ch-74b9d8d4",
     "slug": "khtyva-kryivka",
     "name": "Хтива криївка",
-    "url": "https://t.me/ukrfethent",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/ukrfethent",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/cJtypQ94/Htiva-kriivka.png",
     "coverNsfw": false,
@@ -359,18 +511,34 @@
     "id": "ch-8d32d7e9",
     "slug": "liiol",
     "name": "Лійоль",
-    "url": "https://t.me/liyeolart",
     "links": [
-      "https://liyeol.carrd.co/#",
-      "https://www.patreon.com/cw/Liyeol",
-      "https://t.me/LiyeolUaVtuber"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/liyeolart",
+        "subscribers": {
+          "below": 200
+        }
+      },
+      {
+        "platform": "telegram",
+        "url": "https://t.me/LiyeolUaVtuber"
+      },
+      {
+        "platform": "carrd",
+        "url": "https://liyeol.carrd.co/#"
+      },
+      {
+        "platform": "patreon",
+        "url": "https://www.patreon.com/cw/Liyeol"
+      }
     ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/SNm4nYs8/Lijol'.png",
     "coverNsfw": false,
@@ -382,14 +550,22 @@
     "id": "ch-20bb0969",
     "slug": "titi-nefertiti",
     "name": "Тіті Нефертіті",
-    "url": "https://t.me/miwinch",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/miwinch",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/mg8gLNyH/Titi-Nefertiti.png",
     "coverNsfw": false,
@@ -401,14 +577,24 @@
     "id": "ch-7c8a29e9",
     "slug": "namalovani-tsytsky",
     "name": "намальовані цицьки",
-    "url": "https://t.me/+YTJwwLsfhOJjM2Ey",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/+YTJwwLsfhOJjM2Ey",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Еротика",
     "cover": "https://i.postimg.cc/cJRtB8RL/namal'ovani-cic'ki.png",
     "coverNsfw": false,
@@ -420,14 +606,22 @@
     "id": "ch-a925e299",
     "slug": "aleksapsi-maryldevis-pereklady-pc-ihor-ta-vizualnykh-novel",
     "name": "AleksaPsi & MaryLDevis (Переклади PC ІГОР ТА ВІЗУАЛЬНИХ НОВЕЛ)",
-    "url": "https://t.me/Hentai_VN_Ukrainian",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Hentai_VN_Ukrainian",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Спільнота",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Чат; Переклади PC ігор та візуальних новел",
     "cover": "https://i.postimg.cc/tgxNQThG/Aleksa-Psi-Mary-LDevis.png",
     "coverNsfw": false,
@@ -439,14 +633,22 @@
     "id": "ch-ec4e64b8",
     "slug": "halereia-rozpusty",
     "name": "галерея розпусти",
-    "url": "https://t.me/galleryuwjs",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/galleryuwjs",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Еротика та естетика",
     "cover": "https://i.postimg.cc/NFwNPXSB/galerea-rozpusti.png",
     "coverNsfw": false,
@@ -458,14 +660,22 @@
     "id": "ch-6351bee7",
     "slug": "crrybaby",
     "name": "crrybaby",
-    "url": "https://t.me/crybaby_uu",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/crybaby_uu",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Трохи кишок",
     "cover": "https://i.postimg.cc/hjbcDvK9/crrybaby.png",
     "coverNsfw": false,
@@ -477,14 +687,22 @@
     "id": "ch-d7b466b2",
     "slug": "wiss",
     "name": "Wiss",
-    "url": "https://t.me/wissteriaArt",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/wissteriaArt",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/TPKK3rsD/Wiss.png",
     "coverNsfw": false,
@@ -496,14 +714,22 @@
     "id": "ch-df3b4f4a",
     "slug": "we-support-sluts-and-whores-on-this-page",
     "name": "We support sluts and whores on this page",
-    "url": "https://t.me/slutsundwhores",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/slutsundwhores",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Усі фетиші не перелічити",
     "cover": "https://i.postimg.cc/wTjf4ZNc/We-support-sluts-and-whores-on-this-page.png",
     "coverNsfw": false,
@@ -515,14 +741,22 @@
     "id": "ch-05c758d8",
     "slug": "k2k",
     "name": "k2k",
-    "url": "https://t.me/k2k_main",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/k2k_main",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/G2HDmVj4/k2k.png",
     "coverNsfw": false,
@@ -534,14 +768,27 @@
     "id": "ch-dd48d8fd",
     "slug": "purr-purr",
     "name": "Purr-purr",
-    "url": "https://t.me/purrpurr_harder",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/purrpurr_harder",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "mf"
+    ],
+    "format": [],
     "comment": "Фемдом, оголені чоловіки",
     "cover": "https://i.postimg.cc/QCvHCMd0/Purr-purr.png",
     "coverNsfw": false,
@@ -553,14 +800,24 @@
     "id": "ch-50d97130",
     "slug": "chuluviky",
     "name": "Чулувіки",
-    "url": "https://t.me/ohhhhh_man",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/ohhhhh_man",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "men"
+    ],
+    "interactions": [],
+    "format": [],
     "comment": "Оголені чоловіки",
     "cover": "https://i.postimg.cc/Yq2Xzq86/Culuviki.png",
     "coverNsfw": false,
@@ -572,14 +829,22 @@
     "id": "ch-1ac1bfb3",
     "slug": "kotarium-nsfw",
     "name": "Kotarium NSFW",
-    "url": "https://t.me/kotarium_NSFW",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/kotarium_NSFW",
+        "subscribers": {
+          "below": 10000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Суміш",
-    "subscribersBelow": 10000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Переважно звичайні меми з вкрапленням NSFW-контенту",
     "cover": "https://i.postimg.cc/Cx1QSLf2/Kotarium-NSFW.png",
     "coverNsfw": false,
@@ -591,14 +856,22 @@
     "id": "ch-ab20ce6f",
     "slug": "shibari-ua",
     "name": "Shibari_ua",
-    "url": "https://t.me/shibari_ua",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/shibari_ua",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Спільнота",
     "subcategory": null,
-    "subscribersBelow": 5000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Кінба́ку/шибарі",
     "cover": "https://i.postimg.cc/Qdhjb7w6/Shibari-ua.png",
     "coverNsfw": false,
@@ -610,14 +883,27 @@
     "id": "ch-5f55fc25",
     "slug": "crunchys-box",
     "name": "Crunchy's box",
-    "url": "https://t.me/crunchysbox",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/crunchysbox",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "mf"
+    ],
+    "format": [],
     "comment": "Фемдом, зв'язування",
     "cover": null,
     "coverNsfw": true,
@@ -629,14 +915,22 @@
     "id": "ch-4abff247",
     "slug": "nadiia-na-sex",
     "name": "Надія на SEX",
-    "url": "https://t.me/dope_of_sex",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/dope_of_sex",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Спільнота",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Просвітництво, заходи",
     "cover": "https://i.postimg.cc/T1L9LpfS/Nadia-na-SEX.png",
     "coverNsfw": false,
@@ -648,14 +942,22 @@
     "id": "ch-33ca12b4",
     "slug": "maru-motuzky",
     "name": "МАРУ•МОТУЗКИ",
-    "url": "https://t.me/intensionmaru",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/intensionmaru",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Спільнота",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Кінба́ку/шибарі",
     "cover": "https://i.postimg.cc/NjF3N0N6/MARU-MOTUZKI.png",
     "coverNsfw": false,
@@ -667,14 +969,22 @@
     "id": "ch-58dcb03d",
     "slug": "mylenko",
     "name": "Миленько",
-    "url": "https://t.me/mulenko_p",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/mulenko_p",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/ZK4ZL4t1/Milen'ko.png",
     "coverNsfw": false,
@@ -686,14 +996,22 @@
     "id": "ch-311c1fd8",
     "slug": "tea-wine-and-rope",
     "name": "𝕿𝖊𝖆 𝖜𝖎𝖓𝖊 𝖆𝖓𝖉 𝖗𝖔𝖕𝖊",
-    "url": "https://t.me/kitsunetwr",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/kitsunetwr",
+        "subscribers": {
+          "below": 25000
+        }
+      }
+    ],
     "category": "Приватне",
     "subcategory": null,
-    "subscribersBelow": 25000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": true,
@@ -705,14 +1023,22 @@
     "id": "ch-100a9a48",
     "slug": "kinbaku-ukraina",
     "name": "Kinbaku Україна",
-    "url": "https://t.me/kinbaku_ukraine",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/kinbaku_ukraine",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Спільнота",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Спільнота поціновувачів японського мотузкового бондажу",
     "cover": "https://i.postimg.cc/4yMdm0nY/Kinbaku-Ukraina.png",
     "coverNsfw": false,
@@ -724,14 +1050,22 @@
     "id": "ch-cdd65608",
     "slug": "amattoart",
     "name": "AmattoArt",
-    "url": "https://t.me/amattoart_tg",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/amattoart_tg",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/5NMDM3s2/Amatto-Art.png",
     "coverNsfw": false,
@@ -743,14 +1077,22 @@
     "id": "ch-a477dcb8",
     "slug": "muzhyk-online",
     "name": "МУЖИК ONLINE!",
-    "url": "https://t.me/muzhyk_club",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/muzhyk_club",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Еротика, спорт, авто/мото, цитати",
     "cover": "https://i.postimg.cc/sXbdSCPT/MUZIK-ONLINE.png",
     "coverNsfw": false,
@@ -762,14 +1104,22 @@
     "id": "ch-64971cc9",
     "slug": "unicorn-popcorn",
     "name": "Unicorn Popcorn",
-    "url": "https://t.me/unicorn_popcorn",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/unicorn_popcorn",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/xjWnNMtN/Unicorn-Popcorn.png",
     "coverNsfw": false,
@@ -781,14 +1131,22 @@
     "id": "ch-3a0a6f38",
     "slug": "realmenua",
     "name": "RealMenUA",
-    "url": "https://t.me/+-xO1pmWZ8R1lNzRi",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/+-xO1pmWZ8R1lNzRi",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Еротика, спорт, авто/мото, цитати",
     "cover": "https://i.postimg.cc/MZLgrwQd/Real-Men-UA.png",
     "coverNsfw": false,
@@ -800,14 +1158,22 @@
     "id": "ch-b2244856",
     "slug": "khtyvyi-arkhiv",
     "name": "Хтивий Архів",
-    "url": "https://t.me/h_blue_ar_ukr",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/h_blue_ar_ukr",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Переважно Blue Archive",
     "cover": "https://i.postimg.cc/7PXZCfj5/Htivij-Arhiv.png",
     "coverNsfw": false,
@@ -819,14 +1185,22 @@
     "id": "ch-32016a6e",
     "slug": "osuzhdayu",
     "name": "Osuzhdayu",
-    "url": "https://t.me/osuzhdayu69",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/osuzhdayu69",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Фото та відео",
     "cover": null,
     "coverNsfw": true,
@@ -838,14 +1212,24 @@
     "id": "ch-9b9bbb8b",
     "slug": "otse-tsytsky",
     "name": "оце цицьки..",
-    "url": "https://t.me/xsuolw",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/xsuolw",
+        "subscribers": {
+          "below": 25000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 25000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "women"
+    ],
+    "interactions": [],
+    "format": [],
     "comment": "Фото та короткі відео з жінками",
     "cover": null,
     "coverNsfw": true,
@@ -857,14 +1241,24 @@
     "id": "ch-e63a251c",
     "slug": "beautiful-girls",
     "name": "Beautiful Girls",
-    "url": "https://t.me/girls_girlsgirls",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/girls_girlsgirls",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 200,
     "explicitness": "full",
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Ерофото та короткі відео",
     "cover": "https://i.postimg.cc/ZR4Rs7S6/Beautiful-Girls.png",
     "coverNsfw": false,
@@ -876,14 +1270,22 @@
     "id": "ch-98e827a7",
     "slug": "fappy-content",
     "name": "Fappy Content",
-    "url": "https://t.me/fappy_contents",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/fappy_contents",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Короткі ґіф",
     "cover": null,
     "coverNsfw": true,
@@ -895,14 +1297,22 @@
     "id": "ch-d837487c",
     "slug": "sakuyami",
     "name": "SakuYami",
-    "url": "https://t.me/SakuYamiArt",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/SakuYamiArt",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "ШІ-арти",
     "cover": "https://i.postimg.cc/qBGnrKDQ/Saku-Yami.png",
     "coverNsfw": false,
@@ -914,14 +1324,22 @@
     "id": "ch-94d0ebdf",
     "slug": "publichno-oholeni",
     "name": "Публічно оголені",
-    "url": "https://t.me/publichno_oholeni",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/publichno_oholeni",
+        "subscribers": {
+          "below": 10000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 10000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Відповідний фетиш. Фото та відео",
     "cover": null,
     "coverNsfw": true,
@@ -933,14 +1351,22 @@
     "id": "ch-a838a653",
     "slug": "torbach-lena",
     "name": "Торбач Лена",
-    "url": "https://t.me/notahentai",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/notahentai",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": true,
@@ -952,16 +1378,26 @@
     "id": "ch-da869b65",
     "slug": "isensio",
     "name": "Isensio",
-    "url": "https://t.me/isensio",
     "links": [
-      "https://linktr.ee/isensio"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/isensio",
+        "subscribers": {
+          "below": 200
+        }
+      },
+      {
+        "platform": "linktree",
+        "url": "https://linktr.ee/isensio"
+      }
     ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Пишні форми",
     "cover": "https://i.postimg.cc/63v0zQBf/Isensio.png",
     "coverNsfw": false,
@@ -973,14 +1409,22 @@
     "id": "ch-2e1f48d6",
     "slug": "radist-z-bolem",
     "name": "Радість з болем",
-    "url": "https://t.me/pink_bdsm",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/pink_bdsm",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "BDSM",
     "cover": null,
     "coverNsfw": true,
@@ -992,14 +1436,22 @@
     "id": "ch-b7cbc13f",
     "slug": "peach-club",
     "name": "Peach club",
-    "url": "https://t.me/PeachBluc",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/PeachBluc",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": true,
@@ -1011,14 +1463,22 @@
     "id": "ch-eb65e4c1",
     "slug": "huner-skvad",
     "name": "гунер сквад",
-    "url": "https://t.me/ntsln_fulls",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/ntsln_fulls",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/B6qQrCzz/guner-skvad.png",
     "coverNsfw": false,
@@ -1030,14 +1490,22 @@
     "id": "ch-63f4675d",
     "slug": "h-stands-for-horny",
     "name": "H stands for Horny",
-    "url": "https://t.me/hsfhorny",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/hsfhorny",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Суміш",
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/28WTVZsf/H_stands_for_Horny.png",
     "coverNsfw": false,
@@ -1049,14 +1517,24 @@
     "id": "ch-3ffb7a02",
     "slug": "tianochky-ta-internet",
     "name": "тяночки та інтернет",
-    "url": "https://t.me/diwchata",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/diwchata",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Еротика, косплеї",
     "cover": "https://i.postimg.cc/y8MKHTDw/tanocki-ta-internet.png",
     "coverNsfw": false,
@@ -1068,14 +1546,22 @@
     "id": "ch-6a6071b8",
     "slug": "niudsovyi-front",
     "name": "нюдсовий фронт",
-    "url": "https://t.me/nudfront",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/nudfront",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Еротика",
     "cover": null,
     "coverNsfw": true,
@@ -1087,14 +1573,22 @@
     "id": "ch-c3b37dd4",
     "slug": "55489744154chan",
     "name": "55489744154chan",
-    "url": "https://t.me/+mmXeTM_jBy9lMTYy",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/+mmXeTM_jBy9lMTYy",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Суміш",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Еротика",
     "cover": null,
     "coverNsfw": true,
@@ -1106,14 +1600,22 @@
     "id": "ch-1af3939e",
     "slug": "khtyva-marex",
     "name": "Хтива Marex",
-    "url": "https://t.me/softmarex",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/softmarex",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/cJ9xmcbw/Htiva-Marex.png",
     "coverNsfw": false,
@@ -1125,14 +1627,22 @@
     "id": "ch-3780d401",
     "slug": "derzhavnyi-arkhiv-khtyvosti-imeni-tarasa-shevchenka",
     "name": "Державний Архів Хтивості імені Тараса Шевченка",
-    "url": "https://t.me/horny_archive_gov",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/horny_archive_gov",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Суміш",
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/3WMz1yhB/Derzavnij-Arhiv-Htivosti-imeni-Tarasa-Sevcenka.png",
     "coverNsfw": false,
@@ -1144,14 +1654,22 @@
     "id": "ch-447e9c7d",
     "slug": "polunychka",
     "name": "Полуничка",
-    "url": "https://t.me/polunichkalili",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/polunichkalili",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/0jZJdS7b/Polunicka.png",
     "coverNsfw": false,
@@ -1163,14 +1681,22 @@
     "id": "ch-53724749",
     "slug": "vinnytska-miska-rada",
     "name": "Вінницька Міська Рада",
-    "url": "https://t.me/vinnitsaone",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/vinnitsaone",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -1182,17 +1708,35 @@
     "id": "ch-32b3c847",
     "slug": "larostin",
     "name": "LAROSTIN",
-    "url": "https://t.me/LAROSTIN_802",
     "links": [
-      "https://www.pixiv.net/en/users/87495031",
-      "https://x.com/LAROSTIN"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/LAROSTIN_802",
+        "subscribers": {
+          "below": 500
+        }
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/LAROSTIN"
+      },
+      {
+        "platform": "pixiv",
+        "url": "https://www.pixiv.net/en/users/87495031"
+      }
     ],
     "category": "3D моделі та анімації",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "men",
+      "futa"
+    ],
+    "interactions": [
+      "mm"
+    ],
+    "format": [],
     "comment": "Фута, фурі, ґеї",
     "cover": "https://i.postimg.cc/6pJZXBzd/LAROSTIN.jpg",
     "coverNsfw": false,
@@ -1204,14 +1748,26 @@
     "id": "ch-0bd715d6",
     "slug": "khot-bih-mens-18-fujiartist",
     "name": "Хот біг менс 18+/Fujiartist",
-    "url": "https://t.me/Fujiartist",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Fujiartist",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "mm"
+    ],
+    "format": [],
     "comment": "Ґеї",
     "cover": "https://i.postimg.cc/d1KNZMqh/Fuji.png",
     "coverNsfw": false,
@@ -1223,14 +1779,22 @@
     "id": "ch-d5243c78",
     "slug": "holy-shit-2",
     "name": "Holy shit 2",
-    "url": "https://t.me/hollowshit2",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/hollowshit2",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Суміш",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Переважно аніме",
     "cover": "https://i.postimg.cc/9Mysp4Gn/Holy-shit-2.png",
     "coverNsfw": false,
@@ -1242,14 +1806,22 @@
     "id": "ch-ba12951a",
     "slug": "lewd-echofier",
     "name": "Lewd Echofier",
-    "url": "https://t.me/LewdEchofier",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/LewdEchofier",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": true,
@@ -1261,14 +1833,26 @@
     "id": "ch-b3672633",
     "slug": "kult-tsytsok-tymofiia",
     "name": "Культ цицьок Тимофія",
-    "url": "https://t.me/m0r_va",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/m0r_va",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "mm"
+    ],
+    "format": [],
     "comment": "Ґеї",
     "cover": null,
     "coverNsfw": false,
@@ -1280,14 +1864,26 @@
     "id": "ch-59397314",
     "slug": "ptushchyni-khtyvky",
     "name": "Птушчині хтивки",
-    "url": "https://t.me/yiffy_birb",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/yiffy_birb",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "mm"
+    ],
+    "format": [],
     "comment": "Фурі, ґеї",
     "cover": null,
     "coverNsfw": false,
@@ -1299,14 +1895,26 @@
     "id": "ch-84a96182",
     "slug": "whoremallows-stash",
     "name": "Whoremallow's stash",
-    "url": "https://t.me/whoremallowstash",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/whoremallowstash",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "mm"
+    ],
+    "format": [],
     "comment": "Фурі, ґеї",
     "cover": "https://i.postimg.cc/L5q0nnx2/Whoremallow-s-stash.png",
     "coverNsfw": false,
@@ -1318,14 +1926,22 @@
     "id": "ch-d2a17219",
     "slug": "bitek",
     "name": "BiTek",
-    "url": "https://t.me/biyiff_ukraine",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/biyiff_ukraine",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Фурі",
     "cover": "https://i.postimg.cc/d0jMYkxW/Bi-Tek.png",
     "coverNsfw": false,
@@ -1337,14 +1953,22 @@
     "id": "ch-edb575a8",
     "slug": "kortian0chky",
     "name": "КорТян0чки",
-    "url": "https://t.me/KorT9n04ki",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/KorT9n04ki",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Інколи з фурі",
     "cover": null,
     "coverNsfw": false,
@@ -1356,14 +1980,22 @@
     "id": "ch-b7e3fc1c",
     "slug": "ranillopa",
     "name": "ranillopa",
-    "url": "https://t.me/raniandllopa",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/raniandllopa",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Фурі",
     "cover": "https://i.postimg.cc/NGWqb7B8/ranillopa.png",
     "coverNsfw": false,
@@ -1375,14 +2007,22 @@
     "id": "ch-9e958f54",
     "slug": "nekogatari-novyny-zi-svitu-fihurok",
     "name": "NEKOGATARI🎐новини зі світу фігурок",
-    "url": "https://t.me/nekogatari_ua",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/nekogatari_ua",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Мерч",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Анонси, передзамовлення та релізи аніме-фігурок",
     "cover": "https://i.postimg.cc/YqnL6hk1/NEKOGATARI.png",
     "coverNsfw": false,
@@ -1394,17 +2034,30 @@
     "id": "ch-00e96f64",
     "slug": "yanakama",
     "name": "YaNaKaMa",
-    "url": "https://x.com/yanakama18",
     "links": [
-      "https://bsky.app/profile/yanakama.bsky.social",
-      "https://discord.com/invite/DgBrRyFuue"
+      {
+        "platform": "twitter",
+        "url": "https://x.com/yanakama18",
+        "subscribers": {
+          "below": 3000
+        }
+      },
+      {
+        "platform": "bluesky",
+        "url": "https://bsky.app/profile/yanakama.bsky.social"
+      },
+      {
+        "platform": "discord",
+        "url": "https://discord.com/invite/DgBrRyFuue"
+      }
     ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/8PctsfxV/𝗬𝗮-𝗡𝗮-𝗞𝗮-𝗠𝗮.png",
     "coverNsfw": false,
@@ -1416,21 +2069,46 @@
     "id": "ch-0c3f0f54",
     "slug": "ravenessa",
     "name": "Ravenessa",
-    "url": "https://x.com/Ravenessa_Art",
     "links": [
-      "https://ravenessa-art.carrd.co/",
-      "https://www.pixiv.net/en/users/105098545",
-      "https://www.deviantart.com/ravenessaarts",
-      "https://bsky.app/profile/ravenessaart.bsky.social",
-      "https://www.tumblr.com/ravenessaart",
-      "https://cara.app/ravenessaart"
+      {
+        "platform": "carrd",
+        "url": "https://ravenessa-art.carrd.co/"
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/Ravenessa_Art",
+        "subscribers": {
+          "below": 3000
+        }
+      },
+      {
+        "platform": "bluesky",
+        "url": "https://bsky.app/profile/ravenessaart.bsky.social"
+      },
+      {
+        "platform": "tumblr",
+        "url": "https://www.tumblr.com/ravenessaart"
+      },
+      {
+        "platform": "pixiv",
+        "url": "https://www.pixiv.net/en/users/105098545"
+      },
+      {
+        "platform": "deviantart",
+        "url": "https://www.deviantart.com/ravenessaarts"
+      },
+      {
+        "platform": "cara",
+        "url": "https://cara.app/ravenessaart"
+      }
     ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/CxftZjpv/Ravenessa.png",
     "coverNsfw": false,
@@ -1442,18 +2120,34 @@
     "id": "ch-74755361",
     "slug": "berh",
     "name": "Берг",
-    "url": "https://www.instagram.com/berg.cos",
     "links": [
-      "https://t.me/yourmainch",
-      "https://onlyfans.com/yourberg",
-      "https://linktr.ee/yourberg"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/yourmainch"
+      },
+      {
+        "platform": "linktree",
+        "url": "https://linktr.ee/yourberg"
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/berg.cos",
+        "subscribers": {
+          "below": 25000
+        }
+      },
+      {
+        "platform": "onlyfans",
+        "url": "https://onlyfans.com/yourberg"
+      }
     ],
     "category": "Косплей",
     "subcategory": null,
-    "subscribersBelow": 25000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -1465,17 +2159,30 @@
     "id": "ch-d6042b63",
     "slug": "ariru",
     "name": "Ariru",
-    "url": "https://www.instagram.com/ariru_cosplay",
     "links": [
-      "https://www.patreon.com/Ariru_lunatic",
-      "https://linktr.ee/Ariru.cosplay"
+      {
+        "platform": "linktree",
+        "url": "https://linktr.ee/Ariru.cosplay"
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/ariru_cosplay",
+        "subscribers": {
+          "below": 10000
+        }
+      },
+      {
+        "platform": "patreon",
+        "url": "https://www.patreon.com/Ariru_lunatic"
+      }
     ],
     "category": "Косплей",
     "subcategory": null,
-    "subscribersBelow": 10000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -1487,17 +2194,29 @@
     "id": "ch-b07455a0",
     "slug": "khentainyi-krok",
     "name": "Хентайний Крок",
-    "url": "https://t.me/h_krock",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/h_krock",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Неактивний більше року",
     "cover": null,
     "coverNsfw": false,
+    "inactive": {
+      "since": "2026-09-07",
+      "note": "Неактивний більше року"
+    },
     "verified": true,
     "submittedAt": "2026-09-07T21:26:46+03:00",
     "updatedAt": "2026-09-07T21:26:46+03:00"
@@ -1506,14 +2225,22 @@
     "id": "ch-b5ae4fdd",
     "slug": "pitsa-z-neko",
     "name": "Піца з Неко",
-    "url": "https://t.me/pizzaneko",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/pizzaneko",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 1000,
     "explicitness": "partial",
+    "level": "light",
+    "depicted": [],
+    "interactions": [],
     "format": [],
-    "level": null,
     "comment": "Фокус на неко; максимум — легка еротика",
     "cover": null,
     "coverNsfw": false,
@@ -1525,14 +2252,24 @@
     "id": "ch-cebe3549",
     "slug": "harni-panianochky",
     "name": "Гарні паняночки",
-    "url": "https://t.me/Garni_Tyanochki",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Garni_Tyanochki",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [
+      "women"
+    ],
+    "interactions": [],
+    "format": [],
     "comment": "Зі теґами, без джерел",
     "cover": "https://i.postimg.cc/fRd6QZc1/Garni-pananocki.png",
     "coverNsfw": false,
@@ -1544,14 +2281,22 @@
     "id": "ch-da4dc671",
     "slug": "hairy-peach",
     "name": "Hairy Peach",
-    "url": "https://t.me/hairypeach",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/hairypeach",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Зі джерелами",
     "cover": "https://i.postimg.cc/CMNh9Chn/Hairy-Peach.png",
     "coverNsfw": false,
@@ -1563,14 +2308,22 @@
     "id": "ch-2dae6e9a",
     "slug": "dzhakomo-khrushchenko",
     "name": "Джакомо Хрущенко",
-    "url": "https://t.me/giaVcomi",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/giaVcomi",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Пишні форми",
     "cover": null,
     "coverNsfw": true,
@@ -1582,14 +2335,22 @@
     "id": "ch-537c0f7e",
     "slug": "stiv-khend-dzhobs",
     "name": "Стів Хенд-Джобс",
-    "url": "https://t.me/Steve_HandJobs",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Steve_HandJobs",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": true,
@@ -1601,14 +2362,22 @@
     "id": "ch-38037bef",
     "slug": "meaty-shitpost",
     "name": "Meaty Shitpost",
-    "url": "https://t.me/meatarchivee",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/meatarchivee",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "кіберемокор",
     "cover": "https://i.postimg.cc/dtf141fz/Meaty-Shitpost.png",
     "coverNsfw": false,
@@ -1620,14 +2389,22 @@
     "id": "ch-1e12439d",
     "slug": "vanila",
     "name": "Ваніла",
-    "url": "https://t.me/damnvanilla",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/damnvanilla",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/G3sSHSCB/Vanila.png",
     "coverNsfw": false,
@@ -1639,17 +2416,30 @@
     "id": "ch-5915a009",
     "slug": "filigean",
     "name": "Filigean",
-    "url": "https://t.me/filigean_art",
     "links": [
-      "https://www.instagram.com/filigean",
-      "https://artfight.net/~filigean"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/filigean_art",
+        "subscribers": {
+          "below": 200
+        }
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/filigean"
+      },
+      {
+        "platform": "artfight",
+        "url": "https://artfight.net/~filigean"
+      }
     ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/L87HBbJ6/Filigean.png",
     "coverNsfw": false,
@@ -1661,14 +2451,22 @@
     "id": "ch-f658cb4e",
     "slug": "horny-jail",
     "name": "Horny Jail",
-    "url": "https://t.me/Horny_J",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Horny_J",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Суміш",
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/RhZQbSMQ/Horny-Jail.png",
     "coverNsfw": false,
@@ -1680,14 +2478,22 @@
     "id": "ch-f13b4661",
     "slug": "cyber-dark",
     "name": "Cyber Dark",
-    "url": "https://t.me/DarkCyberHouse",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/DarkCyberHouse",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Є також переклади",
     "cover": "https://i.postimg.cc/VLT53ff6/Cyber-Dark.png",
     "coverNsfw": false,
@@ -1699,14 +2505,22 @@
     "id": "ch-7bfce895",
     "slug": "fuvi",
     "name": "Фуві",
-    "url": "https://t.me/FowieUAVtuber",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/FowieUAVtuber",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Вітуберство",
     "cover": "https://i.postimg.cc/G2ZSWT5S/fuvi.png",
     "coverNsfw": false,
@@ -1718,14 +2532,22 @@
     "id": "ch-1e8a91aa",
     "slug": "klan-khtyvosti",
     "name": "Клан Хтивості",
-    "url": "https://t.me/Klan_Khtyvosty",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Klan_Khtyvosty",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": true,
@@ -1737,14 +2559,22 @@
     "id": "ch-638f2e1a",
     "slug": "we-love-hentai",
     "name": "We love hentai",
-    "url": "https://t.me/we_love_hentaii",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/we_love_hentaii",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": true,
@@ -1756,14 +2586,22 @@
     "id": "ch-08672d71",
     "slug": "picspam",
     "name": "Picspam",
-    "url": "https://t.me/pigspam",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/pigspam",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Справжнє життя",
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/52Ybv8MX/Picspam.png",
     "coverNsfw": false,
@@ -1775,16 +2613,26 @@
     "id": "ch-41e36d83",
     "slug": "pizza-w-ananas",
     "name": "Pizza_w_Ananas",
-    "url": "https://t.me/stranger_ways",
     "links": [
-      "https://www.patreon.com/pizza_w_ananas"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/stranger_ways",
+        "subscribers": {
+          "below": 200
+        }
+      },
+      {
+        "platform": "patreon",
+        "url": "https://www.patreon.com/pizza_w_ananas"
+      }
     ],
     "category": "3D моделі та анімації",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/T1DJgkQt/Pizza-w-Ananas.png",
     "coverNsfw": false,
@@ -1796,14 +2644,22 @@
     "id": "ch-62fe821a",
     "slug": "ukhi",
     "name": "УХІ",
-    "url": "https://t.me/hent_uhe",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/hent_uhe",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -1815,14 +2671,26 @@
     "id": "ch-d721d0e5",
     "slug": "sofon",
     "name": "sofon",
-    "url": "https://t.me/sofon_art",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/sofon_art",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "mm"
+    ],
+    "format": [],
     "comment": "Ґеї",
     "cover": "https://i.postimg.cc/C5TJ5H7r/sofon.png",
     "coverNsfw": false,
@@ -1834,14 +2702,22 @@
     "id": "ch-8b66610c",
     "slug": "lu-lan",
     "name": "Lu Lan",
-    "url": "https://t.me/lu_lan_art",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/lu_lan_art",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Фурі",
     "cover": "https://i.postimg.cc/HWyQnyfb/Lu-Lan.png",
     "coverNsfw": false,
@@ -1853,14 +2729,22 @@
     "id": "ch-6eef7a1b",
     "slug": "feimpi",
     "name": "Феймпі",
-    "url": "https://t.me/ffaimpi",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/ffaimpi",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/wjdtrRrc/Fejmpi.png",
     "coverNsfw": false,
@@ -1872,14 +2756,22 @@
     "id": "ch-5c3f679a",
     "slug": "eshra-orchykha",
     "name": "Ешʼра орчиха",
-    "url": "https://t.me/Eshraorchiha",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Eshraorchiha",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Проза",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/s2Y48RKX/Esra.png",
     "coverNsfw": false,
@@ -1891,19 +2783,38 @@
     "id": "ch-3c458cf3",
     "slug": "ari",
     "name": "Арі",
-    "url": "https://t.me/pogribari",
     "links": [
-      "https://vgen.co/Ari_Des",
-      "https://x.com/Ari_Des540",
-      "https://www.tumblr.com/arides765",
-      "https://linktr.ee/ari_des"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/pogribari",
+        "subscribers": {
+          "below": 200
+        }
+      },
+      {
+        "platform": "linktree",
+        "url": "https://linktr.ee/ari_des"
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/Ari_Des540"
+      },
+      {
+        "platform": "tumblr",
+        "url": "https://www.tumblr.com/arides765"
+      },
+      {
+        "platform": "vgen",
+        "url": "https://vgen.co/Ari_Des"
+      }
     ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Вітуберство",
     "cover": "https://i.postimg.cc/1Rwsj71F/Ari.png",
     "coverNsfw": false,
@@ -1915,14 +2826,22 @@
     "id": "ch-f2ac38f0",
     "slug": "sparki-robyt-rechi",
     "name": "Спаркі робить речі",
-    "url": "https://t.me/sparkingham_art",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/sparkingham_art",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/63HR8jpF/Sparki-robit'-reci.png",
     "coverNsfw": false,
@@ -1934,14 +2853,22 @@
     "id": "ch-68f6f9d4",
     "slug": "duplo-bilky-sikret-kontent",
     "name": "Дупло білки сікрет контент",
-    "url": "https://t.me/SikretiBilochki",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/SikretiBilochki",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/dVd1mQtV/Duplo-bilki.png",
     "coverNsfw": false,
@@ -1953,14 +2880,22 @@
     "id": "ch-d1a0cbfe",
     "slug": "tereza",
     "name": "Тереза",
-    "url": "https://t.me/terezta_hq",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/terezta_hq",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Авторське",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Арт, косплей",
     "cover": "https://i.postimg.cc/9084SLsk/Tereza.png",
     "coverNsfw": false,
@@ -1972,14 +2907,22 @@
     "id": "ch-6b2a1b5e",
     "slug": "ferks",
     "name": "Феркс",
-    "url": "https://t.me/FerxUkrBard",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/FerxUkrBard",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/W3vR0jYz/ferks.png",
     "coverNsfw": false,
@@ -1991,18 +2934,34 @@
     "id": "ch-2f00f996",
     "slug": "road-foster",
     "name": "Роад Фостер",
-    "url": "https://t.me/RoadFoster_3dArt",
     "links": [
-      "https://www.instagram.com/roadfoster_artist3d",
-      "https://vgen.co/RoadFoster",
-      "https://www.artstation.com/road_foster"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/RoadFoster_3dArt",
+        "subscribers": {
+          "below": 200
+        }
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/roadfoster_artist3d"
+      },
+      {
+        "platform": "artstation",
+        "url": "https://www.artstation.com/road_foster"
+      },
+      {
+        "platform": "vgen",
+        "url": "https://vgen.co/RoadFoster"
+      }
     ],
     "category": "3D моделі та анімації",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/mgNSpsmB/Road-Foster.png",
     "coverNsfw": false,
@@ -2014,18 +2973,34 @@
     "id": "ch-7ddf8724",
     "slug": "sebreesi",
     "name": "sebreesi",
-    "url": "https://t.me/nisymy",
     "links": [
-      "https://www.deviantart.com/sebreesi",
-      "https://www.instagram.com/sebreesi",
-      "https://linktr.ee/sebreesi"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/nisymy",
+        "subscribers": {
+          "below": 200
+        }
+      },
+      {
+        "platform": "linktree",
+        "url": "https://linktr.ee/sebreesi"
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/sebreesi"
+      },
+      {
+        "platform": "deviantart",
+        "url": "https://www.deviantart.com/sebreesi"
+      }
     ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Зовсім не сумно",
     "cover": null,
     "coverNsfw": false,
@@ -2037,14 +3012,22 @@
     "id": "ch-73a726c0",
     "slug": "vokhik",
     "name": "Вохік",
-    "url": "https://t.me/vohikemae",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/vohikemae",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/RCYb4MD8/Vohik.png",
     "coverNsfw": false,
@@ -2056,14 +3039,22 @@
     "id": "ch-3e06831d",
     "slug": "jolibond",
     "name": "Jolibond_&",
-    "url": "https://t.me/Jolibond1488",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Jolibond1488",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Маріверс",
     "cover": "https://i.postimg.cc/2yqf0hVJ/Jolibond.png",
     "coverNsfw": false,
@@ -2075,14 +3066,22 @@
     "id": "ch-e2576f75",
     "slug": "shehuminka-maliuie",
     "name": "Шегумінька малює",
-    "url": "https://t.me/shegumy",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/shegumy",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/6qBLwG7J/Segumi.png",
     "coverNsfw": false,
@@ -2094,14 +3093,22 @@
     "id": "ch-abac6539",
     "slug": "manyanyan",
     "name": "manyanyan",
-    "url": "https://t.me/pirctekinq",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/pirctekinq",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2113,14 +3120,22 @@
     "id": "ch-39fd48f7",
     "slug": "lehenda-maori",
     "name": "Легенда Маорі",
-    "url": "https://t.me/MaoArtist",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/MaoArtist",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/TwLBmFQc/Legenda-Maori.png",
     "coverNsfw": false,
@@ -2132,14 +3147,22 @@
     "id": "ch-7c0f30d4",
     "slug": "khornitaliery",
     "name": "Хорнітальєри",
-    "url": "https://t.me/hornytallerscatacombs",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/hornytallerscatacombs",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/jjdbWMG8/Hornital_eri.png",
     "coverNsfw": false,
@@ -2151,14 +3174,22 @@
     "id": "ch-78682cc7",
     "slug": "ridinh-krou-in-da-khaus",
     "name": "рідінг кроу ін да хаус",
-    "url": "https://t.me/reading_crow_in_da_house",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/reading_crow_in_da_house",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/WbhT8Y3Q/riding-krou-in-da-haus.png",
     "coverNsfw": false,
@@ -2170,14 +3201,22 @@
     "id": "ch-45f05d16",
     "slug": "dukolux",
     "name": "Dukolux",
-    "url": "https://t.me/dukolux",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/dukolux",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/rFSgBMK0/Dukolux.png",
     "coverNsfw": false,
@@ -2189,23 +3228,54 @@
     "id": "ch-d0099150",
     "slug": "mathleet",
     "name": "MathLeet",
-    "url": "https://t.me/m4thleet",
     "links": [
-      "https://x.com/M4th_1337",
-      "https://www.tiktok.com/@m4th1337?_r=1&_t=ZM-9340N2OeLsG",
-      "https://www.instagram.com/m4thleet",
-      "https://bsky.app/profile/mathleet.bsky.social",
-      "https://www.pixiv.net/users/18262867",
-      "https://www.artstation.com/math1337",
-      "https://discord.gg/CjaUxVdbh",
-      "https://vgen.co/Mathleet"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/m4thleet",
+        "subscribers": {
+          "below": 200
+        }
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/M4th_1337"
+      },
+      {
+        "platform": "bluesky",
+        "url": "https://bsky.app/profile/mathleet.bsky.social"
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/m4thleet"
+      },
+      {
+        "platform": "tiktok",
+        "url": "https://www.tiktok.com/@m4th1337?_r=1&_t=ZM-9340N2OeLsG"
+      },
+      {
+        "platform": "pixiv",
+        "url": "https://www.pixiv.net/users/18262867"
+      },
+      {
+        "platform": "artstation",
+        "url": "https://www.artstation.com/math1337"
+      },
+      {
+        "platform": "vgen",
+        "url": "https://vgen.co/Mathleet"
+      },
+      {
+        "platform": "discord",
+        "url": "https://discord.gg/CjaUxVdbh"
+      }
     ],
     "category": "Анімації",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Арт, вітуберство",
     "cover": "https://i.postimg.cc/L5sSPnct/Math-Leet.png",
     "coverNsfw": false,
@@ -2217,16 +3287,26 @@
     "id": "ch-3c38b8b3",
     "slug": "yoii",
     "name": "Йойї",
-    "url": "https://x.com/HornyYoyi",
     "links": [
-      "https://t.me/hornyyoyi"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/hornyyoyi"
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/HornyYoyi",
+        "subscribers": {
+          "below": 10000
+        }
+      }
     ],
     "category": "Анімації",
     "subcategory": null,
-    "subscribersBelow": 10000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Вітуберство, арти",
     "cover": "https://i.postimg.cc/pdb7DmNm/Joji.png",
     "coverNsfw": false,
@@ -2238,14 +3318,22 @@
     "id": "ch-406caa0a",
     "slug": "maisternia-zefirota",
     "name": "Майстерня Зефірота",
-    "url": "https://t.me/MaYsternaZefirota",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/MaYsternaZefirota",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Вітуберство",
     "cover": null,
     "coverNsfw": false,
@@ -2257,14 +3345,22 @@
     "id": "ch-7f1e6058",
     "slug": "khtyvnenka",
     "name": "хтивненка",
-    "url": "https://x.com/karnenka_nsfw",
-    "links": [],
+    "links": [
+      {
+        "platform": "twitter",
+        "url": "https://x.com/karnenka_nsfw",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/rFHHqr3R/jx-Iui-IEZ-400x400.jpg",
     "coverNsfw": false,
@@ -2276,14 +3372,22 @@
     "id": "ch-fb94bdb6",
     "slug": "na-bandershtati",
     "name": "На Бандерштаті",
-    "url": "https://t.me/NB_hentai",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/NB_hentai",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Авторське",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Офіційний канал проєкту",
     "cover": null,
     "coverNsfw": false,
@@ -2295,14 +3399,22 @@
     "id": "ch-cc42821f",
     "slug": "skhovyshche-mangy-khentai-manga-ukrainskoiu",
     "name": "Сховище манґи / хентай манґа українською",
-    "url": "https://t.me/mangashelter",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/mangashelter",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Авторське",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Офіційний канал проєкту",
     "cover": null,
     "coverNsfw": true,
@@ -2314,14 +3426,22 @@
     "id": "ch-05772df7",
     "slug": "khentaiukr",
     "name": "Хентайукр",
-    "url": "https://t.me/hentaiukr",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/hentaiukr",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Авторське",
     "subcategory": null,
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Офіційний канал проєкту; відео, меми",
     "cover": "https://i.postimg.cc/Bvth1QFC/Hentajukr.jpg",
     "coverNsfw": false,
@@ -2333,14 +3453,22 @@
     "id": "ch-21e40a5b",
     "slug": "skhovyshche-bandery",
     "name": "Сховище Бандери",
-    "url": "https://t.me/white_pics",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/white_pics",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Аніме та подібне",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Фрейми манґи та арти",
     "cover": null,
     "coverNsfw": true,
@@ -2352,14 +3480,22 @@
     "id": "ch-a2715874",
     "slug": "sitipopa-17",
     "name": "сітіпопа 17",
-    "url": "https://t.me/+aaeRx6u0c4wzYTAy",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/+aaeRx6u0c4wzYTAy",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Публікація (чужого) контенту",
     "subcategory": "Суміш",
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": true,
@@ -2371,14 +3507,22 @@
     "id": "ch-d8d761f2",
     "slug": "vorefiles",
     "name": "VoreFiles",
-    "url": "https://t.me/vorefile_group_ua",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/vorefile_group_ua",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Також на каналі є деякі переклади власні та інших людей",
     "cover": null,
     "coverNsfw": false,
@@ -2390,14 +3534,22 @@
     "id": "ch-18b1ed6f",
     "slug": "vlad-k-r-u",
     "name": "VLAD K.R.U.",
-    "url": "https://t.me/+jI6JdHlP7yExYTg6",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/+jI6JdHlP7yExYTg6",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Ігрова тематика",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Ігрові новини, стріми",
     "cover": null,
     "coverNsfw": true,
@@ -2409,17 +3561,30 @@
     "id": "ch-1963c9da",
     "slug": "korzynka-persykiv",
     "name": "корзинка персиків",
-    "url": "https://t.me/korzynka_persykiv",
     "links": [
-      "https://x.com/korzynka_persyk",
-      "https://www.pixiv.net/en/users/28707701"
+      {
+        "platform": "telegram",
+        "url": "https://t.me/korzynka_persykiv",
+        "subscribers": {
+          "below": 3000
+        }
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/korzynka_persyk"
+      },
+      {
+        "platform": "pixiv",
+        "url": "https://www.pixiv.net/en/users/28707701"
+      }
     ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/HsmwXsMS/korzinka-persikiv.jpg",
     "coverNsfw": false,
@@ -2431,14 +3596,22 @@
     "id": "ch-47b913ca",
     "slug": "mivori",
     "name": "mivori",
-    "url": "https://t.me/Mivori_Li",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Mivori_Li",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2450,14 +3623,22 @@
     "id": "ch-c0908ee7",
     "slug": "hnizdechko-holubky",
     "name": "Гніздечко голубки",
-    "url": "https://t.me/dove_house",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/dove_house",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2469,14 +3650,22 @@
     "id": "ch-a0a689be",
     "slug": "frafryali",
     "name": "Frafryali",
-    "url": "https://t.me/frafrya",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/frafrya",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2488,14 +3677,22 @@
     "id": "ch-d510b88a",
     "slug": "kirik-rent-and-sale",
     "name": "Kirik rent and sale",
-    "url": "https://t.me/kirikrentandsale",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/kirikrentandsale",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Косплей",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Продаж костюмів?",
     "cover": null,
     "coverNsfw": false,
@@ -2507,14 +3704,22 @@
     "id": "ch-aa17a812",
     "slug": "cosidols",
     "name": "COSIDOLS",
-    "url": "https://t.me/cosidols",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/cosidols",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Косплей",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2526,17 +3731,29 @@
     "id": "ch-2a864302",
     "slug": "dzhumadzha",
     "name": "Джумаджа",
-    "url": "https://t.me/jenamia",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/jenamia",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Tg неактивний",
     "cover": null,
     "coverNsfw": false,
+    "inactive": {
+      "since": "2026-09-04",
+      "note": "Tg неактивний"
+    },
     "verified": true,
     "submittedAt": "2026-09-04T19:18:20+03:00",
     "updatedAt": "2026-09-04T19:18:20+03:00"
@@ -2545,14 +3762,22 @@
     "id": "ch-74ba4501",
     "slug": "dfffg",
     "name": "dfffg",
-    "url": "https://t.me/dfffg_x",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/dfffg_x",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Монстротематика",
     "cover": null,
     "coverNsfw": false,
@@ -2564,14 +3789,22 @@
     "id": "ch-891b01d8",
     "slug": "raituna",
     "name": "Raituna",
-    "url": "https://t.me/raitunatuna",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/raitunatuna",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2583,14 +3816,22 @@
     "id": "ch-3d21619f",
     "slug": "anapple",
     "name": "anapple",
-    "url": "https://t.me/anapple_artstock",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/anapple_artstock",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/L4LkJZqK/annaple.jpg",
     "coverNsfw": false,
@@ -2602,14 +3843,22 @@
     "id": "ch-7c89508a",
     "slug": "viterets-volnyi-novyi",
     "name": "Вітерець вольний, новий",
-    "url": "https://t.me/mr_shtormyk",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/mr_shtormyk",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2621,14 +3870,22 @@
     "id": "ch-8bfb5d75",
     "slug": "tsybulka",
     "name": "Цибулька",
-    "url": "https://t.me/anniioonn",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/anniioonn",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2640,14 +3897,22 @@
     "id": "ch-edd012d8",
     "slug": "oksi",
     "name": "Oksi",
-    "url": "https://t.me/oksana_artist",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/oksana_artist",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2659,14 +3924,22 @@
     "id": "ch-b0843d1b",
     "slug": "tqlize",
     "name": "tqlize",
-    "url": "https://t.me/faceboob_pictures_2009",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/faceboob_pictures_2009",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2678,14 +3951,22 @@
     "id": "ch-99f6f879",
     "slug": "sirinis",
     "name": "Сірініс",
-    "url": "https://t.me/sirinisart",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/sirinisart",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2697,14 +3978,22 @@
     "id": "ch-69865326",
     "slug": "echi-piksel",
     "name": "Ечі піксель",
-    "url": "https://t.me/EchiPixel",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/EchiPixel",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2716,14 +4005,22 @@
     "id": "ch-c00db482",
     "slug": "nasia",
     "name": "Нася",
-    "url": "https://t.me/MajorNasya",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/MajorNasya",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2735,17 +4032,29 @@
     "id": "ch-543d723f",
     "slug": "dznya",
     "name": "DzNya",
-    "url": "https://t.me/dznyanya",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/dznyanya",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Tg неактивний",
     "cover": null,
     "coverNsfw": false,
+    "inactive": {
+      "since": "2026-09-04",
+      "note": "Tg неактивний"
+    },
     "verified": true,
     "submittedAt": "2026-09-04T19:05:42+03:00",
     "updatedAt": "2026-09-04T19:05:42+03:00"
@@ -2754,14 +4063,22 @@
     "id": "ch-4746ee06",
     "slug": "futosok0",
     "name": "Futosok0",
-    "url": "https://t.me/Futosok0",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Futosok0",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2773,14 +4090,22 @@
     "id": "ch-52626a83",
     "slug": "fortetsia-hertsoha",
     "name": "Фортеця Герцога",
-    "url": "https://t.me/HvSForts",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/HvSForts",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2792,14 +4117,22 @@
     "id": "ch-65827876",
     "slug": "nanel",
     "name": "Нанель",
-    "url": "https://t.me/nanellre",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/nanellre",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/CL0GkL8P/Nanel'.jpg",
     "coverNsfw": false,
@@ -2811,14 +4144,22 @@
     "id": "ch-078103ea",
     "slug": "anda",
     "name": "Anda",
-    "url": "https://t.me/andachan",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/andachan",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/pVzQmn9N/Anda.jpg",
     "coverNsfw": false,
@@ -2830,14 +4171,22 @@
     "id": "ch-b8a4f9ae",
     "slug": "liudske-nadto-liudske",
     "name": "Людське, надто людське",
-    "url": "https://t.me/Risisbarrr",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Risisbarrr",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/QN1gFWFR/Luds'ke-nadto-luds'ke.jpg",
     "coverNsfw": false,
@@ -2849,14 +4198,22 @@
     "id": "ch-0f27d138",
     "slug": "svit-kikoyo",
     "name": "Svit Kikoyо",
-    "url": "https://t.me/Svit_Kikoyo",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Svit_Kikoyo",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/WpgmdJdx/Svit-Kikoyo.jpg",
     "coverNsfw": false,
@@ -2868,14 +4225,22 @@
     "id": "ch-e10c79b3",
     "slug": "kramnychka-sfen",
     "name": "Крамничка Сфен",
-    "url": "https://t.me/sphenodaileNSFW",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/sphenodaileNSFW",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/Y2YNvmvs/Kramnicka-Sfen.jpg",
     "coverNsfw": false,
@@ -2887,14 +4252,22 @@
     "id": "ch-05cc6dd2",
     "slug": "sivelbee",
     "name": "SIVELBEE",
-    "url": "https://t.me/sivelbee",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/sivelbee",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/Y2YNvmvP/SIVELBEE.jpg",
     "coverNsfw": false,
@@ -2906,14 +4279,22 @@
     "id": "ch-db3cb85e",
     "slug": "archirai",
     "name": "Archirai",
-    "url": "https://t.me/archirai_art",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/archirai_art",
+        "subscribers": {
+          "below": 10000
+        }
+      }
+    ],
     "category": "Арт",
     "subcategory": null,
-    "subscribersBelow": 10000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": "https://i.postimg.cc/Y2YNvmvD/Archirai.jpg",
     "coverNsfw": false,
@@ -2925,14 +4306,22 @@
     "id": "ch-7b98b1f6",
     "slug": "dzio",
     "name": "Dzio",
-    "url": "https://t.me/Dzio_hentai_manga",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Dzio_hentai_manga",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2944,14 +4333,22 @@
     "id": "ch-0c586f39",
     "slug": "madsu",
     "name": "MadSu",
-    "url": "https://t.me/MadSummonerHentaiUA",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/MadSummonerHentaiUA",
+        "subscribers": {
+          "below": 5000
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 5000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2963,14 +4360,22 @@
     "id": "ch-507fb459",
     "slug": "khtyva-maisternia",
     "name": "Хтива майстерня",
-    "url": "https://t.me/hornyworkshop",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/hornyworkshop",
+        "subscribers": {
+          "below": 1000
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 1000,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -2982,14 +4387,22 @@
     "id": "ch-e1c5380a",
     "slug": "khentainyi-pereklad-terry",
     "name": "Хентайний переклад Terry",
-    "url": "https://t.me/TranslaterTerryHent",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/TranslaterTerryHent",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -3001,14 +4414,22 @@
     "id": "ch-669d8177",
     "slug": "mriia",
     "name": "Мрія",
-    "url": "https://t.me/Mr1yaX2Gh",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/Mr1yaX2Gh",
+        "subscribers": {
+          "below": 500
+        }
+      }
+    ],
     "category": "Переклад",
     "subcategory": null,
-    "subscribersBelow": 500,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -3020,14 +4441,22 @@
     "id": "ch-2f612fb8",
     "slug": "shevanim",
     "name": "ShevAnim",
-    "url": "https://t.me/ShevAnim",
-    "links": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/ShevAnim",
+        "subscribers": {
+          "below": 200
+        }
+      }
+    ],
     "category": "Анімації",
     "subcategory": null,
-    "subscribersBelow": 200,
     "explicitness": "full",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": null,
     "cover": null,
     "coverNsfw": false,
@@ -3039,14 +4468,22 @@
     "id": "ch-2a512ff7",
     "slug": "boberma-games",
     "name": "Boberma Games",
-    "url": "https://www.youtube.com/@Bobermaa",
-    "links": [],
+    "links": [
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@Bobermaa",
+        "subscribers": {
+          "below": 3000
+        }
+      }
+    ],
     "category": "Відео",
     "subcategory": null,
-    "subscribersBelow": 3000,
     "explicitness": "partial",
-    "format": [],
     "level": null,
+    "depicted": [],
+    "interactions": [],
+    "format": [],
     "comment": "Огляд nsfw-ігор",
     "cover": "https://i.postimg.cc/4xCQyx3z/Boberma-Games.jpg",
     "coverNsfw": false,

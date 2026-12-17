@@ -4,7 +4,9 @@
  * Facets of the catalog. A value goes round off → ✓ include → ✕ exclude → off (as in the KKHUI catalog). Within one
  * facet the ✓ values widen (any of them) and every ✕ value is left out; the facets apply together.
  */
-export const facetNames = ['category', 'subcategory', 'platform', 'subscribers', 'explicitness', 'format', 'level'] as const;
+export const facetNames = [
+  'category', 'subcategory', 'platform', 'subscribers', 'level', 'depicted', 'interactions', 'explicitness', 'format', 'status',
+] as const;
 export type FacetName = typeof facetNames[number];
 
 export type CardFacets = Record<FacetName, string[]>;

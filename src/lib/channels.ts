@@ -1,33 +1,69 @@
 // A channel of the catalog (one row of the source sheet) and what pages show about it.
 import { platformFromUrl, platformName, sortLinks } from './platforms.ts';
 
+/** Share of explicit content in the channel: all of it or a part (memes, aesthetics and the like besides). */
 export type Explicitness = 'full' | 'partial';
+/**
+ * How explicit the channel's explicit content mostly is. It describes what prevails, not the boldest post: a channel
+ * of light erotica stays «light» when one post in twenty is bolder.
+ */
+export type Level = 'light' | 'erotic' | 'explicit';
+/** Who is depicted; several values when the channel shows more than one. */
+export type Depicted = 'women' | 'men' | 'futa';
+/** Interactions shown: solo, male/female, male/male, female/female. */
+export type Interaction = 'solo' | 'mf' | 'mm' | 'ff';
+
+export type Subscribers = {
+  /** The form's bound: «fewer than N». */
+  below?: number;
+  /** An exact number read from the resource. */
+  count?: number;
+  /** When the number was read (ISO date). */
+  checkedAt?: string;
+};
+
+export type ChannelLink = {
+  platform: string;
+  url: string;
+  /** Tells apart two links of one platform (e.g. two Telegram channels of an author). */
+  label?: string;
+  subscribers?: Subscribers;
+};
+
+export type Inactive = {
+  /** Since when: the last activity when known, otherwise the date the record was changed. */
+  since: string;
+  note?: string;
+};
 
 export type Channel = {
   id: string;
   slug: string;
   name: string;
-  url: string;
-  links: string[];
+  /** In the display order: see sortLinks in platforms.ts. */
+  links: ChannelLink[];
   category: string | null;
   subcategory: string | null;
-  /** The form asks for a bound: «fewer than N subscribers». */
-  subscribersBelow: number | null;
   explicitness: Explicitness | null;
+  level: Level | null;
+  depicted: Depicted[];
+  interactions: Interaction[];
   format: string[];
-  level: string | null;
   comment: string | null;
   /** An image address; null with coverNsfw = true means «show the NSFW placeholder». */
   cover: string | null;
   coverNsfw: boolean;
+  inactive?: Inactive;
   verified: boolean;
+  /** When the channel was added to the catalog. */
   submittedAt: string | null;
+  /** When the record last changed. */
   updatedAt: string | null;
 };
 
 export const explicitnessLabels: Record<Explicitness, string> = {
-  full: 'Повністю відвертий',
-  partial: 'Частково відвертий',
+  full: 'Увесь вміст',
+  partial: 'Частина вмісту',
 };
 
 export const explicitnessDescriptions: Record<Explicitness, string> = {
@@ -35,27 +71,55 @@ export const explicitnessDescriptions: Record<Explicitness, string> = {
   partial: 'Відвертий контент — лише частина вмісту каналу.',
 };
 
+export const levelLabels: Record<Level, string> = {
+  light: 'Легка еротика',
+  erotic: 'Еротика',
+  explicit: 'Відверто',
+};
+
+export const levelDescriptions: Record<Level, string> = {
+  light: 'Еротичний одяг і пози, але не більше.',
+  erotic: 'Щонайбільше оголені груди.',
+  explicit: 'Геніталії, статеві акти та подібне.',
+};
+
+export const levelNote = 'Рівень показує, що переважає на каналі, а не найвідвертіший окремий допис.';
+
+export const depictedLabels: Record<Depicted, string> = { women: 'Жінки', men: 'Чоловіки', futa: 'Фута' };
+export const interactionLabels: Record<Interaction, string> = { solo: 'Соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж' };
+
 /** Only channels checked by the editors are published. */
 export function publishedChannels(channels: readonly Channel[]) {
   return channels.filter(channel => channel.verified);
 }
 
-/** «до 3 000 підписників»: the form's bound, with a thin space between thousands. */
-export function subscribersLabel(below: number | null | undefined) {
-  if (!below) return null;
-  return `до ${below.toLocaleString('uk-UA')} підписників`;
+/** The link whose audience the catalog shows: the first one with a number (Telegram for most channels). */
+export function primarySubscribers(channel: Pick<Channel, 'links'>) {
+  const link = channel.links.find(item => item.subscribers?.count || item.subscribers?.below);
+  return link ? { link, ...link.subscribers! } : null;
 }
 
-/** The platform of the main link: Telegram for most channels. */
-export function mainPlatform(channel: Pick<Channel, 'url'>) {
-  return platformFromUrl(channel.url);
+/** A number for sorting and filtering: the exact one, else the form's bound. */
+export function subscribersValue(channel: Pick<Channel, 'links'>) {
+  const primary = primarySubscribers(channel);
+  return primary?.count ?? primary?.below ?? 0;
 }
 
-/** All links of a channel with their platforms: the main one first, then the others in the registry order. */
-export function channelLinks(channel: Pick<Channel, 'url' | 'links'>) {
-  const main = { url: channel.url, platform: platformFromUrl(channel.url), main: true };
-  const others = sortLinks(channel.links.map(url => ({ url, platform: platformFromUrl(url), main: false })));
-  return [main, ...others].map(link => ({ ...link, label: platformName(link.platform) }));
+/** «3 120 підписників» for an exact number, «до 3 000 підписників» for the form's bound. */
+export function subscribersLabel(subscribers: Subscribers | null | undefined) {
+  if (subscribers?.count) return `${subscribers.count.toLocaleString('uk-UA')} підписників`;
+  if (subscribers?.below) return `до ${subscribers.below.toLocaleString('uk-UA')} підписників`;
+  return null;
+}
+
+/** Links of a channel in the display order, with their names. */
+export function channelLinks(channel: Pick<Channel, 'links'>) {
+  return sortLinks(channel.links).map(link => ({ ...link, name: link.label ?? platformName(link.platform) }));
+}
+
+/** A link of the given address with its platform; the order of a channel's links is kept by sortLinks. */
+export function linkFromUrl(url: string): ChannelLink {
+  return { platform: platformFromUrl(url), url };
 }
 
 export type CoverView =
@@ -82,20 +146,36 @@ export function formatDate(iso: string | null | undefined) {
     .format(date).replace(/\s*р\.$/, '');
 }
 
+/**
+ * The record's stamp for the technical row: «Запис оновлено» when it changed after being added, else «Додано до
+ * каталогу». Both are dates of the record in the catalog, not of the channel's own activity.
+ */
+export function recordStamp(channel: Pick<Channel, 'submittedAt' | 'updatedAt'>) {
+  const added = channel.submittedAt;
+  const updated = channel.updatedAt;
+  if (updated && added && updated.slice(0, 10) > added.slice(0, 10)) return { kind: 'updated' as const, date: updated, label: 'Запис оновлено' };
+  if (added ?? updated) return { kind: 'added' as const, date: (added ?? updated)!, label: 'Додано до каталогу' };
+  return null;
+}
+
 /** The values of a channel in each facet of the catalog's filters (see catalog-filter.ts). */
 export function channelFacets(channel: Channel) {
+  const subscribers = primarySubscribers(channel)?.below;
   return {
     category: channel.category ? [channel.category] : [],
     subcategory: channel.subcategory ? [channel.subcategory] : [],
-    platform: [...new Set([channel.url, ...channel.links].map(platformFromUrl))],
-    subscribers: channel.subscribersBelow ? [String(channel.subscribersBelow)] : [],
+    platform: [...new Set(channel.links.map(link => link.platform))],
+    subscribers: subscribers ? [String(subscribers)] : [],
+    level: channel.level ? [channel.level] : [],
+    depicted: channel.depicted,
+    interactions: channel.interactions,
     explicitness: channel.explicitness ? [channel.explicitness] : [],
     format: channel.format,
-    level: channel.level ? [channel.level] : [],
+    status: channel.inactive ? ['inactive'] : [],
   };
 }
 
-/** The channels added or changed last: by the date of the latest form answer, newest first. */
+/** The channels added or changed last: by the date of the latest change, newest first. */
 export function latestChannels(channels: readonly Channel[], count: number) {
   return [...channels]
     .sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')) || a.name.localeCompare(b.name, 'uk'))

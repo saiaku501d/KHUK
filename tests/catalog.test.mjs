@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compareItems, emptySelection, matches, nextState, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
-import { categorySummary, channelFacets, channelLinks, coverView, latestChannels, publishedChannels, subscribersLabel } from '../src/lib/channels.ts';
-import { platformFromUrl } from '../src/lib/platforms.ts';
+import {
+  categorySummary, channelFacets, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, subscribersLabel,
+  subscribersValue,
+} from '../src/lib/channels.ts';
+import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { ageConfirmationValid } from '../src/lib/age-gate.ts';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
@@ -11,12 +14,16 @@ const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'
 const channels = JSON.parse(file('src/data/channels.json'));
 
 const base = {
-  id: 'ch-00000000', slug: 'test', name: 'Тест', url: 'https://t.me/test', links: [], category: 'Арт', subcategory: null,
-  subscribersBelow: 500, explicitness: 'full', format: [], level: null, comment: null, cover: null, coverNsfw: false,
+  id: 'ch-00000000', slug: 'test', name: 'Тест', links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
+  category: 'Арт', subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], format: [], comment: null,
+  cover: null, coverNsfw: false,
   verified: true, submittedAt: '2026-12-01T10:00:00+02:00', updatedAt: '2026-12-01T10:00:00+02:00',
 };
 const item = (facets, extra = {}) => ({
-  facets: { category: [], subcategory: [], platform: [], subscribers: [], explicitness: [], format: [], level: [], ...facets },
+  facets: {
+    category: [], subcategory: [], platform: [], subscribers: [], level: [], depicted: [], interactions: [], explicitness: [], format: [],
+    status: [], ...facets,
+  },
   search: '', name: '', updated: '', subscribers: 0, ...extra,
 });
 
@@ -26,15 +33,26 @@ test('дані каталогу проходять перевірку', () => {
 });
 
 test('перевірка даних ловить типові помилки', () => {
+  const tg = { platform: 'telegram', url: 'https://t.me/a' };
   const problems = validateChannels([
-    { ...base, slug: 'Bad Slug', url: 'ftp://x', explicitness: 'maybe' },
-    { ...base, cover: 'https://i.postimg.cc/a.png', coverNsfw: true },
+    { ...base, slug: 'Bad Slug', links: [{ platform: 'telegram', url: 'ftp://x' }], explicitness: 'maybe', level: 'Еротика' },
+    { ...base, cover: 'https://i.postimg.cc/a.png', coverNsfw: true, inactive: { note: 'без дати' } },
+    { ...base, id: 'ch-00000001', slug: 'b', links: [{ platform: 'patreon', url: 'https://www.patreon.com/a' }, tg], depicted: ['women', 'women'] },
+    { ...base, id: 'ch-00000002', slug: 'c', links: [{ platform: 'twitter', url: 'https://t.me/a' }, { ...tg, subscribers: { below: 0 } }], interactions: ['gay'] },
   ]);
-  assert.ok(problems.some(line => line.includes('slug «Bad Slug»')));
-  assert.ok(problems.some(line => line.includes('головне посилання')));
-  assert.ok(problems.some(line => line.includes('explicitness')));
-  assert.ok(problems.some(line => line.includes('id «ch-00000000» уже є')));
-  assert.ok(problems.some(line => line.includes('cover і coverNsfw разом')));
+  const has = text => assert.ok(problems.some(line => line.includes(text)), `${text}\n${problems.join('\n')}`);
+  has('slug «Bad Slug»');
+  has('не є адресою http(s)');
+  has('explicitness');
+  has('level «Еротика»');
+  has('id «ch-00000000» уже є');
+  has('cover і coverNsfw разом');
+  has('inactive.since: обов’язкова дата');
+  has('не в порядку виводу');
+  has('depicted');
+  has('не з платформи «twitter»');
+  has('subscribers: below і/або count');
+  has('interactions');
 });
 
 test('публікуються лише перевірені канали', () => {
@@ -88,14 +106,36 @@ test('канал: платформи, посилання, обкладинка �
   assert.equal(platformFromUrl('https://t.me/x'), 'telegram');
   assert.equal(platformFromUrl('https://ravenessa-art.carrd.co/'), 'carrd');
   assert.equal(platformFromUrl('https://example.org'), 'website');
-  const channel = { ...base, url: 'https://x.com/a', links: ['https://www.patreon.com/a', 'https://t.me/a'] };
-  assert.deepEqual(channelLinks(channel).map(link => link.platform), ['twitter', 'telegram', 'patreon'], 'головне — першим');
-  assert.deepEqual(channelFacets(channel).platform, ['twitter', 'patreon', 'telegram']);
+  const channel = { ...base, links: [
+    { platform: 'telegram', url: 'https://t.me/a' }, { platform: 'twitter', url: 'https://x.com/a', subscribers: { below: 3000 } },
+    { platform: 'patreon', url: 'https://www.patreon.com/a' },
+  ] };
+  assert.deepEqual(channelLinks(channel).map(link => link.name), ['Telegram', 'X (Twitter)', 'Patreon']);
+  assert.deepEqual(channelFacets(channel).platform, ['telegram', 'twitter', 'patreon']);
+  assert.deepEqual(channelFacets(channel).subscribers, ['3000'], 'підписники — того посилання, де вони є');
+  assert.equal(primarySubscribers(channel).link.platform, 'twitter');
+  assert.equal(subscribersValue({ links: [{ platform: 'telegram', url: 'x', subscribers: { below: 500, count: 321 } }] }), 321, 'точне число важливіше за межу');
+  assert.deepEqual(channelFacets({ ...base, inactive: { since: '2026-01-01' } }).status, ['inactive']);
   assert.deepEqual(coverView({ ...base, coverNsfw: true }), { kind: 'nsfw', src: '/nsfw-placeholder.svg' });
   assert.deepEqual(coverView({ ...base, name: '𝕿𝖍𝖊 Ink' }), { kind: 'none', letter: 'T' });
   assert.equal(coverView({ ...base, cover: 'https://i.postimg.cc/a.png' }).kind, 'image');
-  assert.equal(subscribersLabel(3000), 'до 3\u00a0000 підписників');
+  assert.equal(subscribersLabel({ below: 3000 }), 'до 3\u00a0000 підписників');
+  assert.equal(subscribersLabel({ below: 3000, count: 2481 }), '2\u00a0481 підписників');
   assert.equal(subscribersLabel(null), null);
+});
+
+test('порядок посилань: Telegram, збірки посилань, соцмережі, арт-майданчики, підтримка, Discord', () => {
+  const urls = ['https://discord.gg/a', 'https://www.patreon.com/a', 'https://www.pixiv.net/a', 'https://x.com/a', 'https://linktr.ee/a', 'https://t.me/a', 'https://a.carrd.co/'];
+  assert.deepEqual(sortLinks(urls.map(url => ({ platform: platformFromUrl(url), url }))).map(link => link.platform),
+    ['telegram', 'linktree', 'carrd', 'twitter', 'pixiv', 'patreon', 'discord']);
+});
+
+test('технічний рядок: «Додано до каталогу» або «Запис оновлено»', () => {
+  assert.deepEqual(recordStamp({ submittedAt: '2026-09-04T10:00:00+03:00', updatedAt: '2026-09-04T12:00:00+03:00' }),
+    { kind: 'added', date: '2026-09-04T10:00:00+03:00', label: 'Додано до каталогу' });
+  assert.equal(recordStamp({ submittedAt: '2026-09-04T10:00:00+03:00', updatedAt: '2026-12-17T10:00:00+02:00' }).label, 'Запис оновлено');
+  assert.equal(recordStamp({ submittedAt: null, updatedAt: null }), null);
+  assert.match(file('src/pages/channels/[slug].astro'), /<PageToolbar /);
 });
 
 test('екран 18+ на кожній сторінці і підтвердження на рік', () => {

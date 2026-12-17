@@ -1,5 +1,6 @@
 // Checks src/data/channels.json before the build (npm run build runs it first) and on its own: npm run validate:data.
 import { readFile } from 'node:fs/promises';
+import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 
 const file = new URL('../src/data/channels.json', import.meta.url);
 const channels = JSON.parse(await readFile(file, 'utf8'));
@@ -25,17 +26,44 @@ export function validateChannels(list) {
       seen[key].set(channel[key], index);
     }
     if (typeof channel.name !== 'string' || !channel.name.trim()) problem('немає назви');
-    if (!isUrl(channel.url)) problem(`головне посилання «${channel.url}» не є адресою http(s)`);
-    if (!Array.isArray(channel.links) || !channel.links.every(isUrl)) problem('links: лише адреси http(s)');
-    for (const key of ['category', 'subcategory', 'level', 'comment']) if (!isText(channel[key])) problem(`${key}: рядок або null`);
+    if (!Array.isArray(channel.links) || channel.links.length === 0) problem('links: хоча б одне посилання');
+    else {
+      channel.links.forEach((link, i) => {
+        const at = `links[${i}]`;
+        if (!isUrl(link?.url)) return problem(`${at}: «${link?.url}» не є адресою http(s)`);
+        if (!isKnownPlatform(link.platform)) problem(`${at}: невідома платформа «${link.platform}»`);
+        else if (!['website', 'other'].includes(link.platform) && platformFromUrl(link.url) !== link.platform)
+          problem(`${at}: адреса ${link.url} не з платформи «${link.platform}»`);
+        if (link.label !== undefined && !isText(link.label)) problem(`${at}.label: непорожній рядок`);
+        const subs = link.subscribers;
+        if (subs !== undefined) {
+          const positive = value => value === undefined || (Number.isInteger(value) && value > 0);
+          if (typeof subs !== 'object' || subs === null || !positive(subs.below) || !positive(subs.count) || (!subs.below && !subs.count))
+            problem(`${at}.subscribers: below і/або count — додатні цілі`);
+          if (subs?.checkedAt !== undefined && !isDate(subs.checkedAt)) problem(`${at}.subscribers.checkedAt: дата ISO`);
+        }
+      });
+      const urls = channel.links.map(link => link?.url);
+      if (new Set(urls).size !== urls.length) problem('links: однакова адреса двічі');
+      if (sortLinks(channel.links).some((link, i) => link !== channel.links[i])) problem('links: не в порядку виводу (див. platforms.ts)');
+    }
+    for (const key of ['category', 'subcategory', 'comment']) if (!isText(channel[key])) problem(`${key}: рядок або null`);
     if (!strings(channel.format)) problem('format: масив непорожніх рядків');
-    if (channel.subscribersBelow !== null && !(Number.isInteger(channel.subscribersBelow) && channel.subscribersBelow > 0))
-      problem('subscribersBelow: додатне ціле число або null');
     if (![null, 'full', 'partial'].includes(channel.explicitness)) problem(`explicitness «${channel.explicitness}»: full, partial або null`);
+    if (![null, 'light', 'erotic', 'explicit'].includes(channel.level)) problem(`level «${channel.level}»: light, erotic, explicit або null`);
+    const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
+    if (!subset(channel.depicted, ['women', 'men', 'futa'])) problem('depicted: women, men, futa без повторів');
+    if (!subset(channel.interactions, ['solo', 'mf', 'mm', 'ff'])) problem('interactions: solo, mf, mm, ff без повторів');
     if (channel.cover !== null && !(isUrl(channel.cover) && channel.cover.startsWith('https://')))
       problem('cover: адреса https або null');
     if (typeof channel.coverNsfw !== 'boolean') problem('coverNsfw: true або false');
     if (channel.cover && channel.coverNsfw) problem('cover і coverNsfw разом: оберіть одне');
+    if (channel.inactive !== undefined) {
+      // The date is required: since the last activity, or since the record was changed when that is unknown.
+      if (typeof channel.inactive !== 'object' || channel.inactive === null || !/^\d{4}-\d{2}-\d{2}/.test(channel.inactive.since ?? '') || Number.isNaN(Date.parse(channel.inactive.since)))
+        problem('inactive.since: обов’язкова дата (YYYY-MM-DD)');
+      if (channel.inactive?.note !== undefined && !isText(channel.inactive.note)) problem('inactive.note: непорожній рядок');
+    }
     if (typeof channel.verified !== 'boolean') problem('verified: true або false');
     for (const key of ['submittedAt', 'updatedAt']) if (!isDate(channel[key])) problem(`${key}: дата ISO або null`);
   });

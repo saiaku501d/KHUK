@@ -35,8 +35,9 @@ const lines = [
   '> Згенеровано з `data/review/tags-draft.json` (`node scripts/render-tags-proposal.mjs`). Правки — у JSON, потім перегенерувати.',
   '',
   `Коментар є у ${entries.length} каналів із ${channels.length}. З них теги отримують ${withTags.length}; ` +
-    `${known.size} тегів у ${draft.groups.length} групах. Частина коментарів насправді описує формат, рівень відвертості ` +
-    'або стан каналу — їх пропоную перенести в ці поля, а не в теги.',
+    `${known.size} тегів у ${draft.groups.length} групах. Частина коментарів описує формат — його пропоную перенести в поле ` +
+    '«Формат», а не в теги. Рівень відвертості, неактивність, «Хто зображений» і «Взаємодії» вже перенесено в дані ' +
+    '(див. `docs/auto-assigned.md`).',
   '',
   '## Теги за групами',
   '',
@@ -60,8 +61,6 @@ const moved = (label, pick) => {
   lines.push('');
 };
 moved('Формат', (entry, channel) => entry.format && [channel.format.join(', '), entry.format.join(', ')]);
-moved('Рівень відвертості', (entry, channel) => entry.level && [channel.level, entry.level]);
-moved('Стан: неактивний', entry => entry.inactive && ['', 'неактивний']);
 
 lines.push('## Що лишається в коментарі', '', '| Канал | Коментар зараз | Лишається |', '| --- | --- | --- |');
 for (const [slug, entry] of entries.filter(([, entry]) => entry.remainder))
@@ -73,8 +72,6 @@ for (const [slug, entry] of entries) {
   const channel = bySlug.get(slug);
   const other = [
     entry.format && `формат: ${entry.format.join(', ')}`,
-    entry.level && `рівень: ${entry.level}`,
-    entry.inactive && 'неактивний',
   ].filter(Boolean).join('; ');
   lines.push(`| ${link(slug)} | ${cell(channel.category)} | ${cell(channel.comment)} | ${(entry.tags ?? []).join(', ') || '—'} | ${other || '—'} |`);
 }

@@ -2,7 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChannelCard from '../../components/ChannelCard.astro';
 import rawChannels from '../../data/channels.json';
-import { channelFacets, explicitnessLabels, publishedChannels, type Channel } from '../../lib/channels';
+import {
+  channelFacets, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, publishedChannels, subscribersValue, type Channel,
+} from '../../lib/channels';
 import { compareItems, defaultSort, facetNames, sortOptions, type FacetName } from '../../lib/catalog-filter';
 import { platformName, sortLinks } from '../../lib/platforms';
 
@@ -12,7 +14,7 @@ const cards = channels.map(channel => ({ channel, facets: channelFacets(channel)
 const sorted = cards
   .map(card => ({ card, item: {
     facets: card.facets, search: '', name: card.channel.name.toLocaleLowerCase('uk-UA'),
-    updated: card.channel.updatedAt ?? '', subscribers: card.channel.subscribersBelow ?? 0,
+    updated: card.channel.updatedAt ?? '', subscribers: subscribersValue(card.channel),
   } }))
   .sort((a, b) => compareItems(defaultSort)(a.item, b.item))
   .map(({ card }) => card);
@@ -22,31 +24,44 @@ const facetTitles: Record<FacetName, string> = {
   subcategory: 'Підкатегорія',
   platform: 'Платформа',
   subscribers: 'Підписників',
-  explicitness: 'Відвертість каналу',
-  format: 'Формат',
   level: 'Рівень відвертості',
+  depicted: 'Хто зображений',
+  interactions: 'Взаємодії',
+  explicitness: 'Частка відвертого',
+  format: 'Формат',
+  status: 'Стан',
+};
+
+/** Facets of fixed values: their labels, in this order. */
+const fixedLabels: Partial<Record<FacetName, Record<string, string>>> = {
+  level: levelLabels,
+  depicted: depictedLabels,
+  interactions: interactionLabels,
+  explicitness: explicitnessLabels,
+  status: { inactive: 'Неактивні' },
 };
 
 /** Values of a facet that occur in the catalog, with labels and counts, in a stable order. */
 function facetValues(name: FacetName) {
   const counts = new Map<string, number>();
   for (const card of cards) for (const value of card.facets[name]) counts.set(value, (counts.get(value) ?? 0) + 1);
+  const fixed = fixedLabels[name];
   const label = (value: string) => {
+    if (fixed) return fixed[value] ?? value;
     if (name === 'platform') return platformName(value);
     if (name === 'subscribers') return `до ${Number(value).toLocaleString('uk-UA')}`;
-    if (name === 'explicitness') return explicitnessLabels[value as keyof typeof explicitnessLabels] ?? value;
     return value;
   };
   let values = [...counts.keys()];
-  if (name === 'subscribers') values.sort((a, b) => Number(a) - Number(b));
+  if (fixed) values = Object.keys(fixed).filter(value => counts.has(value));
+  else if (name === 'subscribers') values.sort((a, b) => Number(a) - Number(b));
   else if (name === 'platform') values = sortLinks(values.map(value => ({ platform: value, url: value }))).map(link => link.platform);
-  else if (name === 'explicitness') values.sort((a, b) => Object.keys(explicitnessLabels).indexOf(a) - Object.keys(explicitnessLabels).indexOf(b));
   else values.sort((a, b) => (counts.get(b)! - counts.get(a)!) || a.localeCompare(b, 'uk'));
   return values.map(value => ({ value, label: label(value), count: counts.get(value)! }));
 }
 
 // Groups open from the start; the rest are folded until opened or until something in them is chosen.
-const openFacets = new Set<FacetName>(['category', 'platform', 'explicitness', 'subscribers']);
+const openFacets = new Set<FacetName>(['category', 'level', 'depicted', 'platform', 'status']);
 // A facet with nothing to choose from is not shown.
 const facets = facetNames.map(name => ({ name, title: facetTitles[name], values: facetValues(name), open: openFacets.has(name) }))
   .filter(facet => facet.values.length > 0);

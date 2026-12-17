@@ -1,0 +1,32 @@
+---
+/**
+ * The technical row of an entity page (as in the KKHUI catalog): when the record was added or last changed. The dates
+ * are of the record in the catalog, not of the channel's own activity. A history of edits may join it later.
+ */
+import { formatDate, recordStamp } from '../lib/channels';
+
+interface Props {
+  submittedAt?: string | null;
+  updatedAt?: string | null;
+}
+
+const { submittedAt = null, updatedAt = null } = Astro.props;
+const stamp = recordStamp({ submittedAt, updatedAt });
+---
+
+<div class="page-toolbar" role="group" aria-label="Відомості про запис">
+  {stamp ? (
+    <span class="record-stamp" title={`${stamp.label}: ${formatDate(stamp.date)}. Це дата запису в каталозі, не активності каналу.`}>
+      <span aria-hidden="true">↻</span> {stamp.label}: <time datetime={stamp.date}>{formatDate(stamp.date)}</time>
+    </span>
+  ) : (
+    <span class="record-stamp">Дата запису не зафіксована</span>
+  )}
+</div>
+
+<style>
+  .page-toolbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px 14px; min-width: 0; min-height: 30px; margin: 0 0 6px; }
+  .record-stamp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+  time { color: inherit; }
+  @media (max-width: 670px) { .page-toolbar { justify-content: flex-start; } }
+</style>

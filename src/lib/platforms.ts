@@ -1,8 +1,10 @@
 /**
  * Shared platform registry: display names, icons and the fixed order of links (taken from the KKHUI catalog).
- * Groups: link hubs, support, communities, social networks, everything else; within a group the registry order.
+ * The order of a channel's links follows the groups, then the registry order within a group: Telegram first, then
+ * link hubs and sites, social networks, art platforms, support, communities (Discord: about a community rather than
+ * the author), everything else.
  */
-export type PlatformGroup = 'hub' | 'site' | 'support' | 'community' | 'social' | 'other';
+export type PlatformGroup = 'channel' | 'hub' | 'site' | 'social' | 'art' | 'support' | 'community' | 'other';
 
 /**
  * icon: a file in public/platform-icons (Simple Icons, CC0); color: the brand colour, lightened where it is too dark
@@ -10,30 +12,30 @@ export type PlatformGroup = 'hub' | 'site' | 'support' | 'community' | 'social' 
  */
 type Platform = { name: string; group: PlatformGroup; icon?: string; color?: string; hosts?: string[] };
 
-const groupOrder: PlatformGroup[] = ['community', 'social', 'hub', 'site', 'support', 'other'];
+const groupOrder: PlatformGroup[] = ['channel', 'hub', 'site', 'social', 'art', 'support', 'community', 'other'];
 
 const platforms: Record<string, Platform> = {
-  telegram: { name: 'Telegram', group: 'community', icon: 'telegram', color: '#26a5e4', hosts: ['t.me', 'telegram.me'] },
-  discord: { name: 'Discord', group: 'community', icon: 'discord', color: '#7984f5', hosts: ['discord.gg', 'discord.com'] },
+  telegram: { name: 'Telegram', group: 'channel', icon: 'telegram', color: '#26a5e4', hosts: ['t.me', 'telegram.me'] },
+  linktree: { name: 'LinkTree', group: 'hub', icon: 'linktree', color: '#43e55e', hosts: ['linktr.ee'] },
+  carrd: { name: 'Carrd', group: 'hub', icon: 'carrd', color: '#8f9ee0', hosts: ['carrd.co'] },
+  website: { name: 'Сайт', group: 'site' },
   twitter: { name: 'X (Twitter)', group: 'social', icon: 'x', color: '#e7e9ea', hosts: ['x.com', 'twitter.com'] },
   bluesky: { name: 'Bluesky', group: 'social', icon: 'bluesky', color: '#3b9bff', hosts: ['bsky.app', 'bsky.social'] },
   instagram: { name: 'Instagram', group: 'social', icon: 'instagram', color: '#ff3d8a', hosts: ['instagram.com'] },
   youtube: { name: 'YouTube', group: 'social', icon: 'youtube', color: '#ff3b3b', hosts: ['youtube.com', 'youtu.be'] },
   tiktok: { name: 'TikTok', group: 'social', icon: 'tiktok', color: '#ff2d6f', hosts: ['tiktok.com'] },
-  pixiv: { name: 'Pixiv', group: 'social', icon: 'pixiv', color: '#3aa9ff', hosts: ['pixiv.net'] },
-  deviantart: { name: 'DeviantArt', group: 'social', icon: 'deviantart', color: '#05cc47', hosts: ['deviantart.com'] },
-  artstation: { name: 'ArtStation', group: 'social', icon: 'artstation', color: '#13aff0', hosts: ['artstation.com'] },
   tumblr: { name: 'Tumblr', group: 'social', icon: 'tumblr', color: '#9fb6d6', hosts: ['tumblr.com'] },
-  vgen: { name: 'VGen', group: 'social', color: '#5ed69a', hosts: ['vgen.co'] },
-  cara: { name: 'Cara', group: 'social', color: '#e8e8e8', hosts: ['cara.app'] },
-  artfight: { name: 'Art Fight', group: 'social', color: '#ff6b6b', hosts: ['artfight.net'] },
-  mangadex: { name: 'MangaDex', group: 'social', color: '#ff6740', hosts: ['mangadex.org'] },
-  linktree: { name: 'LinkTree', group: 'hub', icon: 'linktree', color: '#43e55e', hosts: ['linktr.ee'] },
-  carrd: { name: 'Carrd', group: 'hub', icon: 'carrd', color: '#8f9ee0', hosts: ['carrd.co'] },
-  website: { name: 'Сайт', group: 'site' },
+  pixiv: { name: 'Pixiv', group: 'art', icon: 'pixiv', color: '#3aa9ff', hosts: ['pixiv.net'] },
+  deviantart: { name: 'DeviantArt', group: 'art', icon: 'deviantart', color: '#05cc47', hosts: ['deviantart.com'] },
+  artstation: { name: 'ArtStation', group: 'art', icon: 'artstation', color: '#13aff0', hosts: ['artstation.com'] },
+  vgen: { name: 'VGen', group: 'art', color: '#5ed69a', hosts: ['vgen.co'] },
+  cara: { name: 'Cara', group: 'art', color: '#e8e8e8', hosts: ['cara.app'] },
+  artfight: { name: 'Art Fight', group: 'art', color: '#ff6b6b', hosts: ['artfight.net'] },
+  mangadex: { name: 'MangaDex', group: 'art', color: '#ff6740', hosts: ['mangadex.org'] },
   patreon: { name: 'Patreon', group: 'support', icon: 'patreon', color: '#ff424d', hosts: ['patreon.com'] },
-  onlyfans: { name: 'OnlyFans', group: 'support', color: '#00aff0', hosts: ['onlyfans.com'] },
   boosty: { name: 'Boosty', group: 'support', color: '#f15f2c', hosts: ['boosty.to'] },
+  onlyfans: { name: 'OnlyFans', group: 'support', color: '#00aff0', hosts: ['onlyfans.com'] },
+  discord: { name: 'Discord', group: 'community', icon: 'discord', color: '#7984f5', hosts: ['discord.gg', 'discord.com'] },
   github: { name: 'GitHub', group: 'other', icon: 'github', color: '#e6edf3', hosts: ['github.com'] },
   other: { name: 'Інший ресурс', group: 'other' },
 };
@@ -67,6 +69,11 @@ const neutralColor = '#aab6c8';
 export function platformColor(platform: string | null | undefined) {
   const key = platformKey(platform);
   return (Object.hasOwn(platforms, key) && platforms[key].color) || neutralColor;
+}
+
+/** Whether the registry knows the platform (the data may name only these). */
+export function isKnownPlatform(platform: string | null | undefined) {
+  return Object.hasOwn(platforms, platformKey(platform));
 }
 
 /** Platform of a URL by its host, e.g. «t.me» → «telegram»; an unknown host is «website». */

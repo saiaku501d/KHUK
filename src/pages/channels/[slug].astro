@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChannelCover from '../../components/ChannelCover.astro';
+import PageToolbar from '../../components/PageToolbar.astro';
 import rawChannels from '../../data/channels.json';
 import {
-  channelLinks, explicitnessDescriptions, explicitnessLabels, formatDate, publishedChannels, subscribersLabel, type Channel,
+  channelLinks, depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions,
+  levelLabels, levelNote, primarySubscribers, publishedChannels, subscribersLabel, type Channel,
 } from '../../lib/channels';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 
@@ -15,24 +17,31 @@ interface Props { channel: Channel }
 const { channel } = Astro.props;
 
 const links = channelLinks(channel);
-const added = formatDate(channel.submittedAt);
-const updated = formatDate(channel.updatedAt);
+const shortUrl = (url: string) => {
+  const parsed = URL.parse(url);
+  return parsed ? `${parsed.host.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}` : url;
+};
 const facts = [
   { term: 'Категорія', value: channel.category },
   { term: 'Підкатегорія', value: channel.subcategory },
-  { term: 'Аудиторія', value: subscribersLabel(channel.subscribersBelow) },
-  { term: 'Відвертість', value: channel.explicitness ? explicitnessLabels[channel.explicitness] : null,
+  { term: 'Рівень відвертості', value: channel.level ? levelLabels[channel.level] : 'Не визначено',
+    note: channel.level ? `${levelDescriptions[channel.level]} ${levelNote}` : levelNote },
+  { term: 'Частка відвертого', value: channel.explicitness ? explicitnessLabels[channel.explicitness] : null,
     note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
+  { term: 'Хто зображений', value: channel.depicted.length ? channel.depicted.map(value => depictedLabels[value]).join(', ') : null },
+  { term: 'Взаємодії', value: channel.interactions.length ? channel.interactions.map(value => interactionLabels[value]).join(', ') : null },
   { term: 'Формат', value: channel.format.length ? channel.format.join(', ') : null },
-  { term: 'Рівень відвертості', value: channel.level },
 ].filter(fact => fact.value);
-const description = [channel.category, subscribersLabel(channel.subscribersBelow)].filter(Boolean).join(' · ')
+const description = [channel.category, subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
   || 'Канал у Хтивому каталозі.';
 ---
 
 <BaseLayout title={channel.name} description={`${channel.name}: ${description}`}>
   <main class="page">
-    <nav class="crumbs" aria-label="Навігація"><a href="/channels/">← До каталогу</a></nav>
+    <div class="top-row">
+      <nav class="crumbs" aria-label="Навігація"><a href="/channels/">← До каталогу</a></nav>
+      <PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt} />
+    </div>
 
     <article class="channel">
       <div class="channel-cover"><ChannelCover channel={channel} size="page" eager /></div>
@@ -43,16 +52,23 @@ const description = [channel.category, subscribersLabel(channel.subscribersBelow
           <p class="subtitle">{channel.category}{channel.subcategory && <> · {channel.subcategory}</>}</p>
         )}
 
+        {channel.inactive && (
+          <aside class="inactive" aria-label="Канал неактивний">
+            <strong>Неактивний з {formatDate(channel.inactive.since)}</strong>
+            {channel.inactive.note && <p>{channel.inactive.note}</p>}
+          </aside>
+        )}
+
         <ul class="links">
           {links.map(link => (
             <li>
-              <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" class:list={['link', { 'link-main': link.main }]}
-                style={`--brand: ${platformColor(link.platform)}`}>
+              <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" class="link" style={`--brand: ${platformColor(link.platform)}`}>
                 {platformHasIcon(link.platform)
                   ? <span class="link-icon" style={`--icon: url('/platform-icons/${platformIcon(link.platform)}.svg')`} aria-hidden="true"></span>
-                  : <span class="link-letter" aria-hidden="true">{link.label.charAt(0)}</span>}
-                <span>{link.label}</span>
-                <span class="link-host">{URL.parse(link.url)?.host.replace(/^www\./, '')}{URL.parse(link.url)?.pathname.replace(/\/$/, '')}</span>
+                  : <span class="link-letter" aria-hidden="true">{link.name.charAt(0)}</span>}
+                <span class="link-name">{link.name}</span>
+                {subscribersLabel(link.subscribers) && <span class="link-subscribers">{subscribersLabel(link.subscribers)}</span>}
+                <span class="link-host">{shortUrl(link.url)}</span>
               </a>
             </li>
           ))}
@@ -61,9 +77,9 @@ const description = [channel.category, subscribersLabel(channel.subscribersBelow
         {facts.length > 0 && (
           <dl class="facts">
             {facts.map(fact => (
-              <div>
+              <div title={fact.note}>
                 <dt>{fact.term}</dt>
-                <dd title={fact.note}>{fact.value}</dd>
+                <dd>{fact.value}</dd>
               </div>
             ))}
           </dl>
@@ -75,35 +91,34 @@ const description = [channel.category, subscribersLabel(channel.subscribersBelow
             {channel.comment.split('\n').map(line => <p>{line}</p>)}
           </section>
         )}
-
-        <p class="dates">
-          {added && <>Додано до каталогу {added}</>}
-          {updated && updated !== added && <> · оновлено {updated}</>}
-        </p>
       </div>
     </article>
   </main>
 </BaseLayout>
 
 <style>
-  .page { max-width: 1000px; margin: 0 auto; padding: 20px 24px; box-sizing: border-box; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 14px 24px 20px; box-sizing: border-box; }
+  .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
   .crumbs a { color: var(--muted); text-decoration: none; font-size: .92rem; }
   .crumbs a:hover { color: var(--text); }
-  .channel { display: grid; grid-template-columns: 280px 1fr; gap: 28px; margin-top: 16px; align-items: start; }
+  .channel { display: grid; grid-template-columns: 280px 1fr; gap: 28px; margin-top: 10px; align-items: start; }
   h1 { margin: 0; font-size: 1.9rem; overflow-wrap: anywhere; }
   .subtitle { margin: 6px 0 0; color: var(--muted); }
+  .inactive { margin: 16px 0 0; padding: 10px 14px; border-radius: 9px; background: #26232b; border: 1px solid #5d5566; color: #ddd5e2; }
+  .inactive p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
   .links { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .link {
     display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
     background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none;
   }
   .link:hover { border-color: var(--brand); }
-  .link-main { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); }
   .link-icon {
     width: 18px; height: 18px; flex: none; background: var(--brand);
     mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat;
   }
   .link-letter { width: 18px; text-align: center; font-weight: 800; color: var(--brand); flex: none; }
+  .link-name { white-space: nowrap; }
+  .link-subscribers { color: #e6c3d2; font-size: .8rem; white-space: nowrap; }
   .link-host { margin-left: auto; color: var(--muted); font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 20px 0 0; }
   .facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
@@ -111,10 +126,10 @@ const description = [channel.category, subscribersLabel(channel.subscribersBelow
   dd { margin: 4px 0 0; font-weight: 600; }
   .comment h2 { font-size: 1rem; margin: 22px 0 6px; }
   .comment p { margin: 4px 0; line-height: 1.55; color: #ddd3e4; }
-  .dates { margin-top: 22px; color: var(--muted); font-size: .85rem; }
   @media (max-width: 700px) {
-    .page { padding: 16px 14px; }
+    .page { padding: 12px 14px 16px; }
     .channel { grid-template-columns: 1fr; }
     .channel-cover { max-width: 260px; }
+    .link-host { display: none; }
   }
 </style>
