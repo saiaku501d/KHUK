@@ -6605,7 +6605,9 @@
         "platform": "youtube",
         "url": "https://www.youtube.com/@Bobermaa",
         "subscribers": {
-          "below": 3000
+          "below": 3000,
+          "count": 1260,
+          "checkedAt": "2026-12-18"
         }
       }
     ],
@@ -6624,7 +6626,14 @@
     "format": [],
     "comment": null,
     "description": null,
-    "sourceDescriptions": [],
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@Bobermaa",
+        "language": "uk",
+        "observedOn": "2026-12-18",
+        "text": "На шляху до 10000 підписників \nВітаю всіх хто завітав на канал\n\nНазивайте мене Boberma \nНадіюсь ви знайдете ,щось цікаве на моєму каналі для себе . \nНа цьому каналі я публікую відео оглядів , лецплеїв  і взагалі усе що зв'язано з іграми і ігровою індустрією\nТут будуть заливи геймплеїв ігор які мене цікавлять.\nПідписуйтесь! Ставте лайки! Додайте у вибране! \nДякую всім за підримку"
+      }
+    ],
     "cover": "https://i.postimg.cc/4xCQyx3z/Boberma-Games.jpg",
     "coverNsfw": false,
     "verified": true,
