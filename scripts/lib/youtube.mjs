@@ -1,0 +1,52 @@
+// Reading YouTube channels through the official YouTube Data API v3 (channels.list, one unit of the daily quota per
+// link): the number of subscribers and the channel's description. Used by scripts/sync-youtube.mjs; no network here.
+// The API, not the youtube.com page: the page hides behind a cookie consent and changes its markup often.
+
+// First parts of youtube.com addresses that are not a channel.
+const servicePaths = new Set([
+  'watch', 'playlist', 'shorts', 'results', 'feed', 'embed', 'live', 'hashtag', 'post', 'redirect', 'account', 'premium',
+  'gaming', 'music', 'kids', 'about', 't', 'signin', 'logout', 'upload', 'channel', 'user', 'c',
+]);
+
+/**
+ * How to ask the API about a YouTube link: by the handle (youtube.com/@name), the id (/channel/UC…) or the old user
+ * name (/user/name). An old custom address (/c/name, /name) is asked as a handle: they usually match. null for videos,
+ * playlists, youtu.be and anything else that is not a channel.
+ */
+export function youtubeTarget(url) {
+  const page = URL.parse(String(url ?? '').trim());
+  if (!page || !/^((www|m)\.)?youtube\.com$/i.test(page.hostname)) return null;
+  const parts = page.pathname.split('/').filter(Boolean).map(part => {
+    try { return decodeURIComponent(part); } catch { return part; }
+  });
+  const [first = '', second = ''] = parts;
+  if (first.startsWith('@') && first.length > 1) return { by: 'forHandle', value: first };
+  if (first === 'channel' && /^UC[\w-]{22}$/.test(second)) return { by: 'id', value: second };
+  if (first === 'user' && second) return { by: 'forUsername', value: second };
+  if (first === 'c' && second) return { by: 'forHandle', value: `@${second}` };
+  if (parts.length === 1 && !servicePaths.has(first.toLowerCase()) && /^[\p{L}\p{N}._-]{3,}$/u.test(first)) return { by: 'forHandle', value: `@${first}` };
+  return null;
+}
+
+/** The request of channels.list for a target; the key goes in the X-Goog-Api-Key header, not in the address. */
+export function youtubeRequest(target) {
+  const query = new URLSearchParams({ part: 'snippet,statistics', [target.by]: target.value });
+  return `https://www.googleapis.com/youtube/v3/channels?${query}`;
+}
+
+/**
+ * What channels.list says: the title, the number of subscribers, the description. `count` is null when the channel
+ * hides it or is not found. YouTube gives the number rounded to three significant digits above a thousand.
+ */
+export function parseYoutubeResponse(json) {
+  const item = json?.items?.[0];
+  if (!item) return { title: null, count: null, description: null, found: false };
+  const subscribers = item.statistics?.hiddenSubscriberCount ? NaN : Number(item.statistics?.subscriberCount);
+  const description = String(item.snippet?.description ?? '').replace(/\r\n?/g, '\n').trim();
+  return {
+    title: item.snippet?.title ?? null,
+    count: Number.isInteger(subscribers) && subscribers > 0 ? subscribers : null,
+    description: description || null,
+    found: true,
+  };
+}

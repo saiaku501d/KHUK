@@ -10,15 +10,9 @@
 // The data is checked like before the build and written only when the check passes. `updatedAt` is not touched: the
 // numbers carry the day they were read (checkedAt), descriptions the day they were taken (observedOn).
 // In the cloud environment Node's fetch needs NODE_USE_ENV_PROXY=1 and the host t.me allowed.
-import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
-import { kyivNow, readChannels, writeChannels } from './lib/channel-editor.mjs';
 import { isMain } from './lib/is-main.mjs';
-import { applyTelegram, parseTelegramPage, telegramTarget } from './lib/telegram.mjs';
-import { validateChannels } from './validate-data.mjs';
-
-const dataFile = fileURLToPath(new URL('../src/data/channels.json', import.meta.url));
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+import { runSyncCli, sleep, syncLinks } from './lib/link-sync.mjs';
+import { parseTelegramPage, telegramTarget } from './lib/telegram.mjs';
 
 /** One page of t.me, with patience: Telegram answers 429 when asked too often. */
 export async function fetchTelegramPage(page, { retries = 3, timeout = 20000 } = {}) {
@@ -47,88 +41,17 @@ export async function fetchTelegramPage(page, { retries = 3, timeout = 20000 } =
  * Reads every Telegram link of the given channels and returns the refreshed list with a report. `fetchPage` is the
  * network (replaced in the tests); `only` limits it to some slugs.
  */
-export async function syncTelegram(channels, { fetchPage, today, descriptions = true, only = null, delay = 0, log = () => {} }) {
-  const report = { read: 0, changed: [], unchanged: 0, noCount: [], failed: [], skipped: [] };
-  const result = [];
-  let first = true;
-  for (const channel of channels) {
-    let next = channel;
-    if (!only || only.has(channel.slug)) {
-      for (const link of channel.links.filter(item => item.platform === 'telegram')) {
-        const target = telegramTarget(link.url);
-        if (!target) { report.skipped.push({ channel: channel.name, url: link.url }); continue; }
-        if (!first && delay) await sleep(delay);
-        first = false;
-        let html;
-        try {
-          html = await fetchPage(target.page);
-        } catch (error) {
-          report.failed.push({ channel: channel.name, url: link.url, reason: error.message });
-          log(`✕ ${channel.name} · ${link.url}: ${error.message}`);
-          continue;
-        }
-        report.read++;
-        const page = parseTelegramPage(html);
-        if (page.count === null) {
-          report.noCount.push({ channel: channel.name, url: link.url, title: page.title });
-          log(`? ${channel.name} · ${link.url}: на сторінці немає кількості підписників`);
-        }
-        const applied = applyTelegram(next, link.url, page, { today, descriptions });
-        next = applied.channel;
-        if (applied.changes.length) {
-          report.changed.push({ channel: channel.name, slug: channel.slug, url: link.url, changes: applied.changes });
-          log(`✓ ${channel.name} · ${link.url}: ${applied.changes.map(change => change.field === 'subscribers'
-            ? `${change.before ?? '—'} → ${change.after}` : 'новий опис').join(', ')}`);
-        } else if (page.count !== null) report.unchanged++;
-      }
-    }
-    result.push(next);
-  }
-  return { channels: result, report };
-}
-
-async function main() {
-  const { values } = parseArgs({
-    options: {
-      'dry-run': { type: 'boolean', default: false },
-      'no-descriptions': { type: 'boolean', default: false },
-      only: { type: 'string' },
-      delay: { type: 'string', default: '1500' },
-    },
+export function syncTelegram(channels, { fetchPage, ...options }) {
+  return syncLinks(channels, {
+    ...options, platform: 'telegram', target: telegramTarget, read: async target => parseTelegramPage(await fetchPage(target.page)),
   });
-  const channels = await readChannels(dataFile);
-  const only = values.only ? new Set(values.only.split(',').map(slug => slug.trim()).filter(Boolean)) : null;
-  const unknown = only ? [...only].filter(slug => !channels.some(channel => channel.slug === slug)) : [];
-  if (unknown.length) throw new Error(`Немає каналів: ${unknown.join(', ')}`);
-  const today = kyivNow().slice(0, 10);
-  const { channels: next, report } = await syncTelegram(channels, {
-    fetchPage: page => fetchTelegramPage(page), today, only, descriptions: !values['no-descriptions'],
-    delay: Number(values.delay) || 0, log: line => console.log(line),
-  });
-
-  console.log(`\nПрочитано сторінок: ${report.read}. Змінилося: ${report.changed.length}, без змін: ${report.unchanged}.`);
-  if (report.noCount.length) console.log(`Без кількості підписників (людина, бот або назву вже не використовують): ${report.noCount.length}.`);
-  if (report.skipped.length) console.log(`Пропущено посилань, які не ведуть на канал чи групу: ${report.skipped.length}.`);
-  if (report.failed.length) console.log(`Не вдалося прочитати: ${report.failed.length}.`);
-
-  const before = new Set(validateChannels(channels));
-  const problems = validateChannels(next).filter(line => !before.has(line));
-  if (problems.length) {
-    console.error(`Дані не записано — нові помилки перевірки:\n${problems.map(line => `  - ${line}`).join('\n')}`);
-    process.exitCode = 1;
-    return;
-  }
-  if (values['dry-run']) console.log('Пробний запуск: файл не змінено.');
-  else if (JSON.stringify(next) !== JSON.stringify(channels)) {
-    await writeChannels(dataFile, next);
-    console.log('Записано src/data/channels.json.');
-  }
-  // Nothing read at all is a broken network, not a quiet day: a periodic run should notice it.
-  if (report.read === 0 && report.failed.length) process.exitCode = 1;
 }
 
 if (isMain(import.meta.url)) {
-  main().catch(error => {
+  runSyncCli({
+    sync: (channels, options) => syncTelegram(channels, { ...options, fetchPage: page => fetchTelegramPage(page) }),
+    delay: 1500, noCountNote: ' (людина, бот або назву вже не використовують)',
+  }).catch(error => {
     console.error(error.message);
     process.exitCode = 1;
   });

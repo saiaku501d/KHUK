@@ -29,9 +29,10 @@
 - Only channels with `verified: true` are published.
 - When a record changes, set its `updatedAt` (the page shows «Запис оновлено» from it). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
-- `npm run sync:telegram` refreshes subscriber counts and descriptions from public t.me pages; it does not touch
-  `updatedAt` (counts and texts carry their own dates).
-- In this cloud environment Node's `fetch` needs `NODE_USE_ENV_PROXY=1` to reach docs.google.com and t.me.
+- `npm run sync:telegram` refreshes subscriber counts and descriptions from public t.me pages, `npm run sync:youtube`
+  the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`
+  (counts and texts carry their own dates).
+- In this cloud environment Node's `fetch` needs `NODE_USE_ENV_PROXY=1` to reach docs.google.com, t.me and www.googleapis.com.
 
 # Link policy
 

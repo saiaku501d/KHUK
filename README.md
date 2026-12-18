@@ -35,6 +35,7 @@ npm run dev
 | `npm run validate:data` | Перевірка `src/data/channels.json` |
 | `npm run admin:local` | Локальна панель редагування: http://127.0.0.1:4311/ (див. нижче) |
 | `npm run sync:telegram` | Точні числа підписників і описи з публічних сторінок Telegram (див. нижче) |
+| `npm run sync:youtube` | Те саме для YouTube через YouTube Data API v3; потрібен ключ `YOUTUBE_API_KEY` (див. нижче) |
 | `npm run import:sheet` | Імпорт таблиці «Сирі дані» (див. нижче) |
 | `node scripts/render-tags-proposal.mjs` | Пропозиція тегів `docs/tags-proposal.md` з чернетки `data/review/tags-draft.json` (після занесення тегів у дані не перезаписує її) |
 
@@ -85,6 +86,45 @@ npm run sync:telegram -- --no-descriptions  # лише числа
 `updatedAt` скрипт не чіпає. Перед записом дані проходять звичайну перевірку. Наприкінці скрипт показує звіт: що
 змінилося, де немає числа (людина, бот або назву вже не використовують) і що не вдалося прочитати. У хмарному
 середовищі потрібні дозвіл на хост `t.me` і `NODE_USE_ENV_PROXY=1`.
+
+### Підписники й описи з YouTube
+
+```bash
+npm run sync:youtube                        # усі YouTube-посилання, з записом у channels.json
+npm run sync:youtube -- --dry-run           # лише звіт
+npm run sync:youtube -- --only boberma-games
+```
+
+YouTube читається через офіційне YouTube Data API v3, а не зі сторінки youtube.com. Сторінку закриває вікно згоди
+з cookies, і її розмітка часто змінюється. Ключі ті самі, що в `sync:telegram`; звіт і правила запису теж
+(`updatedAt` не змінюється).
+
+Потрібен API-ключ:
+
+1. У Google Cloud Console створіть проєкт.
+2. Увімкніть у ньому YouTube Data API v3.
+3. Створіть ключ у розділі «Credentials → API key». Його бажано обмежити лише цим API.
+4. Передайте ключ скрипту через змінну середовища. Ключ ніколи не комітиться.
+
+Linux або macOS:
+
+```bash
+YOUTUBE_API_KEY=… npm run sync:youtube
+```
+
+PowerShell:
+
+```powershell
+$env:YOUTUBE_API_KEY = "…"; npm run sync:youtube
+```
+
+Безкоштовної квоти (10 000 одиниць на день) вистачає з запасом: одне посилання — одна одиниця.
+
+YouTube віддає кількість підписників округленою до трьох значущих цифр (1 234 → 1 230). Канал, який приховав
+кількість, потрапляє у звіт без числа.
+
+У хмарному середовищі ключ зберігається як мережевий секрет хоста `www.googleapis.com`: проксі сам підставляє його в
+заголовок `X-Goog-Api-Key`, тож `YOUTUBE_API_KEY` там може бути будь-яким. Також потрібен `NODE_USE_ENV_PROXY=1`.
 
 ### Панель редагування
 

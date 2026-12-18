@@ -1,0 +1,125 @@
+// What the sync scripts share (npm run sync:telegram, npm run sync:youtube): walking the links of one platform,
+// putting what was read on its link and running the command line. Each platform only says how to find its page and
+// what the page says: { title, count, description }.
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { detectLanguage } from '../../src/lib/descriptions.ts';
+import { kyivNow, readChannels, writeChannels } from './channel-editor.mjs';
+import { validateChannels } from '../validate-data.mjs';
+
+const dataFile = fileURLToPath(new URL('../../src/data/channels.json', import.meta.url));
+export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/**
+ * Applies what was read to a channel: the exact number on the link (with the day it was read; the form's bound
+ * stays), and the description of that link among sourceDescriptions — replaced only when its text changed, so the
+ * day it was taken stays true. `updatedAt` is not touched: these are the link's own figures with their own dates.
+ */
+export function applyLinkReading(channel, url, page, { today, descriptions = true }) {
+  const changes = [];
+  let touched = false;
+  const links = channel.links.map(link => {
+    if (link.url !== url || page.count === null) return link;
+    const before = link.subscribers?.count;
+    if (before !== page.count) changes.push({ field: 'subscribers', before: before ?? null, after: page.count });
+    touched = true;
+    return { ...link, subscribers: { ...link.subscribers, count: page.count, checkedAt: today } };
+  });
+  let sources = channel.sourceDescriptions ?? [];
+  if (descriptions && page.description) {
+    const current = sources.find(source => source.url === url);
+    if (current?.text !== page.description) {
+      const next = { url, language: detectLanguage(page.description) || 'other', observedOn: today, text: page.description };
+      sources = current ? sources.map(source => (source === current ? next : source)) : [...sources, next];
+      changes.push({ field: 'description', before: current?.text ?? null, after: page.description });
+    }
+  }
+  // Nothing read for this link: the record stays the very same object.
+  if (!touched && sources === (channel.sourceDescriptions ?? [])) return { channel, changes };
+  return { channel: { ...channel, links, sourceDescriptions: sources }, changes };
+}
+
+/**
+ * Reads every link of `platform` of the given channels and returns the refreshed list with a report. `target` turns
+ * a link into what `read` needs (null: the link leads to no channel); `read` is the network (replaced in the tests).
+ */
+export async function syncLinks(channels, { platform, target, read, today, descriptions = true, only = null, delay = 0, log = () => {} }) {
+  const report = { read: 0, changed: [], unchanged: 0, noCount: [], failed: [], skipped: [] };
+  const result = [];
+  let first = true;
+  for (const channel of channels) {
+    let next = channel;
+    if (!only || only.has(channel.slug)) {
+      for (const link of channel.links.filter(item => item.platform === platform)) {
+        const where = target(link.url);
+        if (!where) { report.skipped.push({ channel: channel.name, url: link.url }); continue; }
+        if (!first && delay) await sleep(delay);
+        first = false;
+        let page;
+        try {
+          page = await read(where);
+        } catch (error) {
+          report.failed.push({ channel: channel.name, url: link.url, reason: error.message });
+          log(`✕ ${channel.name} · ${link.url}: ${error.message}`);
+          continue;
+        }
+        report.read++;
+        if (page.count === null) {
+          report.noCount.push({ channel: channel.name, url: link.url, title: page.title });
+          log(`? ${channel.name} · ${link.url}: немає кількості підписників`);
+        }
+        const applied = applyLinkReading(next, link.url, page, { today, descriptions });
+        next = applied.channel;
+        if (applied.changes.length) {
+          report.changed.push({ channel: channel.name, slug: channel.slug, url: link.url, changes: applied.changes });
+          log(`✓ ${channel.name} · ${link.url}: ${applied.changes.map(change => change.field === 'subscribers'
+            ? `${change.before ?? '—'} → ${change.after}` : 'новий опис').join(', ')}`);
+        } else if (page.count !== null) report.unchanged++;
+      }
+    }
+    result.push(next);
+  }
+  return { channels: result, report };
+}
+
+/**
+ * The command line of a sync script: --dry-run, --no-descriptions, --only slug,slug, --delay ms. The data is checked
+ * like before the build and written only when the check passes; nothing read at all is an error, not a quiet day.
+ */
+export async function runSyncCli({ sync, delay = 0, noCountNote = '' }) {
+  const { values } = parseArgs({
+    options: {
+      'dry-run': { type: 'boolean', default: false },
+      'no-descriptions': { type: 'boolean', default: false },
+      only: { type: 'string' },
+      delay: { type: 'string', default: String(delay) },
+    },
+  });
+  const channels = await readChannels(dataFile);
+  const only = values.only ? new Set(values.only.split(',').map(slug => slug.trim()).filter(Boolean)) : null;
+  const unknown = only ? [...only].filter(slug => !channels.some(channel => channel.slug === slug)) : [];
+  if (unknown.length) throw new Error(`Немає каналів: ${unknown.join(', ')}`);
+  const { channels: next, report } = await sync(channels, {
+    today: kyivNow().slice(0, 10), only, descriptions: !values['no-descriptions'],
+    delay: Number(values.delay) || 0, log: line => console.log(line),
+  });
+
+  console.log(`\nПрочитано сторінок: ${report.read}. Змінилося: ${report.changed.length}, без змін: ${report.unchanged}.`);
+  if (report.noCount.length) console.log(`Без кількості підписників${noCountNote}: ${report.noCount.length}.`);
+  if (report.skipped.length) console.log(`Пропущено посилань, які не ведуть на канал: ${report.skipped.length}.`);
+  if (report.failed.length) console.log(`Не вдалося прочитати: ${report.failed.length}.`);
+
+  const before = new Set(validateChannels(channels));
+  const problems = validateChannels(next).filter(line => !before.has(line));
+  if (problems.length) {
+    console.error(`Дані не записано — нові помилки перевірки:\n${problems.map(line => `  - ${line}`).join('\n')}`);
+    process.exitCode = 1;
+    return;
+  }
+  if (values['dry-run']) console.log('Пробний запуск: файл не змінено.');
+  else if (JSON.stringify(next) !== JSON.stringify(channels)) {
+    await writeChannels(dataFile, next);
+    console.log('Записано src/data/channels.json.');
+  }
+  if (report.read === 0 && report.failed.length) process.exitCode = 1;
+}

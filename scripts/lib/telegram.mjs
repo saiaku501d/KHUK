@@ -1,7 +1,5 @@
 // Reading public Telegram pages (t.me/<name>): the number of subscribers and the channel's description. Used by
 // scripts/sync-telegram.mjs; no network here, so the parsing is tested on saved pages.
-import { detectLanguage } from '../../src/lib/descriptions.ts';
-
 // Paths of t.me that are not a channel or a group.
 const servicePaths = new Set(['c', 'addstickers', 'addemoji', 'addlist', 'share', 'proxy', 'socks', 'iv', 'login', 'setlanguage', 'boost']);
 
@@ -61,31 +59,5 @@ export function parseTelegramPage(html) {
   };
 }
 
-/**
- * Applies what was read to a channel: the exact number on the link (with the day it was read; the form's bound
- * stays), and the description of that link among sourceDescriptions — replaced only when its text changed, so the
- * day it was taken stays true. `updatedAt` is not touched: these are the link's own figures with their own dates.
- */
-export function applyTelegram(channel, url, page, { today, descriptions = true }) {
-  const changes = [];
-  let touched = false;
-  const links = channel.links.map(link => {
-    if (link.url !== url || page.count === null) return link;
-    const before = link.subscribers?.count;
-    if (before !== page.count) changes.push({ field: 'subscribers', before: before ?? null, after: page.count });
-    touched = true;
-    return { ...link, subscribers: { ...link.subscribers, count: page.count, checkedAt: today } };
-  });
-  let sources = channel.sourceDescriptions ?? [];
-  if (descriptions && page.description) {
-    const current = sources.find(source => source.url === url);
-    if (current?.text !== page.description) {
-      const next = { url, language: detectLanguage(page.description) || 'other', observedOn: today, text: page.description };
-      sources = current ? sources.map(source => (source === current ? next : source)) : [...sources, next];
-      changes.push({ field: 'description', before: current?.text ?? null, after: page.description });
-    }
-  }
-  // Nothing read for this link: the record stays the very same object.
-  if (!touched && sources === (channel.sourceDescriptions ?? [])) return { channel, changes };
-  return { channel: { ...channel, links, sourceDescriptions: sources }, changes };
-}
+// The record side is shared with the other platforms (scripts/lib/link-sync.mjs).
+export { applyLinkReading as applyTelegram } from './link-sync.mjs';
