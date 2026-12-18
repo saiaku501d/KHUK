@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
+import { sortCategories } from '../src/lib/categories.ts';
 import { isMain } from './lib/is-main.mjs';
 
 const file = new URL('../src/data/channels.json', import.meta.url);
@@ -57,7 +58,12 @@ export function validateChannels(list, groups = tagGroups) {
       if (new Set(urls).size !== urls.length) problem('links: однакова адреса двічі');
       if (sortLinks(channel.links).some((link, i) => link !== channel.links[i])) problem('links: не в порядку виводу (див. platforms.ts)');
     }
-    for (const key of ['category', 'subcategory', 'comment']) if (!isText(channel[key])) problem(`${key}: рядок або null`);
+    if (!strings(channel.categories)) problem('categories: масив непорожніх рядків');
+    else if (new Set(channel.categories).size !== channel.categories.length) problem('categories: категорія двічі');
+    else if (sortCategories(channel.categories).some((category, i) => category !== channel.categories[i]))
+      problem('categories: не в порядку categoryOrder (див. src/lib/categories.ts)');
+    if (channel.category !== undefined) problem('category: замінено списком categories');
+    for (const key of ['subcategory', 'comment']) if (!isText(channel[key])) problem(`${key}: рядок або null`);
     if (!strings(channel.format)) problem('format: масив непорожніх рядків');
     if (!isText(channel.description)) problem('description: рядок або null');
     else if (channel.description?.length > descriptionLimit) problem(`description: довше за ${descriptionLimit} знаків`);

@@ -57,7 +57,8 @@ export type Channel = {
   name: string;
   /** In the display order: see sortLinks in platforms.ts. */
   links: ChannelLink[];
-  category: string | null;
+  /** In the order of src/lib/categories.ts; a channel is listed in each of them. */
+  categories: string[];
   subcategory: string | null;
   explicitness: Explicitness | null;
   level: Level | null;
@@ -212,7 +213,7 @@ export function subscribersBucket(subscribers: Subscribers | null | undefined) {
 export function channelFacets(channel: Channel) {
   const subscribers = subscribersBucket(primarySubscribers(channel));
   return {
-    category: channel.category ? [channel.category] : [],
+    category: channel.categories,
     subcategory: channel.subcategory ? [channel.subcategory] : [],
     platform: [...new Set(channel.links.map(link => link.platform))],
     subscribers: subscribers ? [subscribers] : [],
@@ -233,10 +234,10 @@ export function latestChannels(channels: readonly Channel[], count: number) {
     .slice(0, count);
 }
 
-/** Categories with the number of their channels, in the order of categories.ts; the catalog filtered by each. */
+/** Categories with the number of their channels (a channel counts in each of its categories), in the order of categories.ts; the catalog filtered by each. */
 export function categorySummary(channels: readonly Channel[]) {
   const counts = new Map<string, number>();
-  for (const channel of channels) if (channel.category) counts.set(channel.category, (counts.get(channel.category) ?? 0) + 1);
+  for (const channel of channels) for (const category of channel.categories) counts.set(category, (counts.get(category) ?? 0) + 1);
   return [...counts.keys()]
     .sort(compareCategories(counts))
     .map(category => ({ category, count: counts.get(category)!, href: `/channels/?${readableQuery(new URLSearchParams({ category }))}` }));
@@ -257,6 +258,6 @@ export function topChannels(channels: readonly Channel[]) {
 export function categoryBlocks(channels: readonly Channel[], size: number) {
   return categorySummary(channels).map(item => ({
     ...item,
-    top: topChannels(channels.filter(channel => channel.category === item.category)).slice(0, size),
+    top: topChannels(channels.filter(channel => channel.categories.includes(item.category))).slice(0, size),
   }));
 }

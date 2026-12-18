@@ -88,6 +88,7 @@ test('імпорт: порожні рядки пропускаються, пол
   assert.match(channel.id, /^ch-[0-9a-f]{8}$/);
   assert.equal(channel.slug, 'kutochok-sofiiky');
   assert.equal(channel.explicitness, 'full');
+  assert.deepEqual(channel.categories, ['Арт'], 'категорія форми — першою в списку');
   assert.equal(channel.level, 'erotic', 'рівень — кодом');
   assert.deepEqual(channel.depicted, []);
   assert.equal(channel.coverNsfw, true);

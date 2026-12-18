@@ -7,6 +7,7 @@ import {
 import { platformFromUrl, platformList, platformName } from '../../src/lib/platforms.ts';
 import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
+import { categoryOrder, sortCategories } from '../../src/lib/categories.ts';
 
 /** The Astro dev server (npm run dev): the panel links each channel to its page there. */
 export const siteBase = 'http://127.0.0.1:4321';
@@ -101,7 +102,7 @@ const errorBlock = error => (error ? `<div class="error" role="alert"><strong>${
 export function listPage(channels, { query = '', view = 'all', notice = '' } = {}) {
   const words = query.toLocaleLowerCase('uk').split(/\s+/).filter(Boolean);
   const current = Object.hasOwn(listViews, view) ? view : 'all';
-  const haystack = channel => [channel.name, channel.slug, channel.category, channel.subcategory, channel.comment,
+  const haystack = channel => [channel.name, channel.slug, ...channel.categories, channel.subcategory, channel.comment,
     ...channel.tags, ...channel.links.map(link => link.url)].join(' ').toLocaleLowerCase('uk');
   const shown = channels
     .filter(listViews[current].test)
@@ -112,7 +113,7 @@ export function listPage(channels, { query = '', view = 'all', notice = '' } = {
   const rows = shown.map(channel => `<tr>
       <td><a href="/channel?id=${encodeURIComponent(channel.id)}">${escapeHtml(channel.name)}</a>${
         channel.verified ? '' : ' <span class="badge bad">не перевірено</span>'}${channel.inactive ? ' <span class="badge">неактивний</span>' : ''}</td>
-      <td>${escapeHtml(channel.category ?? '—')}</td>
+      <td>${escapeHtml(channel.categories.join(', ') || '—')}</td>
       <td>${escapeHtml(channel.level ? levelLabels[channel.level] : '—')}</td>
       <td>${channel.tags.length ? escapeHtml(channel.tags.join(', ')) : '<span class="muted">—</span>'}</td>
       <td class="muted">${escapeHtml(formatDate(channel.updatedAt) ?? '—')}</td>
@@ -187,11 +188,12 @@ const radioList = (name, entries, selected) => entries.map(([value, label, title
 export function editorPage(channel, { token, version = '', tagGroups, known, notice = '', error = null }) {
   const isNew = !channel?.id;
   const record = channel ?? {
-    id: '', slug: '', name: '', links: [], category: null, subcategory: null, explicitness: null, level: null, depicted: [],
+    id: '', slug: '', name: '', links: [], categories: [], subcategory: null, explicitness: null, level: null, depicted: [],
     interactions: [], tags: [], format: [], comment: null, cover: null, coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
   };
   const formats = [...new Set([...known.formats, ...record.format])];
   const otherFormats = record.format.filter(value => !known.formats.includes(value));
+  const otherCategories = record.categories.filter(value => !known.categories.includes(value));
   const datalist = (id, values) => `<datalist id="${id}">${values.map(value => `<option value="${attr(value)}">`).join('')}</datalist>`;
   const links = [...record.links, null, null];
   const title = isNew ? 'Новий канал' : record.name || 'Канал';
@@ -210,10 +212,12 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
         <div class="grid">
           ${field('Назва', 'name', record.name, { extra: ' required' })}
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з назви.' : 'Зміна ламає старі посилання на сторінку.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
-          ${field('Категорія', 'category', record.category, { list: 'categories' })}
           ${field('Підкатегорія', 'subcategory', record.subcategory, { list: 'subcategories' })}
         </div>
-        ${datalist('categories', known.categories)}${datalist('subcategories', known.subcategories)}
+        ${datalist('subcategories', known.subcategories)}
+        <fieldset><legend>Категорії — канал показується в кожній</legend><div class="choices">${choiceList('categories', known.categories,
+          Object.fromEntries(known.categories.map(value => [value, value])), record.categories)}</div>
+          <label class="field" style="margin-top:8px"><span>Інша категорія (через кому) — стане в кінець порядку з <code>src/lib/categories.ts</code></span><input name="categoriesOther" value="${attr(otherCategories.join(', '))}"></label></fieldset>
         <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>
       </section>
 
@@ -291,13 +295,13 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
   return layout(title, body);
 }
 
-/** The values the forms offer: formats, categories and subcategories already in the catalog. */
+/** The values the forms offer: formats, categories (those of categories.ts and those in the catalog) and subcategories. */
 export function knownValues(channels) {
   const count = values => [...values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map())]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'uk')).map(([value]) => value);
   return {
     formats: count(channels.flatMap(channel => channel.format)),
-    categories: count(channels.map(channel => channel.category).filter(Boolean)),
+    categories: sortCategories([...new Set([...categoryOrder, ...channels.flatMap(channel => channel.categories)])]),
     subcategories: count(channels.map(channel => channel.subcategory).filter(Boolean)),
   };
 }

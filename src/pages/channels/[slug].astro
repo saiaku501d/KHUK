@@ -27,7 +27,7 @@ const shortUrl = (url: string) => {
   return parsed ? `${parsed.host.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}` : url;
 };
 const facts = [
-  { term: 'Категорія', value: channel.category },
+  { term: channel.categories.length > 1 ? 'Категорії' : 'Категорія', value: channel.categories.join(', ') },
   { term: 'Підкатегорія', value: channel.subcategory },
   { term: 'Частка відвертого', value: channel.explicitness ? explicitnessLabels[channel.explicitness] : null,
     note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
@@ -39,7 +39,7 @@ const facts = [
 const tags = tagGroups.flatMap(group => group.tags.filter(tag => channel.tags.includes(tag)).map(tag => ({
   tag, group: group.label, href: `/channels/?${readableQuery(new URLSearchParams({ tag }))}`,
 })));
-const description = [channel.category, subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
+const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
   || 'Канал у Хтивому каталозі.';
 ---
 
@@ -55,8 +55,8 @@ const description = [channel.category, subscribersLabel(primarySubscribers(chann
 
       <div class="channel-main">
         <h1>{channel.name}</h1>
-        {channel.category && (
-          <p class="subtitle">{channel.category}{channel.subcategory && <> · {channel.subcategory}</>}</p>
+        {channel.categories.length > 0 && (
+          <p class="subtitle">{channel.categories.join(', ')}{channel.subcategory && <> · {channel.subcategory}</>}</p>
         )}
 
 

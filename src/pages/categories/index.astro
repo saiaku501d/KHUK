@@ -1,7 +1,7 @@
 ---
 /**
- * Categories: a block for each, in the order of src/lib/categories.ts (by how unique the content is), with its top
- * channels in one row and a link to the catalog filtered by the category. A row holds as many cards as fit (at most
+ * Categories: a block for each, in the order of src/lib/categories.ts, with its top channels in one row (a channel of
+ * several categories is in each of their blocks) and a link to the catalog filtered by the category. A row holds as many cards as fit (at most
  * seven): the ones that do not fit are hidden by the width of the block, not cut on the server.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -16,11 +16,11 @@ const word = (count: number) => (count % 10 === 1 && count % 100 !== 11 ? 'ка�
   : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'канали' : 'каналів');
 ---
 
-<BaseLayout title="Категорії" description="Категорії Хтивого каталогу: арт, проза, анімації, косплей, переклади, спільноти та інші — з найбільшими каналами кожної.">
+<BaseLayout title="Категорії" description="Категорії Хтивого каталогу: анімації, 3D, арт, авторське, проза, косплей, переклади, спільноти та інші — з найбільшими каналами кожної.">
   <main class="categories-page">
     <header class="page-head">
       <h1>Категорії</h1>
-      <p class="lead">Спершу категорії з найунікальнішим вмістом — те, що автори створюють самі; наприкінці — спільноти й добірки чужого контенту. У кожній — найбільші активні канали.</p>
+      <p class="lead">Спершу анімації, 3D, арт і авторське, далі решта — наприкінці спільноти й добірки чужого контенту. У кожній — найбільші активні канали; канал кількох категорій є в кожній із них.</p>
     </header>
 
     {blocks.map((block, index) => (

@@ -17,7 +17,7 @@ const tagGroups = [
 const now = '2026-12-17T21:00:00+02:00';
 const channel = {
   id: 'ch-00000001', slug: 'kotyky', name: 'Котики', links: [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } }],
-  category: 'Арт', subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: ['Арт'],
+  categories: ['Арт'], subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: ['Арт'],
   comment: null, description: null, sourceDescriptions: [], cover: null, coverNsfw: false, verified: true, submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
 };
 const other = { ...channel, id: 'ch-00000002', slug: 'inshyi', name: 'Інший', links: [{ platform: 'telegram', url: 'https://t.me/inshyi' }] };
@@ -25,7 +25,7 @@ const other = { ...channel, id: 'ch-00000002', slug: 'inshyi', name: 'Інший
 /** The form the panel shows for a record, as the browser would send it untouched. */
 function formOf(record, changes = {}) {
   const form = new URLSearchParams({
-    id: record.id, version: recordVersion(record), name: record.name, slug: record.slug, category: record.category ?? '',
+    id: record.id, version: recordVersion(record), name: record.name, slug: record.slug, categoriesOther: '',
     subcategory: record.subcategory ?? '', level: record.level ?? '', explicitness: record.explicitness ?? '', comment: record.comment ?? '',
     cover: record.cover ?? '', formatOther: '', description: record.description ?? '',
   });
@@ -34,7 +34,7 @@ function formOf(record, changes = {}) {
   });
   if (record.verified) form.set('verified', '1');
   if (record.coverNsfw) form.set('coverNsfw', '1');
-  for (const name of ['depicted', 'interactions', 'tags', 'format']) for (const value of record[name]) form.append(name, value);
+  for (const name of ['categories', 'depicted', 'interactions', 'tags', 'format']) for (const value of record[name]) form.append(name, value);
   record.links.forEach((link, i) => {
     form.set(`link.${i}.platform`, '');
     form.set(`link.${i}.url`, link.url);
@@ -95,6 +95,16 @@ test('панель: неактивність без дати — з датою �
     ['Фото', 'Ґіф', 'Відео', 'Аудіо']);
 });
 
+test('панель: кілька категорій — у порядку categories.ts, нові з поля «Інша категорія»', () => {
+  const record = channelFromForm(formOf(channel, { categories: ['Переклад', 'Арт'], categoriesOther: ' Нова,  Анімації ' }), channel, { tagGroups, now });
+  assert.deepEqual(record.categories, ['Анімації', 'Арт', 'Переклад', 'Нова']);
+  assert.equal(Object.keys(record).indexOf('categories'), Object.keys(channel).indexOf('categories'));
+  assert.deepEqual(channelFromForm(formOf(channel, { categories: [] }), channel, { tagGroups, now }).categories, []);
+  const stored = { ...channel, categories: ['Арт', 'Своя'] };
+  assert.match(editorPage(stored, { token: 't', tagGroups, known: knownValues([channel]) }), /name="categoriesOther" value="Своя"/);
+  assert.equal(updateChannel([stored], formOf(stored, { categoriesOther: 'Своя' }), { tagGroups, now }).changed, false);
+});
+
 test('панель: помилки даних і чужа версія запису не записуються', () => {
   const list = [channel, other];
   const fails = (form, status, text) => assert.throws(() => updateChannel(list, form, { tagGroups, now }), error =>
@@ -109,12 +119,13 @@ test('панель: помилки даних і чужа версія запи�
 
 test('панель: новий канал — id з посилання, адреса з назви, той самий канал двічі не додається', () => {
   const list = [channel, other];
-  const form = new URLSearchParams({ name: 'Котики', 'link.0.url': 'https://t.me/novi_kotyky', verified: '1', category: 'Арт' });
+  const form = new URLSearchParams({ name: 'Котики', 'link.0.url': 'https://t.me/novi_kotyky', verified: '1', categories: 'Арт' });
   const { list: next, channel: added } = createChannel(list, form, { tagGroups, now });
   assert.match(added.id, /^ch-[0-9a-f]{8}$/);
   assert.equal(added.slug, 'kotyky-2');
   assert.equal(added.submittedAt, now);
   assert.equal(added.updatedAt, now);
+  assert.deepEqual(added.categories, ['Арт']);
   assert.equal(next.length, 3);
   assert.deepEqual(validateChannels(next, tagGroups), []);
 
@@ -136,6 +147,8 @@ test('панель: сторінки екранують дані й показу
   assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
   assert.match(html, /name="tags" value="Неко" checked/);
   assert.match(html, /name="level" value="light" checked/);
+  assert.match(html, /name="categories" value="Арт" checked/);
+  assert.match(html, /name="categories" value="Анімації">/, 'усі категорії з categories.ts — на вибір');
   assert.match(html, /name="version" value="[0-9a-f]{64}"/);
   assert.match(html, /name="token" value="t0k"/);
   const list = listPage([tricky, other], { view: 'untagged' });

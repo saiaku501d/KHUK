@@ -9,7 +9,7 @@ import {
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { ageConfirmationValid } from '../src/lib/age-gate.ts';
 import { validateChannels } from '../scripts/validate-data.mjs';
-import { categoryOrder } from '../src/lib/categories.ts';
+import { categoryOrder, sortCategories } from '../src/lib/categories.ts';
 import { descriptionBlocks, descriptionTabs, detectLanguage } from '../src/lib/descriptions.ts';
 
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -17,7 +17,7 @@ const channels = JSON.parse(file('src/data/channels.json'));
 
 const base = {
   id: 'ch-00000000', slug: 'test', name: 'Тест', links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
-  category: 'Арт', subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: [], comment: null, description: null, sourceDescriptions: [],
+  categories: ['Арт'], subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: [], comment: null, description: null, sourceDescriptions: [],
   cover: null, coverNsfw: false,
   verified: true, submittedAt: '2026-12-01T10:00:00+02:00', updatedAt: '2026-12-01T10:00:00+02:00',
 };
@@ -162,9 +162,9 @@ test('екран 18+ на кожній сторінці і підтвердже�
 
 test('головна: останні додані й оновлені, категорії з посиланнями на каталог', () => {
   const list = [
-    { ...base, id: 'ch-1', name: 'Б', category: 'Арт', updatedAt: '2026-12-01T10:00:00+02:00' },
-    { ...base, id: 'ch-2', name: 'А', category: 'Косплей', updatedAt: '2026-12-14T10:00:00+02:00' },
-    { ...base, id: 'ch-3', name: 'В', category: 'Арт', updatedAt: '2026-11-01T10:00:00+02:00' },
+    { ...base, id: 'ch-1', name: 'Б', categories: ['Арт'], updatedAt: '2026-12-01T10:00:00+02:00' },
+    { ...base, id: 'ch-2', name: 'А', categories: ['Косплей'], updatedAt: '2026-12-14T10:00:00+02:00' },
+    { ...base, id: 'ch-3', name: 'В', categories: ['Арт'], updatedAt: '2026-11-01T10:00:00+02:00' },
   ];
   assert.deepEqual(latestChannels(list, 2).map(c => c.id), ['ch-2', 'ch-1']);
   assert.deepEqual(categorySummary(list), [
@@ -249,6 +249,22 @@ test('описи: абзаци й списки, мова тексту', () => {
   assert.equal(detectLanguage('The Ink Code. A visual journal of tattoo art.'), 'en');
 });
 
+test('перевірка даних: категорії — список без повторів у порядку categories.ts', () => {
+  assert.deepEqual(validateChannels([{ ...base, categories: ['Анімації', 'Арт', 'Нова'] }]), []);
+  assert.deepEqual(validateChannels([{ ...base, categories: [] }]), []);
+  const problems = validateChannels([
+    { ...base, id: 'ch-00000001', slug: 'a', categories: ['Арт', 'Анімації'] },
+    { ...base, id: 'ch-00000002', slug: 'b', categories: ['Арт', 'Арт'] },
+    { ...base, id: 'ch-00000003', slug: 'c', categories: 'Арт' },
+    { ...base, id: 'ch-00000004', slug: 'd', category: 'Арт' },
+  ]);
+  assert.equal(problems.length, 4, problems.join('\n'));
+  assert.match(problems[0], /a: categories: не в порядку/);
+  assert.match(problems[1], /b: categories: категорія двічі/);
+  assert.match(problems[2], /c: categories: масив/);
+  assert.match(problems[3], /d: category: замінено/);
+});
+
 test('перевірка даних: описи належать посиланням каналу, мова й дата — у форматі', () => {
   const tg = 'https://t.me/test';
   const problems = validateChannels([{ ...base, description: '', sourceDescriptions: [
@@ -298,21 +314,27 @@ test('підписники: відмінювання точного числа �
   assert.deepEqual(channelFacets({ ...base, links: [{ platform: 'telegram', url: 'https://t.me/a', subscribers: { count: 1200, checkedAt: '2026-12-17' } }] }).subscribers, ['3000']);
 });
 
-test('категорії: порядок за унікальністю, у кожній — активні й найбільші канали першими', () => {
-  const inCatalog = new Set(channels.map(channel => channel.category).filter(Boolean));
+test('категорії: анімації, 3D, арт, авторське, далі решта; канал кількох категорій — у кожній', () => {
+  assert.deepEqual(categoryOrder.slice(0, 4), ['Анімації', '3D моделі та анімації', 'Арт', 'Авторське']);
+  const inCatalog = new Set(channels.flatMap(channel => channel.categories));
   for (const category of inCatalog) assert.ok(categoryOrder.includes(category), `«${category}» немає в categoryOrder`);
+  assert.deepEqual(sortCategories(['Переклад', 'Нова', 'Арт', 'Анімації']), ['Анімації', 'Арт', 'Переклад', 'Нова']);
   const tg = count => [{ platform: 'telegram', url: `https://t.me/c${count}`, subscribers: { count } }];
   const list = [
-    { ...base, id: 'ch-1', name: 'Репост', category: 'Публікація (чужого) контенту', links: tg(9000) },
-    { ...base, id: 'ch-2', name: 'Малий арт', category: 'Арт', links: tg(100) },
-    { ...base, id: 'ch-3', name: 'Великий арт', category: 'Арт', links: tg(5000) },
-    { ...base, id: 'ch-4', name: 'Тихий арт', category: 'Арт', links: tg(90000), inactive: { since: '2026-01-01' } },
-    { ...base, id: 'ch-5', name: 'Нова', category: 'Нова категорія', links: tg(1) },
-    { ...base, id: 'ch-6', name: 'Проза', category: 'Проза', links: tg(1) },
+    { ...base, id: 'ch-1', name: 'Репост', categories: ['Публікація (чужого) контенту'], links: tg(9000) },
+    { ...base, id: 'ch-2', name: 'Малий арт', categories: ['Арт'], links: tg(100) },
+    { ...base, id: 'ch-3', name: 'Великий арт', categories: ['Анімації', 'Арт'], links: tg(5000) },
+    { ...base, id: 'ch-4', name: 'Тихий арт', categories: ['Арт'], links: tg(90000), inactive: { since: '2026-01-01' } },
+    { ...base, id: 'ch-5', name: 'Нова', categories: ['Нова категорія'], links: tg(1) },
+    { ...base, id: 'ch-6', name: 'Проза', categories: ['Проза'], links: tg(1) },
+    { ...base, id: 'ch-7', name: 'Без категорії', categories: [], links: tg(1) },
   ];
-  assert.deepEqual(categorySummary(list).map(item => item.category), ['Проза', 'Арт', 'Публікація (чужого) контенту', 'Нова категорія']);
-  assert.deepEqual(topChannels(list.filter(c => c.category === 'Арт')).map(c => c.name), ['Великий арт', 'Малий арт', 'Тихий арт']);
+  assert.deepEqual(categorySummary(list).map(item => [item.category, item.count]),
+    [['Анімації', 1], ['Арт', 3], ['Проза', 1], ['Публікація (чужого) контенту', 1], ['Нова категорія', 1]]);
+  assert.deepEqual(topChannels(list.filter(c => c.categories.includes('Арт'))).map(c => c.name), ['Великий арт', 'Малий арт', 'Тихий арт']);
+  assert.deepEqual(channelFacets(list[2]).category, ['Анімації', 'Арт'], 'фільтр знаходить канал за кожною категорією');
   const blocks = categoryBlocks(list, 2);
+  assert.deepEqual(blocks[0].top.map(c => c.name), ['Великий арт']);
   assert.deepEqual(blocks[1].top.map(c => c.name), ['Великий арт', 'Малий арт']);
   assert.equal(blocks[1].count, 3);
   assert.equal(blocks[1].href, '/channels/?category=Арт');

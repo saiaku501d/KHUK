@@ -220,7 +220,8 @@ export function toModel(row, config) {
     slug: row.slug,
     name: row.name,
     links,
-    category: row.category,
+    // The form has one category; further ones are added in the panel.
+    categories: row.category ? [row.category] : [],
     subcategory: row.subcategory,
     explicitness: row.explicitness,
     level: config.levels?.[row.level ?? ''] ?? null,

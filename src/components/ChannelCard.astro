@@ -1,7 +1,7 @@
 ---
 /**
  * A channel in a list: the cover with badges (BadgedCover, the same as on the channel's page), the name, the audience
- * and the category. What else becomes a badge is to be planned: the space is small.
+ * and the categories. What else becomes a badge is to be planned: the space is small.
  */
 import BadgedCover from './BadgedCover.astro';
 import { primarySubscribers, subscribersLabel, subscribersValue, type Channel } from '../lib/channels';
@@ -16,7 +16,7 @@ interface Props {
 
 const { channel, facets, eager = false } = Astro.props;
 const search = normalizeSearch([
-  channel.name, channel.category ?? '', channel.subcategory ?? '', channel.comment ?? '', ...channel.format,
+  channel.name, ...channel.categories, channel.subcategory ?? '', channel.comment ?? '', ...channel.format,
   ...channel.links.map(link => link.url),
 ].join(' '));
 const subscribers = subscribersLabel(primarySubscribers(channel));
@@ -36,9 +36,9 @@ const subscribers = subscribersLabel(primarySubscribers(channel));
     <span class="card-body">
       <span class="card-title">{channel.name}</span>
       {subscribers && <span class="card-meta">{subscribers}</span>}
-      {(channel.category || channel.subcategory) && (
+      {(channel.categories.length > 0 || channel.subcategory) && (
         <span class="chips">
-          {channel.category && <span class="chip">{channel.category}</span>}
+          {channel.categories.map(category => <span class="chip">{category}</span>)}
           {channel.subcategory && <span class="chip chip-soft">{channel.subcategory}</span>}
         </span>
       )}

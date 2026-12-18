@@ -48,7 +48,8 @@ npm run dev
 | `slug` | Адреса сторінки: `/channels/<slug>/` |
 | `name` | Назва |
 | `links` | Посилання в порядку виводу: `platform`, `url`, за потреби `label` і `subscribers` (`below` — межа з форми, `count` — точне число, `checkedAt`) |
-| `category`, `subcategory` | Категорія й підкатегорія з таблиці |
+| `categories` | Категорії: список у порядку `src/lib/categories.ts` (перша — з таблиці, інші додають у панелі); канал показується в кожній |
+| `subcategory` | Підкатегорія з таблиці |
 | `level` | Рівень відвертості: `light` — легка еротика, `erotic` — еротика, `explicit` — відверто; `null` — не визначено |
 | `explicitness` | Частка відвертого: `full` — увесь вміст, `partial` — частина |
 | `depicted` | Хто зображений: `women`, `men`, `futa` |

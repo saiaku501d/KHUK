@@ -8,6 +8,7 @@ import {
 } from '../../lib/channels';
 import { compareItems, defaultSort, facetNames, sortOptions, type FacetName } from '../../lib/catalog-filter';
 import { platformName, sortLinks } from '../../lib/platforms';
+import { sortCategories } from '../../lib/categories';
 
 const channels = publishedChannels(rawChannels as Channel[]);
 const cards = channels.map(channel => ({ channel, facets: channelFacets(channel) }));
@@ -59,6 +60,7 @@ function facetValues(name: FacetName) {
   if (fixed) values = Object.keys(fixed).filter(value => counts.has(value));
   else if (name === 'tag') values = tagGroups.flatMap(group => group.tags).filter(value => counts.has(value));
   else if (name === 'subscribers') values.sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.length - b.length);
+  else if (name === 'category') values = sortCategories(values);
   else if (name === 'platform') values = sortLinks(values.map(value => ({ platform: value, url: value }))).map(link => link.platform);
   else values.sort((a, b) => (counts.get(b)! - counts.get(a)!) || a.localeCompare(b, 'uk'));
   // Tags keep their groups of the dictionary: the filter shows each group under its own heading.

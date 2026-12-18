@@ -6,6 +6,7 @@ import { isKnownPlatform, platformFromUrl, sortLinks } from '../../src/lib/platf
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
+import { sortCategories } from '../../src/lib/categories.ts';
 
 export const levels = ['light', 'erotic', 'explicit'];
 export const explicitnessValues = ['full', 'partial'];
@@ -14,7 +15,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
-  'id', 'slug', 'name', 'links', 'category', 'subcategory', 'explicitness', 'level', 'depicted', 'interactions', 'tags',
+  'id', 'slug', 'name', 'links', 'categories', 'subcategory', 'explicitness', 'level', 'depicted', 'interactions', 'tags',
   'format', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
 ];
 
@@ -113,6 +114,9 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
   // The record's own order first (the form lists formats in its own order), then the new ones.
   const format = [...(original.format ?? []).filter(value => picked.has(value)), ...picked]
     .filter((value, index, list) => list.indexOf(value) === index);
+  // Categories are stored in the order of categories.ts, whatever order they were ticked or typed in.
+  const categories = sortCategories([...new Set([...form.getAll('categories'), ...String(form.get('categoriesOther') ?? '').split(',')]
+    .map(value => value.trim()).filter(Boolean))]);
   const inactive = form.get('inactive') === '1'
     // Since the last activity; when that is unknown, since the record was changed (docs/decisions.md).
     ? { since: text(form.get('inactiveSince')) ?? now.slice(0, 10), note: text(form.get('inactiveNote')) ?? undefined }
@@ -125,7 +129,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     slug: text(form.get('slug')) ?? original.slug,
     name: text(form.get('name')) ?? '',
     links: keepTimes(linksFromForm(form), original.links ?? []),
-    category: text(form.get('category')),
+    categories,
     subcategory: text(form.get('subcategory')),
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,
     level: levels.includes(level) ? level : null,

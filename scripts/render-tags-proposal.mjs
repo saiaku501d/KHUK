@@ -77,7 +77,7 @@ for (const [slug, entry] of entries) {
   const other = [
     entry.format && `формат: ${entry.format.join(', ')}`,
   ].filter(Boolean).join('; ');
-  lines.push(`| ${link(slug)} | ${cell(channel.category)} | ${cell(channel.comment)} | ${(entry.tags ?? []).join(', ') || '—'} | ${other || '—'} |`);
+  lines.push(`| ${link(slug)} | ${cell(channel.category ?? channel.categories?.join(', '))} | ${cell(channel.comment)} | ${(entry.tags ?? []).join(', ') || '—'} | ${other || '—'} |`);
 }
 lines.push('');
 

@@ -23,7 +23,7 @@ export const emptySelection = (): Selection => ({ include: {}, exclude: {} });
 
 export type CatalogItem = {
   facets: CardFacets;
-  /** Lowercased name, category, comment and links for the search box. */
+  /** Lowercased name, categories, comment and links for the search box. */
   search: string;
   name: string;
   updated: string;
