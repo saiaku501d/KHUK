@@ -148,6 +148,18 @@ export function subscribersLabel(subscribers: Subscribers | null | undefined) {
   return null;
 }
 
+/**
+ * The audience of a link as a number badge: the exact number («2 481»), the form's bound («<3 000»). `label` is what
+ * a screen reader says, `title` adds the date of the count.
+ */
+export function subscribersBadge(subscribers: Subscribers | null | undefined) {
+  const label = subscribersLabel(subscribers);
+  if (!label) return null;
+  const text = subscribers!.count ? subscribers!.count.toLocaleString('uk-UA') : `<${subscribers!.below!.toLocaleString('uk-UA')}`;
+  const checked = subscribers!.count ? formatDate(subscribers!.checkedAt) : null;
+  return { text, label, title: checked ? `${label}, перевірено ${checked}` : `${label} (за формою)` };
+}
+
 /** Links of a channel in the display order, with their names. */
 export function channelLinks(channel: Pick<Channel, 'links'>) {
   return sortLinks(channel.links).map(link => ({ ...link, name: link.label ?? platformName(link.platform) }));

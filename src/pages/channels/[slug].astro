@@ -8,7 +8,7 @@ import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
 import {
   channelLinks, depictedLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, primarySubscribers, publishedChannels,
-  subscribersLabel, type Channel,
+  subscribersBadge, subscribersLabel, type Channel,
 } from '../../lib/channels';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 import { readableQuery } from '../../lib/catalog-filter';
@@ -53,28 +53,41 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
     <article class="channel">
       <div class="channel-cover"><BadgedCover channel={channel} size="page" eager /></div>
 
-      <div class="channel-main">
+      <div class="channel-head">
         <h1>{channel.name}</h1>
         {channel.categories.length > 0 && (
           <p class="subtitle">{channel.categories.join(', ')}{channel.subcategory && <> · {channel.subcategory}</>}</p>
         )}
+      </div>
 
-
+      <aside class="channel-side" aria-labelledby="resources-title">
+        <h2 id="resources-title">Ресурси</h2>
         <ul class="links">
-          {links.map(link => (
-            <li>
-              <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" class="link" style={`--brand: ${platformColor(link.platform)}`}>
-                {platformHasIcon(link.platform)
-                  ? <span class="link-icon" style={`--icon: url('/platform-icons/${platformIcon(link.platform)}.svg')`} aria-hidden="true"></span>
-                  : <span class="link-letter" aria-hidden="true">{link.name.charAt(0)}</span>}
-                <span class="link-name">{link.name}</span>
-                {subscribersLabel(link.subscribers) && <span class="link-subscribers">{subscribersLabel(link.subscribers)}</span>}
-                <span class="link-host">{shortUrl(link.url)}</span>
-              </a>
-            </li>
-          ))}
+          {links.map(link => {
+            const badge = subscribersBadge(link.subscribers);
+            return (
+              <li>
+                <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" class="link" style={`--brand: ${platformColor(link.platform)}`}>
+                  {platformHasIcon(link.platform)
+                    ? <span class="link-icon" style={`--icon: url('/platform-icons/${platformIcon(link.platform)}.svg')`} aria-hidden="true"></span>
+                    : <span class="link-letter" aria-hidden="true">{link.name.charAt(0)}</span>}
+                  <span class="link-text">
+                    <span class="link-name">{link.name}</span>
+                    <span class="link-host">{shortUrl(link.url)}</span>
+                  </span>
+                  {badge && (
+                    <span class="link-subscribers" title={badge.title}>
+                      <span aria-hidden="true">{badge.text}</span><span class="visually-hidden">{badge.label}</span>
+                    </span>
+                  )}
+                </a>
+              </li>
+            );
+          })}
         </ul>
+      </aside>
 
+      <div class="channel-main">
         <DescriptionTabs tabs={descriptionTabs(channel)} />
 
         {facts.length > 0 && (
@@ -113,23 +126,39 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
   .crumbs a { color: var(--muted); text-decoration: none; font-size: .92rem; }
   .crumbs a:hover { color: var(--text); }
-  .channel { display: grid; grid-template-columns: 280px 1fr; gap: 28px; margin-top: 10px; align-items: start; }
+  /*
+   * Three columns as on a KKHUI game page: the cover, the text, the resources on the right. Narrower, the resources
+   * move under the title, so the links stay near the top; on a phone everything is one column.
+   */
+  .channel {
+    display: grid; grid-template-columns: 280px minmax(0, 1fr) 320px; grid-template-rows: auto 1fr;
+    grid-template-areas: 'cover head side' 'cover main side'; gap: 0 28px; margin-top: 10px; align-items: start;
+  }
+  .channel-cover { grid-area: cover; }
+  .channel-head { grid-area: head; }
+  .channel-side { grid-area: side; min-width: 0; }
+  .channel-main { grid-area: main; min-width: 0; }
   h1 { margin: 0; font-size: 1.9rem; overflow-wrap: anywhere; }
   .subtitle { margin: 6px 0 0; color: var(--muted); }
-  .links { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .channel-side h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .link {
     display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
     background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none;
   }
-  .link:hover { border-color: var(--brand); }
+  .link:hover, .link:focus-visible { border-color: var(--brand); }
   .link-icon {
     width: 18px; height: 18px; flex: none; background: var(--brand);
     mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat;
   }
   .link-letter { width: 18px; text-align: center; font-weight: 800; color: var(--brand); flex: none; }
-  .link-name { white-space: nowrap; }
-  .link-subscribers { color: #e6c3d2; font-size: .8rem; white-space: nowrap; }
-  .link-host { margin-left: auto; color: var(--muted); font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .link-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .link-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .link-host { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link-subscribers {
+    flex: none; padding: 2px 8px; border-radius: 999px; background: #3a2030; color: #f1cddd;
+    font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
   .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 20px 0 0; }
   .facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
   dt { font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
@@ -139,10 +168,14 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .tags a { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); text-decoration: none; font-size: .88rem; }
   .tags a:hover, .tags a:focus-visible { border-color: var(--accent); color: var(--accent); }
   .comment p { margin: 4px 0; line-height: 1.55; color: #ddd3e4; }
+  @media (max-width: 1100px) {
+    .channel { grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: 'cover head' 'cover side' 'cover main'; }
+    .channel-side { margin-top: 18px; }
+  }
   @media (max-width: 700px) {
     .page { padding: 12px 14px 16px; }
-    .channel { grid-template-columns: 1fr; }
+    .channel { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'cover' 'head' 'side' 'main'; gap: 16px; }
     .channel-cover { max-width: 260px; }
-    .link-host { display: none; }
+    .channel-side { margin-top: 0; }
   }
 </style>

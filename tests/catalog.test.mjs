@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { compareItems, emptySelection, matches, nextState, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
 import {
   categoryBlocks, categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, subscribersLabel,
-  subscribersValue,
+  subscribersBadge, subscribersValue,
 } from '../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { ageConfirmationValid } from '../src/lib/age-gate.ts';
@@ -343,6 +343,17 @@ test('категорії: анімації, 3D, арт, авторське, да
   const page = file('src/pages/categories/index.astro');
   assert.match(page, /categoryBlocks\(channels, perRow\)/);
   assert.match(page, /container-type: inline-size/);
+});
+
+test('сторінка каналу: ресурси — у правій колонці, підписники — числом-бейджем', () => {
+  assert.deepEqual(subscribersBadge({ count: 2481, checkedAt: '2026-12-17T10:00:00+02:00' }),
+    { text: '2\u00a0481', label: '2\u00a0481 підписник', title: '2\u00a0481 підписник, перевірено 17 грудня 2026' });
+  assert.deepEqual(subscribersBadge({ below: 3000 }), { text: '<3\u00a0000', label: 'до 3\u00a0000 підписників', title: 'до 3\u00a0000 підписників (за формою)' });
+  assert.equal(subscribersBadge(undefined), null);
+  const page = file('src/pages/channels/[slug].astro');
+  assert.match(page, /<aside class="channel-side"/);
+  assert.match(page, /grid-template-areas: 'cover head side' 'cover main side'/);
+  assert.match(page, /'cover head' 'cover side' 'cover main'/, 'вужче — ресурси під назвою');
 });
 
 test('обкладинка з бейджами — однакова в картці й на сторінці каналу, без повторів на сторінці', () => {
