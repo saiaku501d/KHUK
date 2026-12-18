@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
-import { linkRoles } from '../src/lib/channels.ts';
+import { linkRoles, resourceLevelOrder } from '../src/lib/channels.ts';
 import { isMain } from './lib/is-main.mjs';
 
 const file = new URL('../src/data/channels.json', import.meta.url);
@@ -48,6 +48,13 @@ export function validateChannels(list, groups = tagGroups) {
           problem(`${at}: адреса ${link.url} не з платформи «${link.platform}»`);
         if (link.label !== undefined && !isText(link.label)) problem(`${at}.label: непорожній рядок`);
         if (link.role !== undefined && !Object.hasOwn(linkRoles, link.role)) problem(`${at}.role: ${Object.keys(linkRoles).join(', ')} або без ролі`);
+        // A resource's own level is milder than the project's: the project's level is its most explicit resource.
+        if (link.level !== undefined) {
+          if (!resourceLevelOrder.includes(link.level)) problem(`${at}.level: ${resourceLevelOrder.join(', ')} або як у проєкту`);
+          else if (link.level === channel.level) problem(`${at}.level: збігається з рівнем проєкту — не потрібен`);
+          else if (channel.level && resourceLevelOrder.indexOf(link.level) > resourceLevelOrder.indexOf(channel.level))
+            problem(`${at}.level: відвертіший за рівень проєкту «${channel.level}» — рівень проєкту має бути найвідвертішим`);
+        }
         const subs = link.subscribers;
         if (subs !== undefined) {
           const positive = value => value === undefined || (Number.isInteger(value) && value > 0);
@@ -77,7 +84,7 @@ export function validateChannels(list, groups = tagGroups) {
         const at = `sourceDescriptions[${i}]`;
         if (typeof source !== 'object' || source === null) return problem(`${at}: має бути об’єктом`);
         // A description belongs to one of the channel's own links: that is its source and its tab.
-        if (!own.has(source.url)) problem(`${at}.url: «${source.url}» — не посилання цього каналу`);
+        if (!own.has(source.url)) problem(`${at}.url: «${source.url}» — не посилання цього проєкту`);
         if (!Object.hasOwn(descriptionLanguages, source.language ?? '')) problem(`${at}.language: ${Object.keys(descriptionLanguages).join(', ')}`);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(source.observedOn ?? '') || Number.isNaN(Date.parse(source.observedOn))) problem(`${at}.observedOn: дата YYYY-MM-DD`);
         if (typeof source.text !== 'string' || !source.text.trim()) problem(`${at}.text: непорожній текст`);
@@ -119,5 +126,5 @@ if (isMain(import.meta.url)) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);
   }
-  console.log(`Дані в порядку: ${channels.length} каналів.`);
+  console.log(`Дані в порядку: ${channels.length} проєктів.`);
 }

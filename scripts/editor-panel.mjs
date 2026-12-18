@@ -95,7 +95,7 @@ export function createPanelServer(options = {}) {
       if (req.method === 'GET' && (url.pathname === '/channel' || url.pathname === '/new')) {
         const channels = await readChannels(dataFile);
         const channel = url.pathname === '/new' ? null : channels.find(item => item.id === url.searchParams.get('id'));
-        if (url.pathname === '/channel' && !channel) return send(res, 404, listPage(channels, { notice: 'Такого каналу немає.' }));
+        if (url.pathname === '/channel' && !channel) return send(res, 404, listPage(channels, { notice: 'Такого проєкту немає.' }));
         return send(res, 200, editorPage(channel, {
           token, tagGroups: await tagGroups(), known: knownValues(channels), notice: url.searchParams.get('notice') ?? '',
         }));

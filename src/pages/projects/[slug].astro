@@ -7,7 +7,7 @@ import DescriptionTabs from '../../components/DescriptionTabs.astro';
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
 import {
-  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, explicitnessDescriptions, explicitnessLabels, interactionLabels, primarySubscribers, publishedChannels,
+  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
 } from '../../lib/channels';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
@@ -37,7 +37,7 @@ const facts = [
 ].filter(fact => fact.value);
 // Tags in the order of the dictionary, each leading to the catalog filtered by it.
 const tags = tagGroups.flatMap(group => group.tags.filter(tag => channel.tags.includes(tag)).map(tag => ({
-  tag, group: group.label, href: `/channels/?${readableQuery(new URLSearchParams({ tag }))}`,
+  tag, group: group.label, href: `/projects/?${readableQuery(new URLSearchParams({ tag }))}`,
 })));
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
   || 'Канал у Хтивому каталозі.';
@@ -46,7 +46,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
 <BaseLayout title={channel.name} description={`${channel.name}: ${description}`}>
   <main class="page">
     <div class="top-row">
-      <nav class="crumbs" aria-label="Навігація"><a href="/channels/">← До каталогу</a></nav>
+      <nav class="crumbs" aria-label="Навігація"><a href="/projects/">← До каталогу</a></nav>
       <PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt}><LocalEditLink id={channel.id} /></PageToolbar>
     </div>
 
@@ -75,6 +75,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
                     <span class="link-title">
                       <span class="link-name">{link.name}</span>
                       {link.role && <span class="link-role" title={linkRoleDescriptions[link.role]}>{linkRoles[link.role]}</span>}
+                      {link.level && <span class={`link-level level-${link.level}`} title={resourceLevelDescriptions[link.level]}>{resourceLevelLabels[link.level]}</span>}
                     </span>
                     <span class="link-host">{shortUrl(link.url)}</span>
                   </span>
@@ -108,7 +109,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
           <section class="tags" aria-label="Теги">
             <h2>Теги</h2>
             <ul>
-              {tags.map(item => <li><a href={item.href} title={`${item.group}: усі канали з тегом`}>{item.tag}</a></li>)}
+              {tags.map(item => <li><a href={item.href} title={`${item.group}: усі проєкти з тегом`}>{item.tag}</a></li>)}
             </ul>
           </section>
         )}
@@ -159,6 +160,8 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .link-title { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .link-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .link-role { flex: none; color: var(--muted); font-size: .74rem; text-transform: lowercase; }
+  .link-level { flex: none; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); color: #d9cfe0; font-size: .7rem; line-height: 1.5; }
+  .link-level.level-none { color: #a9d8b8; border-color: #2f5a3d; }
   .link-host { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .link-subscribers {
     flex: none; padding: 2px 8px; border-radius: 999px; background: #3a2030; color: #f1cddd;

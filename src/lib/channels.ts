@@ -10,6 +10,8 @@ export type Explicitness = 'full' | 'partial';
  * of light erotica stays «light» when one post in twenty is bolder.
  */
 export type Level = 'light' | 'erotic' | 'explicit';
+/** A resource can also have no explicit content at all: the censored or SFW side of a project. */
+export type ResourceLevel = Level | 'none';
 /** Who is depicted; several values when the channel shows more than one. */
 export type Depicted = 'women' | 'men' | 'futa';
 /** Interactions shown: solo, male/female, male/male, female/female. */
@@ -31,6 +33,11 @@ export type ChannelLink = {
   label?: string;
   /** What the link is for the channel, when it is not the content itself (linkRoles). */
   role?: LinkRole;
+  /**
+   * The level of this resource when it differs from the project's: a censored YouTube beside an explicit Telegram
+   * («none»), a SFW account beside a NSFW one. The project's own level is the most explicit of its resources.
+   */
+  level?: ResourceLevel;
   subscribers?: Subscribers;
 };
 
@@ -113,7 +120,7 @@ export const explicitnessLabels: Record<Explicitness, string> = {
 
 export const explicitnessDescriptions: Record<Explicitness, string> = {
   full: 'Канал повністю присвячений відвертому контенту.',
-  partial: 'Відвертий контент — лише частина вмісту каналу.',
+  partial: 'Відвертий контент — лише частина вмісту проєкту.',
 };
 
 export const levelLabels: Record<Level, string> = {
@@ -128,7 +135,23 @@ export const levelDescriptions: Record<Level, string> = {
   explicit: 'Геніталії, статеві акти та подібне.',
 };
 
-export const levelNote = 'Рівень показує, що переважає на каналі, а не найвідвертіший окремий допис.';
+export const resourceLevelLabels: Record<ResourceLevel, string> = { none: 'Без відвертого', ...levelLabels };
+export const resourceLevelDescriptions: Record<ResourceLevel, string> = {
+  none: 'Без відвертого вмісту: цензурована чи SFW-частина проєкту.',
+  ...levelDescriptions,
+};
+/** From the mildest to the most explicit: a resource is never more explicit than its project. */
+export const resourceLevelOrder: ResourceLevel[] = ['none', 'light', 'erotic', 'explicit'];
+
+/** The resources whose level differs from the project's, for the hint of the level badge: «YouTube — без відвертого». */
+export function resourceLevelNote(channel: Pick<Channel, 'links'>) {
+  const differing = channelLinks(channel).filter(link => link.level);
+  return differing.length
+    ? `${differing.map(link => `${link.name} — ${resourceLevelLabels[link.level!].toLocaleLowerCase('uk-UA')}`).join(', ')}.`
+    : '';
+}
+
+export const levelNote = 'Рівень показує, що переважає на найвідвертішому ресурсі проєкту, а не найвідвертіший окремий допис.';
 
 export const depictedLabels: Record<Depicted, string> = { women: 'Жінки', men: 'Чоловіки', futa: 'Фута' };
 export const interactionLabels: Record<Interaction, string> = { solo: 'Соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж' };
@@ -283,7 +306,7 @@ export function categorySummary(channels: readonly Channel[]) {
   for (const channel of channels) for (const category of channel.categories) counts.set(category, (counts.get(category) ?? 0) + 1);
   return [...counts.keys()]
     .sort(compareCategories(counts))
-    .map(category => ({ category, count: counts.get(category)!, href: `/channels/?${readableQuery(new URLSearchParams({ category }))}` }));
+    .map(category => ({ category, count: counts.get(category)!, href: `/projects/?${readableQuery(new URLSearchParams({ category }))}` }));
 }
 
 /**

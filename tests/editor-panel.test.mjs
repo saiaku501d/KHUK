@@ -118,6 +118,19 @@ test('панель: підпис за замовчуванням — назва 
   assert.equal(updateChannel([record], shown, { tagGroups, now }).changed, false);
 });
 
+test('панель: рівень ресурсу — лише коли відрізняється від рівня проєкту', () => {
+  const record = channelFromForm(formOf(channel, {
+    level: 'explicit', 'link.0.level': 'explicit', 'link.1.url': 'https://www.youtube.com/@kotyky', 'link.1.level': 'none',
+  }), channel, { tagGroups, now });
+  assert.deepEqual(record.links, [
+    { platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } },
+    { platform: 'youtube', url: 'https://www.youtube.com/@kotyky', level: 'none' },
+  ], 'рівень, що збігається з проєктом, не зберігається');
+  const html = editorPage({ ...channel, level: 'explicit', links: record.links }, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.match(html, /<option value="none"[^>]*selected>Без відвертого<\/option>/);
+  assert.match(html, /<option value="">Як у проєкту<\/option>/);
+});
+
 test('панель: кілька категорій — у порядку categories.ts, нові з поля «Інша категорія»', () => {
   const record = channelFromForm(formOf(channel, { categories: ['Переклад', 'Арт'], categoriesOther: ' Нова,  Анімації ' }), channel, { tagGroups, now });
   assert.deepEqual(record.categories, ['Анімації', 'Арт', 'Переклад', 'Нова']);
@@ -232,7 +245,7 @@ test('панель: сервер приймає лише власні форми
 test('посилання «Редагувати в панелі» — лише під npm run dev', async () => {
   const component = await readFile(new URL('../src/components/LocalEditLink.astro', import.meta.url), 'utf8');
   assert.match(component, /\{import\.meta\.env\.DEV && \(/);
-  const page = await readFile(new URL('../src/pages/channels/[slug].astro', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../src/pages/projects/[slug].astro', import.meta.url), 'utf8');
   assert.match(page, /<LocalEditLink id=\{channel\.id\} \/>/);
 });
 
@@ -250,7 +263,7 @@ test('npm run validate:data справді перевіряє дані, а не 
   const { promisify } = await import('node:util');
   const { fileURLToPath } = await import('node:url');
   const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/validate-data.mjs', import.meta.url))]);
-  assert.match(stdout, /Дані в порядку: \d+ каналів/);
+  assert.match(stdout, /Дані в порядку: \d+ проєктів/);
 });
 
 test('панель: описи — власний і з ресурсів каналу; порожній текст прибирає опис, мову й дату заповнено', () => {
@@ -273,7 +286,7 @@ test('панель: описи — власний і з ресурсів кан�
   assert.deepEqual(cleared.channel.sourceDescriptions, []);
   // A description must belong to a link of the channel: removing the link without its description is refused.
   assert.throws(() => updateChannel([described], formOf(described, { 'link.0.url': 'https://t.me/novi' }), { tagGroups, now }),
-    error => error.problems.some(line => line.includes('не посилання цього каналу')));
+    error => error.problems.some(line => line.includes('не посилання цього проєкту')));
   const html = editorPage(described, { token: 't', tagGroups, known: knownValues([described]) });
   assert.match(html, /name="description"[^>]*>Котики\./);
   assert.match(html, /name="source\.0\.text"[^>]*>Опис з Telegram/);

@@ -53,7 +53,7 @@ const currentPath = Astro.url.pathname;
       <div class="header-inner">
         <a class="brand" href="/" aria-current={currentPath === '/' ? 'page' : undefined}>{siteName}</a>
         <nav class="sections" aria-label="Розділи каталогу">
-          <a href="/channels/" aria-current={currentPath.startsWith('/channels') ? 'page' : undefined}>Канали</a>
+          <a href="/projects/" aria-current={currentPath.startsWith('/projects') ? 'page' : undefined}>Проєкти</a>
           <a href="/categories/" aria-current={currentPath.startsWith('/categories') ? 'page' : undefined}>Категорії</a>
         </nav>
       </div>
@@ -67,7 +67,7 @@ const currentPath = Astro.url.pathname;
       <div class="footer-inner">
         <p><strong>{siteName}</strong> · 18+</p>
         <p class="footer-note">
-          Каталог не зберігає й не поширює матеріалів: лише відомості про канали й авторів та посилання на їхні власні ресурси.
+          Каталог не зберігає й не поширює матеріалів: лише відомості про проєкти й авторів та посилання на їхні власні ресурси.
         </p>
       </div>
     </footer>

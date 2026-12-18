@@ -12,15 +12,15 @@ import { categoryBlocks, channelFacets, publishedChannels, type Channel } from '
 const perRow = 7;
 const channels = publishedChannels(rawChannels as Channel[]);
 const blocks = categoryBlocks(channels, perRow);
-const word = (count: number) => (count % 10 === 1 && count % 100 !== 11 ? 'канал'
-  : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'канали' : 'каналів');
+const word = (count: number) => (count % 10 === 1 && count % 100 !== 11 ? 'проєкт'
+  : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'проєкти' : 'проєктів');
 ---
 
-<BaseLayout title="Категорії" description="Категорії Хтивого каталогу: анімації, 3D, арт, авторське, проза, косплей, переклади, спільноти та інші — з найбільшими каналами кожної.">
+<BaseLayout title="Категорії" description="Категорії Хтивого каталогу: анімації, 3D, арт, авторське, проза, косплей, переклади, спільноти та інші — з найбільшими проєктами кожної.">
   <main class="categories-page">
     <header class="page-head">
       <h1>Категорії</h1>
-      <p class="lead">Спершу анімації, 3D, арт і авторське, далі решта — наприкінці спільноти й добірки чужого контенту. У кожній — найбільші активні канали; канал кількох категорій є в кожній із них.</p>
+      <p class="lead">Спершу анімації, 3D, арт і авторське, далі решта — наприкінці спільноти й добірки чужого контенту. У кожній — найбільші активні проєкти; проєкт кількох категорій є в кожній із них.</p>
     </header>
 
     {blocks.map((block, index) => (

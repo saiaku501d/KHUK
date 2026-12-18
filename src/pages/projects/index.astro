@@ -75,18 +75,18 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
   .filter(facet => facet.values.length > 0);
 ---
 
-<BaseLayout title="Канали" description="Усі канали Хтивого каталогу: пошук, сортування та фільтри за категоріями, платформами й відвертістю.">
+<BaseLayout title="Проєкти" description="Усі проєкти Хтивого каталогу: пошук, сортування та фільтри за категоріями, платформами й відвертістю.">
   <main class="catalog-page" id="catalog">
     <header class="catalog-header">
       <h1>Канали <span class="title-count" id="catalog-title-count">({channels.length})</span></h1>
-      <p class="lead">Українські канали, автори та спільноти з відвертим контентом.</p>
+      <p class="lead">Проєкти українських авторів і спільнот з відвертим контентом: канали, сайти, сторінки на платформах.</p>
     </header>
 
     <div class="catalog-layout">
       <div class="catalog-main">
         <div class="toolbar">
           <div class="search-wrap">
-            <label for="catalog-search">Знайти канал</label>
+            <label for="catalog-search">Знайти проєкт</label>
             <input id="catalog-search" type="search" autocomplete="off" placeholder="Назва, категорія, коментар…" />
           </div>
           <div class="sort-wrap">
@@ -108,7 +108,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
         <ul class="grid" id="catalog-results">
           {sorted.map((card, index) => <ChannelCard channel={card.channel} facets={card.facets} eager={index < 8} />)}
         </ul>
-        <p class="empty" id="catalog-empty" hidden>За вибраними умовами каналів не знайдено.</p>
+        <p class="empty" id="catalog-empty" hidden>За вибраними умовами проєктів не знайдено.</p>
       </div>
 
       <aside id="catalog-facets" class="facets" aria-label="Фільтри каталогу">

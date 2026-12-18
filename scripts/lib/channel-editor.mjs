@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
-import { linkRoles } from '../../src/lib/channels.ts';
+import { linkRoles, resourceLevelOrder } from '../../src/lib/channels.ts';
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
@@ -73,6 +73,8 @@ export function linksFromForm(form) {
     if (label && label !== platformName(link.platform)) link.label = label;
     const role = text(field('role'));
     if (role && Object.hasOwn(linkRoles, role)) link.role = role;
+    const level = text(field('level'));
+    if (level && resourceLevelOrder.includes(level)) link.level = level;
     const subscribers = { below: whole(field('below')), count: whole(field('count')) };
     const checkedAt = text(field('checkedAt'));
     if (checkedAt) subscribers.checkedAt = checkedAt;
@@ -150,6 +152,12 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     verified: form.get('verified') === '1',
   };
   if (!next.inactive) delete next.inactive;
+  // A resource level equal to the project's says nothing: «as the project».
+  next.links = next.links.map(link => {
+    if (link.level !== next.level) return link;
+    const { level, ...rest } = link;
+    return rest;
+  });
   return ordered(next);
 }
 
@@ -200,10 +208,10 @@ export function freeSlug(list, name, url) {
 /** Adds a channel from the form of a new one. The same address in another channel is refused. */
 export function createChannel(list, form, { tagGroups, now = kyivNow() }) {
   const links = linksFromForm(form);
-  if (!links.length) throw new EditProblem('Додайте хоча б одне посилання на канал.');
+  if (!links.length) throw new EditProblem('Додайте хоча б одне посилання на проєкт.');
   const keys = new Set(links.map(link => urlKey(link.url)));
   const twin = list.find(channel => channel.links.some(link => keys.has(urlKey(link.url))));
-  if (twin) throw new EditProblem(`Таке посилання вже є в каналі «${twin.name}».`, { status: 409, twin });
+  if (twin) throw new EditProblem(`Таке посилання вже є в проєкті «${twin.name}».`, { status: 409, twin });
   let id = channelId(links[0].url);
   for (let n = 2; list.some(channel => channel.id === id); n++) id = channelId(`${links[0].url}#${n}`);
   const draft = { id, slug: '', name: '', submittedAt: now, updatedAt: now };

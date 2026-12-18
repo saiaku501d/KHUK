@@ -16,7 +16,7 @@ const flags: Record<string, { country: string; name: string }> = {
 };
 ---
 {tabs.length > 0 ? (
-  <section class="descriptions" data-description-tabs aria-label="Описи каналу">
+  <section class="descriptions" data-description-tabs aria-label="Описи проєкту">
     <div class="tab-list" role="tablist" aria-label="Джерело опису">
       {tabs.map((tab, index) => (
         <button type="button" role="tab" id={`description-tab-${tab.id}`} aria-controls={`description-panel-${tab.id}`}
@@ -53,7 +53,7 @@ const flags: Record<string, { country: string; name: string }> = {
       </section>
     ))}
   </section>
-) : <p class="description-empty">Опису каналу поки немає.</p>}
+) : <p class="description-empty">Опису проєкту поки немає.</p>}
 
 <script>
   for (const root of document.querySelectorAll<HTMLElement>('[data-description-tabs]')) {

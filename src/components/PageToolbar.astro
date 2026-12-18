@@ -17,7 +17,7 @@ const stamp = recordStamp({ submittedAt, updatedAt });
 <div class="page-toolbar" role="group" aria-label="Відомості про запис">
   <slot />
   {stamp ? (
-    <span class="record-stamp" title={`${stamp.label}: ${formatDate(stamp.date)}. Це дата запису в каталозі, не активності каналу.`}>
+    <span class="record-stamp" title={`${stamp.label}: ${formatDate(stamp.date)}. Це дата запису в каталозі, не активності проєкту.`}>
       <span aria-hidden="true">↻</span> {stamp.label}: <time datetime={stamp.date}>{formatDate(stamp.date)}</time>
     </span>
   ) : (

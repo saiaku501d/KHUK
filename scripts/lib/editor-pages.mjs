@@ -2,7 +2,7 @@
 // /panel.js only adds rows, fills in the platform and caption of a pasted address and warns about unsaved changes.
 import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
-  levelNote, linkRoleDescriptions, linkRoles,
+  levelNote, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
 } from '../../src/lib/channels.ts';
 import { platformList, platformName } from '../../src/lib/platforms.ts';
 import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
@@ -86,7 +86,7 @@ export function layout(title, body) {
 <script src="/panel.js" defer></script>
 </head>
 <body>
-<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Канали</a><a href="/new">Додати канал</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
 <main>${body}</main>
 </body>
 </html>`;
@@ -144,12 +144,15 @@ function linkRow(link, index) {
     ...platformList().map(({ key, name }) => `<option value="${key}"${key === link?.platform ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
   const roles = ['<option value="">Вміст</option>', ...Object.entries(linkRoles).map(([key, name]) =>
     `<option value="${key}" title="${attr(linkRoleDescriptions[key])}"${key === link?.role ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
+  const resourceLevels = ['<option value="">Як у проєкту</option>', ...resourceLevelOrder.map(key =>
+    `<option value="${key}" title="${attr(resourceLevelDescriptions[key])}"${key === link?.level ? ' selected' : ''}>${escapeHtml(resourceLevelLabels[key])}</option>`)].join('');
   const at = name => `link.${index}.${name}`;
   return `<tr data-link>
     <td><select name="${at('platform')}" aria-label="Платформа">${platforms}</select></td>
     <td><input type="url" name="${at('url')}" value="${attr(link?.url)}" placeholder="https://…" aria-label="Адреса"></td>
     <td><input name="${at('label')}" value="${attr(link ? link.label ?? platformName(link.platform) : '')}" aria-label="Підпис"></td>
     <td><select name="${at('role')}" aria-label="Роль">${roles}</select></td>
+    <td><select name="${at('level')}" aria-label="Рівень ресурсу">${resourceLevels}</select></td>
     <td><input name="${at('below')}" value="${attr(link?.subscribers?.below)}" inputmode="numeric" aria-label="Підписників до"></td>
     <td><input name="${at('count')}" value="${attr(link?.subscribers?.count)}" inputmode="numeric" aria-label="Підписників точно"></td>
     <td><input type="date" name="${at('checkedAt')}" value="${attr(link?.subscribers?.checkedAt?.slice(0, 10))}" aria-label="Коли перевірено"></td>
@@ -197,11 +200,11 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
   const otherCategories = record.categories.filter(value => !known.categories.includes(value));
   const datalist = (id, values) => `<datalist id="${id}">${values.map(value => `<option value="${attr(value)}">`).join('')}</datalist>`;
   const links = [...record.links, null, null];
-  const title = isNew ? 'Новий канал' : record.name || 'Канал';
+  const title = isNew ? 'Новий проєкт' : record.name || 'Проєкт';
   const body = `
     <h1>${escapeHtml(title)}</h1>
     <p class="muted">${isNew ? 'Новий запис отримає id з головного посилання, дату додавання й адресу сторінки з назви.'
-      : `<a href="${siteBase}/channels/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${record.verified ? 'опубліковано' : 'не опубліковано'}`}</p>
+      : `<a href="${siteBase}/projects/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${record.verified ? 'опубліковано' : 'не опубліковано'}`}</p>
     ${noticeBlock(notice)}
     ${errorBlock(error)}
     <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor>
@@ -216,7 +219,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
           ${field('Підкатегорія', 'subcategory', record.subcategory, { list: 'subcategories' })}
         </div>
         ${datalist('subcategories', known.subcategories)}
-        <fieldset><legend>Категорії — канал показується в кожній</legend><div class="choices">${choiceList('categories', known.categories,
+        <fieldset><legend>Категорії — проєкт показується в кожній</legend><div class="choices">${choiceList('categories', known.categories,
           Object.fromEntries(known.categories.map(value => [value, value])), record.categories)}</div>
           <label class="field" style="margin-top:8px"><span>Інша категорія (через кому) — стане в кінець порядку з <code>src/lib/categories.ts</code></span><input name="categoriesOther" value="${attr(otherCategories.join(', '))}"></label></fieldset>
         <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>
@@ -224,10 +227,10 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
 
       <section class="box">
         <h2>Посилання</h2>
-        <p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв). Щоб прибрати посилання, очистьте адресу. Лише власні ресурси каналу чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
+        <p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв). Рівень — лише коли ресурс мʼякший за проєкт (цензурований YouTube поруч із відвертим Telegram); рівень проєкту — найвідвертіший із його ресурсів. Щоб прибрати посилання, очистьте адресу. Лише власні ресурси проєкту чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
         <table class="links" data-rows="link" data-platforms="${attr(JSON.stringify(platformList()))}">
-          <colgroup><col style="width:15%"><col style="width:31%"><col style="width:13%"><col style="width:12%"><col style="width:8%"><col style="width:8%"><col style="width:13%"></colgroup>
-          <thead><tr><th>Платформа</th><th>Адреса</th><th>Підпис</th><th title="Порожньо — сам вміст каналу">Роль</th><th>Підписників до</th><th>Точно</th><th>Перевірено</th></tr></thead>
+          <colgroup><col style="width:13%"><col style="width:25%"><col style="width:12%"><col style="width:11%"><col style="width:12%"><col style="width:7%"><col style="width:7%"><col style="width:13%"></colgroup>
+          <thead><tr><th>Платформа</th><th>Адреса</th><th>Підпис</th><th title="Порожньо — сам вміст проєкту">Роль</th><th title="Лише коли ресурс мʼякший за проєкт: цензурований YouTube, SFW-акаунт">Рівень</th><th>Підписників до</th><th>Точно</th><th>Перевірено</th></tr></thead>
           <tbody>${links.map(linkRow).join('')}</tbody>
         </table>
         <template data-row="link">${linkRow(null, '__index__')}</template>
@@ -236,10 +239,10 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
 
       <section class="box">
         <h2>Опис</h2>
-        <p class="hint">На сторінці каналу описи стоять вкладками, як у KKHUI: спершу опис каталогу, далі тексти з ресурсів каналу. Абзаци — через порожній рядок; рядки з «-», «•» чи «1.» стають списком. До ${descriptionLimit} знаків кожен.</p>
-        <label class="field"><span>Опис каталогу — власний текст про канал</span><textarea name="description" rows="6" maxlength="${descriptionLimit}">${escapeHtml(record.description)}</textarea></label>
-        <h3 class="subhead">Описи з ресурсів каналу</h3>
-        <p class="hint">Текст, узятий із власного ресурсу каналу (опис Telegram-каналу, «About» на Patreon тощо). Щоб прибрати опис, очистьте його текст. Мову без вибору визначить панель; російські тексти на сайті не показуються.</p>
+        <p class="hint">На сторінці проєкту описи стоять вкладками, як у KKHUI: спершу опис каталогу, далі тексти з ресурсів проєкту. Абзаци — через порожній рядок; рядки з «-», «•» чи «1.» стають списком. До ${descriptionLimit} знаків кожен.</p>
+        <label class="field"><span>Опис каталогу — власний текст про проєкт</span><textarea name="description" rows="6" maxlength="${descriptionLimit}">${escapeHtml(record.description)}</textarea></label>
+        <h3 class="subhead">Описи з ресурсів проєкту</h3>
+        <p class="hint">Текст, узятий із власного ресурсу проєкту (опис Telegram-каналу, «About» на Patreon тощо). Щоб прибрати опис, очистьте його текст. Мову без вибору визначить панель; російські тексти на сайті не показуються.</p>
         <div data-rows="source">${[...(record.sourceDescriptions ?? []), null].map((source, index) => sourceRow(source, index, record.links)).join('')}</div>
         <template data-row="source">${sourceRow(null, '__index__', record.links)}</template>
         <p><button type="button" class="secondary" data-add="source" hidden>Додати опис з ресурсу</button></p>
@@ -247,7 +250,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
 
       <section class="box">
         <h2>Відвертість і хто зображений</h2>
-        <fieldset><legend>Рівень відвертості — що переважає на каналі</legend><div class="choices" title="${attr(levelNote)}">${radioList('level',
+        <fieldset><legend>Рівень відвертості — що переважає на найвідвертішому ресурсі проєкту</legend><div class="choices" title="${attr(levelNote)}">${radioList('level',
           [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.level)}</div></fieldset>
         <fieldset><legend>Частка відвертого</legend><div class="choices">${radioList('explicitness',
           [['', 'Не вказано'], ...explicitnessValues.map(value => [value, explicitnessLabels[value], explicitnessDescriptions[value]])], record.explicitness)}</div></fieldset>
@@ -291,7 +294,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
       </section>
 
       ${isNew ? '' : `<p class="muted">id ${escapeHtml(record.id)} · додано ${escapeHtml(formatDate(record.submittedAt) ?? '—')} · запис оновлено ${escapeHtml(formatDate(record.updatedAt) ?? '—')}. Дата оновлення ставиться сама, якщо щось змінилося.</p>`}
-      <div class="actions"><button type="submit">${isNew ? 'Додати канал' : 'Зберегти'}</button><a href="/">До списку</a></div>
+      <div class="actions"><button type="submit">${isNew ? 'Додати проєкт' : 'Зберегти'}</button><a href="/">До списку</a></div>
     </form>`;
   return layout(title, body);
 }

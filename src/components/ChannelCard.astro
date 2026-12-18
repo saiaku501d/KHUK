@@ -31,7 +31,7 @@ const subscribers = subscribersLabel(primarySubscribers(channel));
   data-updated={channel.updatedAt ?? ''}
   data-subscribers={subscribersValue(channel)}
 >
-  <a class="card-link" href={`/channels/${channel.slug}/`}>
+  <a class="card-link" href={`/projects/${channel.slug}/`}>
     <BadgedCover channel={channel} eager={eager} />
     <span class="card-body">
       <span class="card-title">{channel.name}</span>
