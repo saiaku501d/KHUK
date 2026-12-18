@@ -1,5 +1,7 @@
 // A channel of the catalog (one row of the source sheet) and what pages show about it.
 import { platformFromUrl, platformName, sortLinks } from './platforms.ts';
+import { compareCategories } from './categories.ts';
+import { readableQuery } from './catalog-filter.ts';
 
 /** Share of explicit content in the channel: all of it or a part (memes, aesthetics and the like besides). */
 export type Explicitness = 'full' | 'partial';
@@ -118,15 +120,29 @@ export function primarySubscribers(channel: Pick<Channel, 'links'>) {
   return link ? { link, ...link.subscribers! } : null;
 }
 
-/** A number for sorting and filtering: the exact one, else the form's bound. */
+/**
+ * A number for sorting: the exact one, else the lower edge of the form's bucket plus one («до 3 000» means more than
+ * 1 000, so it goes below an exact 2 521). No audience at all is 0.
+ */
 export function subscribersValue(channel: Pick<Channel, 'links'>) {
   const primary = primarySubscribers(channel);
-  return primary?.count ?? primary?.below ?? 0;
+  if (primary?.count) return primary.count;
+  if (!primary?.below) return 0;
+  return (subscriberBounds.filter(bound => bound < primary.below!).at(-1) ?? 0) + 1;
 }
 
-/** «3 120 підписників» for an exact number, «до 3 000 підписників» for the form's bound. */
+/** «1 підписник», «2 підписники», «5 підписників», «21 підписник». */
+export function subscribersWord(count: number) {
+  const ten = count % 10;
+  const hundred = count % 100;
+  if (ten === 1 && hundred !== 11) return 'підписник';
+  if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) return 'підписники';
+  return 'підписників';
+}
+
+/** «3 121 підписник» for an exact number, «до 3 000 підписників» for the form's bound. */
 export function subscribersLabel(subscribers: Subscribers | null | undefined) {
-  if (subscribers?.count) return `${subscribers.count.toLocaleString('uk-UA')} підписників`;
+  if (subscribers?.count) return `${subscribers.count.toLocaleString('uk-UA')} ${subscribersWord(subscribers.count)}`;
   if (subscribers?.below) return `до ${subscribers.below.toLocaleString('uk-UA')} підписників`;
   return null;
 }
@@ -178,13 +194,28 @@ export function recordStamp(channel: Pick<Channel, 'submittedAt' | 'updatedAt'>)
 }
 
 /** The values of a channel in each facet of the catalog's filters (see catalog-filter.ts). */
+/** The bounds of the form's question «Кількість підписників (менше за)»: the buckets of the «Підписників» filter. */
+export const subscriberBounds = [200, 500, 1000, 3000, 5000, 10000, 25000];
+
+/**
+ * The filter's bucket of an audience: the form's bound as it is, an exact number in the smallest bound above it
+ * («до 500» for 320), «25000+» above the largest bound.
+ */
+export function subscribersBucket(subscribers: Subscribers | null | undefined) {
+  if (subscribers?.count) {
+    const bound = subscriberBounds.find(value => value > subscribers.count!);
+    return bound ? String(bound) : `${subscriberBounds.at(-1)}+`;
+  }
+  return subscribers?.below ? String(subscribers.below) : null;
+}
+
 export function channelFacets(channel: Channel) {
-  const subscribers = primarySubscribers(channel)?.below;
+  const subscribers = subscribersBucket(primarySubscribers(channel));
   return {
     category: channel.category ? [channel.category] : [],
     subcategory: channel.subcategory ? [channel.subcategory] : [],
     platform: [...new Set(channel.links.map(link => link.platform))],
-    subscribers: subscribers ? [String(subscribers)] : [],
+    subscribers: subscribers ? [subscribers] : [],
     level: channel.level ? [channel.level] : [],
     depicted: channel.depicted,
     interactions: channel.interactions,
@@ -202,11 +233,30 @@ export function latestChannels(channels: readonly Channel[], count: number) {
     .slice(0, count);
 }
 
-/** Categories with the number of their channels, largest first; the address of the catalog filtered by each. */
+/** Categories with the number of their channels, in the order of categories.ts; the catalog filtered by each. */
 export function categorySummary(channels: readonly Channel[]) {
   const counts = new Map<string, number>();
   for (const channel of channels) if (channel.category) counts.set(channel.category, (counts.get(channel.category) ?? 0) + 1);
-  return [...counts]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'uk'))
-    .map(([category, count]) => ({ category, count, href: `/channels/?${new URLSearchParams({ category })}` }));
+  return [...counts.keys()]
+    .sort(compareCategories(counts))
+    .map(category => ({ category, count: counts.get(category)!, href: `/channels/?${readableQuery(new URLSearchParams({ category }))}` }));
+}
+
+/**
+ * The top of a category: active channels first, then the largest audience, then the latest change. The categories
+ * page shows as many of them as fit in a row.
+ */
+export function topChannels(channels: readonly Channel[]) {
+  return [...channels].sort((a, b) => Number(Boolean(a.inactive)) - Number(Boolean(b.inactive))
+    || subscribersValue(b) - subscribersValue(a)
+    || String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? ''))
+    || a.name.localeCompare(b.name, 'uk'));
+}
+
+/** The blocks of the categories page: each category with its top channels (at most `size`). */
+export function categoryBlocks(channels: readonly Channel[], size: number) {
+  return categorySummary(channels).map(item => ({
+    ...item,
+    top: topChannels(channels.filter(channel => channel.category === item.category)).slice(0, size),
+  }));
 }

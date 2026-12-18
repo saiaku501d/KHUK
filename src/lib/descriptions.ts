@@ -13,19 +13,28 @@ export const descriptionLanguages: Record<DescriptionLanguage, string> = {
   other: 'Інша',
 };
 
-/** A guess at the language of a text: «uk», «ru», «en», «other», or '' when it gives no reliable hint. */
+// Common Russian words without the letters ы, э, ъ, ё (Ukrainian has none of them in this form).
+const russianWords = new Set(['что', 'чтобы', 'как', 'только', 'когда', 'сейчас', 'здесь', 'нет', 'или', 'пишите', 'создан', 'создано']);
+
+/**
+ * A guess at the language of a text: «uk», «ru», «en», «other», or '' when it gives no reliable hint. Addresses and
+ * @names are left out (their Latin letters say nothing about the text). Cyrillic with Russian letters (ы, э, ъ, ё) or
+ * common Russian words is Russian; any other Cyrillic is taken for Ukrainian, the language of the catalog, and so is
+ * a text that is partly Ukrainian and partly English (a line and its translation).
+ */
 export function detectLanguage(text: string): DescriptionLanguage | '' {
-  const letters = String(text ?? '').match(/\p{L}/gu) ?? [];
+  const plain = String(text ?? '')
+    .replace(/(?:https?:\/\/|www\.|t\.me\/)\S+|[\w.-]+\.(?:com|net|org|app|co|me|io|ua|art)\S*|@[\w.]+|#\w+/gi, ' ');
+  const letters = plain.match(/\p{L}/gu) ?? [];
   if (letters.length < 3) return '';
   const count = (pattern: RegExp) => letters.filter(letter => pattern.test(letter)).length;
   const cyrillic = count(/\p{Script=Cyrillic}/u);
   const latin = count(/\p{Script=Latin}/u);
-  if (cyrillic >= latin && cyrillic > 0) {
-    const ukrainian = count(/[іїєґІЇЄҐ]/u);
-    const russian = count(/[ыэъёЫЭЪЁ]/u);
-    if (ukrainian > russian) return 'uk';
-    if (russian > ukrainian) return 'ru';
-    return '';
+  const ukrainian = count(/[іїєґІЇЄҐ]/u);
+  if (cyrillic > 0 && (cyrillic >= latin || (ukrainian > 0 && cyrillic >= letters.length * 0.3))) {
+    const words = plain.toLocaleLowerCase('ru').match(/\p{Script=Cyrillic}+/gu) ?? [];
+    const russian = count(/[ыэъёЫЭЪЁ]/u) + words.filter(word => russianWords.has(word)).length;
+    return russian > ukrainian ? 'ru' : 'uk';
   }
   return latin > 0 ? 'en' : 'other';
 }

@@ -51,13 +51,14 @@ function facetValues(name: FacetName) {
   const label = (value: string) => {
     if (fixed) return fixed[value] ?? value;
     if (name === 'platform') return platformName(value);
-    if (name === 'subscribers') return `до ${Number(value).toLocaleString('uk-UA')}`;
+    if (name === 'subscribers') return value.endsWith('+')
+      ? `від ${parseInt(value, 10).toLocaleString('uk-UA')}` : `до ${Number(value).toLocaleString('uk-UA')}`;
     return value;
   };
   let values = [...counts.keys()];
   if (fixed) values = Object.keys(fixed).filter(value => counts.has(value));
   else if (name === 'tag') values = tagGroups.flatMap(group => group.tags).filter(value => counts.has(value));
-  else if (name === 'subscribers') values.sort((a, b) => Number(a) - Number(b));
+  else if (name === 'subscribers') values.sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.length - b.length);
   else if (name === 'platform') values = sortLinks(values.map(value => ({ platform: value, url: value }))).map(link => link.platform);
   else values.sort((a, b) => (counts.get(b)! - counts.get(a)!) || a.localeCompare(b, 'uk'));
   // Tags keep their groups of the dictionary: the filter shows each group under its own heading.

@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ChannelCover from '../../components/ChannelCover.astro';
+import BadgedCover from '../../components/BadgedCover.astro';
 import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
 import {
-  channelLinks, depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions,
-  levelLabels, levelNote, primarySubscribers, publishedChannels, subscribersLabel, type Channel,
+  channelLinks, depictedLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, primarySubscribers, publishedChannels,
+  subscribersLabel, type Channel,
 } from '../../lib/channels';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 import { readableQuery } from '../../lib/catalog-filter';
@@ -29,8 +29,6 @@ const shortUrl = (url: string) => {
 const facts = [
   { term: 'Категорія', value: channel.category },
   { term: 'Підкатегорія', value: channel.subcategory },
-  { term: 'Рівень відвертості', value: channel.level ? levelLabels[channel.level] : 'Не визначено',
-    note: channel.level ? `${levelDescriptions[channel.level]} ${levelNote}` : levelNote },
   { term: 'Частка відвертого', value: channel.explicitness ? explicitnessLabels[channel.explicitness] : null,
     note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
   { term: 'Хто зображений', value: channel.depicted.length ? channel.depicted.map(value => depictedLabels[value]).join(', ') : null },
@@ -53,7 +51,7 @@ const description = [channel.category, subscribersLabel(primarySubscribers(chann
     </div>
 
     <article class="channel">
-      <div class="channel-cover"><ChannelCover channel={channel} size="page" eager /></div>
+      <div class="channel-cover"><BadgedCover channel={channel} size="page" eager /></div>
 
       <div class="channel-main">
         <h1>{channel.name}</h1>
@@ -61,12 +59,6 @@ const description = [channel.category, subscribersLabel(primarySubscribers(chann
           <p class="subtitle">{channel.category}{channel.subcategory && <> · {channel.subcategory}</>}</p>
         )}
 
-        {channel.inactive && (
-          <aside class="inactive" aria-label="Канал неактивний">
-            <strong>Неактивний з {formatDate(channel.inactive.since)}</strong>
-            {channel.inactive.note && <p>{channel.inactive.note}</p>}
-          </aside>
-        )}
 
         <ul class="links">
           {links.map(link => (
@@ -124,8 +116,6 @@ const description = [channel.category, subscribersLabel(primarySubscribers(chann
   .channel { display: grid; grid-template-columns: 280px 1fr; gap: 28px; margin-top: 10px; align-items: start; }
   h1 { margin: 0; font-size: 1.9rem; overflow-wrap: anywhere; }
   .subtitle { margin: 6px 0 0; color: var(--muted); }
-  .inactive { margin: 16px 0 0; padding: 10px 14px; border-radius: 9px; background: #26232b; border: 1px solid #5d5566; color: #ddd5e2; }
-  .inactive p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
   .links { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .link {
     display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;

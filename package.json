@@ -16,7 +16,8 @@
     "validate:data": "node scripts/validate-data.mjs",
     "prebuild": "npm run validate:data",
     "import:sheet": "node scripts/import-sheet.mjs",
-    "admin:local": "node scripts/editor-panel.mjs"
+    "admin:local": "node scripts/editor-panel.mjs",
+    "sync:telegram": "node scripts/sync-telegram.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

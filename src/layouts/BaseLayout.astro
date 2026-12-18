@@ -54,6 +54,7 @@ const currentPath = Astro.url.pathname;
         <a class="brand" href="/" aria-current={currentPath === '/' ? 'page' : undefined}>{siteName}</a>
         <nav class="sections" aria-label="Розділи каталогу">
           <a href="/channels/" aria-current={currentPath.startsWith('/channels') ? 'page' : undefined}>Канали</a>
+          <a href="/categories/" aria-current={currentPath.startsWith('/categories') ? 'page' : undefined}>Категорії</a>
         </nav>
       </div>
     </header>
