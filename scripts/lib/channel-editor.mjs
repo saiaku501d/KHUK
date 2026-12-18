@@ -2,7 +2,8 @@
 // checking the whole catalog with the same rules as the build, and writing the file. No HTTP or HTML here.
 import { createHash } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
-import { isKnownPlatform, platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
+import { isKnownPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
+import { linkRoles } from '../../src/lib/channels.ts';
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
@@ -67,8 +68,11 @@ export function linksFromForm(form) {
     if (!url) continue;
     const picked = text(field('platform'));
     const link = { platform: picked && isKnownPlatform(picked) ? picked : platformFromUrl(url), url };
+    // The name of the platform is the default caption (the panel fills it in): it is not stored.
     const label = text(field('label'));
-    if (label) link.label = label;
+    if (label && label !== platformName(link.platform)) link.label = label;
+    const role = text(field('role'));
+    if (role && Object.hasOwn(linkRoles, role)) link.role = role;
     const subscribers = { below: whole(field('below')), count: whole(field('count')) };
     const checkedAt = text(field('checkedAt'));
     if (checkedAt) subscribers.checkedAt = checkedAt;

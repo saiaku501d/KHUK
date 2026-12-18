@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
+import { linkRoles } from '../src/lib/channels.ts';
 import { isMain } from './lib/is-main.mjs';
 
 const file = new URL('../src/data/channels.json', import.meta.url);
@@ -46,6 +47,7 @@ export function validateChannels(list, groups = tagGroups) {
         else if (!['website', 'other'].includes(link.platform) && platformFromUrl(link.url) !== link.platform)
           problem(`${at}: адреса ${link.url} не з платформи «${link.platform}»`);
         if (link.label !== undefined && !isText(link.label)) problem(`${at}.label: непорожній рядок`);
+        if (link.role !== undefined && !Object.hasOwn(linkRoles, link.role)) problem(`${at}.role: ${Object.keys(linkRoles).join(', ')} або без ролі`);
         const subs = link.subscribers;
         if (subs !== undefined) {
           const positive = value => value === undefined || (Number.isInteger(value) && value > 0);

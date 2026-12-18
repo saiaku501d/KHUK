@@ -1,10 +1,10 @@
 // The pages of the local editing panel (scripts/editor-panel.mjs): plain HTML forms that work without the script;
-// /panel.js only adds rows of links and warns about leaving unsaved changes.
+// /panel.js only adds rows, fills in the platform and caption of a pasted address and warns about unsaved changes.
 import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
-  levelNote,
+  levelNote, linkRoleDescriptions, linkRoles,
 } from '../../src/lib/channels.ts';
-import { platformFromUrl, platformList, platformName } from '../../src/lib/platforms.ts';
+import { platformList, platformName } from '../../src/lib/platforms.ts';
 import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
 import { categoryOrder, sortCategories } from '../../src/lib/categories.ts';
@@ -129,7 +129,7 @@ export function listPage(channels, { query = '', view = 'all', notice = '' } = {
     </form>
     <p class="muted">Знайдено: ${shown.length} із ${channels.length}</p>
     <table>
-      <thead><tr><th>Назва</th><th>Категорія</th><th>Рівень</th><th>Теги</th><th>Оновлено</th></tr></thead>
+      <thead><tr><th>Назва</th><th>Категорії</th><th>Рівень</th><th>Теги</th><th>Оновлено</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="5" class="muted">Нічого не знайдено.</td></tr>'}</tbody>
     </table>`);
 }
@@ -139,16 +139,17 @@ const field = (label, name, value, { hint = '', type = 'text', list = '', extra 
     list ? ` list="${list}"` : ''}${extra}>${hint ? `<span class="hint">${escapeHtml(hint)}</span>` : ''}</label>`;
 
 function linkRow(link, index) {
-  const auto = link?.url ? platformFromUrl(link.url) : null;
-  // The platform the address shows is chosen by «За адресою», so a corrected address brings its platform along.
-  const picked = link && link.platform !== auto ? link.platform : '';
-  const platforms = [`<option value="">За адресою${auto ? ` (${escapeHtml(platformName(auto))})` : ''}</option>`,
-    ...platformList().map(({ key, name }) => `<option value="${key}"${key === picked ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
+  // The platform and the caption as the site shows them; the panel script fills both in from a pasted address.
+  const platforms = ['<option value="">За адресою</option>',
+    ...platformList().map(({ key, name }) => `<option value="${key}"${key === link?.platform ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
+  const roles = ['<option value="">Вміст</option>', ...Object.entries(linkRoles).map(([key, name]) =>
+    `<option value="${key}" title="${attr(linkRoleDescriptions[key])}"${key === link?.role ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
   const at = name => `link.${index}.${name}`;
-  return `<tr>
+  return `<tr data-link>
     <td><select name="${at('platform')}" aria-label="Платформа">${platforms}</select></td>
     <td><input type="url" name="${at('url')}" value="${attr(link?.url)}" placeholder="https://…" aria-label="Адреса"></td>
-    <td><input name="${at('label')}" value="${attr(link?.label)}" aria-label="Підпис"></td>
+    <td><input name="${at('label')}" value="${attr(link ? link.label ?? platformName(link.platform) : '')}" aria-label="Підпис"></td>
+    <td><select name="${at('role')}" aria-label="Роль">${roles}</select></td>
     <td><input name="${at('below')}" value="${attr(link?.subscribers?.below)}" inputmode="numeric" aria-label="Підписників до"></td>
     <td><input name="${at('count')}" value="${attr(link?.subscribers?.count)}" inputmode="numeric" aria-label="Підписників точно"></td>
     <td><input type="date" name="${at('checkedAt')}" value="${attr(link?.subscribers?.checkedAt?.slice(0, 10))}" aria-label="Коли перевірено"></td>
@@ -223,10 +224,10 @@ export function editorPage(channel, { token, version = '', tagGroups, known, not
 
       <section class="box">
         <h2>Посилання</h2>
-        <p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Щоб прибрати посилання, очистьте адресу. Лише власні ресурси каналу чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
-        <table class="links" data-rows="link">
-          <colgroup><col style="width:17%"><col style="width:35%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:15%"></colgroup>
-          <thead><tr><th>Платформа</th><th>Адреса</th><th>Підпис</th><th>Підписників до</th><th>Точно</th><th>Перевірено</th></tr></thead>
+        <p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв). Щоб прибрати посилання, очистьте адресу. Лише власні ресурси каналу чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
+        <table class="links" data-rows="link" data-platforms="${attr(JSON.stringify(platformList()))}">
+          <colgroup><col style="width:15%"><col style="width:31%"><col style="width:13%"><col style="width:12%"><col style="width:8%"><col style="width:8%"><col style="width:13%"></colgroup>
+          <thead><tr><th>Платформа</th><th>Адреса</th><th>Підпис</th><th title="Порожньо — сам вміст каналу">Роль</th><th>Підписників до</th><th>Точно</th><th>Перевірено</th></tr></thead>
           <tbody>${links.map(linkRow).join('')}</tbody>
         </table>
         <template data-row="link">${linkRow(null, '__index__')}</template>

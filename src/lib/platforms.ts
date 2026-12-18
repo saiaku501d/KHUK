@@ -74,7 +74,7 @@ export function platformColor(platform: string | null | undefined) {
 /** Whether the registry knows the platform (the data may name only these). */
 /** Every platform of the registry in display order, for choosing one (the local editing panel). */
 export function platformList() {
-  return Object.entries(platforms).map(([key, platform]) => ({ key, name: platform.name }));
+  return Object.entries(platforms).map(([key, platform]) => ({ key, name: platform.name, hosts: platform.hosts ?? [] }));
 }
 
 export function isKnownPlatform(platform: string | null | undefined) {

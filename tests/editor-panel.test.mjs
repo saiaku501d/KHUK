@@ -95,6 +95,29 @@ test('панель: неактивність без дати — з датою �
     ['Фото', 'Ґіф', 'Відео', 'Аудіо']);
 });
 
+test('панель: підпис за замовчуванням — назва платформи, не зберігається; роль посилання', () => {
+  const form = new URLSearchParams({
+    'link.0.url': 'https://t.me/BobermaGames', 'link.0.platform': 'telegram', 'link.0.label': 'Telegram', 'link.0.role': 'announcements',
+    'link.1.url': 'https://www.youtube.com/@Bobermaa', 'link.1.platform': '', 'link.1.label': 'YouTube', 'link.1.role': '',
+    'link.2.url': 'https://t.me/BobermaChat', 'link.2.platform': 'telegram', 'link.2.label': 'Чат', 'link.2.role': 'official',
+  });
+  assert.deepEqual(linksFromForm(form), [
+    { platform: 'telegram', url: 'https://t.me/BobermaGames', role: 'announcements' },
+    { platform: 'telegram', url: 'https://t.me/BobermaChat', label: 'Чат' },
+    { platform: 'youtube', url: 'https://www.youtube.com/@Bobermaa' },
+  ]);
+  const record = { ...channel, links: [{ platform: 'telegram', url: 'https://t.me/kotyky', role: 'backup' }, { platform: 'other', url: 'https://kotyky.example/', label: 'Магазин' }] };
+  const html = editorPage(record, { token: 't', tagGroups, known: knownValues([record]) });
+  assert.match(html, /<option value="telegram" selected>Telegram<\/option>/, 'платформа видна, а не «За адресою»');
+  assert.match(html, /name="link\.0\.label" value="Telegram"/, 'підпис — назва платформи');
+  assert.match(html, /name="link\.1\.label" value="Магазин"/);
+  assert.match(html, /<option value="backup"[^>]*selected>Резерв<\/option>/);
+  assert.match(html, /data-platforms="[^"]*t\.me/, 'скрипт панелі знає хости платформ');
+  // The form as shown, with the caption filled in, saves nothing new.
+  const shown = formOf(record, { 'link.0.label': 'Telegram', 'link.0.platform': 'telegram', 'link.0.role': 'backup', 'link.1.label': 'Магазин', 'link.1.platform': 'other' });
+  assert.equal(updateChannel([record], shown, { tagGroups, now }).changed, false);
+});
+
 test('панель: кілька категорій — у порядку categories.ts, нові з поля «Інша категорія»', () => {
   const record = channelFromForm(formOf(channel, { categories: ['Переклад', 'Арт'], categoriesOther: ' Нова,  Анімації ' }), channel, { tagGroups, now });
   assert.deepEqual(record.categories, ['Анімації', 'Арт', 'Переклад', 'Нова']);

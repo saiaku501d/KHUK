@@ -29,7 +29,30 @@ export type ChannelLink = {
   url: string;
   /** Tells apart two links of one platform (e.g. two Telegram channels of an author). */
   label?: string;
+  /** What the link is for the channel, when it is not the content itself (linkRoles). */
+  role?: LinkRole;
   subscribers?: Subscribers;
+};
+
+/**
+ * Roles of a link, shown beside its name. No role means the content itself, the usual case. Taken from the link roles
+ * of KKHUI where they fit (community, support); its store, official, hub and reference roles say nothing here: every
+ * link is the author's own, link hubs are known by their platform, and the catalog keeps no sources.
+ */
+export const linkRoles = {
+  announcements: 'Анонси',
+  community: 'Спільнота',
+  support: 'Підтримка',
+  sales: 'Продаж і замовлення',
+  backup: 'Резерв',
+} as const;
+export type LinkRole = keyof typeof linkRoles;
+export const linkRoleDescriptions: Record<LinkRole, string> = {
+  announcements: 'Новини й анонси вмісту, що виходить на іншому ресурсі',
+  community: 'Чат, обговорення, сервер спільноти',
+  support: 'Підтримка автора: підписки, донати',
+  sales: 'Мерч, замовлення робіт, продаж',
+  backup: 'Запасний канал на випадок блокування',
 };
 
 export type Inactive = {
@@ -115,21 +138,29 @@ export function publishedChannels(channels: readonly Channel[]) {
   return channels.filter(channel => channel.verified);
 }
 
-/** The link whose audience the catalog shows: the first one with a number (Telegram for most channels). */
-export function primarySubscribers(channel: Pick<Channel, 'links'>) {
-  const link = channel.links.find(item => item.subscribers?.count || item.subscribers?.below);
-  return link ? { link, ...link.subscribers! } : null;
+/**
+ * The audience of one link as a number: the exact one, else the lower edge of the form's bucket plus one («до 3 000»
+ * means more than 1 000, so it goes below an exact 2 521). No audience is 0.
+ */
+export function audienceValue(subscribers: Subscribers | null | undefined) {
+  if (subscribers?.count) return subscribers.count;
+  if (!subscribers?.below) return 0;
+  return (subscriberBounds.filter(bound => bound < subscribers.below!).at(-1) ?? 0) + 1;
 }
 
 /**
- * A number for sorting: the exact one, else the lower edge of the form's bucket plus one («до 3 000» means more than
- * 1 000, so it goes below an exact 2 521). No audience at all is 0.
+ * The link whose audience the catalog shows (card, filter, sorting): the largest one, wherever it is — an artist may
+ * have several times more followers outside Telegram. On a tie the first in the display order.
  */
+export function primarySubscribers(channel: Pick<Channel, 'links'>) {
+  let best: ChannelLink | undefined;
+  for (const link of channel.links) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
+  return best ? { link: best, ...best.subscribers! } : null;
+}
+
+/** A number for sorting channels: the audience of primarySubscribers. */
 export function subscribersValue(channel: Pick<Channel, 'links'>) {
-  const primary = primarySubscribers(channel);
-  if (primary?.count) return primary.count;
-  if (!primary?.below) return 0;
-  return (subscriberBounds.filter(bound => bound < primary.below!).at(-1) ?? 0) + 1;
+  return audienceValue(primarySubscribers(channel));
 }
 
 /** «1 підписник», «2 підписники», «5 підписників», «21 підписник». */

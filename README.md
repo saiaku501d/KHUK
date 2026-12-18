@@ -48,7 +48,7 @@ npm run dev
 | `id` | Сталий ідентифікатор `ch-xxxxxxxx` |
 | `slug` | Адреса сторінки: `/channels/<slug>/` |
 | `name` | Назва |
-| `links` | Посилання в порядку виводу: `platform`, `url`, за потреби `label` і `subscribers` (`below` — межа з форми, `count` — точне число, `checkedAt`) |
+| `links` | Посилання в порядку виводу: `platform`, `url`, за потреби `label`, `role` (`announcements`, `community`, `support`, `sales`, `backup` — коли посилання не сам вміст) і `subscribers` (`below` — межа з форми, `count` — точне число, `checkedAt`) |
 | `categories` | Категорії: список у порядку `src/lib/categories.ts` (перша — з таблиці, інші додають у панелі); канал показується в кожній |
 | `subcategory` | Підкатегорія з таблиці |
 | `level` | Рівень відвертості: `light` — легка еротика, `erotic` — еротика, `explicit` — відверто; `null` — не визначено |

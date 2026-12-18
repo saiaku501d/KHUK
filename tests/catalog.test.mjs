@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { compareItems, emptySelection, matches, nextState, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
 import {
   categoryBlocks, categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, subscribersLabel,
-  subscribersBadge, subscribersValue,
+  subscribersBadge, subscribersValue, linkRoles,
 } from '../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { ageConfirmationValid } from '../src/lib/age-gate.ts';
@@ -343,6 +343,26 @@ test('категорії: анімації, 3D, арт, авторське, да
   const page = file('src/pages/categories/index.astro');
   assert.match(page, /categoryBlocks\(channels, perRow\)/);
   assert.match(page, /container-type: inline-size/);
+});
+
+test('аудиторія каналу — найбільша з його посилань, не обов’язково Telegram; ролі посилань перевіряються', () => {
+  const artist = { ...base, links: [
+    { platform: 'telegram', url: 'https://t.me/a', subscribers: { count: 294 } },
+    { platform: 'instagram', url: 'https://www.instagram.com/a', subscribers: { below: 25000 } },
+    { platform: 'twitter', url: 'https://x.com/a', subscribers: { count: 9000 } },
+  ] };
+  assert.equal(primarySubscribers(artist).link.platform, 'instagram', '«до 25 000» — понад 10 000, більше за 9 000');
+  assert.equal(subscribersValue(artist), 10001);
+  assert.deepEqual(channelFacets(artist).subscribers, ['25000']);
+  const tie = { ...base, links: [{ platform: 'telegram', url: 'https://t.me/a', subscribers: { count: 50 } }, { platform: 'twitter', url: 'https://x.com/a', subscribers: { count: 50 } }] };
+  assert.equal(primarySubscribers(tie).link.platform, 'telegram', 'за рівності — перше посилання');
+  assert.equal(primarySubscribers({ links: [{ platform: 'telegram', url: 'https://t.me/a' }] }), null);
+
+  assert.deepEqual(Object.keys(linkRoles), ['announcements', 'community', 'support', 'sales', 'backup']);
+  const withRole = role => validateChannels([{ ...base, links: [{ platform: 'telegram', url: 'https://t.me/a', role }] }]);
+  assert.deepEqual(withRole('announcements'), []);
+  assert.match(withRole('official').join(), /links\[0\]\.role/);
+  assert.match(file('src/pages/channels/[slug].astro'), /linkRoles\[link\.role\]/);
 });
 
 test('сторінка каналу: ресурси — у правій колонці, підписники — числом-бейджем', () => {
