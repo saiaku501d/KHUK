@@ -16,7 +16,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
-  'id', 'slug', 'name', 'links', 'categories', 'subcategory', 'explicitness', 'level', 'depicted', 'interactions', 'tags',
+  'id', 'slug', 'name', 'authorIds', 'links', 'categories', 'subcategory', 'explicitness', 'level', 'depicted', 'interactions', 'tags',
   'format', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
 ];
 
@@ -43,7 +43,7 @@ export function kyivNow(date = new Date()) {
   return parseTimestamp(`${parts.day}.${parts.month}.${parts.year} ${parts.hour}:${parts.minute}:${parts.second}`);
 }
 
-const text = value => {
+export const text = value => {
   const trimmed = String(value ?? '').replace(/\r\n?/g, '\n').trim();
   return trimmed === '' ? null : trimmed;
 };
@@ -102,7 +102,7 @@ export function sourceDescriptionsFromForm(form, now = kyivNow()) {
 }
 
 /** A date field shows only the day: a stored time of the same day stays, so an untouched form changes nothing. */
-function keepTimes(links, before) {
+export function keepTimes(links, before) {
   return links.map(link => {
     const stored = before.find(item => item.url === link.url)?.subscribers?.checkedAt;
     const day = link.subscribers?.checkedAt;
@@ -130,10 +130,14 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
   if (inactive && inactive.note === undefined) delete inactive.note;
   if (inactive && original.inactive?.since?.startsWith(inactive.since)) inactive.since = original.inactive.since;
   const cover = text(form.get('cover'));
+  // The authors kept ticked, then the one chosen to add; their order is the order they were added in.
+  const authorIds = [...form.getAll('authorIds'), text(form.get('authorAdd'))].filter(Boolean)
+    .filter((id, index, list) => list.indexOf(id) === index);
   const next = {
     ...original,
     slug: text(form.get('slug')) ?? original.slug,
     name: text(form.get('name')) ?? '',
+    authorIds,
     links: keepTimes(linksFromForm(form), original.links ?? []),
     categories,
     subcategory: text(form.get('subcategory')),
@@ -169,10 +173,13 @@ function ordered(record) {
 
 const withoutStamp = ({ updatedAt, ...rest }) => JSON.stringify(rest);
 
-/** Problems the edit brings: those of the new catalog that the old one did not have. */
-function newProblems(before, after, tagGroups) {
-  const old = new Set(validateChannels(before, tagGroups));
-  return validateChannels(after, tagGroups).filter(line => !old.has(line));
+/**
+ * Problems the edit brings: those of the new catalog that the old one did not have. `authors` are the authors before
+ * and after the edit (the same list when only projects change).
+ */
+export function newProblems(before, after, tagGroups, authors = [], authorsAfter = authors) {
+  const old = new Set(validateChannels(before, tagGroups, authors));
+  return validateChannels(after, tagGroups, authorsAfter).filter(line => !old.has(line));
 }
 
 /**
@@ -180,10 +187,10 @@ function newProblems(before, after, tagGroups) {
  * was changed since the form was opened (409), or the result breaks a rule of the data (422).
  * `updatedAt` changes only when something in the record did.
  */
-export function updateChannel(list, form, { tagGroups, now = kyivNow() }) {
+export function updateChannel(list, form, { tagGroups, authors = [], now = kyivNow() }) {
   const id = form.get('id');
   const index = list.findIndex(channel => channel.id === id);
-  if (index < 0) throw new EditProblem('Канал не знайдено: можливо, його вже видалили з файла.', { status: 404 });
+  if (index < 0) throw new EditProblem('Проєкт не знайдено: можливо, його вже видалили з файла.', { status: 404 });
   const original = list[index];
   if (form.get('version') !== recordVersion(original))
     throw new EditProblem('Запис змінився після того, як ви відкрили форму (в іншій вкладці чи у файлі). Відкрийте його знову й повторіть зміни.', { status: 409 });
@@ -191,14 +198,14 @@ export function updateChannel(list, form, { tagGroups, now = kyivNow() }) {
   if (withoutStamp(channel) === withoutStamp(original)) return { list, channel: original, changed: false };
   channel = { ...channel, updatedAt: now };
   const next = list.with(index, channel);
-  const problems = newProblems(list, next, tagGroups);
+  const problems = newProblems(list, next, tagGroups, authors);
   if (problems.length) throw new EditProblem('Зміни не збережено: виправте помилки.', { problems });
   return { list: next, channel, changed: true };
 }
 
 /** A free address for a new channel: from the name, else from the main link's name, with «-2», «-3»… if taken. */
 export function freeSlug(list, name, url) {
-  const base = slugify(name) || slugify(urlHandle(url)) || 'kanal';
+  const base = slugify(name) || slugify(urlHandle(url)) || 'proiekt';
   const taken = new Set(list.map(channel => channel.slug));
   let slug = base;
   for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
@@ -206,21 +213,75 @@ export function freeSlug(list, name, url) {
 }
 
 /** Adds a channel from the form of a new one. The same address in another channel is refused. */
-export function createChannel(list, form, { tagGroups, now = kyivNow() }) {
+export function createChannel(list, form, { tagGroups, authors = [], now = kyivNow() }) {
   const links = linksFromForm(form);
   if (!links.length) throw new EditProblem('Додайте хоча б одне посилання на проєкт.');
   const keys = new Set(links.map(link => urlKey(link.url)));
   const twin = list.find(channel => channel.links.some(link => keys.has(urlKey(link.url))));
   if (twin) throw new EditProblem(`Таке посилання вже є в проєкті «${twin.name}».`, { status: 409, twin });
-  let id = channelId(links[0].url);
-  for (let n = 2; list.some(channel => channel.id === id); n++) id = channelId(`${links[0].url}#${n}`);
-  const draft = { id, slug: '', name: '', submittedAt: now, updatedAt: now };
+  const id = freeId(list, links[0].url);
+  const draft = { id, slug: '', name: '', authorIds: [], submittedAt: now, updatedAt: now };
   const channel = channelFromForm(form, draft, { tagGroups, now });
   if (!text(form.get('slug'))) channel.slug = freeSlug(list, channel.name, links[0].url);
   const next = [...list, channel];
-  const problems = newProblems(list, next, tagGroups);
-  if (problems.length) throw new EditProblem('Канал не додано: виправте помилки.', { problems });
+  const problems = newProblems(list, next, tagGroups, authors);
+  if (problems.length) throw new EditProblem('Проєкт не додано: виправте помилки.', { problems });
   return { list: next, channel, changed: true };
+}
+
+/** A new id for a project from its main address, not taken by another one. */
+function freeId(list, url) {
+  let id = channelId(url);
+  for (let n = 2; list.some(channel => channel.id === id); n++) id = channelId(`${url}#${n}`);
+  return id;
+}
+
+/**
+ * «Винести в окремий проєкт»: the links ticked in the form (`move`, their addresses) leave the project for a new one
+ * named in the form, with their descriptions. The new project takes the classification of the old one (categories,
+ * level, tags, authors…) to be corrected afterwards; its own description, comment and cover start empty. It keeps the
+ * date the old one entered the catalog. Both records are changed now.
+ */
+export function splitChannel(list, form, { tagGroups, authors = [], now = kyivNow() }) {
+  const index = list.findIndex(channel => channel.id === form.get('id'));
+  if (index < 0) throw new EditProblem('Проєкт не знайдено: можливо, його вже видалили з файла.', { status: 404 });
+  const original = list[index];
+  if (form.get('version') !== recordVersion(original))
+    throw new EditProblem('Запис змінився після того, як ви відкрили форму. Відкрийте його знову.', { status: 409 });
+  const moving = new Set(form.getAll('move'));
+  const moved = original.links.filter(link => moving.has(link.url));
+  const kept = original.links.filter(link => !moving.has(link.url));
+  if (!moved.length) throw new EditProblem('Позначте посилання, які переходять до нового проєкту.');
+  if (!kept.length) throw new EditProblem('У старого проєкту має лишитися хоча б одне посилання.');
+  const name = text(form.get('name'));
+  if (!name) throw new EditProblem('Назвіть новий проєкт.');
+  const movedUrls = new Set(moved.map(link => link.url));
+  const slug = text(form.get('slug')) ?? freeSlug(list, name, moved[0].url);
+  const created = ordered({
+    ...original,
+    id: freeId(list, moved[0].url),
+    slug,
+    name,
+    links: moved,
+    description: null,
+    sourceDescriptions: original.sourceDescriptions.filter(source => movedUrls.has(source.url)),
+    comment: null,
+    cover: null,
+    coverNsfw: false,
+    inactive: undefined,
+    updatedAt: now,
+  });
+  delete created.inactive;
+  const rest = ordered({
+    ...original,
+    links: kept,
+    sourceDescriptions: original.sourceDescriptions.filter(source => !movedUrls.has(source.url)),
+    updatedAt: now,
+  });
+  const next = [...list.with(index, rest), created];
+  const problems = newProblems(list, next, tagGroups, authors);
+  if (problems.length) throw new EditProblem('Проєкт не розділено: виправте помилки.', { problems });
+  return { list: next, channel: created, original: rest, changed: true };
 }
 
 export async function readChannels(file) {

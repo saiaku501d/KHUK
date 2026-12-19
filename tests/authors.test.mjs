@@ -1,0 +1,194 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { validateChannels } from '../scripts/validate-data.mjs';
+import { createAuthor, deleteAuthor, sharedLinks, updateAuthor } from '../scripts/lib/author-editor.mjs';
+import { recordVersion, splitChannel, updateChannel } from '../scripts/lib/channel-editor.mjs';
+import { authorPage, editorPage, knownValues, splitPage } from '../scripts/lib/editor-pages.mjs';
+import { createPanelServer } from '../scripts/editor-panel.mjs';
+import { authorProjects } from '../src/lib/authors.ts';
+
+const tagGroups = [{ id: 'theme', label: 'Тематика', tags: ['Фурі'] }];
+const now = '2026-12-19T12:00:00+02:00';
+const project = {
+  id: 'ch-00000001', slug: 'liiol', name: 'Лійоль', authorIds: [],
+  links: [
+    { platform: 'telegram', url: 'https://t.me/liyeolart', subscribers: { count: 105 } },
+    { platform: 'telegram', url: 'https://t.me/LiyeolUaVtuber', subscribers: { count: 86 } },
+    { platform: 'carrd', url: 'https://liyeol.carrd.co/' },
+    { platform: 'patreon', url: 'https://www.patreon.com/cw/Liyeol' },
+  ],
+  categories: ['Арт'], subcategory: null, explicitness: null, level: 'erotic', depicted: [], interactions: [], tags: ['Фурі'], format: [],
+  comment: 'Арт і VTuber', description: 'Опис каталогу.',
+  sourceDescriptions: [
+    { url: 'https://t.me/LiyeolUaVtuber', language: 'uk', observedOn: '2026-12-17', text: 'VTuber-канал.' },
+    { url: 'https://www.patreon.com/cw/Liyeol', language: 'en', observedOn: '2026-12-17', text: 'Support my art.' },
+  ],
+  cover: null, coverNsfw: true, verified: true, submittedAt: '2026-09-01T10:00:00+03:00', updatedAt: '2026-12-01T10:00:00+02:00',
+};
+const author = {
+  id: 'au-0000000a', slug: 'liiol', name: 'Лійоль', aliases: ['Liyeol'], type: 'person', links: [], description: null,
+  sourceDescriptions: [], avatar: null, kkhuiDeveloper: null, createdAt: now, updatedAt: now,
+};
+
+/** The author's form as the panel shows it, with changes. */
+function authorForm(record, changes = {}) {
+  const form = new URLSearchParams({ name: record.name, slug: record.slug, aliases: record.aliases.join(', '), type: record.type,
+    avatar: record.avatar ?? '', kkhuiDeveloper: record.kkhuiDeveloper ?? '', description: record.description ?? '' });
+  if (record.id) { form.set('id', record.id); form.set('version', recordVersion(record)); }
+  record.links.forEach((link, i) => { form.set(`link.${i}.url`, link.url); form.set(`link.${i}.platform`, link.platform); });
+  record.sourceDescriptions.forEach((source, i) => {
+    for (const key of ['url', 'language', 'observedOn', 'text']) form.set(`source.${i}.${key}`, source[key]);
+  });
+  for (const [key, value] of Object.entries(changes)) form.set(key, value);
+  return form;
+}
+
+test('автори: перевірка даних — поля, існуючі автори в проєктах, одна адреса в одному місці', () => {
+  assert.deepEqual(validateChannels([{ ...project, authorIds: [author.id] }], tagGroups, [author]), []);
+  assert.match(validateChannels([{ ...project, authorIds: ['au-ffffffff'] }], tagGroups, [author]).join('\n'), /автора «au-ffffffff» немає/);
+  assert.match(validateChannels([{ ...project, authorIds: [author.id, author.id] }], tagGroups, [author]).join('\n'), /authorIds: список id авторів без повторів/);
+  const twice = validateChannels([project], tagGroups, [{ ...author, links: [{ platform: 'carrd', url: 'https://liyeol.carrd.co' }] }]);
+  assert.match(twice.join('\n'), /уже є в авторі «Лійоль» — одна адреса має бути в одному місці/, 'адреса порівнюється без кінцевої «/»');
+  const broken = validateChannels([], tagGroups, [{ ...author, id: 'x', type: 'robot', aliases: [''], avatar: 'http://a.png',
+    links: [{ platform: 'telegram', url: 'https://t.me/a', level: 'none' }], kkhuiDeveloper: 'Not A Slug' }]).join('\n');
+  for (const text of ['au-xxxxxxxx', 'type: person, group, studio', 'aliases', 'avatar', 'рівень мають лише ресурси проєкту', 'kkhuiDeveloper'])
+    assert.ok(broken.includes(text), text);
+  assert.deepEqual(validateChannels([{ ...project }, { ...project, id: 'ch-00000002', slug: 'b', links: [{ platform: 'telegram', url: 'https://T.me/liyeolart/' }] }], tagGroups, [])
+    .filter(line => line.includes('одна адреса')).length, 1, 'і між проєктами');
+});
+
+test('автори: створення з проєкту — автор приєднаний, спільні посилання й їхні описи переходять до нього', () => {
+  assert.deepEqual(sharedLinks(project.links).map(link => link.platform), ['carrd', 'patreon'], 'Patreon і збірки — автору за замовчуванням');
+  const page = authorPage(null, { token: 't', channels: [project], from: project });
+  assert.match(page, /name="link\.0\.url" value="https:\/\/liyeol\.carrd\.co\/"/);
+  assert.match(page, /name="link\.1\.url" value="https:\/\/www\.patreon\.com\/cw\/Liyeol"/);
+  assert.match(page, /name="from" value="ch-00000001"/);
+  assert.doesNotMatch(page, /aria-label="Рівень ресурсу"/, 'у посилань автора немає рівня');
+
+  const form = authorForm({ ...author, id: '', slug: '', links: sharedLinks(project.links) }, { from: project.id });
+  const result = createAuthor([], [project], form, { tagGroups, now, makeId: () => 'au-0000000b' });
+  assert.equal(result.author.id, 'au-0000000b');
+  assert.equal(result.author.slug, 'liiol');
+  assert.deepEqual(result.author.links.map(link => link.url), ['https://liyeol.carrd.co/', 'https://www.patreon.com/cw/Liyeol']);
+  assert.deepEqual(result.author.sourceDescriptions.map(source => source.text), ['Support my art.']);
+  const [moved] = result.channels;
+  assert.deepEqual(moved.authorIds, ['au-0000000b']);
+  assert.deepEqual(moved.links.map(link => link.url), ['https://t.me/liyeolart', 'https://t.me/LiyeolUaVtuber']);
+  assert.deepEqual(moved.sourceDescriptions.map(source => source.text), ['VTuber-канал.']);
+  assert.equal(moved.updatedAt, now);
+  assert.equal(result.channelsChanged, true);
+  assert.deepEqual(validateChannels(result.channels, tagGroups, result.authors), []);
+  assert.deepEqual(authorProjects(result.author, result.channels).map(item => item.name), ['Лійоль']);
+
+  assert.throws(() => createAuthor([], [project], authorForm({ ...author, id: '', links: project.links }, { from: project.id }), { tagGroups, now }),
+    /не лишиться жодного посилання/);
+  assert.throws(() => createAuthor([], [project], authorForm({ ...author, id: '', links: [project.links[2]] }), { tagGroups, now }),
+    error => error.problems.some(line => line.includes('одна адреса')), 'чужий проєкт посилання не віддає');
+});
+
+test('автори: зміна, незмінена форма нічого не пише, видалення лише без проєктів', () => {
+  const channels = [{ ...project, authorIds: [author.id] }];
+  const same = updateAuthor([author], channels, authorForm(author), { tagGroups, now: '2026-12-20T10:00:00+02:00' });
+  assert.equal(same.changed, false);
+  const renamed = updateAuthor([author], channels, authorForm(author, { aliases: 'Liyeol, Лійолька', type: 'group' }), { tagGroups, now });
+  assert.deepEqual(renamed.author.aliases, ['Liyeol', 'Лійолька']);
+  assert.equal(renamed.author.type, 'group');
+  assert.equal(renamed.channelsChanged, false);
+  // A link of the author's own project typed into the author's form moves there.
+  const grown = updateAuthor([author], channels, authorForm(author, { 'link.0.url': 'https://www.patreon.com/cw/Liyeol' }), { tagGroups, now });
+  assert.equal(grown.channelsChanged, true);
+  assert.equal(grown.channels[0].links.some(link => link.platform === 'patreon'), false);
+  assert.throws(() => updateAuthor([author], channels, authorForm({ ...author, name: 'Інше' }), { tagGroups, now }), /Запис змінився/);
+
+  assert.throws(() => deleteAuthor([author], channels, authorForm(author)), /відʼєднайте автора від проєктів: «Лійоль»/);
+  assert.deepEqual(deleteAuthor([author], [project], authorForm(author)).authors, []);
+});
+
+test('проєкт: автори у формі, винесення частини посилань в окремий проєкт', () => {
+  const channels = [{ ...project, authorIds: [author.id] }];
+  const html = editorPage(channels[0], { token: 't', tagGroups, known: knownValues(channels), authors: [author, { ...author, id: 'au-0000000c', name: 'Інший' }] });
+  assert.match(html, /name="authorIds" value="au-0000000a" checked/);
+  assert.match(html, /<option value="au-0000000c">Інший<\/option>/);
+  assert.match(html, /href="\/authors\/new\?from=ch-00000001"/);
+  assert.match(html, /href="\/split\?id=ch-00000001"/);
+
+  const form = new URLSearchParams({ id: project.id, version: recordVersion(channels[0]), name: 'Лійоль — VTuber', move: 'https://t.me/LiyeolUaVtuber' });
+  assert.match(splitPage(channels[0], { token: 't' }), /name="move" value="https:\/\/t\.me\/LiyeolUaVtuber"/);
+  const { list, channel: created, original } = splitChannel(channels, form, { tagGroups, authors: [author], now });
+  assert.equal(list.length, 2);
+  assert.equal(created.slug, 'liiol-vtuber');
+  assert.match(created.id, /^ch-[0-9a-f]{8}$/);
+  assert.deepEqual(created.links.map(link => link.url), ['https://t.me/LiyeolUaVtuber']);
+  assert.deepEqual(created.sourceDescriptions.map(source => source.text), ['VTuber-канал.']);
+  assert.deepEqual(created.authorIds, [author.id], 'автори — ті самі');
+  assert.deepEqual([created.categories, created.level, created.tags], [project.categories, project.level, project.tags]);
+  assert.deepEqual([created.description, created.comment, created.cover, created.coverNsfw], [null, null, null, false]);
+  assert.equal(created.submittedAt, project.submittedAt);
+  assert.deepEqual(Object.keys(created), Object.keys(project));
+  assert.equal(original.links.length, 3);
+  assert.equal(original.sourceDescriptions.length, 1);
+  assert.equal(original.updatedAt, now);
+  assert.deepEqual(validateChannels(list, tagGroups, [author]), []);
+
+  assert.throws(() => splitChannel(channels, new URLSearchParams({ id: project.id, version: recordVersion(channels[0]), name: 'Усе' }), { tagGroups, now }), /Позначте посилання/);
+  const all = new URLSearchParams({ id: project.id, version: recordVersion(channels[0]), name: 'Усе' });
+  for (const link of project.links) all.append('move', link.url);
+  assert.throws(() => splitChannel(channels, all, { tagGroups, now }), /хоча б одне посилання/);
+
+  // Detaching an author is unticking it; adding one is the select.
+  const detach = updateChannel(channels, formOfProject(channels[0], []), { tagGroups, authors: [author], now });
+  assert.deepEqual(detach.channel.authorIds, []);
+  const attach = updateChannel([project], formOfProject(project, [], author.id), { tagGroups, authors: [author], now });
+  assert.deepEqual(attach.channel.authorIds, [author.id]);
+});
+
+/** A project's form untouched except for its authors. */
+function formOfProject(record, authorIds, authorAdd = '') {
+  const form = new URLSearchParams({ id: record.id, version: recordVersion(record), name: record.name, slug: record.slug, level: record.level ?? '',
+    explicitness: record.explicitness ?? '', comment: record.comment ?? '', description: record.description ?? '', cover: '', authorAdd });
+  if (record.verified) form.set('verified', '1');
+  if (record.coverNsfw) form.set('coverNsfw', '1');
+  for (const name of ['categories', 'tags']) for (const value of record[name]) form.append(name, value);
+  for (const id of authorIds) form.append('authorIds', id);
+  record.links.forEach((link, i) => {
+    form.set(`link.${i}.url`, link.url);
+    form.set(`link.${i}.count`, String(link.subscribers?.count ?? ''));
+  });
+  record.sourceDescriptions.forEach((source, i) => {
+    for (const key of ['url', 'language', 'observedOn', 'text']) form.set(`source.${i}.${key}`, source[key]);
+  });
+  return form;
+}
+
+test('панель: автори через сервер — створення з проєкту записує обидва файли', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-authors-'));
+  const dataFile = join(dir, 'channels.json');
+  const tagsFile = join(dir, 'tags.json');
+  await writeFile(dataFile, `${JSON.stringify([project], null, 2)}\n`);
+  await writeFile(tagsFile, JSON.stringify(tagGroups));
+  const server = createPanelServer({ dataFile, tagsFile });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    assert.match(await (await fetch(`${base}/authors`)).text(), /Авторів ще немає/, 'файла авторів ще немає — порожній список');
+    const page = await (await fetch(`${base}/authors/new?from=${project.id}`)).text();
+    const token = /name="token" value="([0-9a-f]+)"/.exec(page)[1];
+    const form = authorForm({ ...author, id: '', slug: '', links: sharedLinks(project.links) }, { from: project.id, token });
+    const saved = await fetch(`${base}/authors/new`, { method: 'POST', redirect: 'manual', body: form,
+      headers: { 'content-type': 'application/x-www-form-urlencoded', origin: base } });
+    assert.equal(saved.status, 303);
+    assert.match(decodeURIComponent(saved.headers.get('location').replaceAll('+', ' ')), /^\/author\?id=au-[0-9a-f]{8}&notice=Автора додано\. Спільні посилання перенесено/);
+    const authors = JSON.parse(await readFile(join(dir, 'authors.json'), 'utf8'));
+    const channels = JSON.parse(await readFile(dataFile, 'utf8'));
+    assert.equal(authors.length, 1);
+    assert.deepEqual(channels[0].authorIds, [authors[0].id]);
+    assert.equal(channels[0].links.length, 2);
+    assert.match(await (await fetch(`${base}/authors`)).text(), /Лійоль/);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  }
+});

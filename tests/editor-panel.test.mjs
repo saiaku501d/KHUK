@@ -16,7 +16,7 @@ const tagGroups = [
 ];
 const now = '2026-12-17T21:00:00+02:00';
 const channel = {
-  id: 'ch-00000001', slug: 'kotyky', name: 'Котики', links: [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } }],
+  id: 'ch-00000001', slug: 'kotyky', name: 'Котики', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } }],
   categories: ['Арт'], subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: ['Арт'],
   comment: null, description: null, sourceDescriptions: [], cover: null, coverNsfw: false, verified: true, submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
 };

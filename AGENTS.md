@@ -23,6 +23,8 @@
 # Data
 
 - `src/data/channels.json` holds the catalog: one channel per row of the source sheet «Сирі дані».
+- `src/data/authors.json` holds authors; projects reference them by `authorIds`. One address belongs to one project or one
+  author only (`npm run validate:data` checks it). Authors are not shown on the site yet.
 - It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,
   so it is run only on purpose; edits are made in the JSON itself or in the local panel (`npm run admin:local`,
   `scripts/editor-panel.mjs`) until a two-way sync exists.

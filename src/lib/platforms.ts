@@ -77,6 +77,12 @@ export function platformList() {
   return Object.entries(platforms).map(([key, platform]) => ({ key, name: platform.name, hosts: platform.hosts ?? [] }));
 }
 
+/** The group of a platform (channel, hub, site, social, art, support, community, other). */
+export function platformGroup(platform: string | null | undefined): PlatformGroup {
+  const key = platformKey(platform);
+  return Object.hasOwn(platforms, key) ? platforms[key].group : 'other';
+}
+
 export function isKnownPlatform(platform: string | null | undefined) {
   return Object.hasOwn(platforms, platformKey(platform));
 }

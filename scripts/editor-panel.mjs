@@ -1,12 +1,16 @@
-// The local editing panel: npm run admin:local → http://127.0.0.1:4311. Edits src/data/channels.json in place with
-// the same checks as the build and sets updatedAt by itself. Listens only on this computer; every form carries a token
+// The local editing panel: npm run admin:local → http://127.0.0.1:4311. Edits src/data/channels.json (projects) and
+// src/data/authors.json in place with the same checks as the build and sets updatedAt by itself. Listens only on this computer; every form carries a token
 // made at start, and requests from other sites are refused.
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createChannel, EditProblem, readChannels, updateChannel, writeChannels, channelFromForm } from './lib/channel-editor.mjs';
-import { editorPage, knownValues, listPage } from './lib/editor-pages.mjs';
+import {
+  createChannel, EditProblem, readChannels, splitChannel, updateChannel, writeChannels, channelFromForm,
+} from './lib/channel-editor.mjs';
+import { authorFromForm, createAuthor, deleteAuthor, emptyAuthor, readAuthors, updateAuthor } from './lib/author-editor.mjs';
+import { authorListPage, authorPage, editorPage, knownValues, listPage, splitPage } from './lib/editor-pages.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -60,6 +64,8 @@ function queue() {
 
 export function createPanelServer(options = {}) {
   const { dataFile, tagsFile, host } = { ...defaults, ...options };
+  // The authors live beside the projects (src/data/authors.json); a test's own data folder has its own.
+  const authorsFile = options.authorsFile ?? join(dirname(dataFile), 'authors.json');
   const token = randomBytes(32).toString('hex');
   const serial = queue();
   const tagGroups = async () => JSON.parse(await readFile(tagsFile, 'utf8'));
@@ -97,8 +103,25 @@ export function createPanelServer(options = {}) {
         const channel = url.pathname === '/new' ? null : channels.find(item => item.id === url.searchParams.get('id'));
         if (url.pathname === '/channel' && !channel) return send(res, 404, listPage(channels, { notice: 'Такого проєкту немає.' }));
         return send(res, 200, editorPage(channel, {
-          token, tagGroups: await tagGroups(), known: knownValues(channels), notice: url.searchParams.get('notice') ?? '',
+          token, tagGroups: await tagGroups(), known: knownValues(channels), authors: await readAuthors(authorsFile),
+          notice: url.searchParams.get('notice') ?? '',
         }));
+      }
+      if (req.method === 'GET' && url.pathname === '/authors') {
+        return send(res, 200, authorListPage(await readAuthors(authorsFile), await readChannels(dataFile), { notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'GET' && (url.pathname === '/author' || url.pathname === '/authors/new')) {
+        const [authors, channels] = [await readAuthors(authorsFile), await readChannels(dataFile)];
+        const author = url.pathname === '/authors/new' ? null : authors.find(item => item.id === url.searchParams.get('id'));
+        if (url.pathname === '/author' && !author) return send(res, 404, authorListPage(authors, channels, { notice: 'Такого автора немає.' }));
+        const from = url.searchParams.get('from') ? channels.find(item => item.id === url.searchParams.get('from')) ?? null : null;
+        return send(res, 200, authorPage(author, { token, channels, from, notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'GET' && url.pathname === '/split') {
+        const channels = await readChannels(dataFile);
+        const channel = channels.find(item => item.id === url.searchParams.get('id'));
+        if (!channel) return send(res, 404, listPage(channels, { notice: 'Такого проєкту немає.' }));
+        return send(res, 200, splitPage(channel, { token }));
       }
       if (req.method === 'POST' && (url.pathname === '/channel' || url.pathname === '/new')) {
         form = new URLSearchParams(await bodyText(req));
@@ -106,12 +129,42 @@ export function createPanelServer(options = {}) {
         const outcome = await serial(async () => {
           const channels = await readChannels(dataFile);
           const save = url.pathname === '/new' ? createChannel : updateChannel;
-          const result = save(channels, form, { tagGroups: await tagGroups() });
+          const result = save(channels, form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile) });
           if (result.changed) await writeChannels(dataFile, result.list);
           return result;
         });
-        const notice = url.pathname === '/new' ? 'Канал додано.' : outcome.changed ? 'Збережено.' : 'Змін немає — нічого не записано.';
+        const notice = url.pathname === '/new' ? 'Проєкт додано.' : outcome.changed ? 'Збережено.' : 'Змін немає — нічого не записано.';
         return redirect(res, `/channel?${new URLSearchParams({ id: outcome.channel.id, notice })}`);
+      }
+      if (req.method === 'POST' && url.pathname === '/split') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const outcome = await serial(async () => {
+          const result = splitChannel(await readChannels(dataFile), form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile) });
+          await writeChannels(dataFile, result.list);
+          return result;
+        });
+        return redirect(res, `/channel?${new URLSearchParams({ id: outcome.channel.id, notice: `Новий проєкт винесено з «${outcome.original.name}». Перевірте його категорії, рівень і теги.` })}`);
+      }
+      if (req.method === 'POST' && ['/author', '/authors/new', '/author/delete'].includes(url.pathname)) {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const outcome = await serial(async () => {
+          const [authors, channels] = [await readAuthors(authorsFile), await readChannels(dataFile)];
+          if (url.pathname === '/author/delete') {
+            const result = deleteAuthor(authors, channels, form);
+            await writeChannels(authorsFile, result.authors);
+            return result;
+          }
+          const save = url.pathname === '/authors/new' ? createAuthor : updateAuthor;
+          const result = save(authors, channels, form, { tagGroups: await tagGroups() });
+          if (result.changed) await writeChannels(authorsFile, result.authors);
+          if (result.channelsChanged) await writeChannels(dataFile, result.channels);
+          return result;
+        });
+        if (url.pathname === '/author/delete') return redirect(res, `/authors?${new URLSearchParams({ notice: `Автора «${outcome.author.name}» видалено.` })}`);
+        const notice = url.pathname === '/authors/new' ? 'Автора додано.' : outcome.changed ? 'Збережено.' : 'Змін немає — нічого не записано.';
+        return redirect(res, `/author?${new URLSearchParams({ id: outcome.author.id, notice: outcome.channelsChanged ? `${notice} Спільні посилання перенесено з проєктів до автора.` : notice })}`);
       }
       return send(res, 404, 'Сторінки немає.', 'text/plain; charset=utf-8');
     } catch (error) {
@@ -122,13 +175,29 @@ export function createPanelServer(options = {}) {
       if (!form || error.status === 413) return send(res, error.status, error.message, 'text/plain; charset=utf-8');
       // The same form again, with what was entered and what is wrong.
       const channels = await readChannels(dataFile);
+      const authors = await readAuthors(authorsFile);
+      if (url.pathname === '/split') {
+        const channel = channels.find(item => item.id === form.get('id'));
+        if (!channel) return send(res, error.status, listPage(channels, { notice: error.message }));
+        return send(res, error.status, splitPage(channel, { token, error, entered: form }));
+      }
+      if (url.pathname.startsWith('/author')) {
+        const isNewAuthor = url.pathname === '/authors/new';
+        const original = isNewAuthor ? emptyAuthor() : authors.find(item => item.id === form.get('id'));
+        if (!original) return send(res, error.status, authorListPage(authors, channels, { notice: error.message }));
+        const from = form.get('from') ? channels.find(item => item.id === form.get('from')) ?? null : null;
+        const entered = url.pathname === '/author/delete' ? original : authorFromForm(form, original);
+        return send(res, error.status, authorPage(isNewAuthor ? { ...entered, id: '' } : entered, {
+          token, version: form.get('version') ?? '', channels, from, error,
+        }));
+      }
       const groups = await tagGroups();
       const isNew = url.pathname === '/new';
       const original = isNew ? { id: '', submittedAt: null, updatedAt: null } : channels.find(item => item.id === form.get('id'));
       if (!original) return send(res, error.status, listPage(channels, { notice: error.message }));
       const entered = channelFromForm(form, original, { tagGroups: groups });
       return send(res, error.status, editorPage(entered, {
-        token, version: form.get('version') ?? '', tagGroups: groups, known: knownValues(channels), error,
+        token, version: form.get('version') ?? '', tagGroups: groups, known: knownValues(channels), authors, error,
       }));
     }
   });

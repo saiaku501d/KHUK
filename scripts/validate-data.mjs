@@ -1,31 +1,123 @@
-// Checks src/data/channels.json before the build (npm run build runs it first) and on its own: npm run validate:data.
+// Checks src/data/channels.json (projects) and src/data/authors.json before the build (npm run build runs it first) and
+// on its own: npm run validate:data.
 import { readFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
 import { linkRoles, resourceLevelOrder } from '../src/lib/channels.ts';
+import { authorTypes } from '../src/lib/authors.ts';
+import { urlKey } from './lib/sheet-import.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 const file = new URL('../src/data/channels.json', import.meta.url);
 const channels = JSON.parse(await readFile(file, 'utf8'));
 const tagGroups = JSON.parse(await readFile(new URL('../src/data/tags.json', import.meta.url), 'utf8'));
+const authorsData = JSON.parse(await readFile(new URL('../src/data/authors.json', import.meta.url), 'utf8'));
 
 /** Russian resources, which the catalog never links to (AGENTS.md, «Link policy»): their domains and services. */
 const russianHost = url => /(^|\.)(ru|su|xn--p1ai|vk\.com|vk\.me|ok\.ru|dzen\.ru|yandex\.[a-z]+|mail\.ru)$/i.test(URL.parse(url)?.hostname ?? '');
 
-/** Problems of the data, each a line «where: what». Exported for the tests. */
-export function validateChannels(list, groups = tagGroups) {
+const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
+const isDate = value => value === null || (typeof value === 'string' && !Number.isNaN(Date.parse(value)));
+const isText = value => value === null || (typeof value === 'string' && value.trim() !== '');
+const strings = value => Array.isArray(value) && value.every(item => typeof item === 'string' && item.trim() !== '');
+
+/**
+ * The links of a project or an author: addresses, platforms, the display order, subscribers, roles. `level` is the
+ * project's level; an author's links have no level of their own (`level: false`).
+ */
+function checkLinks(links, problem, { level }) {
+  if (!Array.isArray(links)) return problem('links: має бути списком');
+  links.forEach((link, i) => {
+    const at = `links[${i}]`;
+    if (!isUrl(link?.url)) return problem(`${at}: «${link?.url}» не є адресою http(s)`);
+    if (russianHost(link.url)) problem(`${at}: ${link.url} — російський ресурс, такі посилання каталог не публікує`);
+    if (!isKnownPlatform(link.platform)) problem(`${at}: невідома платформа «${link.platform}»`);
+    else if (!['website', 'other'].includes(link.platform) && platformFromUrl(link.url) !== link.platform)
+      problem(`${at}: адреса ${link.url} не з платформи «${link.platform}»`);
+    if (link.label !== undefined && !isText(link.label)) problem(`${at}.label: непорожній рядок`);
+    if (link.role !== undefined && !Object.hasOwn(linkRoles, link.role)) problem(`${at}.role: ${Object.keys(linkRoles).join(', ')} або без ролі`);
+    // A resource's own level is milder than the project's: the project's level is its most explicit resource.
+    if (link.level !== undefined) {
+      if (level === false) problem(`${at}.level: рівень мають лише ресурси проєкту`);
+      else if (!resourceLevelOrder.includes(link.level)) problem(`${at}.level: ${resourceLevelOrder.join(', ')} або як у проєкту`);
+      else if (link.level === level) problem(`${at}.level: збігається з рівнем проєкту — не потрібен`);
+      else if (level && resourceLevelOrder.indexOf(link.level) > resourceLevelOrder.indexOf(level))
+        problem(`${at}.level: відвертіший за рівень проєкту «${level}» — рівень проєкту має бути найвідвертішим`);
+    }
+    const subs = link.subscribers;
+    if (subs !== undefined) {
+      const positive = value => value === undefined || (Number.isInteger(value) && value > 0);
+      if (typeof subs !== 'object' || subs === null || !positive(subs.below) || !positive(subs.count) || (!subs.below && !subs.count))
+        problem(`${at}.subscribers: below і/або count — додатні цілі`);
+      if (subs?.checkedAt !== undefined && !isDate(subs.checkedAt)) problem(`${at}.subscribers.checkedAt: дата ISO`);
+    }
+  });
+  const urls = links.map(link => link?.url);
+  if (new Set(urls).size !== urls.length) problem('links: однакова адреса двічі');
+  if (sortLinks(links).some((link, i) => link !== links[i])) problem('links: не в порядку виводу (див. platforms.ts)');
+}
+
+/** The catalog's own description and those from the record's resources (each belongs to one of its links). */
+function checkDescriptions(record, problem, whose) {
+  if (!isText(record.description)) problem('description: рядок або null');
+  else if (record.description?.length > descriptionLimit) problem(`description: довше за ${descriptionLimit} знаків`);
+  if (!Array.isArray(record.sourceDescriptions)) return problem('sourceDescriptions: має бути списком');
+  const own = new Set((Array.isArray(record.links) ? record.links : []).map(link => link?.url));
+  const seenSources = new Set();
+  record.sourceDescriptions.forEach((source, i) => {
+    const at = `sourceDescriptions[${i}]`;
+    if (typeof source !== 'object' || source === null) return problem(`${at}: має бути об’єктом`);
+    // A description belongs to one of the record's own links: that is its source and its tab.
+    if (!own.has(source.url)) problem(`${at}.url: «${source.url}» — не посилання ${whose}`);
+    if (!Object.hasOwn(descriptionLanguages, source.language ?? '')) problem(`${at}.language: ${Object.keys(descriptionLanguages).join(', ')}`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(source.observedOn ?? '') || Number.isNaN(Date.parse(source.observedOn))) problem(`${at}.observedOn: дата YYYY-MM-DD`);
+    if (typeof source.text !== 'string' || !source.text.trim()) problem(`${at}.text: непорожній текст`);
+    else if (source.text.length > descriptionLimit) problem(`${at}.text: довше за ${descriptionLimit} знаків`);
+    const key = `${source.url} ${source.language}`;
+    if (seenSources.has(key)) problem(`${at}: другий опис того самого посилання тією самою мовою`);
+    seenSources.add(key);
+  });
+}
+
+/** Problems of the authors, each a line «authors #index slug: what». */
+function validateAuthors(authors, problems) {
+  if (!Array.isArray(authors)) return problems.push('authors.json: має бути масивом');
+  const seen = { id: new Map(), slug: new Map() };
+  authors.forEach((author, index) => {
+    const where = `authors #${index} ${author?.slug ?? author?.id ?? ''}`.trim();
+    const problem = text => problems.push(`${where}: ${text}`);
+    if (typeof author !== 'object' || author === null) return problem('запис має бути об’єктом');
+    if (!/^au-[0-9a-f]{8}$/.test(author.id ?? '')) problem(`id «${author.id}» не схожий на au-xxxxxxxx`);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(author.slug ?? '')) problem(`slug «${author.slug}»: лише a–z, 0–9 і дефіси`);
+    for (const key of ['id', 'slug']) {
+      if (seen[key].has(author[key])) problem(`${key} «${author[key]}» уже є в authors #${seen[key].get(author[key])}`);
+      seen[key].set(author[key], index);
+    }
+    if (typeof author.name !== 'string' || !author.name.trim()) problem('немає імені');
+    if (!strings(author.aliases)) problem('aliases: масив непорожніх рядків');
+    if (!Object.hasOwn(authorTypes, author.type ?? '')) problem(`type: ${Object.keys(authorTypes).join(', ')}`);
+    checkLinks(author.links, problem, { level: false });
+    checkDescriptions(author, problem, 'цього автора');
+    if (author.avatar !== null && !(isUrl(author.avatar) && author.avatar.startsWith('https://'))) problem('avatar: адреса https або null');
+    if (author.kkhuiDeveloper !== null && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(author.kkhuiDeveloper ?? '')) problem('kkhuiDeveloper: slug розробника в KKHUI або null');
+    for (const key of ['createdAt', 'updatedAt']) if (!isDate(author[key])) problem(`${key}: дата ISO або null`);
+  });
+}
+
+/**
+ * Problems of the data, each a line «where: what»: the projects (`list`), the authors and what binds them — every
+ * address is in one place only, a project names only authors that exist. Exported for the tests and the panel.
+ */
+export function validateChannels(list, groups = tagGroups, authors = authorsData) {
   const problems = [];
   const tagNames = groups.flatMap(group => group.tags);
   const knownTags = new Set(tagNames);
   if (knownTags.size !== tagNames.length) problems.push('tags.json: тег у двох групах або двічі');
   if (!Array.isArray(list)) return ['channels.json: має бути масивом'];
+  validateAuthors(authors, problems);
+  const authorIds = new Set(Array.isArray(authors) ? authors.map(author => author?.id) : []);
   const seen = { id: new Map(), slug: new Map() };
-  const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
-  const isDate = value => value === null || (typeof value === 'string' && !Number.isNaN(Date.parse(value)));
-  const isText = value => value === null || (typeof value === 'string' && value.trim() !== '');
-  const strings = value => Array.isArray(value) && value.every(item => typeof item === 'string' && item.trim() !== '');
-
   list.forEach((channel, index) => {
     const where = `#${index} ${channel?.slug ?? channel?.id ?? ''}`.trim();
     const problem = text => problems.push(`${where}: ${text}`);
@@ -37,36 +129,10 @@ export function validateChannels(list, groups = tagGroups) {
       seen[key].set(channel[key], index);
     }
     if (typeof channel.name !== 'string' || !channel.name.trim()) problem('немає назви');
-    if (!Array.isArray(channel.links) || channel.links.length === 0) problem('links: хоча б одне посилання');
-    else {
-      channel.links.forEach((link, i) => {
-        const at = `links[${i}]`;
-        if (!isUrl(link?.url)) return problem(`${at}: «${link?.url}» не є адресою http(s)`);
-        if (russianHost(link.url)) problem(`${at}: ${link.url} — російський ресурс, такі посилання каталог не публікує`);
-        if (!isKnownPlatform(link.platform)) problem(`${at}: невідома платформа «${link.platform}»`);
-        else if (!['website', 'other'].includes(link.platform) && platformFromUrl(link.url) !== link.platform)
-          problem(`${at}: адреса ${link.url} не з платформи «${link.platform}»`);
-        if (link.label !== undefined && !isText(link.label)) problem(`${at}.label: непорожній рядок`);
-        if (link.role !== undefined && !Object.hasOwn(linkRoles, link.role)) problem(`${at}.role: ${Object.keys(linkRoles).join(', ')} або без ролі`);
-        // A resource's own level is milder than the project's: the project's level is its most explicit resource.
-        if (link.level !== undefined) {
-          if (!resourceLevelOrder.includes(link.level)) problem(`${at}.level: ${resourceLevelOrder.join(', ')} або як у проєкту`);
-          else if (link.level === channel.level) problem(`${at}.level: збігається з рівнем проєкту — не потрібен`);
-          else if (channel.level && resourceLevelOrder.indexOf(link.level) > resourceLevelOrder.indexOf(channel.level))
-            problem(`${at}.level: відвертіший за рівень проєкту «${channel.level}» — рівень проєкту має бути найвідвертішим`);
-        }
-        const subs = link.subscribers;
-        if (subs !== undefined) {
-          const positive = value => value === undefined || (Number.isInteger(value) && value > 0);
-          if (typeof subs !== 'object' || subs === null || !positive(subs.below) || !positive(subs.count) || (!subs.below && !subs.count))
-            problem(`${at}.subscribers: below і/або count — додатні цілі`);
-          if (subs?.checkedAt !== undefined && !isDate(subs.checkedAt)) problem(`${at}.subscribers.checkedAt: дата ISO`);
-        }
-      });
-      const urls = channel.links.map(link => link?.url);
-      if (new Set(urls).size !== urls.length) problem('links: однакова адреса двічі');
-      if (sortLinks(channel.links).some((link, i) => link !== channel.links[i])) problem('links: не в порядку виводу (див. platforms.ts)');
-    }
+    if (Array.isArray(channel.links) && channel.links.length === 0) problem('links: хоча б одне посилання');
+    checkLinks(channel.links, problem, { level: channel.level });
+    if (!strings(channel.authorIds) || new Set(channel.authorIds).size !== channel.authorIds.length) problem('authorIds: список id авторів без повторів');
+    else for (const id of channel.authorIds) if (!authorIds.has(id)) problem(`authorIds: автора «${id}» немає в authors.json`);
     if (!strings(channel.categories)) problem('categories: масив непорожніх рядків');
     else if (new Set(channel.categories).size !== channel.categories.length) problem('categories: категорія двічі');
     else if (sortCategories(channel.categories).some((category, i) => category !== channel.categories[i]))
@@ -74,26 +140,7 @@ export function validateChannels(list, groups = tagGroups) {
     if (channel.category !== undefined) problem('category: замінено списком categories');
     for (const key of ['subcategory', 'comment']) if (!isText(channel[key])) problem(`${key}: рядок або null`);
     if (!strings(channel.format)) problem('format: масив непорожніх рядків');
-    if (!isText(channel.description)) problem('description: рядок або null');
-    else if (channel.description?.length > descriptionLimit) problem(`description: довше за ${descriptionLimit} знаків`);
-    if (!Array.isArray(channel.sourceDescriptions)) problem('sourceDescriptions: має бути списком');
-    else {
-      const own = new Set((Array.isArray(channel.links) ? channel.links : []).map(link => link?.url));
-      const seenSources = new Set();
-      channel.sourceDescriptions.forEach((source, i) => {
-        const at = `sourceDescriptions[${i}]`;
-        if (typeof source !== 'object' || source === null) return problem(`${at}: має бути об’єктом`);
-        // A description belongs to one of the channel's own links: that is its source and its tab.
-        if (!own.has(source.url)) problem(`${at}.url: «${source.url}» — не посилання цього проєкту`);
-        if (!Object.hasOwn(descriptionLanguages, source.language ?? '')) problem(`${at}.language: ${Object.keys(descriptionLanguages).join(', ')}`);
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(source.observedOn ?? '') || Number.isNaN(Date.parse(source.observedOn))) problem(`${at}.observedOn: дата YYYY-MM-DD`);
-        if (typeof source.text !== 'string' || !source.text.trim()) problem(`${at}.text: непорожній текст`);
-        else if (source.text.length > descriptionLimit) problem(`${at}.text: довше за ${descriptionLimit} знаків`);
-        const key = `${source.url} ${source.language}`;
-        if (seenSources.has(key)) problem(`${at}: другий опис того самого посилання тією самою мовою`);
-        seenSources.add(key);
-      });
-    }
+    checkDescriptions(channel, problem, 'цього проєкту');
     if (!Array.isArray(channel.tags)) problem('tags: має бути списком');
     else channel.tags.forEach((tag, index) => {
       if (!knownTags.has(tag)) problem(`tags: «${tag}» немає в src/data/tags.json`);
@@ -117,6 +164,21 @@ export function validateChannels(list, groups = tagGroups) {
     if (typeof channel.verified !== 'boolean') problem('verified: true або false');
     for (const key of ['submittedAt', 'updatedAt']) if (!isDate(channel[key])) problem(`${key}: дата ISO або null`);
   });
+
+  // One address, one place: a resource belongs either to a project or to an author, and to one of them only.
+  const places = new Map();
+  // Records are told apart by their place in the files, not by name: two projects may share one.
+  const place = (links, record, name) => {
+    for (const link of Array.isArray(links) ? links : []) {
+      const key = urlKey(link?.url);
+      if (!key) continue;
+      const seen = places.get(key);
+      if (seen && seen.record !== record) problems.push(`${name}: ${link.url} уже є в ${seen.name} — одна адреса має бути в одному місці`);
+      else places.set(key, { record, name });
+    }
+  };
+  if (Array.isArray(authors)) authors.forEach((author, i) => place(author?.links, `author ${i}`, `авторі «${author?.name}»`));
+  list.forEach((channel, i) => place(channel?.links, `project ${i}`, `проєкті «${channel?.name}»`));
   return problems;
 }
 
@@ -126,5 +188,5 @@ if (isMain(import.meta.url)) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);
   }
-  console.log(`Дані в порядку: ${channels.length} проєктів.`);
+  console.log(`Дані в порядку: ${channels.length} проєктів, ${authorsData.length} авторів.`);
 }

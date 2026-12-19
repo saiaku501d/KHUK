@@ -85,6 +85,8 @@ export type Channel = {
   id: string;
   slug: string;
   name: string;
+  /** The authors of the project (src/data/authors.json); empty when the project needs no separate author. */
+  authorIds: string[];
   /** In the display order: see sortLinks in platforms.ts. */
   links: ChannelLink[];
   /** In the order of src/lib/categories.ts; a channel is listed in each of them. */

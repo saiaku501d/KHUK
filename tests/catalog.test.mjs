@@ -16,7 +16,7 @@ const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'
 const channels = JSON.parse(file('src/data/channels.json'));
 
 const base = {
-  id: 'ch-00000000', slug: 'test', name: 'Тест', links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
+  id: 'ch-00000000', slug: 'test', name: 'Тест', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
   categories: ['Арт'], subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: [], comment: null, description: null, sourceDescriptions: [],
   cover: null, coverNsfw: false,
   verified: true, submittedAt: '2026-12-01T10:00:00+02:00', updatedAt: '2026-12-01T10:00:00+02:00',
@@ -253,10 +253,10 @@ test('перевірка даних: категорії — список без 
   assert.deepEqual(validateChannels([{ ...base, categories: ['Анімації', 'Арт', 'Нова'] }]), []);
   assert.deepEqual(validateChannels([{ ...base, categories: [] }]), []);
   const problems = validateChannels([
-    { ...base, id: 'ch-00000001', slug: 'a', categories: ['Арт', 'Анімації'] },
-    { ...base, id: 'ch-00000002', slug: 'b', categories: ['Арт', 'Арт'] },
-    { ...base, id: 'ch-00000003', slug: 'c', categories: 'Арт' },
-    { ...base, id: 'ch-00000004', slug: 'd', category: 'Арт' },
+    { ...base, id: 'ch-00000001', slug: 'a', links: [{ platform: 'telegram', url: 'https://t.me/a' }], categories: ['Арт', 'Анімації'] },
+    { ...base, id: 'ch-00000002', slug: 'b', links: [{ platform: 'telegram', url: 'https://t.me/b' }], categories: ['Арт', 'Арт'] },
+    { ...base, id: 'ch-00000003', slug: 'c', links: [{ platform: 'telegram', url: 'https://t.me/c' }], categories: 'Арт' },
+    { ...base, id: 'ch-00000004', slug: 'd', links: [{ platform: 'telegram', url: 'https://t.me/d' }], category: 'Арт' },
   ]);
   assert.equal(problems.length, 4, problems.join('\n'));
   assert.match(problems[0], /a: categories: не в порядку/);

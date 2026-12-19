@@ -38,7 +38,7 @@ test('youtube: з відповіді API — назва, підписники, �
 
 test('youtube: обхід посилань — число й опис на своєму посиланні, помилки API у звіті, updatedAt не змінюється', async () => {
   const channel = {
-    id: 'ch-00000001', slug: 'kotyky', name: 'Котики',
+    id: 'ch-00000001', slug: 'kotyky', name: 'Котики', authorIds: [],
     links: [
       { platform: 'telegram', url: 'https://t.me/kotyky' },
       { platform: 'youtube', url: 'https://www.youtube.com/@kotyky', subscribers: { below: 3000 } },
