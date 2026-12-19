@@ -15,7 +15,7 @@ const categories = categorySummary(channels);
 const platforms = new Set(channels.flatMap(channel => channelFacets(channel).platform));
 const lastUpdate = formatDate(latest[0]?.updatedAt);
 const stats = [
-  { value: channels.length, label: 'каналів' },
+  { value: channels.length, label: 'проєктів' },
   { value: categories.length, label: 'категорій' },
   { value: platforms.size, label: 'платформ' },
 ];
@@ -26,14 +26,14 @@ const stats = [
     <section class="intro">
       <h1>{siteName}</h1>
       <p class="lead">
-        Каталог українського хтивого контенту: телеграм-канали, автори й спільноти — арт, переклади, косплей, добірки
-        та інше.
+        Каталог українського хтивого контенту: проєкти авторів і спільнот у Telegram, на YouTube та інших платформах —
+        арт, переклади, косплей, добірки та інше.
       </p>
       <p class="note">
-        Каталог не зберігає й не поширює матеріалів: лише відомості про канали та посилання на їхні власні ресурси.
+        Каталог не зберігає й не поширює матеріалів: лише відомості про проєкти та посилання на їхні власні ресурси.
       </p>
       <div class="intro-actions">
-        <a class="button" href="/channels/">Переглянути всі канали</a>
+        <a class="button" href="/projects/">Переглянути всі проєкти</a>
       </div>
       <dl class="stats">
         {stats.map(stat => <div><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
@@ -44,7 +44,7 @@ const stats = [
       <div class="block-head">
         <h2 id="latest-title">Нещодавно додані й оновлені</h2>
         {lastUpdate && <span class="block-note">Останнє оновлення: {lastUpdate}</span>}
-        <a class="more" href="/channels/">Усі канали →</a>
+        <a class="more" href="/projects/">Усі проєкти →</a>
       </div>
       <ul class="grid">
         {latest.map((channel, index) => <ChannelCard channel={channel} facets={channelFacets(channel)} eager={index < 5} />)}
@@ -54,6 +54,7 @@ const stats = [
     <section class="block" aria-labelledby="categories-title">
       <div class="block-head">
         <h2 id="categories-title">Категорії</h2>
+        <a class="more" href="/categories/">Найбільші проєкти кожної →</a>
       </div>
       <ul class="categories">
         {categories.map(item => (
@@ -65,7 +66,7 @@ const stats = [
 </BaseLayout>
 
 <style>
-  .home { box-sizing: border-box; max-width: 1420px; margin: 0 auto; padding: 24px 24px 40px; }
+  .home { box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 24px 24px 40px; }
   .intro {
     padding: 28px; border-radius: 14px; border: 1px solid var(--line);
     background: radial-gradient(circle at 85% 0%, #3c1b2e 0, transparent 55%), var(--panel);

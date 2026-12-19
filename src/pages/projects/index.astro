@@ -2,11 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChannelCard from '../../components/ChannelCard.astro';
 import rawChannels from '../../data/channels.json';
+import tagGroups from '../../data/tags.json';
 import {
   channelFacets, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, publishedChannels, subscribersValue, type Channel,
 } from '../../lib/channels';
 import { compareItems, defaultSort, facetNames, sortOptions, type FacetName } from '../../lib/catalog-filter';
 import { platformName, sortLinks } from '../../lib/platforms';
+import { sortCategories } from '../../lib/categories';
 
 const channels = publishedChannels(rawChannels as Channel[]);
 const cards = channels.map(channel => ({ channel, facets: channelFacets(channel) }));
@@ -22,6 +24,7 @@ const sorted = cards
 const facetTitles: Record<FacetName, string> = {
   category: 'Категорія',
   subcategory: 'Підкатегорія',
+  tag: 'Теги',
   platform: 'Платформа',
   subscribers: 'Підписників',
   level: 'Рівень відвертості',
@@ -49,15 +52,20 @@ function facetValues(name: FacetName) {
   const label = (value: string) => {
     if (fixed) return fixed[value] ?? value;
     if (name === 'platform') return platformName(value);
-    if (name === 'subscribers') return `до ${Number(value).toLocaleString('uk-UA')}`;
+    if (name === 'subscribers') return value.endsWith('+')
+      ? `від ${parseInt(value, 10).toLocaleString('uk-UA')}` : `до ${Number(value).toLocaleString('uk-UA')}`;
     return value;
   };
   let values = [...counts.keys()];
   if (fixed) values = Object.keys(fixed).filter(value => counts.has(value));
-  else if (name === 'subscribers') values.sort((a, b) => Number(a) - Number(b));
+  else if (name === 'tag') values = tagGroups.flatMap(group => group.tags).filter(value => counts.has(value));
+  else if (name === 'subscribers') values.sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.length - b.length);
+  else if (name === 'category') values = sortCategories(values);
   else if (name === 'platform') values = sortLinks(values.map(value => ({ platform: value, url: value }))).map(link => link.platform);
   else values.sort((a, b) => (counts.get(b)! - counts.get(a)!) || a.localeCompare(b, 'uk'));
-  return values.map(value => ({ value, label: label(value), count: counts.get(value)! }));
+  // Tags keep their groups of the dictionary: the filter shows each group under its own heading.
+  const groupOf = (value: string) => name === 'tag' ? tagGroups.find(group => group.tags.includes(value))?.label : undefined;
+  return values.map(value => ({ value, label: label(value), count: counts.get(value)!, group: groupOf(value) }));
 }
 
 // Groups open from the start; the rest are folded until opened or until something in them is chosen.
@@ -67,18 +75,18 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
   .filter(facet => facet.values.length > 0);
 ---
 
-<BaseLayout title="Канали" description="Усі канали Хтивого каталогу: пошук, сортування та фільтри за категоріями, платформами й відвертістю.">
+<BaseLayout title="Проєкти" description="Усі проєкти Хтивого каталогу: пошук, сортування та фільтри за категоріями, платформами й відвертістю.">
   <main class="catalog-page" id="catalog">
     <header class="catalog-header">
       <h1>Канали <span class="title-count" id="catalog-title-count">({channels.length})</span></h1>
-      <p class="lead">Українські канали, автори та спільноти з відвертим контентом.</p>
+      <p class="lead">Проєкти українських авторів і спільнот з відвертим контентом: канали, сайти, сторінки на платформах.</p>
     </header>
 
     <div class="catalog-layout">
       <div class="catalog-main">
         <div class="toolbar">
           <div class="search-wrap">
-            <label for="catalog-search">Знайти канал</label>
+            <label for="catalog-search">Знайти проєкт</label>
             <input id="catalog-search" type="search" autocomplete="off" placeholder="Назва, категорія, коментар…" />
           </div>
           <div class="sort-wrap">
@@ -91,13 +99,16 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
         </div>
         <div class="selected-bar" id="catalog-selected-bar" hidden>
           <div id="catalog-selected-chips" class="selected-chips"></div>
-          <button id="catalog-clear" class="clear-button" type="button">Скинути</button>
+          <div class="selected-actions">
+            <button id="catalog-copy" class="clear-button" type="button" title="Адреса з українськими словами замість %D0%…">Скопіювати посилання</button>
+            <button id="catalog-clear" class="clear-button" type="button">Скинути</button>
+          </div>
         </div>
         <p class="result-count" id="catalog-result-count" aria-live="polite">Знайдено: {channels.length}</p>
         <ul class="grid" id="catalog-results">
           {sorted.map((card, index) => <ChannelCard channel={card.channel} facets={card.facets} eager={index < 8} />)}
         </ul>
-        <p class="empty" id="catalog-empty" hidden>За вибраними умовами каналів не знайдено.</p>
+        <p class="empty" id="catalog-empty" hidden>За вибраними умовами проєктів не знайдено.</p>
       </div>
 
       <aside id="catalog-facets" class="facets" aria-label="Фільтри каталогу">
@@ -110,11 +121,14 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
             <summary>{facet.title} <span>{facet.values.length}</span></summary>
             <fieldset data-filter-group={facet.name}>
               <legend class="visually-hidden">{facet.title}</legend>
-              {facet.values.map(item => (
-                <label class="option" title={`${item.label}: ${item.count}`}>
-                  <input type="checkbox" name={facet.name} value={item.value} />
-                  <span>{item.label}</span>
-                </label>
+              {facet.values.map((item, index) => (
+                <>
+                  {item.group && item.group !== facet.values[index - 1]?.group && <p class="subgroup">{item.group}</p>}
+                  <label class="option" title={`${item.label}: ${item.count}`}>
+                    <input type="checkbox" name={facet.name} value={item.value} />
+                    <span>{item.label}</span>
+                  </label>
+                </>
               ))}
             </fieldset>
           </details>
@@ -126,7 +140,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
 
 <script>
   import {
-    compareItems, emptySelection, getSort, matches, nextState, readQuery, writeQuery,
+    compareItems, emptySelection, getSort, matches, nextState, readableQuery, readQuery, writeQuery,
     type CatalogItem, type FacetName, type FilterState, type Selection,
   } from '../../lib/catalog-filter';
 
@@ -232,6 +246,19 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
       search.value = '';
       draw();
     });
+    // The address with Ukrainian words as they are: the address bar's own copy turns them into %D0%….
+    const copyButton = root.querySelector<HTMLButtonElement>('#catalog-copy')!;
+    copyButton.addEventListener('click', async () => {
+      const query = readableQuery(new URLSearchParams(location.search));
+      const label = copyButton.textContent;
+      try {
+        await navigator.clipboard.writeText(`${location.origin}${location.pathname}${query ? `?${query}` : ''}`);
+        copyButton.textContent = 'Скопійовано';
+      } catch {
+        copyButton.textContent = 'Не вдалося скопіювати';
+      }
+      setTimeout(() => { copyButton.textContent = label; }, 2000);
+    });
     mobileButton.addEventListener('click', () => {
       const open = mobileButton.getAttribute('aria-expanded') !== 'true';
       mobileButton.setAttribute('aria-expanded', String(open));
@@ -243,7 +270,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
 </script>
 
 <style>
-  .catalog-page { box-sizing: border-box; max-width: 1420px; margin: 0 auto; padding: 16px 24px 40px; min-width: 0; }
+  .catalog-page { box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 16px 24px 40px; min-width: 0; }
   .catalog-header { margin: 0 0 12px; }
   .catalog-header h1 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin: 0; }
   .title-count { color: var(--muted); font-size: .7em; font-weight: 550; white-space: nowrap; }
@@ -297,6 +324,9 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
   }
   :global(.active-chip[data-exclude]) { border-color: #6f6876; background: #2a2a2e; color: #d6d0db; }
   .clear-button { background: transparent; white-space: nowrap; }
+  .selected-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .subgroup { flex-basis: 100%; margin: 6px 0 0; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .subgroup:first-of-type { margin-top: 0; }
   @media (max-width: 1050px) {
     .catalog-layout { grid-template-columns: minmax(0, 1fr) 235px; gap: 15px; }
     .catalog-page { padding: 14px 16px 32px; }

@@ -5,7 +5,7 @@
  * facet the ✓ values widen (any of them) and every ✕ value is left out; the facets apply together.
  */
 export const facetNames = [
-  'category', 'subcategory', 'platform', 'subscribers', 'level', 'depicted', 'interactions', 'explicitness', 'format', 'status',
+  'category', 'subcategory', 'tag', 'platform', 'subscribers', 'level', 'depicted', 'interactions', 'explicitness', 'format', 'status',
 ] as const;
 export type FacetName = typeof facetNames[number];
 
@@ -23,7 +23,7 @@ export const emptySelection = (): Selection => ({ include: {}, exclude: {} });
 
 export type CatalogItem = {
   facets: CardFacets;
-  /** Lowercased name, category, comment and links for the search box. */
+  /** Lowercased name, categories, comment and links for the search box. */
   search: string;
   name: string;
   updated: string;
@@ -95,4 +95,14 @@ export function writeQuery(selection: Selection, query: string, sort: SortKey) {
   }
   if (sort !== defaultSort) params.set('sort', sort);
   return params;
+}
+
+/**
+ * The query as people read it: Ukrainian letters stay letters («?category=Арт&tag=Фурі»), only the characters that
+ * would break the address are encoded. Browsers and messengers open such a link as is. The address bar's own copy
+ * turns every letter into %D0%…, hence the catalog's «Скопіювати посилання».
+ */
+export function readableQuery(params: URLSearchParams) {
+  const encode = (text: string) => text.replace(/[%&=#+?\s]/g, ch => encodeURIComponent(ch));
+  return [...params].map(([key, value]) => `${encode(key)}=${encode(value)}`).join('&');
 }

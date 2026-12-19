@@ -1,0 +1,45 @@
+---
+/**
+ * A channel's cover with its badges, the same in the catalog's card and on the channel's page: the level of
+ * explicitness on the left (its hint names the milder resources), «Неактивний» on the right. What a badge says is not repeated elsewhere on the page; the
+ * details (what the level means, since when and why the channel is inactive) are in the badge's hint.
+ */
+import ChannelCover from './ChannelCover.astro';
+import { formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote, type Channel } from '../lib/channels';
+
+interface Props {
+  channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name' | 'level' | 'inactive' | 'links'>;
+  size?: 'card' | 'page';
+  eager?: boolean;
+}
+
+const { channel, size = 'card', eager = false } = Astro.props;
+const inactiveHint = channel.inactive
+  ? [`Неактивний з ${formatDate(channel.inactive.since)}.`, channel.inactive.note].filter(Boolean).join(' ')
+  : '';
+---
+
+<div class="cover-wrap">
+  <ChannelCover channel={channel} size={size} eager={eager} />
+  {channel.level && (
+    <span class:list={['badge', 'badge-level', `level-${channel.level}`]} title={[levelDescriptions[channel.level], levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ')}>
+      {levelLabels[channel.level]}
+    </span>
+  )}
+  {channel.inactive && <span class="badge badge-inactive" title={inactiveHint}>Неактивний</span>}
+</div>
+
+<style>
+  .cover-wrap { position: relative; display: block; }
+  .badge {
+    position: absolute; top: 7px; max-width: calc(50% - 10px); box-sizing: border-box;
+    padding: 3px 7px; border-radius: 6px; font-size: .7rem; font-weight: 700; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    backdrop-filter: blur(4px); box-shadow: 0 1px 4px #0008;
+  }
+  .badge-level { left: 7px; }
+  .badge-inactive { right: 7px; background: #26232bd9; color: #d9d2de; border: 1px solid #5d5566; }
+  .level-light { background: #3b2e1fd9; color: #f5d6a8; border: 1px solid #8a6a3f; }
+  .level-erotic { background: #5a2a44d9; color: #ffc6d8; border: 1px solid #b0607e; }
+  .level-explicit { background: #7a1f2ed9; color: #ffd6dc; border: 1px solid #e0566e; }
+</style>

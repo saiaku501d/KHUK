@@ -1,0 +1,34 @@
+/**
+ * Authors: the people, groups and studios behind the projects (docs/authors-and-projects.md). An author is optional:
+ * one is made when a person has several projects, resources shared by them (Patreon, a link hub, a personal account)
+ * or a developer page in KKHUI. The site does not show authors yet; the data and the panel come first.
+ */
+import type { ChannelLink, SourceDescription } from './channels.ts';
+
+export const authorTypes = { person: 'Людина', group: 'Група', studio: 'Студія' } as const;
+export type AuthorType = keyof typeof authorTypes;
+
+export type Author = {
+  /** «au-» and eight hex digits, made when the author is added. */
+  id: string;
+  slug: string;
+  name: string;
+  /** Other names the author is known by (a Latin spelling, an old name). */
+  aliases: string[];
+  type: AuthorType;
+  /** The author's own resources, shared by the projects: personal accounts, link hubs, Patreon and the like. */
+  links: ChannelLink[];
+  description: string | null;
+  sourceDescriptions: SourceDescription[];
+  /** An image address (https) or null. */
+  avatar: string | null;
+  /** The slug of the developer's page in KKHUI, for a later sync of the author's resources. */
+  kkhuiDeveloper: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+/** The projects of an author, by name. */
+export function authorProjects<T extends { authorIds: string[]; name: string }>(author: Pick<Author, 'id'>, projects: readonly T[]) {
+  return projects.filter(project => project.authorIds.includes(author.id)).toSorted((a, b) => a.name.localeCompare(b.name, 'uk'));
+}

@@ -4,19 +4,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="Сторінку не знайдено" description="Такої сторінки в каталозі немає." noindex>
   <main class="not-found">
-    <p class="code">404</p>
-    <h1>Сторінку не знайдено</h1>
-    <p>Можливо, адреса змінилася або канал прибрали з каталогу. Спробуйте знайти його за назвою:</p>
-    <form class="search" action="/channels/" method="get" role="search">
-      <label class="visually-hidden" for="not-found-search">Пошук каналу</label>
-      <input id="not-found-search" name="q" type="search" autocomplete="off" placeholder="Назва каналу…" />
-      <button type="submit">Знайти</button>
-    </form>
+    <div class="not-found-box">
+      <p class="code">404</p>
+      <h1>Сторінку не знайдено</h1>
+      <p>Можливо, адреса змінилася або проєкт прибрали з каталогу. Спробуйте знайти його за назвою:</p>
+      <form class="search" action="/projects/" method="get" role="search">
+        <label class="visually-hidden" for="not-found-search">Пошук проєкту</label>
+        <input id="not-found-search" name="q" type="search" autocomplete="off" placeholder="Назва проєкту…" />
+        <button type="submit">Знайти</button>
+      </form>
+    </div>
   </main>
 </BaseLayout>
 
 <style>
-  .not-found { width: min(100% - 32px, 620px); margin: 64px auto; text-align: center; }
+  .not-found { box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 64px 24px 40px; }
+  /* The message itself stays a short column in the middle of the page. */
+  .not-found-box { max-width: 620px; margin: 0 auto; text-align: center; }
   .code { margin: 0; font-size: 3rem; font-weight: 800; color: var(--accent); line-height: 1; }
   h1 { margin: 8px 0 12px; }
   p { color: var(--muted); line-height: 1.6; }

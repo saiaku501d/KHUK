@@ -1,0 +1,16 @@
+---
+/**
+ * «Редагувати в панелі»: only under `npm run dev`, never in the built site. The panel itself runs separately:
+ * `npm run admin:local` (scripts/editor-panel.mjs).
+ */
+interface Props { id: string; }
+const { id } = Astro.props;
+const href = `http://127.0.0.1:4311/channel?id=${encodeURIComponent(id)}`;
+---
+{import.meta.env.DEV && (
+  <a class="edit-link" href={href} target="_blank" rel="noopener noreferrer" title="Локальна панель: npm run admin:local">✎ Редагувати в панелі</a>
+)}
+<style>
+  .edit-link { display: inline-flex; align-items: center; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--accent-soft); font-size: .78rem; text-decoration: none; }
+  .edit-link:hover { border-color: var(--accent); }
+</style>

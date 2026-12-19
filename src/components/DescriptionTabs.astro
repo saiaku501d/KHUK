@@ -1,0 +1,150 @@
+---
+/**
+ * The channel's description as tabs, one per source (from the KKHUI catalog): the catalog's own text, then the texts
+ * of its own resources with their platform and language. A tab appears only when its source has text; Russian texts
+ * are never shown (see descriptionTabs). A long text is folded after about ten lines.
+ */
+import PlatformLabel from './PlatformLabel.astro';
+import { formatDate } from '../lib/channels';
+import { descriptionBlocks, type DescriptionTab } from '../lib/descriptions';
+
+interface Props { tabs: DescriptionTab[] }
+const { tabs } = Astro.props;
+const flags: Record<string, { country: string; name: string }> = {
+  uk: { country: 'ua', name: 'Українською' },
+  en: { country: 'gb', name: 'Англійською' },
+};
+---
+{tabs.length > 0 ? (
+  <section class="descriptions" data-description-tabs aria-label="Описи проєкту">
+    <div class="tab-list" role="tablist" aria-label="Джерело опису">
+      {tabs.map((tab, index) => (
+        <button type="button" role="tab" id={`description-tab-${tab.id}`} aria-controls={`description-panel-${tab.id}`}
+          aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}>
+          {tab.link ? (
+            <>
+              <PlatformLabel platform={tab.link.platform} label={tab.label} />
+              {flags[tab.language]
+                ? <img class="tab-language-flag" width="16" height="12" src={`/description-flags/${flags[tab.language].country}.svg`}
+                    alt={flags[tab.language].name} title={flags[tab.language].name} />
+                : <span class="tab-language">інша мова</span>}
+            </>
+          ) : tab.label}
+        </button>
+      ))}
+    </div>
+    {tabs.map((tab, index) => (
+      <section class="tab-panel" role="tabpanel" id={`description-panel-${tab.id}`} aria-labelledby={`description-tab-${tab.id}`}
+        tabindex="0" hidden={index !== 0}>
+        <div class="tab-body">
+          <div class="tab-text" lang={tab.language === 'other' ? undefined : tab.language}>
+            {descriptionBlocks(tab.text).map(block => block.type === 'p' ? <p>{block.text}</p>
+              : block.type === 'ul' ? <ul>{block.items.map(item => <li>{item}</li>)}</ul>
+              : <ol>{block.items.map(item => <li>{item}</li>)}</ol>)}
+          </div>
+          {tab.link && (
+            <p class="description-source">
+              <a href={tab.link.url} target="_blank" rel="noopener noreferrer nofollow">Джерело</a>
+              {tab.observedOn && <> · текст узято <time datetime={tab.observedOn}>{formatDate(tab.observedOn)}</time></>}
+            </p>
+          )}
+        </div>
+        <button type="button" class="more" data-description-more aria-expanded="false" hidden>Розгорнути опис</button>
+      </section>
+    ))}
+  </section>
+) : <p class="description-empty">Опису проєкту поки немає.</p>}
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-description-tabs]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    let expanded = false;
+
+    // A long text is folded after about ten lines; the button unfolds it. A text that would hide less than a line is
+    // left whole.
+    function fit() {
+      for (const panel of panels) {
+        const body = panel.querySelector<HTMLElement>('.tab-body')!;
+        const more = panel.querySelector<HTMLButtonElement>('[data-description-more]')!;
+        body.style.maxHeight = '';
+        body.classList.remove('folded');
+        if (panel.hidden) continue;
+        const line = parseFloat(getComputedStyle(body.firstElementChild!).lineHeight) || 24;
+        const height = line * 10;
+        const folds = body.scrollHeight > height + line;
+        more.hidden = !folds;
+        if (folds && !expanded) {
+          body.style.maxHeight = `${height}px`;
+          body.classList.add('folded');
+        }
+        more.textContent = expanded ? 'Згорнути опис' : 'Розгорнути опис';
+        more.setAttribute('aria-expanded', String(expanded && folds));
+      }
+    }
+
+    function activate(index: number) {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+      fit();
+    }
+
+    for (const more of root.querySelectorAll<HTMLButtonElement>('[data-description-more]')) {
+      more.addEventListener('click', () => {
+        expanded = !expanded;
+        fit();
+        if (!expanded && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+      });
+    }
+    let width = -1;
+    new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === width) return;
+      width = entry.contentRect.width;
+      fit();
+    }).observe(root);
+    document.fonts?.ready.then(fit);
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => activate(i));
+      tab.addEventListener('keydown', event => {
+        const key = ['Home', 'End', 'ArrowLeft', 'ArrowRight'].indexOf(event.key);
+        if (key === -1) return;
+        event.preventDefault();
+        const next = [0, tabs.length - 1, (i - 1 + tabs.length) % tabs.length, (i + 1) % tabs.length][key];
+        activate(next);
+        tabs[next].focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  .descriptions { margin: 20px 0 0; min-width: 0; }
+  .tab-list { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .tab-list button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; color: var(--muted); background: transparent;
+    border: 0; border-bottom: 2px solid transparent; font: inherit; font-size: .85rem; cursor: pointer; }
+  .tab-list button[aria-selected='true'] { color: var(--text); border-bottom-color: var(--accent); }
+  .tab-list button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: -2px; }
+  .tab-language-flag { flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #ffffff24; }
+  .tab-language { font-size: .72rem; color: var(--muted); }
+  .tab-panel { padding: 12px 0; min-width: 0; }
+  .tab-panel[hidden] { display: none; }
+  .tab-text { color: #ddd3e4; font-size: .93rem; line-height: 1.65; overflow-wrap: anywhere; }
+  .tab-text p { margin: 0 0 .75em; white-space: pre-line; }
+  .tab-text ul, .tab-text ol { margin: 0 0 .75em; padding-left: 1.4em; }
+  .tab-text ul { list-style: none; }
+  .tab-text ul li { position: relative; }
+  .tab-text ul li::before { content: ''; position: absolute; left: -.95em; top: .68em; width: .38em; height: .38em; border-radius: 50%; background: var(--accent); }
+  .tab-text li + li { margin-top: .2em; }
+  .tab-text > :last-child { margin-bottom: 0; }
+  .tab-body.folded { overflow: hidden; mask-image: linear-gradient(#000 calc(100% - 2em), transparent); }
+  .more[hidden] { display: none; }
+  .more { display: block; margin: 6px 0 0; padding: 0; border: 0; background: none; color: var(--accent-soft); font: inherit;
+    font-size: .84rem; text-decoration: underline; cursor: pointer; }
+  .description-source { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+  .description-source a { color: var(--link); }
+  .description-empty { margin: 20px 0 0; color: var(--muted); font-size: .88rem; }
+</style>

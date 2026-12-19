@@ -12,7 +12,7 @@
 - Never commit secrets or environment files.
 - Work in feature branches, not directly in main.
 - Do not merge or deploy to production without approval.
-- Explain completed work in Ukrainian.
+- Explain completed work in Ukrainian. Commit messages, pull request titles and descriptions are in Ukrainian too.
 - Report any checks that could not be performed.
 
 # Checks
@@ -23,12 +23,18 @@
 # Data
 
 - `src/data/channels.json` holds the catalog: one channel per row of the source sheet «Сирі дані».
+- `src/data/authors.json` holds authors; projects reference them by `authorIds`. One address belongs to one project or one
+  author only (`npm run validate:data` checks it). Authors are not shown on the site yet.
 - It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,
-  so it is run only on purpose; edits are made in the JSON itself until a two-way sync exists.
+  so it is run only on purpose; edits are made in the JSON itself or in the local panel (`npm run admin:local`,
+  `scripts/editor-panel.mjs`) until a two-way sync exists.
 - Only channels with `verified: true` are published.
 - When a record changes, set its `updatedAt` (the page shows «Запис оновлено» from it). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
-- In this cloud environment Node's `fetch` needs `NODE_USE_ENV_PROXY=1` to reach docs.google.com.
+- `npm run sync:telegram` refreshes subscriber counts and descriptions from public t.me pages, `npm run sync:youtube`
+  the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`
+  (counts and texts carry their own dates).
+- In this cloud environment Node's `fetch` needs `NODE_USE_ENV_PROXY=1` to reach docs.google.com, t.me and www.googleapis.com.
 
 # Link policy
 

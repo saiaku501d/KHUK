@@ -1,5 +1,7 @@
 // A channel of the catalog (one row of the source sheet) and what pages show about it.
 import { platformFromUrl, platformName, sortLinks } from './platforms.ts';
+import { compareCategories } from './categories.ts';
+import { readableQuery } from './catalog-filter.ts';
 
 /** Share of explicit content in the channel: all of it or a part (memes, aesthetics and the like besides). */
 export type Explicitness = 'full' | 'partial';
@@ -8,6 +10,8 @@ export type Explicitness = 'full' | 'partial';
  * of light erotica stays «light» when one post in twenty is bolder.
  */
 export type Level = 'light' | 'erotic' | 'explicit';
+/** A resource can also have no explicit content at all: the censored or SFW side of a project. */
+export type ResourceLevel = Level | 'none';
 /** Who is depicted; several values when the channel shows more than one. */
 export type Depicted = 'women' | 'men' | 'futa';
 /** Interactions shown: solo, male/female, male/male, female/female. */
@@ -27,7 +31,35 @@ export type ChannelLink = {
   url: string;
   /** Tells apart two links of one platform (e.g. two Telegram channels of an author). */
   label?: string;
+  /** What the link is for the channel, when it is not the content itself (linkRoles). */
+  role?: LinkRole;
+  /**
+   * The level of this resource when it differs from the project's: a censored YouTube beside an explicit Telegram
+   * («none»), a SFW account beside a NSFW one. The project's own level is the most explicit of its resources.
+   */
+  level?: ResourceLevel;
   subscribers?: Subscribers;
+};
+
+/**
+ * Roles of a link, shown beside its name. No role means the content itself, the usual case. Taken from the link roles
+ * of KKHUI where they fit (community, support); its store, official, hub and reference roles say nothing here: every
+ * link is the author's own, link hubs are known by their platform, and the catalog keeps no sources.
+ */
+export const linkRoles = {
+  announcements: 'Анонси',
+  community: 'Спільнота',
+  support: 'Підтримка',
+  sales: 'Продаж і замовлення',
+  backup: 'Резерв',
+} as const;
+export type LinkRole = keyof typeof linkRoles;
+export const linkRoleDescriptions: Record<LinkRole, string> = {
+  announcements: 'Новини й анонси вмісту, що виходить на іншому ресурсі',
+  community: 'Чат, обговорення, сервер спільноти',
+  support: 'Підтримка автора: підписки, донати',
+  sales: 'Мерч, замовлення робіт, продаж',
+  backup: 'Запасний канал на випадок блокування',
 };
 
 export type Inactive = {
@@ -36,20 +68,42 @@ export type Inactive = {
   note?: string;
 };
 
+/** The language of a text taken from a resource; Russian ones are kept in the data but never shown. */
+export type DescriptionLanguage = 'uk' | 'en' | 'ru' | 'other';
+
+/** A description copied from one of the channel's own links (its Telegram bio, a Patreon «About» and the like). */
+export type SourceDescription = {
+  /** The address of one of the channel's links: its platform and the «Джерело» link come from it. */
+  url: string;
+  language: DescriptionLanguage;
+  /** When the text was taken (YYYY-MM-DD). */
+  observedOn: string;
+  text: string;
+};
+
 export type Channel = {
   id: string;
   slug: string;
   name: string;
+  /** The authors of the project (src/data/authors.json); empty when the project needs no separate author. */
+  authorIds: string[];
   /** In the display order: see sortLinks in platforms.ts. */
   links: ChannelLink[];
-  category: string | null;
+  /** In the order of src/lib/categories.ts; a channel is listed in each of them. */
+  categories: string[];
   subcategory: string | null;
   explicitness: Explicitness | null;
   level: Level | null;
   depicted: Depicted[];
   interactions: Interaction[];
+  /** Names from the dictionary src/data/tags.json, in its order. */
+  tags: string[];
   format: string[];
   comment: string | null;
+  /** The catalog's own description of the channel. */
+  description: string | null;
+  /** Descriptions from the channel's own resources, each a tab beside the catalog's own (DescriptionTabs). */
+  sourceDescriptions: SourceDescription[];
   /** An image address; null with coverNsfw = true means «show the NSFW placeholder». */
   cover: string | null;
   coverNsfw: boolean;
@@ -68,7 +122,7 @@ export const explicitnessLabels: Record<Explicitness, string> = {
 
 export const explicitnessDescriptions: Record<Explicitness, string> = {
   full: 'Канал повністю присвячений відвертому контенту.',
-  partial: 'Відвертий контент — лише частина вмісту каналу.',
+  partial: 'Відвертий контент — лише частина вмісту проєкту.',
 };
 
 export const levelLabels: Record<Level, string> = {
@@ -83,7 +137,23 @@ export const levelDescriptions: Record<Level, string> = {
   explicit: 'Геніталії, статеві акти та подібне.',
 };
 
-export const levelNote = 'Рівень показує, що переважає на каналі, а не найвідвертіший окремий допис.';
+export const resourceLevelLabels: Record<ResourceLevel, string> = { none: 'Без відвертого', ...levelLabels };
+export const resourceLevelDescriptions: Record<ResourceLevel, string> = {
+  none: 'Без відвертого вмісту: цензурована чи SFW-частина проєкту.',
+  ...levelDescriptions,
+};
+/** From the mildest to the most explicit: a resource is never more explicit than its project. */
+export const resourceLevelOrder: ResourceLevel[] = ['none', 'light', 'erotic', 'explicit'];
+
+/** The resources whose level differs from the project's, for the hint of the level badge: «YouTube — без відвертого». */
+export function resourceLevelNote(channel: Pick<Channel, 'links'>) {
+  const differing = channelLinks(channel).filter(link => link.level);
+  return differing.length
+    ? `${differing.map(link => `${link.name} — ${resourceLevelLabels[link.level!].toLocaleLowerCase('uk-UA')}`).join(', ')}.`
+    : '';
+}
+
+export const levelNote = 'Рівень показує, що переважає на найвідвертішому ресурсі проєкту, а не найвідвертіший окремий допис.';
 
 export const depictedLabels: Record<Depicted, string> = { women: 'Жінки', men: 'Чоловіки', futa: 'Фута' };
 export const interactionLabels: Record<Interaction, string> = { solo: 'Соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж' };
@@ -93,23 +163,57 @@ export function publishedChannels(channels: readonly Channel[]) {
   return channels.filter(channel => channel.verified);
 }
 
-/** The link whose audience the catalog shows: the first one with a number (Telegram for most channels). */
+/**
+ * The audience of one link as a number: the exact one, else the lower edge of the form's bucket plus one («до 3 000»
+ * means more than 1 000, so it goes below an exact 2 521). No audience is 0.
+ */
+export function audienceValue(subscribers: Subscribers | null | undefined) {
+  if (subscribers?.count) return subscribers.count;
+  if (!subscribers?.below) return 0;
+  return (subscriberBounds.filter(bound => bound < subscribers.below!).at(-1) ?? 0) + 1;
+}
+
+/**
+ * The link whose audience the catalog shows (card, filter, sorting): the largest one, wherever it is — an artist may
+ * have several times more followers outside Telegram. On a tie the first in the display order.
+ */
 export function primarySubscribers(channel: Pick<Channel, 'links'>) {
-  const link = channel.links.find(item => item.subscribers?.count || item.subscribers?.below);
-  return link ? { link, ...link.subscribers! } : null;
+  let best: ChannelLink | undefined;
+  for (const link of channel.links) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
+  return best ? { link: best, ...best.subscribers! } : null;
 }
 
-/** A number for sorting and filtering: the exact one, else the form's bound. */
+/** A number for sorting channels: the audience of primarySubscribers. */
 export function subscribersValue(channel: Pick<Channel, 'links'>) {
-  const primary = primarySubscribers(channel);
-  return primary?.count ?? primary?.below ?? 0;
+  return audienceValue(primarySubscribers(channel));
 }
 
-/** «3 120 підписників» for an exact number, «до 3 000 підписників» for the form's bound. */
+/** «1 підписник», «2 підписники», «5 підписників», «21 підписник». */
+export function subscribersWord(count: number) {
+  const ten = count % 10;
+  const hundred = count % 100;
+  if (ten === 1 && hundred !== 11) return 'підписник';
+  if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) return 'підписники';
+  return 'підписників';
+}
+
+/** «3 121 підписник» for an exact number, «до 3 000 підписників» for the form's bound. */
 export function subscribersLabel(subscribers: Subscribers | null | undefined) {
-  if (subscribers?.count) return `${subscribers.count.toLocaleString('uk-UA')} підписників`;
+  if (subscribers?.count) return `${subscribers.count.toLocaleString('uk-UA')} ${subscribersWord(subscribers.count)}`;
   if (subscribers?.below) return `до ${subscribers.below.toLocaleString('uk-UA')} підписників`;
   return null;
+}
+
+/**
+ * The audience of a link as a number badge: the exact number («2 481»), the form's bound («<3 000»). `label` is what
+ * a screen reader says, `title` adds the date of the count.
+ */
+export function subscribersBadge(subscribers: Subscribers | null | undefined) {
+  const label = subscribersLabel(subscribers);
+  if (!label) return null;
+  const text = subscribers!.count ? subscribers!.count.toLocaleString('uk-UA') : `<${subscribers!.below!.toLocaleString('uk-UA')}`;
+  const checked = subscribers!.count ? formatDate(subscribers!.checkedAt) : null;
+  return { text, label, title: checked ? `${label}, перевірено ${checked}` : `${label} (за формою)` };
 }
 
 /** Links of a channel in the display order, with their names. */
@@ -159,16 +263,32 @@ export function recordStamp(channel: Pick<Channel, 'submittedAt' | 'updatedAt'>)
 }
 
 /** The values of a channel in each facet of the catalog's filters (see catalog-filter.ts). */
+/** The bounds of the form's question «Кількість підписників (менше за)»: the buckets of the «Підписників» filter. */
+export const subscriberBounds = [200, 500, 1000, 3000, 5000, 10000, 25000];
+
+/**
+ * The filter's bucket of an audience: the form's bound as it is, an exact number in the smallest bound above it
+ * («до 500» for 320), «25000+» above the largest bound.
+ */
+export function subscribersBucket(subscribers: Subscribers | null | undefined) {
+  if (subscribers?.count) {
+    const bound = subscriberBounds.find(value => value > subscribers.count!);
+    return bound ? String(bound) : `${subscriberBounds.at(-1)}+`;
+  }
+  return subscribers?.below ? String(subscribers.below) : null;
+}
+
 export function channelFacets(channel: Channel) {
-  const subscribers = primarySubscribers(channel)?.below;
+  const subscribers = subscribersBucket(primarySubscribers(channel));
   return {
-    category: channel.category ? [channel.category] : [],
+    category: channel.categories,
     subcategory: channel.subcategory ? [channel.subcategory] : [],
     platform: [...new Set(channel.links.map(link => link.platform))],
-    subscribers: subscribers ? [String(subscribers)] : [],
+    subscribers: subscribers ? [subscribers] : [],
     level: channel.level ? [channel.level] : [],
     depicted: channel.depicted,
     interactions: channel.interactions,
+    tag: channel.tags,
     explicitness: channel.explicitness ? [channel.explicitness] : [],
     format: channel.format,
     status: channel.inactive ? ['inactive'] : [],
@@ -182,11 +302,30 @@ export function latestChannels(channels: readonly Channel[], count: number) {
     .slice(0, count);
 }
 
-/** Categories with the number of their channels, largest first; the address of the catalog filtered by each. */
+/** Categories with the number of their channels (a channel counts in each of its categories), in the order of categories.ts; the catalog filtered by each. */
 export function categorySummary(channels: readonly Channel[]) {
   const counts = new Map<string, number>();
-  for (const channel of channels) if (channel.category) counts.set(channel.category, (counts.get(channel.category) ?? 0) + 1);
-  return [...counts]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'uk'))
-    .map(([category, count]) => ({ category, count, href: `/channels/?${new URLSearchParams({ category })}` }));
+  for (const channel of channels) for (const category of channel.categories) counts.set(category, (counts.get(category) ?? 0) + 1);
+  return [...counts.keys()]
+    .sort(compareCategories(counts))
+    .map(category => ({ category, count: counts.get(category)!, href: `/projects/?${readableQuery(new URLSearchParams({ category }))}` }));
+}
+
+/**
+ * The top of a category: active channels first, then the largest audience, then the latest change. The categories
+ * page shows as many of them as fit in a row.
+ */
+export function topChannels(channels: readonly Channel[]) {
+  return [...channels].sort((a, b) => Number(Boolean(a.inactive)) - Number(Boolean(b.inactive))
+    || subscribersValue(b) - subscribersValue(a)
+    || String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? ''))
+    || a.name.localeCompare(b.name, 'uk'));
+}
+
+/** The blocks of the categories page: each category with its top channels (at most `size`). */
+export function categoryBlocks(channels: readonly Channel[], size: number) {
+  return categorySummary(channels).map(item => ({
+    ...item,
+    top: topChannels(channels.filter(channel => channel.categories.includes(item.category))).slice(0, size),
+  }));
 }

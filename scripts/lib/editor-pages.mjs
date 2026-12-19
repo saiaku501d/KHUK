@@ -1,0 +1,447 @@
+// The pages of the local editing panel (scripts/editor-panel.mjs): plain HTML forms that work without the script;
+// /panel.js only adds rows, fills in the platform and caption of a pasted address and warns about unsaved changes.
+import {
+  depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
+  levelNote, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
+} from '../../src/lib/channels.ts';
+import { platformList, platformName } from '../../src/lib/platforms.ts';
+import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
+import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
+import { categoryOrder, sortCategories } from '../../src/lib/categories.ts';
+import { authorProjects, authorTypes } from '../../src/lib/authors.ts';
+import { emptyAuthor, sharedLinks } from './author-editor.mjs';
+
+/** The Astro dev server (npm run dev): the panel links each channel to its page there. */
+export const siteBase = 'http://127.0.0.1:4321';
+
+export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[ch]);
+const attr = escapeHtml;
+const checked = on => (on ? ' checked' : '');
+
+/** Views of the list: what a moderator is looking for. */
+export const listViews = {
+  all: { label: 'Усі', test: () => true },
+  untagged: { label: 'Без тегів', test: channel => channel.tags.length === 0 },
+  nolevel: { label: 'Без рівня відвертості', test: channel => channel.level === null },
+  nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.depicted.length === 0 },
+  unverified: { label: 'Неперевірені', test: channel => !channel.verified },
+  inactive: { label: 'Неактивні', test: channel => Boolean(channel.inactive) },
+};
+
+const styles = `
+  :root { color-scheme: dark; --bg:#121015; --panel:#1b1820; --panel-2:#231f2a; --line:#3a3342; --text:#f3eff6; --muted:#a99fb3;
+    --accent:#e0567a; --accent-soft:#ff9db5; --ok:#5ed69a; --bad:#ff7b7b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+  a { color: var(--accent-soft); }
+  header.top { display:flex; gap:16px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header.top strong { margin-right:auto; }
+  main { max-width: 1420px; margin: 0 auto; padding: 20px 24px 60px; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .muted, .hint { color: var(--muted); font-size: .85rem; }
+  .notice { padding:10px 14px; border-radius:8px; border:1px solid var(--ok); background:#173323; margin:12px 0; }
+  .error { padding:10px 14px; border-radius:8px; border:1px solid var(--bad); background:#3a1a1f; margin:12px 0; }
+  .error ul { margin:6px 0 0; padding-left:20px; }
+  section.box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:14px 0; }
+  label { display:block; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
+  .field > span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:3px; }
+  input[type=text], input[type=url], input[type=search], input[type=date], input:not([type]), select, textarea {
+    width:100%; padding:7px 9px; border-radius:7px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); font:inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  .choices { display:flex; flex-wrap:wrap; gap:6px 14px; }
+  .choices label { display:inline-flex; gap:6px; align-items:center; }
+  fieldset { border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:8px 12px 10px; }
+  legend { color: var(--muted); font-size:.8rem; padding:0 4px; }
+  table { width:100%; border-collapse: collapse; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align: middle; }
+  th { font-size:.78rem; color:var(--muted); font-weight:600; }
+  .links { table-layout: fixed; }
+  .links td { padding:4px; }
+  .links input, .links select { min-width: 0; }
+  button, .button { display:inline-block; padding:8px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent);
+    color:#fff; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
+  button.secondary { background: transparent; color: var(--accent-soft); }
+  .actions { position: sticky; bottom: 0; display:flex; gap:10px; align-items:center; padding:12px 0; background: var(--bg); }
+  .subhead { font-size: .95rem; margin: 16px 0 4px; }
+  .source { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; display:grid; gap:8px; }
+  .cover { display:flex; gap:14px; align-items:flex-start; }
+  .cover img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin:14px 0; }
+  .filters .field { min-width: 220px; }
+  .badge { display:inline-block; font-size:.75rem; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .badge.bad { border-color: var(--bad); color: var(--bad); }
+`;
+
+export function layout(title, body) {
+  return `<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${escapeHtml(title)} · Панель Хтивого каталогу</title>
+<style>${styles}</style>
+<script src="/panel.js" defer></script>
+</head>
+<body>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
+<main>${body}</main>
+</body>
+</html>`;
+}
+
+const noticeBlock = notice => (notice ? `<p class="notice" role="status">${escapeHtml(notice)}</p>` : '');
+const errorBlock = error => (error ? `<div class="error" role="alert"><strong>${escapeHtml(error.message)}</strong>${
+  // «#18 liiol: links[3]: …» → «links[3]: …»: the form is already about this record.
+  error.problems?.length ? `<ul>${error.problems.map(line => `<li>${escapeHtml(line.replace(/^#\d+ [^:\s]*: /, ''))}</li>`).join('')}</ul>` : ''}${
+  error.twin ? ` <a href="/channel?id=${encodeURIComponent(error.twin.id)}">Відкрити «${escapeHtml(error.twin.name)}»</a>` : ''}</div>` : '');
+
+/** The list of channels with a search and the moderator's views. */
+export function listPage(channels, { query = '', view = 'all', notice = '' } = {}) {
+  const words = query.toLocaleLowerCase('uk').split(/\s+/).filter(Boolean);
+  const current = Object.hasOwn(listViews, view) ? view : 'all';
+  const haystack = channel => [channel.name, channel.slug, ...channel.categories, channel.subcategory, channel.comment,
+    ...channel.tags, ...channel.links.map(link => link.url)].join(' ').toLocaleLowerCase('uk');
+  const shown = channels
+    .filter(listViews[current].test)
+    .filter(channel => words.every(word => haystack(channel).includes(word)))
+    .toSorted((a, b) => a.name.localeCompare(b.name, 'uk'));
+  const options = Object.entries(listViews).map(([key, { label, test }]) =>
+    `<option value="${key}"${key === current ? ' selected' : ''}>${escapeHtml(label)} (${channels.filter(test).length})</option>`).join('');
+  const rows = shown.map(channel => `<tr>
+      <td><a href="/channel?id=${encodeURIComponent(channel.id)}">${escapeHtml(channel.name)}</a>${
+        channel.verified ? '' : ' <span class="badge bad">не перевірено</span>'}${channel.inactive ? ' <span class="badge">неактивний</span>' : ''}</td>
+      <td>${escapeHtml(channel.categories.join(', ') || '—')}</td>
+      <td>${escapeHtml(channel.level ? levelLabels[channel.level] : '—')}</td>
+      <td>${channel.tags.length ? escapeHtml(channel.tags.join(', ')) : '<span class="muted">—</span>'}</td>
+      <td class="muted">${escapeHtml(formatDate(channel.updatedAt) ?? '—')}</td>
+    </tr>`).join('');
+  return layout('Проєкти', `
+    <h1>Проєкти</h1>
+    <p class="muted">Зміни одразу записуються в <code>src/data/channels.json</code> і проходять ту саму перевірку, що й збірка. Комітьте їх, як звичайно.</p>
+    ${noticeBlock(notice)}
+    <form class="filters" method="get" action="/">
+      <label class="field"><span>Пошук</span><input type="search" name="q" value="${attr(query)}" placeholder="Назва, адреса, тег…"></label>
+      <label class="field"><span>Показати</span><select name="show">${options}</select></label>
+      <button type="submit" class="secondary">Знайти</button>
+    </form>
+    <p class="muted">Знайдено: ${shown.length} із ${channels.length}</p>
+    <table>
+      <thead><tr><th>Назва</th><th>Категорії</th><th>Рівень</th><th>Теги</th><th>Оновлено</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="5" class="muted">Нічого не знайдено.</td></tr>'}</tbody>
+    </table>`);
+}
+
+const field = (label, name, value, { hint = '', type = 'text', list = '', extra = '' } = {}) => `
+  <label class="field"><span>${escapeHtml(label)}</span><input type="${type}" name="${name}" value="${attr(value)}"${
+    list ? ` list="${list}"` : ''}${extra}>${hint ? `<span class="hint">${escapeHtml(hint)}</span>` : ''}</label>`;
+
+function linkRow(link, index, { withLevel = true } = {}) {
+  // The platform and the caption as the site shows them; the panel script fills both in from a pasted address.
+  const platforms = ['<option value="">За адресою</option>',
+    ...platformList().map(({ key, name }) => `<option value="${key}"${key === link?.platform ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
+  const roles = ['<option value="">Вміст</option>', ...Object.entries(linkRoles).map(([key, name]) =>
+    `<option value="${key}" title="${attr(linkRoleDescriptions[key])}"${key === link?.role ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
+  const resourceLevels = ['<option value="">Як у проєкту</option>', ...resourceLevelOrder.map(key =>
+    `<option value="${key}" title="${attr(resourceLevelDescriptions[key])}"${key === link?.level ? ' selected' : ''}>${escapeHtml(resourceLevelLabels[key])}</option>`)].join('');
+  const at = name => `link.${index}.${name}`;
+  return `<tr data-link>
+    <td><select name="${at('platform')}" aria-label="Платформа">${platforms}</select></td>
+    <td><input type="url" name="${at('url')}" value="${attr(link?.url)}" placeholder="https://…" aria-label="Адреса"></td>
+    <td><input name="${at('label')}" value="${attr(link ? link.label ?? platformName(link.platform) : '')}" aria-label="Підпис"></td>
+    <td><select name="${at('role')}" aria-label="Роль">${roles}</select></td>
+    ${withLevel ? `<td><select name="${at('level')}" aria-label="Рівень ресурсу">${resourceLevels}</select></td>` : ''}
+    <td><input name="${at('below')}" value="${attr(link?.subscribers?.below)}" inputmode="numeric" aria-label="Підписників до"></td>
+    <td><input name="${at('count')}" value="${attr(link?.subscribers?.count)}" inputmode="numeric" aria-label="Підписників точно"></td>
+    <td><input type="date" name="${at('checkedAt')}" value="${attr(link?.subscribers?.checkedAt?.slice(0, 10))}" aria-label="Коли перевірено"></td>
+  </tr>`;
+}
+
+/** One description from a resource: which link, language, when the text was taken, the text. */
+function sourceRow(source, index, links) {
+  const at = name => `source.${index}.${name}`;
+  const known = links.some(link => link.url === source?.url);
+  const linkOptions = [
+    ...links.map(link => `<option value="${attr(link.url)}"${link.url === source?.url ? ' selected' : ''}>${escapeHtml(`${link.label || platformName(link.platform)} · ${link.url}`)}</option>`),
+    // A description of a link that is gone stays visible, so the check can name it.
+    ...(source && !known ? [`<option value="${attr(source.url)}" selected>${escapeHtml(`немає серед посилань · ${source.url}`)}</option>`] : []),
+  ].join('');
+  const languages = [`<option value="">Визначити автоматично</option>`, ...Object.entries(descriptionLanguages).map(([code, label]) =>
+    `<option value="${code}"${code === source?.language ? ' selected' : ''}>${escapeHtml(label)}</option>`)].join('');
+  return `<div class="source">
+    <div class="grid">
+      <label class="field"><span>Посилання-джерело</span><select name="${at('url')}">${linkOptions || '<option value="">Спершу збережіть посилання</option>'}</select></label>
+      <label class="field"><span>Мова</span><select name="${at('language')}">${languages}</select></label>
+      <label class="field"><span>Коли текст узято</span><input type="date" name="${at('observedOn')}" value="${attr(source?.observedOn)}"></label>
+    </div>
+    <label class="field"><span>Текст</span><textarea name="${at('text')}" rows="${Math.min(14, Math.max(3, String(source?.text ?? '').split('\n').length + 1))}" maxlength="${descriptionLimit}">${escapeHtml(source?.text)}</textarea></label>
+  </div>`;
+}
+
+
+/** The links of a project or an author: a table the panel script fills in from pasted addresses. */
+function linksSection(recordLinks, { whose, withLevel }) {
+  const rows = [...recordLinks, null, null];
+  const widths = withLevel ? [13, 25, 12, 11, 12, 7, 7, 13] : [14, 30, 14, 13, 8, 8, 13];
+  return `<section class="box">
+        <h2>Посилання</h2>
+        <p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв).${withLevel
+          ? ' Рівень — лише коли ресурс мʼякший за проєкт (цензурований YouTube поруч із відвертим Telegram); рівень проєкту — найвідвертіший із його ресурсів.'
+          : ' Тут — ресурси, спільні для всіх проєктів автора: особисті акаунти, збірки посилань, Patreon і подібні. Посилання, яке вже є в проєкті цього автора, переходить сюди з проєкту.'} Одна адреса — в одному місці. Щоб прибрати посилання, очистьте адресу. Лише власні ресурси ${whose} чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
+        <table class="links" data-rows="link" data-platforms="${attr(JSON.stringify(platformList()))}">
+          <colgroup>${widths.map(width => `<col style="width:${width}%">`).join('')}</colgroup>
+          <thead><tr><th>Платформа</th><th>Адреса</th><th>Підпис</th><th title="Порожньо — сам вміст">Роль</th>${withLevel
+            ? '<th title="Лише коли ресурс мʼякший за проєкт: цензурований YouTube, SFW-акаунт">Рівень</th>' : ''}<th>Підписників до</th><th>Точно</th><th>Перевірено</th></tr></thead>
+          <tbody>${rows.map((link, index) => linkRow(link, index, { withLevel })).join('')}</tbody>
+        </table>
+        <template data-row="link">${linkRow(null, '__index__', { withLevel })}</template>
+        <p><button type="button" class="secondary" data-add="link" hidden>Додати рядок</button></p>
+      </section>`;
+}
+
+/** The catalog's own description and those from the record's resources, as tabs on the site. */
+function descriptionsSection(record, { whose }) {
+  return `<section class="box">
+        <h2>Опис</h2>
+        <p class="hint">На сторінці ${whose} описи стоять вкладками, як у KKHUI: спершу опис каталогу, далі тексти з ресурсів ${whose}. Абзаци — через порожній рядок; рядки з «-», «•» чи «1.» стають списком. До ${descriptionLimit} знаків кожен.</p>
+        <label class="field"><span>Опис каталогу — власний текст про ${whose === 'проєкту' ? 'проєкт' : 'автора'}</span><textarea name="description" rows="6" maxlength="${descriptionLimit}">${escapeHtml(record.description)}</textarea></label>
+        <h3 class="subhead">Описи з ресурсів ${whose}</h3>
+        <p class="hint">Текст, узятий із власного ресурсу ${whose} (опис Telegram-каналу, «About» на Patreon тощо). Щоб прибрати опис, очистьте його текст. Мову без вибору визначить панель; російські тексти на сайті не показуються.</p>
+        <div data-rows="source">${[...(record.sourceDescriptions ?? []), null].map((source, index) => sourceRow(source, index, record.links)).join('')}</div>
+        <template data-row="source">${sourceRow(null, '__index__', record.links)}</template>
+        <p><button type="button" class="secondary" data-add="source" hidden>Додати опис з ресурсу</button></p>
+      </section>`;
+}
+
+const choiceList = (name, values, labels, selected, titles = {}) => values.map(value =>
+  `<label${titles[value] ? ` title="${attr(titles[value])}"` : ''}><input type="checkbox" name="${name}" value="${value}"${checked(selected.includes(value))}> ${escapeHtml(labels[value])}</label>`).join('');
+const radioList = (name, entries, selected) => entries.map(([value, label, title]) =>
+  `<label${title ? ` title="${attr(title)}"` : ''}><input type="radio" name="${name}" value="${value}"${checked(value === (selected ?? ''))}> ${escapeHtml(label)}</label>`).join('');
+
+/**
+ * The form of one project. `channel` is the record or, after a mistake, what was entered; `version` is the fingerprint
+ * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
+ */
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null }) {
+  const isNew = !channel?.id;
+  const record = channel ?? {
+    id: '', slug: '', name: '', authorIds: [], links: [], categories: [], subcategory: null, explicitness: null, level: null, depicted: [],
+    interactions: [], tags: [], format: [], comment: null, cover: null, coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
+  };
+  const formats = [...new Set([...known.formats, ...record.format])];
+  const otherFormats = record.format.filter(value => !known.formats.includes(value));
+  const otherCategories = record.categories.filter(value => !known.categories.includes(value));
+  const datalist = (id, values) => `<datalist id="${id}">${values.map(value => `<option value="${attr(value)}">`).join('')}</datalist>`;
+  const title = isNew ? 'Новий проєкт' : record.name || 'Проєкт';
+  const body = `
+    <h1>${escapeHtml(title)}</h1>
+    <p class="muted">${isNew ? 'Новий запис отримає id з головного посилання, дату додавання й адресу сторінки з назви.'
+      : `<a href="${siteBase}/projects/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${record.verified ? 'опубліковано' : 'не опубліковано'}`}</p>
+    ${noticeBlock(notice)}
+    ${errorBlock(error)}
+    <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor>
+      <input type="hidden" name="token" value="${attr(token)}">
+      ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}
+
+      <section class="box">
+        <h2>Основне</h2>
+        <div class="grid">
+          ${field('Назва', 'name', record.name, { extra: ' required' })}
+          ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з назви.' : 'Зміна ламає старі посилання на сторінку.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
+          ${field('Підкатегорія', 'subcategory', record.subcategory, { list: 'subcategories' })}
+        </div>
+        ${datalist('subcategories', known.subcategories)}
+        <fieldset><legend>Категорії — проєкт показується в кожній</legend><div class="choices">${choiceList('categories', known.categories,
+          Object.fromEntries(known.categories.map(value => [value, value])), record.categories)}</div>
+          <label class="field" style="margin-top:8px"><span>Інша категорія (через кому) — стане в кінець порядку з <code>src/lib/categories.ts</code></span><input name="categoriesOther" value="${attr(otherCategories.join(', '))}"></label></fieldset>
+        ${authorsFieldset(record, authors, isNew)}
+        <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>
+      </section>
+
+      ${linksSection(record.links, { whose: 'проєкту', withLevel: true })}
+
+      ${descriptionsSection(record, { whose: 'проєкту' })}
+
+      <section class="box">
+        <h2>Відвертість і хто зображений</h2>
+        <fieldset><legend>Рівень відвертості — що переважає на найвідвертішому ресурсі проєкту</legend><div class="choices" title="${attr(levelNote)}">${radioList('level',
+          [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.level)}</div></fieldset>
+        <fieldset><legend>Частка відвертого</legend><div class="choices">${radioList('explicitness',
+          [['', 'Не вказано'], ...explicitnessValues.map(value => [value, explicitnessLabels[value], explicitnessDescriptions[value]])], record.explicitness)}</div></fieldset>
+        <fieldset><legend>Хто зображений</legend><div class="choices">${choiceList('depicted', depictedValues, depictedLabels, record.depicted)}</div></fieldset>
+        <fieldset><legend>Взаємодії</legend><div class="choices">${choiceList('interactions', interactionValues, interactionLabels, record.interactions)}</div></fieldset>
+      </section>
+
+      <section class="box">
+        <h2>Теги</h2>
+        <p class="hint">Новий тег спершу додають у групу в <code>src/data/tags.json</code>.</p>
+        ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${choiceList('tags', group.tags,
+          Object.fromEntries(group.tags.map(tag => [tag, tag])), record.tags)}</div></fieldset>`).join('')}
+      </section>
+
+      <section class="box">
+        <h2>Формат і коментар</h2>
+        <fieldset><legend>Формат</legend><div class="choices">${choiceList('format', known.formats,
+          Object.fromEntries(formats.map(value => [value, value])), record.format)}</div>
+          <label class="field" style="margin-top:8px"><span>Інший формат (через кому)</span><input name="formatOther" value="${attr(otherFormats.join(', '))}"></label></fieldset>
+        <label class="field"><span>Коментар — те, що не лягло в теги й інші поля</span><textarea name="comment" rows="4">${escapeHtml(record.comment)}</textarea></label>
+      </section>
+
+      <section class="box">
+        <h2>Обкладинка</h2>
+        <div class="cover">
+          ${record.cover ? `<img src="${attr(record.cover)}" alt="" referrerpolicy="no-referrer">` : ''}
+          <div style="flex:1">
+            ${field('Адреса зображення (https)', 'cover', record.cover, { type: 'url' })}
+            <p><label><input type="checkbox" name="coverNsfw" value="1"${checked(record.coverNsfw)}> NSFW — показувати заглушку замість обкладинки</label></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2>Активність</h2>
+        <p><label><input type="checkbox" name="inactive" value="1"${checked(record.inactive)}> Проєкт неактивний</label></p>
+        <div class="grid">
+          ${field('Неактивний з', 'inactiveSince', record.inactive?.since?.slice(0, 10), { type: 'date', hint: 'За останньою активністю; порожньо — сьогоднішня дата.' })}
+          ${field('Опис', 'inactiveNote', record.inactive?.note)}
+        </div>
+      </section>
+
+      ${isNew ? '' : `<p class="muted">id ${escapeHtml(record.id)} · додано ${escapeHtml(formatDate(record.submittedAt) ?? '—')} · запис оновлено ${escapeHtml(formatDate(record.updatedAt) ?? '—')}. Дата оновлення ставиться сама, якщо щось змінилося.</p>`}
+      <div class="actions"><button type="submit">${isNew ? 'Додати проєкт' : 'Зберегти'}</button><a href="/">До списку</a></div>
+    </form>`;
+  return layout(title, body);
+}
+
+/** The authors of a project: those attached (untick to detach), one more to add, and the ways to make an author. */
+function authorsFieldset(record, authors, isNew) {
+  const attached = (record.authorIds ?? []).map(id => authors.find(author => author.id === id) ?? { id, name: id });
+  const others = authors.filter(author => !attached.some(item => item.id === author.id)).toSorted((a, b) => a.name.localeCompare(b.name, 'uk'));
+  return `<fieldset><legend>Автори — коли в людини кілька проєктів або спільні ресурси (Patreon, збірка посилань)</legend>
+          <div class="choices">${attached.map(author => `<label><input type="checkbox" name="authorIds" value="${attr(author.id)}" checked> <a href="/author?id=${encodeURIComponent(author.id)}">${escapeHtml(author.name)}</a></label>`).join('')
+            || '<span class="muted">Без окремого автора.</span>'}</div>
+          ${others.length ? `<label class="field" style="margin-top:8px"><span>Додати автора</span><select name="authorAdd"><option value="">—</option>${
+            others.map(author => `<option value="${attr(author.id)}">${escapeHtml(author.name)}</option>`).join('')}</select></label>` : ''}
+          ${isNew ? '' : `<p class="hint"><a href="/authors/new?from=${encodeURIComponent(record.id)}">Створити автора з цього проєкту</a> — спільні посилання перейдуть до автора · <a href="/split?id=${encodeURIComponent(record.id)}">Винести частину посилань в окремий проєкт</a></p>`}
+        </fieldset>`;
+}
+
+/** The list of authors with their projects. */
+export function authorListPage(authors, channels, { notice = '' } = {}) {
+  const rows = authors.toSorted((a, b) => a.name.localeCompare(b.name, 'uk')).map(author => {
+    const projects = authorProjects(author, channels);
+    return `<tr>
+      <td><a href="/author?id=${encodeURIComponent(author.id)}">${escapeHtml(author.name)}</a>${author.aliases.length ? ` <span class="muted">${escapeHtml(author.aliases.join(', '))}</span>` : ''}</td>
+      <td>${escapeHtml(authorTypes[author.type] ?? author.type)}</td>
+      <td>${projects.map(project => `<a href="/channel?id=${encodeURIComponent(project.id)}">${escapeHtml(project.name)}</a>`).join(', ') || '<span class="muted">—</span>'}</td>
+      <td>${author.links.length}</td>
+      <td class="muted">${escapeHtml(formatDate(author.updatedAt) ?? '—')}</td>
+    </tr>`;
+  }).join('');
+  return layout('Автори', `
+    <h1>Автори</h1>
+    <p class="muted">Автор — людина, група чи студія з кількома проєктами або спільними ресурсами (<code>src/data/authors.json</code>). На сайті авторів поки не видно. Автора найзручніше створити з проєкту: «Створити автора з цього проєкту» у формі проєкту.</p>
+    ${noticeBlock(notice)}
+    ${authors.length ? `<table><thead><tr><th>Імʼя</th><th>Тип</th><th>Проєкти</th><th>Посилань</th><th>Оновлено</th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<p>Авторів ще немає.</p>'}
+    <p><a class="button" href="/authors/new">Додати автора</a></p>`);
+}
+
+/**
+ * The form of one author. `from` is the project an author is being made from: its name and shared links (hubs,
+ * support, sales) are offered, and the links kept in the form move from the project to the author.
+ */
+export function authorPage(author, { token, version = '', channels, from = null, notice = '', error = null }) {
+  const isNew = !author?.id;
+  const record = author ?? {
+    ...emptyAuthor(),
+    name: from?.name ?? '',
+    // The project's cover is usually the person's own picture (an NSFW project has a placeholder and no cover).
+    avatar: from?.cover ?? null,
+    links: from ? sharedLinks(from.links).map(({ level, ...link }) => link) : [],
+  };
+  const projects = isNew ? [] : authorProjects(record, channels);
+  const title = isNew ? (from ? `Новий автор з проєкту «${from.name}»` : 'Новий автор') : record.name || 'Автор';
+  const typeChoices = Object.entries(authorTypes).map(([value, label]) => [value, label]);
+  const body = `
+    <h1>${escapeHtml(title)}</h1>
+    ${from ? `<p class="hint">Автора буде приєднано до проєкту «${escapeHtml(from.name)}». Посилання, які лишаться в таблиці нижче, перейдуть із проєкту до автора разом з їхніми описами; приберіть ті, що належать саме проєкту. Patreon і подібні за замовчуванням належать автору.</p>` : ''}
+    ${noticeBlock(notice)}
+    ${errorBlock(error)}
+    <form method="post" action="${isNew ? '/authors/new' : '/author'}" data-editor>
+      <input type="hidden" name="token" value="${attr(token)}">
+      ${from ? `<input type="hidden" name="from" value="${attr(from.id)}">` : ''}
+      ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}
+
+      <section class="box">
+        <h2>Основне</h2>
+        <div class="grid">
+          ${field('Імʼя', 'name', record.name, { extra: ' required' })}
+          ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з імені.' : 'Для майбутньої сторінки автора.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
+          ${field('Інші імена (через кому)', 'aliases', record.aliases.join(', '))}
+          ${field('Сторінка розробника в KKHUI (slug)', 'kkhuiDeveloper', record.kkhuiDeveloper, { hint: 'Напр. sphenodaile — для майбутньої синхронізації.' })}
+          ${field('Аватар (https)', 'avatar', record.avatar, { type: 'url' })}
+        </div>
+        <fieldset><legend>Хто це</legend><div class="choices">${radioList('type', typeChoices, record.type)}</div></fieldset>
+      </section>
+
+      ${linksSection(record.links, { whose: 'автора', withLevel: false })}
+
+      ${descriptionsSection(record, { whose: 'автора' })}
+
+      ${isNew ? '' : `<section class="box">
+        <h2>Проєкти автора</h2>
+        ${projects.length ? `<ul>${projects.map(project => `<li><a href="/channel?id=${encodeURIComponent(project.id)}">${escapeHtml(project.name)}</a></li>`).join('')}</ul>` : '<p class="muted">Жодного проєкту.</p>'}
+        <p class="hint">Проєкт додають до автора у формі проєкту («Додати автора»).</p>
+      </section>
+      <p class="muted">id ${escapeHtml(record.id)} · додано ${escapeHtml(formatDate(record.createdAt) ?? '—')} · запис оновлено ${escapeHtml(formatDate(record.updatedAt) ?? '—')}.</p>`}
+      <div class="actions"><button type="submit">${isNew ? 'Додати автора' : 'Зберегти'}</button><a href="/authors">До списку</a></div>
+    </form>
+    ${isNew || projects.length ? '' : `<form method="post" action="/author/delete" class="danger">
+      <input type="hidden" name="token" value="${attr(token)}"><input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">
+      <button type="submit" class="secondary">Видалити автора</button> <span class="muted">Можна, лише коли автор не має проєктів.</span>
+    </form>`}`;
+  return layout(title, body);
+}
+
+/** «Винести в окремий проєкт»: which links leave the project for a new one, and its name. */
+export function splitPage(channel, { token, version = '', error = null, entered = null }) {
+  const moving = new Set(entered?.getAll('move') ?? []);
+  const title = `Винести з «${channel.name}» в окремий проєкт`;
+  const body = `
+    <h1>${escapeHtml(title)}</h1>
+    <p class="hint">Позначені посилання разом з їхніми описами стануть новим проєктом. Він отримає категорії, рівень, теги, авторів та інше від «${escapeHtml(channel.name)}» — виправте їх після розділення. Обкладинку теж буде скопійовано — замініть її, якщо в нового проєкту своя. Власний опис і коментар нового проєкту — порожні. Посилання автора (у формі автора) не змінюються.</p>
+    ${errorBlock(error)}
+    <form method="post" action="/split" data-editor>
+      <input type="hidden" name="token" value="${attr(token)}">
+      <input type="hidden" name="id" value="${attr(channel.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(channel))}">
+      <section class="box">
+        <h2>Посилання нового проєкту</h2>
+        <div class="choices" style="flex-direction:column">${channel.links.map(link => `<label><input type="checkbox" name="move" value="${attr(link.url)}"${checked(moving.has(link.url))}> ${escapeHtml(link.label ?? platformName(link.platform))} · ${escapeHtml(link.url)}</label>`).join('')}</div>
+      </section>
+      <section class="box">
+        <h2>Новий проєкт</h2>
+        <div class="grid">
+          ${field('Назва', 'name', entered?.get('name') ?? '', { extra: ' required' })}
+          ${field('Адреса сторінки', 'slug', entered?.get('slug') ?? '', { hint: 'Порожньо — з назви.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
+        </div>
+      </section>
+      <div class="actions"><button type="submit">Винести</button><a href="/channel?id=${encodeURIComponent(channel.id)}">Скасувати</a></div>
+    </form>`;
+  return layout(title, body);
+}
+
+/** The values the forms offer: formats, categories (those of categories.ts and those in the catalog) and subcategories. */
+export function knownValues(channels) {
+  const count = values => [...values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map())]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'uk')).map(([value]) => value);
+  return {
+    formats: count(channels.flatMap(channel => channel.format)),
+    categories: sortCategories([...new Set([...categoryOrder, ...channels.flatMap(channel => channel.categories)])]),
+    subcategories: count(channels.map(channel => channel.subcategory).filter(Boolean)),
+  };
+}

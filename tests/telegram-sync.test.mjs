@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { applyTelegram, htmlText, parseTelegramPage, telegramTarget } from '../scripts/lib/telegram.mjs';
+import { syncTelegram } from '../scripts/sync-telegram.mjs';
+import { validateChannels } from '../scripts/validate-data.mjs';
+
+// The blocks of t.me pages as Telegram writes them (December 2026), with made-up content.
+const page = ({ title = 'Котики | 18+', extra, description }) => `<!DOCTYPE html><html><body><div class="tgme_page">
+<div class="tgme_page_title" dir="auto">
+  <span dir="auto">${title}</span>
+</div>
+${extra === undefined ? '' : `<div class="tgme_page_extra">${extra}</div>`}
+${description === undefined ? '' : `<div class="tgme_page_description" dir="auto">${description}</div>`}
+<div class="tgme_page_action"><a class="tgme_action_button_new" href="tg://resolve?domain=kotyky">View in Telegram</a></div>
+</div></body></html>`;
+const missing = `<div class="tgme_page"><div class="tgme_page_description">
+  If you have <strong>Telegram</strong>, you can contact <a class="tgme_username_link" href="tg://resolve?domain=nikhto">@nikhto</a> right away.
+</div></div>`;
+
+test('telegram: адреса сторінки для публічного каналу, допису, t.me/s/ і запрошення; решта — ні', () => {
+  assert.deepEqual(telegramTarget('https://t.me/Kotyky/'), { kind: 'public', name: 'Kotyky', page: 'https://t.me/Kotyky' });
+  assert.equal(telegramTarget('https://t.me/s/kotyky').page, 'https://t.me/kotyky');
+  assert.equal(telegramTarget('https://t.me/kotyky/123?single').page, 'https://t.me/kotyky');
+  assert.equal(telegramTarget('http://telegram.me/@kotyky').page, 'https://t.me/kotyky');
+  assert.deepEqual(telegramTarget('https://t.me/+AbC-12_x'), { kind: 'invite', page: 'https://t.me/+AbC-12_x' });
+  assert.equal(telegramTarget('https://t.me/joinchat/AbC12').page, 'https://t.me/joinchat/AbC12');
+  for (const url of ['https://t.me/c/123/45', 'https://t.me/addstickers/kotyky', 'https://t.me/a', 'https://x.com/kotyky', 'не адреса'])
+    assert.equal(telegramTarget(url), null, url);
+});
+
+test('telegram: з сторінки — назва, підписники каналу чи учасники групи, опис з рядками', () => {
+  assert.deepEqual(parseTelegramPage(page({ extra: '9 687 896 subscribers', description: 'Прайс: https://x.example<br/>Ще &amp; ще &#127800; <a href="https://x">тут</a>' })), {
+    title: 'Котики | 18+', kind: 'channel', count: 9687896, description: 'Прайс: https://x.example\nЩе & ще 🌸 тут',
+  });
+  assert.deepEqual(parseTelegramPage(page({ extra: '1 subscriber' })), { title: 'Котики | 18+', kind: 'channel', count: 1, description: null });
+  assert.equal(parseTelegramPage(page({ extra: '776 members, 93 online' })).count, 776);
+  assert.equal(parseTelegramPage(page({ extra: '776 members, 93 online' })).kind, 'group');
+  assert.equal(parseTelegramPage(page({ extra: '12\u00a0345 subscribers' })).count, 12345);
+  assert.equal(parseTelegramPage(page({ extra: '@kotyky' })).count, null, 'людина чи бот');
+  assert.deepEqual(parseTelegramPage(missing), { title: null, kind: null, count: null, description: null }, 'назви ніхто не має');
+  assert.equal(htmlText('a&nbsp;b &lt;i&gt; &unknown;'), 'a b <i> &unknown;');
+});
+
+const channel = {
+  id: 'ch-00000001', slug: 'kotyky', name: 'Котики', authorIds: [],
+  links: [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } }, { platform: 'telegram', url: 'https://t.me/+AbC12' }],
+  categories: ['Арт'], subcategory: null, explicitness: null, level: null, depicted: [], interactions: [], tags: [], format: [], comment: null,
+  description: null, sourceDescriptions: [], cover: null, coverNsfw: false, verified: true,
+  submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
+};
+
+test('telegram: число стає на своє посилання з датою, межа з форми лишається; опис замінюється лише зміненим', () => {
+  const read = { count: 412, description: 'Тут живуть котики й їхні історії.' };
+  const first = applyTelegram(channel, 'https://t.me/kotyky', read, { today: '2026-12-17' });
+  assert.deepEqual(first.channel.links[0].subscribers, { below: 500, count: 412, checkedAt: '2026-12-17' });
+  assert.equal(first.channel.links[1], channel.links[1]);
+  assert.deepEqual(first.channel.sourceDescriptions, [{ url: 'https://t.me/kotyky', language: 'uk', observedOn: '2026-12-17', text: 'Тут живуть котики й їхні історії.' }]);
+  assert.equal(first.channel.updatedAt, channel.updatedAt, 'updatedAt не змінюється');
+  assert.deepEqual(first.changes.map(change => change.field), ['subscribers', 'description']);
+
+  const again = applyTelegram(first.channel, 'https://t.me/kotyky', read, { today: '2026-12-24' });
+  assert.equal(again.channel.links[0].subscribers.checkedAt, '2026-12-24', 'дата перевірки — щоразу нова');
+  assert.equal(again.channel.sourceDescriptions[0].observedOn, '2026-12-17', 'той самий текст — та сама дата');
+  assert.deepEqual(again.changes, []);
+
+  const renamed = applyTelegram(first.channel, 'https://t.me/kotyky', { count: 413, description: 'Cats live here.' }, { today: '2026-12-24' });
+  assert.deepEqual(renamed.channel.sourceDescriptions, [{ url: 'https://t.me/kotyky', language: 'en', observedOn: '2026-12-24', text: 'Cats live here.' }]);
+  const numbersOnly = applyTelegram(channel, 'https://t.me/kotyky', read, { today: '2026-12-17', descriptions: false });
+  assert.deepEqual(numbersOnly.channel.sourceDescriptions, []);
+  const nothing = applyTelegram(channel, 'https://t.me/kotyky', { count: null, description: null }, { today: '2026-12-17' });
+  assert.deepEqual(nothing.channel.links, channel.links);
+});
+
+test('telegram: обхід усіх посилань — звіт про змінені, без числа й недоступні; дані проходять перевірку', async () => {
+  const other = { ...channel, id: 'ch-00000002', slug: 'inshi', name: 'Інші', links: [
+    { platform: 'telegram', url: 'https://t.me/nikhto' }, { platform: 'telegram', url: 'https://t.me/c/1/2' }, { platform: 'patreon', url: 'https://www.patreon.com/inshi' },
+  ] };
+  const pages = {
+    'https://t.me/kotyky': page({ extra: '412 subscribers', description: 'Тут живуть котики й їхні історії.' }),
+    'https://t.me/+AbC12': page({ extra: '117 subscribers' }),
+    'https://t.me/nikhto': missing,
+  };
+  const asked = [];
+  const fetchPage = async url => {
+    asked.push(url);
+    if (url === 'https://t.me/+AbC12' && asked.filter(item => item === url).length === 1) throw new Error('HTTP 500');
+    return pages[url];
+  };
+  const { channels: next, report } = await syncTelegram([channel, other], { fetchPage, today: '2026-12-17' });
+  assert.deepEqual(asked, ['https://t.me/kotyky', 'https://t.me/+AbC12', 'https://t.me/nikhto'], 'patreon і t.me/c/ не читаються');
+  assert.equal(report.read, 2);
+  assert.deepEqual(report.changed.map(item => item.url), ['https://t.me/kotyky']);
+  assert.deepEqual(report.failed, [{ channel: 'Котики', url: 'https://t.me/+AbC12', reason: 'HTTP 500' }]);
+  assert.deepEqual(report.noCount.map(item => item.url), ['https://t.me/nikhto']);
+  assert.deepEqual(report.skipped.map(item => item.url), ['https://t.me/c/1/2']);
+  assert.equal(next[0].links[0].subscribers.count, 412);
+  assert.equal(next[1], other, 'канал без прочитаних чисел лишається тим самим');
+  assert.deepEqual(validateChannels(next), []);
+
+  const only = await syncTelegram([channel, other], { fetchPage: async url => pages[url], today: '2026-12-17', only: new Set(['inshi']) });
+  assert.equal(only.channels[0], channel);
+});

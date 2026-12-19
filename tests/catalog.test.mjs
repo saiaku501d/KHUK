@@ -1,27 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compareItems, emptySelection, matches, nextState, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
+import { compareItems, emptySelection, matches, nextState, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
 import {
-  categorySummary, channelFacets, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, subscribersLabel,
-  subscribersValue,
+  categoryBlocks, categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, subscribersLabel,
+  subscribersBadge, subscribersValue, linkRoles, resourceLevelNote,
 } from '../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { ageConfirmationValid } from '../src/lib/age-gate.ts';
 import { validateChannels } from '../scripts/validate-data.mjs';
+import { categoryOrder, sortCategories } from '../src/lib/categories.ts';
+import { descriptionBlocks, descriptionTabs, detectLanguage } from '../src/lib/descriptions.ts';
 
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const channels = JSON.parse(file('src/data/channels.json'));
 
 const base = {
-  id: 'ch-00000000', slug: 'test', name: 'Тест', links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
-  category: 'Арт', subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], format: [], comment: null,
+  id: 'ch-00000000', slug: 'test', name: 'Тест', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
+  categories: ['Арт'], subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: [], comment: null, description: null, sourceDescriptions: [],
   cover: null, coverNsfw: false,
   verified: true, submittedAt: '2026-12-01T10:00:00+02:00', updatedAt: '2026-12-01T10:00:00+02:00',
 };
 const item = (facets, extra = {}) => ({
   facets: {
-    category: [], subcategory: [], platform: [], subscribers: [], level: [], depicted: [], interactions: [], explicitness: [], format: [],
+    category: [], subcategory: [], tag: [], platform: [], subscribers: [], level: [], depicted: [], interactions: [], explicitness: [], format: [],
     status: [], ...facets,
   },
   search: '', name: '', updated: '', subscribers: 0, ...extra,
@@ -39,7 +41,9 @@ test('перевірка даних ловить типові помилки', (
     { ...base, cover: 'https://i.postimg.cc/a.png', coverNsfw: true, inactive: { note: 'без дати' } },
     { ...base, id: 'ch-00000001', slug: 'b', links: [{ platform: 'patreon', url: 'https://www.patreon.com/a' }, tg], depicted: ['women', 'women'] },
     { ...base, id: 'ch-00000002', slug: 'c', links: [{ platform: 'twitter', url: 'https://t.me/a' }, { ...tg, subscribers: { below: 0 } }], interactions: ['gay'] },
-  ]);
+    { ...base, id: 'ch-00000003', slug: 'd', links: [{ platform: 'telegram', url: 'https://t.me/d' }], tags: ['Фурі', 'Фурі', 'Вигаданий тег'] },
+    { ...base, id: 'ch-00000004', slug: 'e', links: [{ platform: 'telegram', url: 'https://t.me/e' }], tags: 'Фурі' },
+  ], [{ id: 'theme', label: 'Тематика', tags: ['Фурі'] }]);
   const has = text => assert.ok(problems.some(line => line.includes(text)), `${text}\n${problems.join('\n')}`);
   has('slug «Bad Slug»');
   has('не є адресою http(s)');
@@ -53,6 +57,9 @@ test('перевірка даних ловить типові помилки', (
   has('не з платформи «twitter»');
   has('subscribers: below і/або count');
   has('interactions');
+  has('tags: «Вигаданий тег» немає в src/data/tags.json');
+  has('tags: «Фурі» двічі');
+  has('tags: має бути списком');
 });
 
 test('публікуються лише перевірені канали', () => {
@@ -120,7 +127,7 @@ test('канал: платформи, посилання, обкладинка �
   assert.deepEqual(coverView({ ...base, name: '𝕿𝖍𝖊 Ink' }), { kind: 'none', letter: 'T' });
   assert.equal(coverView({ ...base, cover: 'https://i.postimg.cc/a.png' }).kind, 'image');
   assert.equal(subscribersLabel({ below: 3000 }), 'до 3\u00a0000 підписників');
-  assert.equal(subscribersLabel({ below: 3000, count: 2481 }), '2\u00a0481 підписників');
+  assert.equal(subscribersLabel({ below: 3000, count: 2481 }), '2\u00a0481 підписник');
   assert.equal(subscribersLabel(null), null);
 });
 
@@ -135,7 +142,7 @@ test('технічний рядок: «Додано до каталогу» аб
     { kind: 'added', date: '2026-09-04T10:00:00+03:00', label: 'Додано до каталогу' });
   assert.equal(recordStamp({ submittedAt: '2026-09-04T10:00:00+03:00', updatedAt: '2026-12-17T10:00:00+02:00' }).label, 'Запис оновлено');
   assert.equal(recordStamp({ submittedAt: null, updatedAt: null }), null);
-  assert.match(file('src/pages/channels/[slug].astro'), /<PageToolbar /);
+  assert.match(file('src/pages/projects/[slug].astro'), /<PageToolbar /);
 });
 
 test('екран 18+ на кожній сторінці і підтвердження на рік', () => {
@@ -146,28 +153,48 @@ test('екран 18+ на кожній сторінці і підтвердже�
   assert.match(layout, /<AgeGate \/>/);
   assert.match(layout, /<meta name="rating" content="adult" \/>/);
   // Filters as in KKHUI: the column on the right, ✓/✕ chips.
-  const catalog = file('src/pages/channels/index.astro');
+  const catalog = file('src/pages/projects/index.astro');
   assert.match(catalog, /grid-template-columns: minmax\(0, 1fr\) 280px/);
   assert.ok(catalog.indexOf('class="catalog-main"') < catalog.indexOf('id="catalog-facets"'), 'фільтри — після списку, праворуч');
-  for (const page of ['src/pages/index.astro', 'src/pages/channels/index.astro', 'src/pages/channels/[slug].astro', 'src/pages/404.astro'])
+  for (const page of ['src/pages/index.astro', 'src/pages/projects/index.astro', 'src/pages/projects/[slug].astro', 'src/pages/404.astro'])
     assert.match(file(page), /BaseLayout/, page);
 });
 
 test('головна: останні додані й оновлені, категорії з посиланнями на каталог', () => {
   const list = [
-    { ...base, id: 'ch-1', name: 'Б', category: 'Арт', updatedAt: '2026-12-01T10:00:00+02:00' },
-    { ...base, id: 'ch-2', name: 'А', category: 'Косплей', updatedAt: '2026-12-14T10:00:00+02:00' },
-    { ...base, id: 'ch-3', name: 'В', category: 'Арт', updatedAt: '2026-11-01T10:00:00+02:00' },
+    { ...base, id: 'ch-1', name: 'Б', categories: ['Арт'], updatedAt: '2026-12-01T10:00:00+02:00' },
+    { ...base, id: 'ch-2', name: 'А', categories: ['Косплей'], updatedAt: '2026-12-14T10:00:00+02:00' },
+    { ...base, id: 'ch-3', name: 'В', categories: ['Арт'], updatedAt: '2026-11-01T10:00:00+02:00' },
   ];
   assert.deepEqual(latestChannels(list, 2).map(c => c.id), ['ch-2', 'ch-1']);
   assert.deepEqual(categorySummary(list), [
-    { category: 'Арт', count: 2, href: '/channels/?category=%D0%90%D1%80%D1%82' },
-    { category: 'Косплей', count: 1, href: '/channels/?category=%D0%9A%D0%BE%D1%81%D0%BF%D0%BB%D0%B5%D0%B9' },
+    { category: 'Арт', count: 2, href: '/projects/?category=Арт' },
+    { category: 'Косплей', count: 1, href: '/projects/?category=Косплей' },
   ]);
-  // The catalog lives at /channels/, next to the channel pages; the header leads there.
+  // The catalog lives at /projects/, next to the project pages; the header leads there.
   const layout = file('src/layouts/BaseLayout.astro');
-  assert.match(layout, /<a href="\/channels\/"/);
+  assert.match(layout, /<a href="\/projects\/"[^>]*>Проєкти<\/a>/);
   assert.match(file('src/pages/index.astro'), /latestChannels\(channels, 12\)/);
+});
+
+test('теги: словник без повторів, канали — лише з тегами словника, фільтр «tag» у адресі', () => {
+  const groups = JSON.parse(file('src/data/tags.json'));
+  const known = groups.flatMap(group => group.tags);
+  assert.equal(new Set(known).size, known.length);
+  assert.ok(channels.some(channel => channel.tags.length > 0));
+  for (const channel of channels) for (const tag of channel.tags) assert.ok(known.includes(tag), `${channel.slug}: «${tag}»`);
+  assert.deepEqual(channelFacets({ ...base, tags: ['Фурі', 'ЛГБТ+'] }).tag, ['Фурі', 'ЛГБТ+']);
+  const params = writeQuery({ include: { tag: ['Фурі'] }, exclude: { tag: ['Мариверс'] } }, '', 'updated');
+  assert.deepEqual(readQuery(params).selection, { include: { tag: ['Фурі'] }, exclude: { tag: ['Мариверс'] } });
+});
+
+test('«Скопіювати посилання»: українські слова лишаються словами, службові знаки кодуються', () => {
+  const params = writeQuery({ include: { tag: ['Фурі', 'ЛГБТ+'] }, exclude: { category: ['Арт & фото'] } }, 'чорна кішка', 'updated');
+  const query = readableQuery(params);
+  assert.equal(query, 'q=чорна%20кішка&not-category=Арт%20%26%20фото&tag=Фурі&tag=ЛГБТ%2B');
+  // The readable address reads back to the same choice.
+  assert.deepEqual(readQuery(new URLSearchParams(query)), readQuery(params));
+  assert.equal(readableQuery(new URLSearchParams()), '');
 });
 
 test('чернетка тегів розбирає кожен коментар і називає лише теги з груп', () => {
@@ -180,4 +207,197 @@ test('чернетка тегів розбирає кожен коментар �
     for (const tag of entry.tags ?? []) assert.ok(known.has(tag), `${slug}: «${tag}»`);
   }
   assert.equal(new Set(draft.groups.flatMap(group => group.tags)).size, draft.groups.flatMap(group => group.tags).length, 'тег у двох групах');
+});
+
+test('описи: вкладки — опис каталогу, далі ресурси в порядку посилань; російські не показуються; українська — першою', () => {
+  const links = [
+    { platform: 'telegram', url: 'https://t.me/a' },
+    { platform: 'twitter', url: 'https://x.com/a' },
+    { platform: 'patreon', url: 'https://www.patreon.com/a', label: 'Patreon автора' },
+  ];
+  const source = (url, language, text) => ({ url, language, observedOn: '2026-12-01', text });
+  const tabs = descriptionTabs({ links, description: null, sourceDescriptions: [
+    source('https://www.patreon.com/a', 'uk', 'Підтримка'),
+    source('https://x.com/a', 'en', 'Hello'),
+    source('https://t.me/a', 'ru', 'Привет'),
+    source('https://t.me/gone', 'uk', 'Посилання вже немає'),
+  ] });
+  assert.deepEqual(tabs.map(tab => [tab.label, tab.language]), [['Patreon автора', 'uk'], ['X (Twitter)', 'en']]);
+  const own = descriptionTabs({ links, description: '  Власний опис  ', sourceDescriptions: [source('https://x.com/a', 'uk', 'Текст')] });
+  assert.deepEqual(own.map(tab => tab.label), ['Опис каталогу', 'X (Twitter)']);
+  assert.equal(own[0].text, 'Власний опис');
+  assert.deepEqual(descriptionTabs({ links, description: null, sourceDescriptions: [] }), []);
+});
+
+test('описи: абзаци й списки, мова тексту', () => {
+  assert.deepEqual(descriptionBlocks('Перший абзац\nдругий рядок\n\n- раз\n• два\n\n1. один\n2) два\n— Пряма мова'), [
+    { type: 'p', text: 'Перший абзац\nдругий рядок' },
+    { type: 'ul', items: ['раз', 'два'] },
+    { type: 'ol', items: ['один', 'два'] },
+    { type: 'p', text: '— Пряма мова' },
+  ]);
+  assert.equal(detectLanguage('Привіт, це їхній канал'), 'uk');
+  assert.equal(detectLanguage('Это их канал, ещё'), 'ru');
+  assert.equal(detectLanguage('Hello there'), 'en');
+  assert.equal(detectLanguage('ok'), '');
+  // Addresses and @names do not count; Cyrillic without Russian markers is Ukrainian; bilingual bios are Ukrainian.
+  assert.equal(detectLanguage('прайс : https://liyeol.carrd.co/#\nпатреон : https://www.patreon.com/cw/Liyeol'), 'uk');
+  assert.equal(detectLanguage('Переклад хтивого контенту.'), 'uk');
+  assert.equal(detectLanguage('Создан 02.01.20'), 'ru');
+  assert.equal(detectLanguage("Тільки для 18+\n\nРеклама/зв'язок — @Shanovanii\nAdvertising/communication — @Shanovanii"), 'uk');
+  assert.equal(detectLanguage('Shibari і всякі обговорення\nInst: @in.tension.maru'), 'uk');
+  assert.equal(detectLanguage('The Ink Code. A visual journal of tattoo art.'), 'en');
+});
+
+test('перевірка даних: категорії — список без повторів у порядку categories.ts', () => {
+  assert.deepEqual(validateChannels([{ ...base, categories: ['Анімації', 'Арт', 'Нова'] }]), []);
+  assert.deepEqual(validateChannels([{ ...base, categories: [] }]), []);
+  const problems = validateChannels([
+    { ...base, id: 'ch-00000001', slug: 'a', links: [{ platform: 'telegram', url: 'https://t.me/a' }], categories: ['Арт', 'Анімації'] },
+    { ...base, id: 'ch-00000002', slug: 'b', links: [{ platform: 'telegram', url: 'https://t.me/b' }], categories: ['Арт', 'Арт'] },
+    { ...base, id: 'ch-00000003', slug: 'c', links: [{ platform: 'telegram', url: 'https://t.me/c' }], categories: 'Арт' },
+    { ...base, id: 'ch-00000004', slug: 'd', links: [{ platform: 'telegram', url: 'https://t.me/d' }], category: 'Арт' },
+  ]);
+  assert.equal(problems.length, 4, problems.join('\n'));
+  assert.match(problems[0], /a: categories: не в порядку/);
+  assert.match(problems[1], /b: categories: категорія двічі/);
+  assert.match(problems[2], /c: categories: масив/);
+  assert.match(problems[3], /d: category: замінено/);
+});
+
+test('перевірка даних: описи належать посиланням каналу, мова й дата — у форматі', () => {
+  const tg = 'https://t.me/test';
+  const problems = validateChannels([{ ...base, description: '', sourceDescriptions: [
+    { url: 'https://t.me/other', language: 'uk', observedOn: '2026-12-01', text: 'а' },
+    { url: tg, language: 'ua', observedOn: '01.12.2026', text: ' ' },
+    { url: tg, language: 'uk', observedOn: '2026-12-01', text: 'б' },
+    { url: tg, language: 'uk', observedOn: '2026-12-02', text: 'в' },
+  ] }]);
+  const has = text => assert.ok(problems.some(line => line.includes(text)), `${text}\n${problems.join('\n')}`);
+  has('description: рядок або null');
+  has('sourceDescriptions[0].url: «https://t.me/other» — не посилання цього проєкту');
+  has('sourceDescriptions[1].language');
+  has('sourceDescriptions[1].observedOn');
+  has('sourceDescriptions[1].text');
+  has('sourceDescriptions[3]: другий опис того самого посилання');
+});
+
+test('усі сторінки, шапка й підвал — однієї ширини з каталогом', () => {
+  assert.match(file('src/layouts/BaseLayout.astro'), /--page-width: 1420px;/);
+  const containers = {
+    'src/pages/index.astro': '.home', 'src/pages/projects/index.astro': '.catalog-page',
+    'src/pages/projects/[slug].astro': '.page', 'src/pages/404.astro': '.not-found',
+  };
+  for (const [path, selector] of Object.entries(containers)) {
+    const rule = new RegExp(`\\${selector} \\{[^}]*max-width: var\\(--page-width\\)`);
+    assert.match(file(path), rule, path);
+  }
+  for (const path of ['src/layouts/BaseLayout.astro', ...Object.keys(containers)])
+    assert.doesNotMatch(file(path), /[^(]max-width: 1[0-9]{3}px/, `${path}: ширина сторінки — лише через --page-width`);
+});
+
+test('підписники: відмінювання точного числа й кошик фільтра як у формі', () => {
+  assert.deepEqual([1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 111, 1000].map(n => `${n} ${subscribersWord(n)}`), [
+    '1 підписник', '2 підписники', '4 підписники', '5 підписників', '11 підписників', '12 підписників', '14 підписників',
+    '21 підписник', '22 підписники', '25 підписників', '101 підписник', '111 підписників', '1000 підписників',
+  ]);
+  assert.equal(subscribersBucket({ below: 500 }), '500');
+  assert.equal(subscribersBucket({ count: 320 }), '500', 'точне число — у найменший кошик форми над ним');
+  assert.equal(subscribersBucket({ count: 500, below: 200 }), '1000', 'точне число важливіше за межу з форми');
+  assert.equal(subscribersBucket({ count: 30000 }), '25000+');
+  assert.equal(subscribersBucket(undefined), null);
+  // For sorting a bound counts as the lower edge of its bucket: «до 3 000» goes below an exact 2 521, above «до 1 000».
+  const audience = subscribers => ({ links: [{ platform: 'telegram', url: 'https://t.me/a', subscribers }] });
+  assert.ok(subscribersValue(audience({ count: 2521 })) > subscribersValue(audience({ below: 3000 })));
+  assert.ok(subscribersValue(audience({ below: 3000 })) > subscribersValue(audience({ below: 1000 })));
+  assert.ok(subscribersValue(audience({ below: 200 })) > subscribersValue({ links: [] }));
+  assert.deepEqual(channelFacets({ ...base, links: [{ platform: 'telegram', url: 'https://t.me/a', subscribers: { count: 1200, checkedAt: '2026-12-17' } }] }).subscribers, ['3000']);
+});
+
+test('категорії: анімації, 3D, арт, авторське, далі решта; канал кількох категорій — у кожній', () => {
+  assert.deepEqual(categoryOrder.slice(0, 4), ['Анімації', '3D моделі та анімації', 'Арт', 'Авторське']);
+  const inCatalog = new Set(channels.flatMap(channel => channel.categories));
+  for (const category of inCatalog) assert.ok(categoryOrder.includes(category), `«${category}» немає в categoryOrder`);
+  assert.deepEqual(sortCategories(['Переклад', 'Нова', 'Арт', 'Анімації']), ['Анімації', 'Арт', 'Переклад', 'Нова']);
+  const tg = count => [{ platform: 'telegram', url: `https://t.me/c${count}`, subscribers: { count } }];
+  const list = [
+    { ...base, id: 'ch-1', name: 'Репост', categories: ['Публікація (чужого) контенту'], links: tg(9000) },
+    { ...base, id: 'ch-2', name: 'Малий арт', categories: ['Арт'], links: tg(100) },
+    { ...base, id: 'ch-3', name: 'Великий арт', categories: ['Анімації', 'Арт'], links: tg(5000) },
+    { ...base, id: 'ch-4', name: 'Тихий арт', categories: ['Арт'], links: tg(90000), inactive: { since: '2026-01-01' } },
+    { ...base, id: 'ch-5', name: 'Нова', categories: ['Нова категорія'], links: tg(1) },
+    { ...base, id: 'ch-6', name: 'Проза', categories: ['Проза'], links: tg(1) },
+    { ...base, id: 'ch-7', name: 'Без категорії', categories: [], links: tg(1) },
+  ];
+  assert.deepEqual(categorySummary(list).map(item => [item.category, item.count]),
+    [['Анімації', 1], ['Арт', 3], ['Проза', 1], ['Публікація (чужого) контенту', 1], ['Нова категорія', 1]]);
+  assert.deepEqual(topChannels(list.filter(c => c.categories.includes('Арт'))).map(c => c.name), ['Великий арт', 'Малий арт', 'Тихий арт']);
+  assert.deepEqual(channelFacets(list[2]).category, ['Анімації', 'Арт'], 'фільтр знаходить канал за кожною категорією');
+  const blocks = categoryBlocks(list, 2);
+  assert.deepEqual(blocks[0].top.map(c => c.name), ['Великий арт']);
+  assert.deepEqual(blocks[1].top.map(c => c.name), ['Великий арт', 'Малий арт']);
+  assert.equal(blocks[1].count, 3);
+  assert.equal(blocks[1].href, '/projects/?category=Арт');
+
+  assert.match(file('src/layouts/BaseLayout.astro'), /<a href="\/categories\/"[^>]*>Категорії<\/a>/);
+  const page = file('src/pages/categories/index.astro');
+  assert.match(page, /categoryBlocks\(channels, perRow\)/);
+  assert.match(page, /container-type: inline-size/);
+});
+
+test('аудиторія каналу — найбільша з його посилань, не обов’язково Telegram; ролі посилань перевіряються', () => {
+  const artist = { ...base, links: [
+    { platform: 'telegram', url: 'https://t.me/a', subscribers: { count: 294 } },
+    { platform: 'instagram', url: 'https://www.instagram.com/a', subscribers: { below: 25000 } },
+    { platform: 'twitter', url: 'https://x.com/a', subscribers: { count: 9000 } },
+  ] };
+  assert.equal(primarySubscribers(artist).link.platform, 'instagram', '«до 25 000» — понад 10 000, більше за 9 000');
+  assert.equal(subscribersValue(artist), 10001);
+  assert.deepEqual(channelFacets(artist).subscribers, ['25000']);
+  const tie = { ...base, links: [{ platform: 'telegram', url: 'https://t.me/a', subscribers: { count: 50 } }, { platform: 'twitter', url: 'https://x.com/a', subscribers: { count: 50 } }] };
+  assert.equal(primarySubscribers(tie).link.platform, 'telegram', 'за рівності — перше посилання');
+  assert.equal(primarySubscribers({ links: [{ platform: 'telegram', url: 'https://t.me/a' }] }), null);
+
+  assert.deepEqual(Object.keys(linkRoles), ['announcements', 'community', 'support', 'sales', 'backup']);
+  const withRole = role => validateChannels([{ ...base, links: [{ platform: 'telegram', url: 'https://t.me/a', role }] }]);
+  assert.deepEqual(withRole('announcements'), []);
+  assert.match(withRole('official').join(), /links\[0\]\.role/);
+  assert.match(file('src/pages/projects/[slug].astro'), /linkRoles\[link\.role\]/);
+});
+
+test('рівень ресурсу: мʼякший за проєкт, у підказці бейджа й біля посилання', () => {
+  const boberma = { ...base, level: 'explicit', links: [
+    { platform: 'telegram', url: 'https://t.me/BobermaGames' },
+    { platform: 'youtube', url: 'https://www.youtube.com/@Bobermaa', level: 'none' },
+  ] };
+  assert.deepEqual(validateChannels([boberma]), []);
+  assert.equal(resourceLevelNote(boberma), 'YouTube — без відвертого.');
+  assert.equal(resourceLevelNote(base), '');
+  const levelOf = (projectLevel, level) => validateChannels([{ ...base, level: projectLevel, links: [{ platform: 'telegram', url: 'https://t.me/a', level }] }]);
+  assert.match(levelOf('erotic', 'explicit').join(), /відвертіший за рівень проєкту/);
+  assert.match(levelOf('erotic', 'erotic').join(), /збігається з рівнем проєкту/);
+  assert.match(levelOf(null, 'hard').join(), /links\[0\]\.level/);
+  assert.deepEqual(levelOf(null, 'none'), [], 'рівень проєкту ще не визначено');
+  assert.match(file('src/components/BadgedCover.astro'), /resourceLevelNote\(channel\)/);
+  assert.match(file('src/pages/projects/[slug].astro'), /resourceLevelLabels\[link\.level\]/);
+});
+
+test('сторінка каналу: ресурси — у правій колонці, підписники — числом-бейджем', () => {
+  assert.deepEqual(subscribersBadge({ count: 2481, checkedAt: '2026-12-17T10:00:00+02:00' }),
+    { text: '2\u00a0481', label: '2\u00a0481 підписник', title: '2\u00a0481 підписник, перевірено 17 грудня 2026' });
+  assert.deepEqual(subscribersBadge({ below: 3000 }), { text: '<3\u00a0000', label: 'до 3\u00a0000 підписників', title: 'до 3\u00a0000 підписників (за формою)' });
+  assert.equal(subscribersBadge(undefined), null);
+  const page = file('src/pages/projects/[slug].astro');
+  assert.match(page, /<aside class="channel-side"/);
+  assert.match(page, /grid-template-areas: 'cover head side' 'cover main side'/);
+  assert.match(page, /'cover head' 'cover side' 'cover main'/, 'вужче — ресурси під назвою');
+});
+
+test('обкладинка з бейджами — однакова в картці й на сторінці каналу, без повторів на сторінці', () => {
+  assert.match(file('src/components/ChannelCard.astro'), /<BadgedCover channel=\{channel\}/);
+  const page = file('src/pages/projects/[slug].astro');
+  assert.match(page, /<BadgedCover channel=\{channel\} size="page"/);
+  assert.doesNotMatch(page, /Рівень відвертості/, 'рівень — лише бейджем');
+  assert.doesNotMatch(page, /Неактивний з/, 'неактивність — лише бейджем');
+  assert.match(file('src/components/BadgedCover.astro'), /title=\{inactiveHint\}/);
 });
