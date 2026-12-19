@@ -266,8 +266,6 @@ export function splitChannel(list, form, { tagGroups, authors = [], now = kyivNo
     description: null,
     sourceDescriptions: original.sourceDescriptions.filter(source => movedUrls.has(source.url)),
     comment: null,
-    cover: null,
-    coverNsfw: false,
     inactive: undefined,
     updatedAt: now,
   });

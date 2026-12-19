@@ -26,7 +26,7 @@ const project = {
     { url: 'https://t.me/LiyeolUaVtuber', language: 'uk', observedOn: '2026-12-17', text: 'VTuber-канал.' },
     { url: 'https://www.patreon.com/cw/Liyeol', language: 'en', observedOn: '2026-12-17', text: 'Support my art.' },
   ],
-  cover: null, coverNsfw: true, verified: true, submittedAt: '2026-09-01T10:00:00+03:00', updatedAt: '2026-12-01T10:00:00+02:00',
+  cover: 'https://i.postimg.cc/a.jpg', coverNsfw: false, verified: true, submittedAt: '2026-09-01T10:00:00+03:00', updatedAt: '2026-12-01T10:00:00+02:00',
 };
 const author = {
   id: 'au-0000000a', slug: 'liiol', name: 'Лійоль', aliases: ['Liyeol'], type: 'person', links: [], description: null,
@@ -67,6 +67,7 @@ test('автори: створення з проєкту — автор приє
   assert.match(page, /name="link\.1\.url" value="https:\/\/www\.patreon\.com\/cw\/Liyeol"/);
   assert.match(page, /name="from" value="ch-00000001"/);
   assert.doesNotMatch(page, /aria-label="Рівень ресурсу"/, 'у посилань автора немає рівня');
+  assert.match(page, /name="avatar" value="https:\/\/i\.postimg\.cc\/a\.jpg"/, 'обкладинка проєкту стає аватаром');
 
   const form = authorForm({ ...author, id: '', slug: '', links: sharedLinks(project.links) }, { from: project.id });
   const result = createAuthor([], [project], form, { tagGroups, now, makeId: () => 'au-0000000b' });
@@ -125,7 +126,8 @@ test('проєкт: автори у формі, винесення частин�
   assert.deepEqual(created.sourceDescriptions.map(source => source.text), ['VTuber-канал.']);
   assert.deepEqual(created.authorIds, [author.id], 'автори — ті самі');
   assert.deepEqual([created.categories, created.level, created.tags], [project.categories, project.level, project.tags]);
-  assert.deepEqual([created.description, created.comment, created.cover, created.coverNsfw], [null, null, null, false]);
+  assert.deepEqual([created.description, created.comment], [null, null]);
+  assert.deepEqual([created.cover, created.coverNsfw], [project.cover, project.coverNsfw], 'обкладинка переходить разом з проєктом');
   assert.equal(created.submittedAt, project.submittedAt);
   assert.deepEqual(Object.keys(created), Object.keys(project));
   assert.equal(original.links.length, 3);

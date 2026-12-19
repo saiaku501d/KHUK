@@ -360,6 +360,8 @@ export function authorPage(author, { token, version = '', channels, from = null,
   const record = author ?? {
     ...emptyAuthor(),
     name: from?.name ?? '',
+    // The project's cover is usually the person's own picture (an NSFW project has a placeholder and no cover).
+    avatar: from?.cover ?? null,
     links: from ? sharedLinks(from.links).map(({ level, ...link }) => link) : [],
   };
   const projects = isNew ? [] : authorProjects(record, channels);
@@ -412,7 +414,7 @@ export function splitPage(channel, { token, version = '', error = null, entered 
   const title = `Винести з «${channel.name}» в окремий проєкт`;
   const body = `
     <h1>${escapeHtml(title)}</h1>
-    <p class="hint">Позначені посилання разом з їхніми описами стануть новим проєктом. Він отримає категорії, рівень, теги, авторів та інше від «${escapeHtml(channel.name)}» — виправте їх після розділення. Власний опис, коментар і обкладинка нового проєкту — порожні. Посилання автора (у формі автора) не змінюються.</p>
+    <p class="hint">Позначені посилання разом з їхніми описами стануть новим проєктом. Він отримає категорії, рівень, теги, авторів та інше від «${escapeHtml(channel.name)}» — виправте їх після розділення. Обкладинку теж буде скопійовано — замініть її, якщо в нового проєкту своя. Власний опис і коментар нового проєкту — порожні. Посилання автора (у формі автора) не змінюються.</p>
     ${errorBlock(error)}
     <form method="post" action="/split" data-editor>
       <input type="hidden" name="token" value="${attr(token)}">
