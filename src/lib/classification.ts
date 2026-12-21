@@ -33,7 +33,7 @@ export const sourcesDescriptions: Record<Sources, string> = {
 
 export const styles = ['real', 'anime', 'mixed'] as const;
 export type Style = typeof styles[number];
-export const styleLabels: Record<Style, string> = { real: 'Справжнє життя', anime: 'Аніме та подібне', mixed: 'Суміш' };
+export const styleLabels: Record<Style, string> = { real: 'Справжнє життя', anime: 'Стилізоване', mixed: 'Суміш' };
 
 export const activities = ['community', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'education', 'events', 'official'] as const;
 export type Activity = typeof activities[number];
