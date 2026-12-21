@@ -1,7 +1,7 @@
 ---
 /**
- * The technical row of an entity page (as in the KKHUI catalog), compact: «Додано: 04.09.2026 · ↻ 21.12.2026» — when
- * the record was added and when it was last changed (only if later). The dates are of the record in the catalog, not
+ * The technical row of an entity page (as in the KKHUI catalog), compact: «↻ 21.12.2026 · Додано: 04.09.2026» — when
+ * the record was last changed (only if later than added) and when it was added. The dates are of the record in the catalog, not
  * of the channel's own activity; the full dates are in the hints. A history of edits may join it later.
  */
 import { formatDate, recordStamp, shortDate } from '../lib/channels';
@@ -19,15 +19,15 @@ const stamp = recordStamp({ submittedAt, updatedAt });
   <slot />
   {stamp ? (
     <span class="record-stamp">
-      {stamp.added && (
-        <span title={`Додано до каталогу ${formatDate(stamp.added)}. Це дата запису в каталозі, не активності проєкту.`}>
-          Додано: <time datetime={stamp.added}>{shortDate(stamp.added)}</time>
-        </span>
-      )}
-      {stamp.added && stamp.updated && <span aria-hidden="true">·</span>}
       {stamp.updated && (
         <span title={`Запис оновлено ${formatDate(stamp.updated)}. Це дата зміни запису в каталозі, не активності проєкту.`}>
           <span aria-hidden="true">↻</span><span class="visually-hidden">Запис оновлено:</span> <time datetime={stamp.updated}>{shortDate(stamp.updated)}</time>
+        </span>
+      )}
+      {stamp.added && stamp.updated && <span aria-hidden="true">·</span>}
+      {stamp.added && (
+        <span title={`Додано до каталогу ${formatDate(stamp.added)}. Це дата запису в каталозі, не активності проєкту.`}>
+          Додано: <time datetime={stamp.added}>{shortDate(stamp.added)}</time>
         </span>
       )}
     </span>

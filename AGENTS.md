@@ -35,7 +35,7 @@
   `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).
 - `npm run avatars:telegram` keeps Telegram avatars in a local archive (`data/avatars/telegram/`, not in git) for review;
   it never changes the data or the NSFW mark.
-- When a record changes, set its `updatedAt` (the page's technical row shows it as «↻ <date>», beside «Додано: <date>»). Links stay in the display order
+- When a record changes, set its `updatedAt` (the page's technical row shows it as «↻ <date>», before «Додано: <date>»). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
 - `npm run sync:telegram` refreshes subscriber counts and descriptions from public t.me pages, `npm run sync:youtube`
   the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`

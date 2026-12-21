@@ -397,11 +397,12 @@ test('сторінка каналу: ресурси — у правій коло
   assert.match(page, /'cover head' 'cover side' 'cover main'/, 'вужче — ресурси під назвою');
 });
 
-test('обкладинка з бейджами — однакова в картці й на сторінці каналу, без повторів на сторінці', () => {
+test('рівень і неактивність: у картці — бейджами на обкладинці, на сторінці — лише у «Відомостях»', () => {
   assert.match(file('src/components/ChannelCard.astro'), /<BadgedCover channel=\{channel\}/);
-  const page = file('src/pages/projects/[slug].astro');
-  assert.match(page, /<BadgedCover channel=\{channel\} size="page"/);
-  assert.doesNotMatch(page, /Рівень відвертості/, 'рівень — лише бейджем');
-  assert.doesNotMatch(page, /Неактивний з/, 'неактивність — лише бейджем');
   assert.match(file('src/components/BadgedCover.astro'), /title=\{inactiveHint\}/);
+  const page = file('src/pages/projects/[slug].astro');
+  assert.doesNotMatch(page, /<BadgedCover/, 'аватар на сторінці без бейджів');
+  assert.match(page, /<ChannelCover channel=\{channel\} size="page"/);
+  assert.match(page, /term: 'Рівень відвертості'/);
+  assert.match(page, /Неактивний з \$\{formatDate\(channel\.inactive\.since\)\}/);
 });
