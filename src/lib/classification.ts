@@ -8,10 +8,16 @@ export const kindLabels: Record<Kind, string> = {
   drawn: 'Мальоване',
   animation: 'Анімація',
   '3d': '3D',
-  photo: 'Фото',
+  photo: 'Фотографії',
   video: 'Відео',
   gif: 'Ґіф',
   text: 'Текст',
+};
+/** Hints of the panel where kinds are easy to mix up: «a picture» is not a photograph. */
+export const kindDescriptions: Partial<Record<Kind, string>> = {
+  drawn: 'Малюнки й арт — від руки чи цифрові.',
+  '3d': '3D-моделі й рендери, зокрема реалістичні.',
+  photo: 'Фотознімки справжніх людей і речей. Намальоване — «Мальоване», рендери — «3D».',
 };
 
 export const origins = ['own', 'others'] as const;

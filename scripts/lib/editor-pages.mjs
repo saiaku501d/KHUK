@@ -9,7 +9,7 @@ import { depictedValues, explicitnessValues, interactionValues, levels, recordVe
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
 import { categoryOrder } from '../../src/lib/categories.ts';
 import {
-  activities, activityLabels, categoryMeanings, classification, implied, kindLabels, kinds, originDescriptions, originLabels, origins,
+  activities, activityLabels, categoryMeanings, classification, implied, kindDescriptions, kindLabels, kinds, originDescriptions, originLabels, origins,
   sourcesDescriptions, sourcesLabels, sourcesValues, styleDescriptions, styleLabels, styles as styleValues, traitLabels,
 } from '../../src/lib/classification.ts';
 import { authorProjects, authorTypes } from '../../src/lib/authors.ts';
@@ -301,7 +301,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         <h2>Що публікує й чиє це</h2>
         <p class="hint">Те, що означають категорії, позначено й заблоковано — поруч назва категорії (напр. «Арт» — мальоване, власне). Окремо воно не зберігається й знімається разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
         <fieldset><legend>Вид вмісту</legend><div class="choices">${kinds.map(kind => axisBox('kinds', kind, kindLabels[kind],
-          { stored: record.kinds.includes(kind), from: meant.kinds.get(kind) })).join('')}</div></fieldset>
+          { stored: record.kinds.includes(kind), from: meant.kinds.get(kind), title: kindDescriptions[kind] })).join('')}</div></fieldset>
         <fieldset><legend>Походження</legend>${axisRadios('origin', [['', 'Не вказано'], ...origins.map(value => [value, originLabels[value], originDescriptions[value]])],
           { stored: record.origin, meant: meant.origins })}</fieldset>
         <fieldset><legend>Джерела — лише для чужого</legend>${axisRadios('sources', [['', 'Не вказано'], ...sourcesValues.map(value => [value, sourcesLabels[value], sourcesDescriptions[value]])],

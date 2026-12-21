@@ -102,6 +102,7 @@ test('класифікація: стара відповідність — фор
   const style = subcategory => fromLegacy({ categories: ['Арт'], subcategory }, dictionary).styles;
   assert.deepEqual([style('Стилізоване'), style('Реальне'), style('Справжнє життя')], [['anime'], ['real'], ['real']], 'нові й старі назви');
   assert.deepEqual(style('Суміш'), ['real', 'anime'], '«Суміш» — обидва стилі');
+  assert.deepEqual(fromLegacy({ categories: ['Відео'], format: ['Фотографії'] }, dictionary).kinds, ['photo'], 'нова назва виду');
   assert.deepEqual(fromLegacy({ categories: ['Косплей'], subcategory: 'Суміш' }, dictionary).styles, ['anime'], 'реальне вже з «Косплею»');
   const author = fromLegacy({ categories: ['Авторське'], format: ['Відео'], tags: ['Офіційний канал проєкту', 'Огляди аніме'] }, dictionary);
   assert.deepEqual([author.categories, author.kinds, author.origin, author.activities, author.tags], [[], ['video'], 'own', ['reviews', 'official'], ['Аніме']]);

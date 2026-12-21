@@ -18,9 +18,7 @@
     "categories": [
       "Арт"
     ],
-    "kinds": [
-      "photo"
-    ],
+    "kinds": [],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -46,7 +44,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-14T15:26:38+02:00",
-    "updatedAt": "2026-12-14T15:26:38+02:00"
+    "updatedAt": "2026-12-21T22:27:17+02:00"
   },
   {
     "id": "ch-58b5436f",
@@ -121,9 +119,7 @@
     "categories": [
       "Арт"
     ],
-    "kinds": [
-      "photo"
-    ],
+    "kinds": [],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -149,7 +145,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-14T15:19:26+02:00",
-    "updatedAt": "2026-12-14T15:19:26+02:00"
+    "updatedAt": "2026-12-21T22:27:17+02:00"
   },
   {
     "id": "ch-9a8291df",
@@ -280,9 +276,7 @@
     "categories": [
       "Арт"
     ],
-    "kinds": [
-      "photo"
-    ],
+    "kinds": [],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -310,7 +304,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-14T15:05:43+02:00",
-    "updatedAt": "2026-12-21T20:17:23+02:00"
+    "updatedAt": "2026-12-21T22:27:17+02:00"
   },
   {
     "id": "ch-264d975d",

@@ -153,8 +153,8 @@ test('панель: кілька категорій — у порядку classi
 
 test('панель: те, що означають категорії, вибрано й заблоковано з назвою категорії; не зберігається; суперечність — помилка', () => {
   const html = editorPage({ ...channel, kinds: ['photo'] }, { token: 't', tagGroups, known: knownValues([channel]) });
-  assert.match(html, /<label data-from="Арт"><input type="checkbox" name="kinds" value="drawn" checked disabled data-explicit="0"> Мальоване<\/label>/);
-  assert.match(html, /<label><input type="checkbox" name="kinds" value="photo" checked data-explicit="1"> Фото<\/label>/, 'збережене — не заблоковане');
+  assert.match(html, /<label title="[^"]+" data-from="Арт"><input type="checkbox" name="kinds" value="drawn" checked disabled data-explicit="0"> Мальоване<\/label>/);
+  assert.match(html, /<label title="Фотознімки[^"]+"><input type="checkbox" name="kinds" value="photo" checked data-explicit="1"> Фотографії<\/label>/, 'збережене — не заблоковане');
   assert.match(html, /<label title="[^"]+" data-from="Арт"><input type="radio" name="origin" value="own" checked disabled> Власне<\/label>/);
   assert.match(html, /<input type="radio" name="origin" value="" disabled>/, 'уся вісь заблокована');
   assert.match(html, /name="sources" value="with" disabled/, 'джерела — лише для чужого');

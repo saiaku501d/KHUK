@@ -4,7 +4,7 @@
 import { activities, categoryOrder, kinds, styles, withoutImplied } from '../../src/lib/classification.ts';
 
 /** The form's formats → kinds of content; «Косплей» is a theme, not a kind: photos with the tag. */
-export const formatKinds = { 'Фото': ['photo'], 'Відео': ['video'], 'Арт': ['drawn'], 'Ґіф': ['gif'], 'Косплей': ['photo'] };
+export const formatKinds = { 'Фото': ['photo'], 'Фотографії': ['photo'], 'Відео': ['video'], 'Арт': ['drawn'], 'Ґіф': ['gif'], 'Косплей': ['photo'] };
 export const formatTags = { 'Косплей': ['Косплей'] };
 
 /** The form's subcategories → styles; «Справжнє життя» and «Аніме та подібне» are the old names, «Суміш» is both. */
