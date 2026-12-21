@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { kyivNow, readChannels } from './lib/channel-editor.mjs';
-import { coverStem, downloadImage } from './lib/covers.mjs';
+import { downloadImage } from './lib/covers.mjs';
 import { escapeHtml } from './lib/editor-pages.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { sleep } from './lib/link-sync.mjs';
