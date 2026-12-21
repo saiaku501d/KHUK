@@ -1,15 +1,15 @@
 // The old classification of the sheet and of channels.json before 21.12.2026 (one category, a subcategory, formats and
 // tags of origin and activity) in the model of src/lib/classification.ts. Used by the migration
 // (scripts/migrations/2026-12-21-classification.mjs) and by the import of the sheet, whose form still asks the old way.
-import { activities, categoryOrder, kinds, withoutImplied } from '../../src/lib/classification.ts';
+import { activities, categoryOrder, kinds, styles, withoutImplied } from '../../src/lib/classification.ts';
 
 /** The form's formats → kinds of content; «Косплей» is a theme, not a kind: photos with the tag. */
 export const formatKinds = { 'Фото': ['photo'], 'Відео': ['video'], 'Арт': ['drawn'], 'Ґіф': ['gif'], 'Косплей': ['photo'] };
 export const formatTags = { 'Косплей': ['Косплей'] };
 
-/** The form's subcategories → styles; «Справжнє життя» and «Аніме та подібне» are the old names. */
+/** The form's subcategories → styles; «Справжнє життя» and «Аніме та подібне» are the old names, «Суміш» is both. */
 export const subcategoryStyles = {
-  'Справжнє життя': 'real', 'Реальне': 'real', 'Аніме та подібне': 'anime', 'Стилізоване': 'anime', 'Суміш': 'mixed',
+  'Справжнє життя': ['real'], 'Реальне': ['real'], 'Аніме та подібне': ['anime'], 'Стилізоване': ['anime'], 'Суміш': ['real', 'anime'],
 };
 
 /** Categories that are gone: «Авторське» says only «own» (the content is marked by kind); «Ігрова тематика» is a theme. */
@@ -41,7 +41,7 @@ export const tagMoves = {
 export function fromLegacy({ categories = [], subcategory = null, format = [], tags = [] }, dictionary) {
   const unmapped = [];
   const next = {
-    categories: [], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], tags: [],
+    categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [], tags: [],
   };
   const addTags = list => next.tags.push(...list);
   for (const category of categories) {
@@ -57,7 +57,7 @@ export function fromLegacy({ categories = [], subcategory = null, format = [], t
     addTags(formatTags[value] ?? []);
   }
   if (subcategory) {
-    if (subcategoryStyles[subcategory]) next.style = subcategoryStyles[subcategory];
+    if (subcategoryStyles[subcategory]) next.styles = [...subcategoryStyles[subcategory]];
     else unmapped.push(`підкатегорія «${subcategory}»`);
   }
   for (const tag of tags) {
@@ -70,6 +70,7 @@ export function fromLegacy({ categories = [], subcategory = null, format = [], t
   }
   // Stored in the order of their lists, as the check wants them.
   next.kinds = kinds.filter(kind => next.kinds.includes(kind));
+  next.styles = styles.filter(style => next.styles.includes(style));
   next.activities = activities.filter(activity => next.activities.includes(activity));
   for (const tag of new Set(next.tags)) if (!dictionary.includes(tag)) unmapped.push(`тег «${tag}»`);
   next.tags = dictionary.filter(tag => next.tags.includes(tag));

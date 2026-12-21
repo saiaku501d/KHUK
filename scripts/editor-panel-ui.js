@@ -145,19 +145,18 @@ function categoryMeanings(form) {
     }
   };
   const apply = () => {
-    const meant = { kinds: new Map(), activities: new Map(), tags: new Map(), origin: new Map(), style: new Map(), selfDepicted: null };
+    const meant = { kinds: new Map(), activities: new Map(), tags: new Map(), origin: new Map(), styles: new Map(), selfDepicted: null };
     for (const input of categories.filter(item => item.checked)) {
       const meaning = JSON.parse(input.dataset.means || '{}');
       const category = input.value;
-      for (const key of ['kinds', 'activities', 'tags']) for (const value of meaning[key] ?? []) if (!meant[key].has(value)) meant[key].set(value, category);
-      for (const key of ['origin', 'style']) if (meaning[key] && !meant[key].has(meaning[key])) meant[key].set(meaning[key], category);
+      for (const key of ['kinds', 'styles', 'activities', 'tags']) for (const value of meaning[key] ?? []) if (!meant[key].has(value)) meant[key].set(value, category);
+      for (const key of ['origin']) if (meaning[key] && !meant[key].has(meaning[key])) meant[key].set(meaning[key], category);
       if (meaning.selfDepicted) meant.selfDepicted ??= category;
     }
-    for (const key of ['kinds', 'activities', 'tags'])
+    for (const key of ['kinds', 'styles', 'activities', 'tags'])
       for (const input of form.querySelectorAll(`input[type="checkbox"][name="${key}"]`)) lockBox(input, meant[key].get(input.value));
     lockBox(form.querySelector('input[name="selfDepicted"]'), meant.selfDepicted);
     lockAxis('origin', meant.origin);
-    lockAxis('style', meant.style);
     // Sources: only when the project's origin, chosen or meant, is others' work; the choice waits while it is not.
     const origin = form.querySelector('[data-axis="origin"] input:checked')?.value ?? '';
     for (const radio of form.querySelectorAll('[data-axis="sources"] input')) radio.disabled = origin !== 'others';

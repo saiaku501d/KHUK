@@ -39,7 +39,7 @@ const filterHref = (facet: string, value: string) => `/projects/?${readableQuery
 const categoryLinks = channel.categories.map(category => ({ label: category, href: filterHref('category', category) }));
 const chips = [
   ...full.kinds.map(kind => ({ label: kindLabels[kind], href: filterHref('kind', kind), title: 'Вид вмісту', tone: 'kind' })),
-  ...(full.style ? [{ label: styleLabels[full.style], href: filterHref('style', full.style), title: 'Стиль', tone: 'kind' }] : []),
+  ...full.styles.map(style => ({ label: styleLabels[style], href: filterHref('style', style), title: 'Стиль', tone: 'kind' })),
   ...full.traits.map(trait => ({ label: traitLabels[trait], href: filterHref('trait', trait), title: 'Особливість', tone: 'trait' })),
   ...full.activities.map(activity => ({ label: activityLabels[activity], href: filterHref('activity', activity), title: 'Діяльність', tone: 'trait' })),
   ...tagGroups.flatMap(group => group.tags.filter(tag => full.tags.includes(tag))

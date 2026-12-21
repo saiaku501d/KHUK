@@ -101,7 +101,8 @@ export type Channel = {
   /** Only with others' work. */
   sources: Sources | null;
   ai: boolean;
-  style: Style | null;
+  /** Both when the project has real and stylized content. */
+  styles: Style[];
   selfDepicted: boolean;
   activities: Activity[];
   explicitness: Explicitness | null;
@@ -304,7 +305,7 @@ export function channelFacets(channel: Channel) {
     kind: full.kinds,
     origin: full.origin ? [full.origin] : [],
     sources: full.sources ? [full.sources] : [],
-    style: full.style ? [full.style] : [],
+    style: full.styles,
     activity: full.activities,
     trait: full.traits,
     platform: [...new Set(channel.links.map(link => link.platform))],
