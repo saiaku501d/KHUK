@@ -143,12 +143,13 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .crumbs a { color: var(--muted); text-decoration: none; font-size: .92rem; }
   .crumbs a:hover { color: var(--text); }
   /*
-   * Three columns as on a KKHUI game page: the cover, the text, the resources on the right. Narrower, the resources
-   * move under the title, so the links stay near the top; on a phone everything is one column.
+   * Three columns as on a KKHUI game page: the avatar (128px, as a developer's in KKHUI), the text, the resources on
+   * the right. Narrower, the resources move under the title, so the links stay near the top; on a phone the avatar
+   * (76px) stands beside the name and the rest goes under it.
    */
   .channel {
-    display: grid; grid-template-columns: 280px minmax(0, 1fr) 320px; grid-template-rows: auto 1fr;
-    grid-template-areas: 'cover head side' 'cover main side'; gap: 0 28px; margin-top: 10px; align-items: start;
+    display: grid; grid-template-columns: 128px minmax(0, 1fr) 320px; grid-template-rows: auto 1fr;
+    grid-template-areas: 'cover head side' 'cover main side'; gap: 0 22px; margin-top: 10px; align-items: start;
   }
   .channel-cover { grid-area: cover; }
   .channel-head { grid-area: head; }
@@ -196,13 +197,13 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .comment h2 { font-size: 1rem; margin: 22px 0 6px; }
   .comment p { margin: 4px 0; line-height: 1.55; color: #ddd3e4; }
   @media (max-width: 1100px) {
-    .channel { grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: 'cover head' 'cover side' 'cover main'; }
+    .channel { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: 'cover head' 'cover side' 'cover main'; }
     .channel-side { margin-top: 18px; }
   }
   @media (max-width: 700px) {
     .page { padding: 12px 14px 16px; }
-    .channel { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'cover' 'head' 'side' 'main'; gap: 16px; }
-    .channel-cover { max-width: 260px; }
+    /* As in KKHUI on a phone: a small avatar beside the name. */
+    .channel { grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'cover head' 'side side' 'main main'; gap: 16px 14px; }
     .channel-side { margin-top: 0; }
   }
 </style>

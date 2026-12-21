@@ -2,7 +2,8 @@
 /**
  * A channel's cover with its badges, the same in the catalog's card and on the channel's page: the level of
  * explicitness on the left (its hint names the milder resources), «Неактивний» on the right. What a badge says is not repeated elsewhere on the page; the
- * details (what the level means, since when and why the channel is inactive) are in the badge's hint.
+ * details (what the level means, since when and why the channel is inactive) are in the badge's hint. On the page the
+ * cover is small (as a developer's avatar in KKHUI), so the badges stand under it instead of over it.
  */
 import ChannelCover from './ChannelCover.astro';
 import { formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote, type Channel } from '../lib/channels';
@@ -19,7 +20,7 @@ const inactiveHint = channel.inactive
   : '';
 ---
 
-<div class="cover-wrap">
+<div class:list={['cover-wrap', `cover-wrap-${size}`]}>
   <ChannelCover channel={channel} size={size} eager={eager} />
   {channel.level && (
     <span class:list={['badge', 'badge-level', `level-${channel.level}`]} title={[levelDescriptions[channel.level], levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ')}>
@@ -38,6 +39,10 @@ const inactiveHint = channel.inactive
     backdrop-filter: blur(4px); box-shadow: 0 1px 4px #0008;
   }
   .badge-level { left: 7px; }
+  .cover-wrap-page { display: flex; flex-direction: column; gap: 4px; }
+  .cover-wrap-page .badge {
+    position: static; max-width: none; white-space: normal; text-align: center; backdrop-filter: none; box-shadow: none;
+  }
   .badge-inactive { right: 7px; background: #26232bd9; color: #d9d2de; border: 1px solid #5d5566; }
   .level-light { background: #3b2e1fd9; color: #f5d6a8; border: 1px solid #8a6a3f; }
   .level-erotic { background: #5a2a44d9; color: #ffc6d8; border: 1px solid #b0607e; }
