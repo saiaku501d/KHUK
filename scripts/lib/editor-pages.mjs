@@ -79,6 +79,12 @@ const styles = `
   .source { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; display:grid; gap:8px; }
   .cover { display:flex; gap:14px; align-items:flex-start; }
   .cover img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  .archive h3 { font-size:1rem; margin:16px 0 4px; }
+  .archive-grid { display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+  .archive-grid figure { margin:0; width:120px; display:flex; flex-direction:column; gap:6px; }
+  .archive-grid img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  .archive-grid figure.taken img { border-color: var(--ok); }
+  .archive-grid figcaption { font-size:.8rem; color:var(--muted); overflow-wrap:anywhere; }
   .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin:14px 0; }
   .filters .field { min-width: 220px; }
   .badge { display:inline-block; font-size:.75rem; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
@@ -257,7 +263,7 @@ function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
  * The form of one project. `channel` is the record or, after a mistake, what was entered; `version` is the fingerprint
  * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
  */
-export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null }) {
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [] }) {
   const isNew = !channel?.id;
   const record = channel ?? {
     id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, style: null,
@@ -345,6 +351,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
             <p><label><input type="checkbox" name="coverNsfw" value="1"${checked(record.coverNsfw)}> NSFW — показувати заглушку замість обкладинки</label></p>
           </div>
         </div>
+        ${isNew ? '' : archiveBlock(record, archive)}
       </section>
 
       <section class="box">
@@ -361,6 +368,29 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
     </form>
     ${isNew ? '' : `<p class="danger"><a href="/delete?id=${encodeURIComponent(record.id)}">Видалити проєкт…</a> <span class="muted">— з підтвердженням; посилання можна перенести в інший проєкт.</span></p>`}`;
   return layout(title, body);
+}
+
+/**
+ * The project's avatars from the archive of Telegram (npm run avatars:telegram, scripts/lib/avatar-archive.mjs). Each
+ * button submits the whole form to /archive/use: what was changed in it is saved too, with the picture as the cover.
+ */
+function archiveBlock(record, archive) {
+  if (!archive.length) return '';
+  const several = new Set(archive.map(choice => choice.page)).size > 1;
+  return `<div class="archive">
+          <h3>Аватари з архіву Telegram</h3>
+          <p class="hint">Зібрані <code>npm run avatars:telegram</code>. «Взяти обкладинкою» копіює файл у <code>public/covers/</code> і зберігає форму разом з іншими змінами${record.coverNsfw ? '; позначку NSFW буде знято — обкладинка замінить заглушку' : ''}.</p>
+          <div class="archive-grid">${archive.map(choice => {
+    const taken = record.cover === `/covers/${choice.file}`;
+    const when = choice.current ? 'поточний' : `був до ${choice.lastSeen}`;
+    return `<figure${taken ? ' class="taken"' : ''}>
+              <img src="/archive/${encodeURIComponent(choice.file)}" alt="" loading="lazy">
+              <figcaption>${escapeHtml(several ? `${choice.page.replace('https://', '')} · ${when}` : when)}</figcaption>
+              ${taken ? '<span class="muted">Це обкладинка</span>'
+      : `<button type="submit" formaction="/archive/use" name="archiveFile" value="${attr(choice.file)}">Взяти обкладинкою</button>`}
+            </figure>`;
+  }).join('')}</div>
+        </div>`;
 }
 
 /**

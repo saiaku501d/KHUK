@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   createChannel, deleteChannel, EditProblem, kyivNow, readChannels, splitChannel, updateChannel, writeChannels, channelFromForm,
 } from './lib/channel-editor.mjs';
+import { archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, readArchive, useArchiveAvatar } from './lib/avatar-archive.mjs';
 import { coversDir as defaultCoversDir } from './lib/covers.mjs';
 import { lookupTelegram } from './lib/project-lookup.mjs';
 import { fetchTelegramPage } from './sync-telegram.mjs';
@@ -76,6 +77,9 @@ export function createPanelServer(options = {}) {
   const tagGroups = async () => JSON.parse(await readFile(tagsFile, 'utf8'));
   // Where downloaded covers go and how pages and images are fetched: the tests replace all three.
   const coversDir = options.coversDir ?? defaultCoversDir;
+  const archiveDir = options.archiveDir ?? defaultArchiveDir;
+  /** The project's avatars in the archive of Telegram, for its «Обкладинка» section. */
+  const archiveOf = async channel => (channel?.id ? archiveChoices(channel, await readArchive(archiveDir)) : []);
   const fetchPage = options.fetchPage ?? (page => fetchTelegramPage(page, { retries: 1 }));
   const fetcher = options.fetcher ?? fetch;
 
@@ -109,6 +113,29 @@ export function createPanelServer(options = {}) {
         if (!bytes) return send(res, 404, 'Зображення немає.', 'text/plain; charset=utf-8');
         return send(res, 200, bytes, imageTypes[name[2]]);
       }
+      if (req.method === 'GET' && url.pathname.startsWith('/archive/')) {
+        // Only pictures of the archive, by their plain file names.
+        const name = url.pathname.slice('/archive/'.length);
+        const match = archiveFilePattern.exec(name);
+        const bytes = match ? await readFile(join(archiveDir, name)).catch(() => null) : null;
+        if (!bytes) return send(res, 404, 'Зображення немає.', 'text/plain; charset=utf-8');
+        return send(res, 200, bytes, imageTypes[match[1]]);
+      }
+      if (req.method === 'POST' && url.pathname === '/archive/use') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const outcome = await serial(async () => {
+          const channels = await readChannels(dataFile);
+          const original = channels.find(item => item.id === form.get('id'));
+          if (!original) throw new EditProblem('Проєкт не знайдено: можливо, його вже видалили з файла.', { status: 404 });
+          const used = await useArchiveAvatar(form, original, { archive: await readArchive(archiveDir), dir: archiveDir, coversDir });
+          const result = updateChannel(channels, used.form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile) });
+          if (result.changed) await writeChannels(dataFile, result.list);
+          return { ...result, wasNsfw: used.wasNsfw };
+        });
+        const notice = `Обкладинку взято з архіву Telegram${outcome.wasNsfw ? ', позначку NSFW знято' : ''}. Збережено.`;
+        return redirect(res, `/channel?${new URLSearchParams({ id: outcome.channel.id, notice })}`);
+      }
       if (req.method === 'POST' && url.pathname === '/lookup') {
         form = new URLSearchParams(await bodyText(req));
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
@@ -134,7 +161,7 @@ export function createPanelServer(options = {}) {
         if (url.pathname === '/channel' && !channel) return send(res, 404, listPage(channels, { notice: 'Такого проєкту немає.' }));
         return send(res, 200, editorPage(channel, {
           token, tagGroups: await tagGroups(), known: knownValues(channels), authors: await readAuthors(authorsFile),
-          notice: url.searchParams.get('notice') ?? '',
+          notice: url.searchParams.get('notice') ?? '', archive: await archiveOf(channel),
         }));
       }
       if (req.method === 'GET' && url.pathname === '/authors') {
@@ -256,6 +283,7 @@ export function createPanelServer(options = {}) {
       const entered = channelFromForm(form, original, { tagGroups: groups });
       return send(res, error.status, editorPage(entered, {
         token, version: form.get('version') ?? '', tagGroups: groups, known: knownValues(channels), authors, error,
+        archive: await archiveOf(original),
       }));
     }
   });
