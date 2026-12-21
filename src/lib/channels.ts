@@ -261,16 +261,23 @@ export function formatDate(iso: string | null | undefined) {
     .format(date).replace(/\s*р\.$/, '');
 }
 
+/** «04.09.2026» in Kyiv time: the compact date of the technical row. */
+export function shortDate(iso: string | null | undefined) {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Kyiv' }).format(date);
+}
+
 /**
- * The record's stamp for the technical row: «Запис оновлено» when it changed after being added, else «Додано до
- * каталогу». Both are dates of the record in the catalog, not of the channel's own activity.
+ * The record's dates for the technical row: when it was added and, if it changed on a later day, when it was last
+ * changed. Both are dates of the record in the catalog, not of the channel's own activity.
  */
 export function recordStamp(channel: Pick<Channel, 'submittedAt' | 'updatedAt'>) {
-  const added = channel.submittedAt;
-  const updated = channel.updatedAt;
-  if (updated && added && updated.slice(0, 10) > added.slice(0, 10)) return { kind: 'updated' as const, date: updated, label: 'Запис оновлено' };
-  if (added ?? updated) return { kind: 'added' as const, date: (added ?? updated)!, label: 'Додано до каталогу' };
-  return null;
+  const added = channel.submittedAt ?? null;
+  const later = (date: string) => !added || (Date.parse(date) > Date.parse(added) && shortDate(date) !== shortDate(added));
+  const updated = channel.updatedAt && later(channel.updatedAt) ? channel.updatedAt : null;
+  return added || updated ? { added, updated } : null;
 }
 
 /** The values of a channel in each facet of the catalog's filters (see catalog-filter.ts). */

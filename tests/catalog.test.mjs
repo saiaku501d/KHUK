@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compareItems, emptySelection, matches, nextState, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
 import {
-  categoryBlocks, categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, subscribersLabel,
+  categoryBlocks, categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, shortDate, subscribersLabel,
   subscribersBadge, subscribersValue, linkRoles, resourceLevelNote,
 } from '../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
@@ -137,11 +137,14 @@ test('порядок посилань: Telegram, збірки посилань, 
     ['telegram', 'linktree', 'carrd', 'twitter', 'pixiv', 'patreon', 'discord']);
 });
 
-test('технічний рядок: «Додано до каталогу» або «Запис оновлено»', () => {
+test('технічний рядок: «Додано» завжди, «↻» — лише коли запис змінено пізнішого дня', () => {
   assert.deepEqual(recordStamp({ submittedAt: '2026-09-04T10:00:00+03:00', updatedAt: '2026-09-04T12:00:00+03:00' }),
-    { kind: 'added', date: '2026-09-04T10:00:00+03:00', label: 'Додано до каталогу' });
-  assert.equal(recordStamp({ submittedAt: '2026-09-04T10:00:00+03:00', updatedAt: '2026-12-17T10:00:00+02:00' }).label, 'Запис оновлено');
+    { added: '2026-09-04T10:00:00+03:00', updated: null });
+  assert.deepEqual(recordStamp({ submittedAt: '2026-09-04T10:00:00+03:00', updatedAt: '2026-12-17T10:00:00+02:00' }),
+    { added: '2026-09-04T10:00:00+03:00', updated: '2026-12-17T10:00:00+02:00' });
+  assert.deepEqual(recordStamp({ submittedAt: null, updatedAt: '2026-12-17T10:00:00+02:00' }), { added: null, updated: '2026-12-17T10:00:00+02:00' });
   assert.equal(recordStamp({ submittedAt: null, updatedAt: null }), null);
+  assert.equal(shortDate('2026-09-04T23:30:00Z'), '05.09.2026', 'за київським часом');
   assert.match(file('src/pages/projects/[slug].astro'), /<PageToolbar /);
 });
 
