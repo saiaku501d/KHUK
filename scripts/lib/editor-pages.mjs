@@ -9,8 +9,8 @@ import { depictedValues, explicitnessValues, interactionValues, levels, recordVe
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
 import { categoryOrder } from '../../src/lib/categories.ts';
 import {
-  activities, activityLabels, categoryMeanings, classification, implied, kindLabels, kinds, originDescriptions, originLabels, origins,
-  sourcesDescriptions, sourcesLabels, sourcesValues, styleLabels, styles as styleValues, traitLabels,
+  activities, activityLabels, categoryMeanings, classification, implied, kindDescriptions, kindLabels, kinds, originDescriptions, originLabels, origins,
+  sourcesDescriptions, sourcesLabels, sourcesValues, styleDescriptions, styleLabels, styles as styleValues, traitLabels,
 } from '../../src/lib/classification.ts';
 import { authorProjects, authorTypes } from '../../src/lib/authors.ts';
 import { emptyAuthor, sharedLinks } from './author-editor.mjs';
@@ -79,6 +79,12 @@ const styles = `
   .source { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; display:grid; gap:8px; }
   .cover { display:flex; gap:14px; align-items:flex-start; }
   .cover img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  .archive h3 { font-size:1rem; margin:16px 0 4px; }
+  .archive-grid { display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+  .archive-grid figure { margin:0; width:120px; display:flex; flex-direction:column; gap:6px; }
+  .archive-grid img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  .archive-grid figure.taken img { border-color: var(--ok); }
+  .archive-grid figcaption { font-size:.8rem; color:var(--muted); overflow-wrap:anywhere; }
   .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin:14px 0; }
   .filters .field { min-width: 220px; }
   .badge { display:inline-block; font-size:.75rem; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
@@ -257,10 +263,10 @@ function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
  * The form of one project. `channel` is the record or, after a mistake, what was entered; `version` is the fingerprint
  * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
  */
-export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null }) {
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [] }) {
   const isNew = !channel?.id;
   const record = channel ?? {
-    id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, style: null,
+    id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [],
     selfDepicted: false, activities: [], explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null, cover: null,
     coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
   };
@@ -295,13 +301,13 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         <h2>Що публікує й чиє це</h2>
         <p class="hint">Те, що означають категорії, позначено й заблоковано — поруч назва категорії (напр. «Арт» — мальоване, власне). Окремо воно не зберігається й знімається разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
         <fieldset><legend>Вид вмісту</legend><div class="choices">${kinds.map(kind => axisBox('kinds', kind, kindLabels[kind],
-          { stored: record.kinds.includes(kind), from: meant.kinds.get(kind) })).join('')}</div></fieldset>
+          { stored: record.kinds.includes(kind), from: meant.kinds.get(kind), title: kindDescriptions[kind] })).join('')}</div></fieldset>
         <fieldset><legend>Походження</legend>${axisRadios('origin', [['', 'Не вказано'], ...origins.map(value => [value, originLabels[value], originDescriptions[value]])],
           { stored: record.origin, meant: meant.origins })}</fieldset>
         <fieldset><legend>Джерела — лише для чужого</legend>${axisRadios('sources', [['', 'Не вказано'], ...sourcesValues.map(value => [value, sourcesLabels[value], sourcesDescriptions[value]])],
           { stored: record.sources, off: (record.origin ?? (meant.origins.size === 1 ? [...meant.origins.keys()][0] : null)) !== 'others' })}</fieldset>
-        <fieldset><legend>Стиль</legend>${axisRadios('style', [['', 'Не вказано'], ...styleValues.map(value => [value, styleLabels[value]])],
-          { stored: record.style, meant: meant.styles })}</fieldset>
+        <fieldset><legend>Стиль — обидва, якщо є і реальне, і стилізоване</legend><div class="choices">${styleValues.map(style => axisBox('styles', style,
+          styleLabels[style], { stored: record.styles.includes(style), from: meant.styles.get(style), title: styleDescriptions[style] })).join('')}</div></fieldset>
         <fieldset><legend>Особливості</legend><div class="choices">
           <label><input type="checkbox" name="ai" value="1"${checked(record.ai)}> ${escapeHtml(traitLabels.ai)}</label>
           ${axisBox('selfDepicted', '1', traitLabels.self, { stored: record.selfDepicted, from: meant.selfDepicted, title: 'Власник сам на своїх фото й відео' })}
@@ -345,6 +351,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
             <p><label><input type="checkbox" name="coverNsfw" value="1"${checked(record.coverNsfw)}> NSFW — показувати заглушку замість обкладинки</label></p>
           </div>
         </div>
+        ${isNew ? '' : archiveBlock(record, archive)}
       </section>
 
       <section class="box">
@@ -361,6 +368,29 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
     </form>
     ${isNew ? '' : `<p class="danger"><a href="/delete?id=${encodeURIComponent(record.id)}">Видалити проєкт…</a> <span class="muted">— з підтвердженням; посилання можна перенести в інший проєкт.</span></p>`}`;
   return layout(title, body);
+}
+
+/**
+ * The project's avatars from the archive of Telegram (npm run avatars:telegram, scripts/lib/avatar-archive.mjs). Each
+ * button submits the whole form to /archive/use: what was changed in it is saved too, with the picture as the cover.
+ */
+function archiveBlock(record, archive) {
+  if (!archive.length) return '';
+  const several = new Set(archive.map(choice => choice.page)).size > 1;
+  return `<div class="archive">
+          <h3>Аватари з архіву Telegram</h3>
+          <p class="hint">Зібрані <code>npm run avatars:telegram</code>. «Взяти обкладинкою» копіює файл у <code>public/covers/</code> і зберігає форму разом з іншими змінами${record.coverNsfw ? '; позначку NSFW буде знято — обкладинка замінить заглушку' : ''}.</p>
+          <div class="archive-grid">${archive.map(choice => {
+    const taken = record.cover === `/covers/${choice.file}`;
+    const when = choice.current ? 'поточний' : `був до ${choice.lastSeen}`;
+    return `<figure${taken ? ' class="taken"' : ''}>
+              <img src="/archive/${encodeURIComponent(choice.file)}" alt="" loading="lazy">
+              <figcaption>${escapeHtml(several ? `${choice.page.replace('https://', '')} · ${when}` : when)}</figcaption>
+              ${taken ? '<span class="muted">Це обкладинка</span>'
+      : `<button type="submit" formaction="/archive/use" name="archiveFile" value="${attr(choice.file)}">Взяти обкладинкою</button>`}
+            </figure>`;
+  }).join('')}</div>
+        </div>`;
 }
 
 /**
@@ -539,7 +569,7 @@ export function meaningText(category) {
   const parts = [
     ...(meaning.kinds ?? []).map(kind => kindLabels[kind].toLocaleLowerCase('uk')),
     meaning.origin && originLabels[meaning.origin].toLocaleLowerCase('uk'),
-    meaning.style && styleLabels[meaning.style].toLocaleLowerCase('uk'),
+    ...(meaning.styles ?? []).map(style => styleLabels[style].toLocaleLowerCase('uk')),
     meaning.selfDepicted && traitLabels.self.toLocaleLowerCase('uk'),
     ...(meaning.activities ?? []).map(activity => activityLabels[activity].toLocaleLowerCase('uk')),
     ...(meaning.tags ?? []).map(tag => `тема «${tag}»`),

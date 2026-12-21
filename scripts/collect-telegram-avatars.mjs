@@ -11,31 +11,20 @@
 // channel the current picture and every earlier one with the days it was seen — and index.html, a page to look them
 // through. Every version is kept: the name carries the picture's hash, so the same one is stored once and a new
 // avatar is a new file (docs/decisions.md). Outside public/, so nothing of it reaches the site's build.
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { archiveDir, readArchive } from './lib/avatar-archive.mjs';
 import { kyivNow, readChannels } from './lib/channel-editor.mjs';
-import { coverStem, downloadImage } from './lib/covers.mjs';
+import { downloadImage } from './lib/covers.mjs';
 import { escapeHtml } from './lib/editor-pages.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { sleep } from './lib/link-sync.mjs';
 import { parseTelegramPage, telegramTarget } from './lib/telegram.mjs';
 import { fetchTelegramPage } from './sync-telegram.mjs';
 
-const root = new URL('../', import.meta.url);
-export const archiveDir = fileURLToPath(new URL('data/avatars/telegram/', root));
-const dataFile = fileURLToPath(new URL('src/data/channels.json', root));
-
-/** The archive's index: { [t.me page, lower case]: entry }; empty when there is none yet. */
-export async function readArchive(dir) {
-  try {
-    return JSON.parse(await readFile(join(dir, 'index.json'), 'utf8'));
-  } catch (error) {
-    if (error.code === 'ENOENT') return {};
-    throw error;
-  }
-}
+const dataFile = fileURLToPath(new URL('../src/data/channels.json', import.meta.url));
 
 async function writeText(file, text) {
   await writeFile(`${file}.tmp`, text);

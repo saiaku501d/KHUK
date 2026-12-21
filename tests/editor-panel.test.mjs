@@ -18,7 +18,7 @@ const tagGroups = [
 const now = '2026-12-17T21:00:00+02:00';
 const channel = {
   id: 'ch-00000001', slug: 'kotyky', name: 'Котики', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } }],
-  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], explicitness: 'full', level: null, depicted: [], interactions: [], tags: [],
+  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [], explicitness: 'full', level: null, depicted: [], interactions: [], tags: [],
   comment: null, description: null, sourceDescriptions: [], cover: null, coverNsfw: false, verified: true, submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
 };
 const other = { ...channel, id: 'ch-00000002', slug: 'inshyi', name: 'Інший', links: [{ platform: 'telegram', url: 'https://t.me/inshyi' }] };
@@ -36,11 +36,10 @@ function formOf(record, changes = {}) {
     cover: record.cover ?? '', description: record.description ?? '',
   });
   if (meant.origins.size !== 1) form.set('origin', record.origin ?? '');
-  if (meant.styles.size !== 1) form.set('style', record.style ?? '');
   if (full.origin === 'others') form.set('sources', record.sources ?? '');
   if (record.ai) form.set('ai', '1');
   if (record.selfDepicted) form.set('selfDepicted', '1');
-  for (const name of ['kinds', 'activities', 'tags']) for (const value of record[name]) form.append(name, value);
+  for (const name of ['kinds', 'styles', 'activities', 'tags']) for (const value of record[name]) form.append(name, value);
   record.sourceDescriptions.forEach((source, i) => {
     for (const key of ['url', 'language', 'observedOn', 'text']) form.set(`source.${i}.${key}`, source[key]);
   });
@@ -154,16 +153,19 @@ test('панель: кілька категорій — у порядку classi
 
 test('панель: те, що означають категорії, вибрано й заблоковано з назвою категорії; не зберігається; суперечність — помилка', () => {
   const html = editorPage({ ...channel, kinds: ['photo'] }, { token: 't', tagGroups, known: knownValues([channel]) });
-  assert.match(html, /<label data-from="Арт"><input type="checkbox" name="kinds" value="drawn" checked disabled data-explicit="0"> Мальоване<\/label>/);
-  assert.match(html, /<label><input type="checkbox" name="kinds" value="photo" checked data-explicit="1"> Фото<\/label>/, 'збережене — не заблоковане');
+  assert.match(html, /<label title="[^"]+" data-from="Арт"><input type="checkbox" name="kinds" value="drawn" checked disabled data-explicit="0"> Мальоване<\/label>/);
+  assert.match(html, /<label title="Фотознімки[^"]+"><input type="checkbox" name="kinds" value="photo" checked data-explicit="1"> Фотографії<\/label>/, 'збережене — не заблоковане');
   assert.match(html, /<label title="[^"]+" data-from="Арт"><input type="radio" name="origin" value="own" checked disabled> Власне<\/label>/);
   assert.match(html, /<input type="radio" name="origin" value="" disabled>/, 'уся вісь заблокована');
   assert.match(html, /name="sources" value="with" disabled/, 'джерела — лише для чужого');
-  assert.match(html, /<input type="radio" name="style" value="" checked>/, 'стиль «Арт» не означає');
+  assert.match(html, /<label title="[^"]+"><input type="checkbox" name="styles" value="anime" data-explicit="0"> Стилізоване<\/label>/, 'стиль «Арт» не означає');
+  const cosplay = editorPage({ ...channel, categories: ['Косплей'], kinds: [], styles: ['anime'] }, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.match(cosplay, /data-from="Косплей"><input type="checkbox" name="styles" value="real" checked disabled data-explicit="0"> Реальне/);
+  assert.match(cosplay, /<input type="checkbox" name="styles" value="anime" checked data-explicit="1"> Стилізоване/, 'другий стиль — поруч із категорією');
   assert.match(html, /data-means="\{&quot;kinds&quot;:\[&quot;drawn&quot;\],&quot;origin&quot;:&quot;own&quot;\}"/, 'значення категорії — для скрипту');
 
-  const saved = channelFromForm(formOf(channel, { kinds: ['photo'], activities: ['blog'], style: 'anime', ai: '1' }), channel, { tagGroups, now });
-  assert.deepEqual([saved.kinds, saved.origin, saved.activities, saved.style, saved.ai], [['photo'], null, ['blog'], 'anime', true]);
+  const saved = channelFromForm(formOf(channel, { kinds: ['photo'], activities: ['blog'], styles: ['anime', 'real'], ai: '1' }), channel, { tagGroups, now });
+  assert.deepEqual([saved.kinds, saved.origin, saved.activities, saved.styles, saved.ai], [['photo'], null, ['blog'], ['real', 'anime'], true]);
   // Without the script: another category, and what the old one meant (locked, so not sent) goes with it.
   const moved = channelFromForm(formOf(channel, { categories: ['Публікація (чужого) контенту'], origin: 'others', sources: 'with' }), channel, { tagGroups, now });
   assert.deepEqual([moved.kinds, moved.origin, moved.sources], [[], null, 'with']);
@@ -327,4 +329,80 @@ test('панель: описи — власний і з ресурсів кан�
   assert.match(html, /name="description"[^>]*>Котики\./);
   assert.match(html, /name="source\.0\.text"[^>]*>Опис з Telegram/);
   assert.match(html, /<template data-row="source">/);
+});
+
+test('архів аватарів: аватари проєкту за його посиланнями — поточний першим; чужі й дивні імена — ні', async () => {
+  const { archiveChoices } = await import('../scripts/lib/avatar-archive.mjs');
+  const archive = {
+    'https://t.me/kotyky': { page: 'https://t.me/kotyky', project: 'ch-зовсім-інший', current: 'kotyky-bbbbbbbbbb.jpg', versions: [
+      { file: 'kotyky-aaaaaaaaaa.jpg', firstSeen: '2026-12-01', lastSeen: '2026-12-14' },
+      { file: 'kotyky-bbbbbbbbbb.jpg', firstSeen: '2026-12-21', lastSeen: '2026-12-21' },
+      { file: '../channels.json', firstSeen: '2026-12-21', lastSeen: '2026-12-21' },
+    ] },
+    'https://t.me/inshyi': { page: 'https://t.me/inshyi', current: 'inshyi-cccccccccc.jpg', versions: [{ file: 'inshyi-cccccccccc.jpg', firstSeen: '2026-12-21', lastSeen: '2026-12-21' }] },
+  };
+  const choices = archiveChoices({ ...channel, links: [{ platform: 'telegram', url: 'https://t.me/s/Kotyky/5' }] }, archive);
+  assert.deepEqual(choices.map(choice => [choice.file, choice.current]), [['kotyky-bbbbbbbbbb.jpg', true], ['kotyky-aaaaaaaaaa.jpg', false]]);
+  assert.deepEqual(archiveChoices({ ...channel, links: [{ platform: 'youtube', url: 'https://youtube.com/@k' }] }, archive), []);
+});
+
+test('панель: «Взяти обкладинкою» з архіву копіює файл, зберігає форму з іншими змінами й знімає NSFW', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-archive-'));
+  const dataFile = join(dir, 'channels.json');
+  const tagsFile = join(dir, 'tags.json');
+  const archiveDir = join(dir, 'archive');
+  const coversDir = join(dir, 'covers');
+  const nsfw = { ...channel, coverNsfw: true };
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 7]);
+  const { mkdir } = await import('node:fs/promises');
+  await mkdir(archiveDir);
+  await writeFile(join(archiveDir, 'kotyky-aaaaaaaaaa.jpg'), jpg);
+  await writeFile(join(archiveDir, 'index.json'), JSON.stringify({ 'https://t.me/kotyky': {
+    page: 'https://t.me/kotyky', project: nsfw.id, current: 'kotyky-aaaaaaaaaa.jpg', versions: [
+      { file: 'kotyky-aaaaaaaaaa.jpg', firstSeen: '2026-12-21', lastSeen: '2026-12-21' },
+      { file: 'kotyky-0000000000.jpg', firstSeen: '2026-12-01', lastSeen: '2026-12-02' },
+    ] } }));
+  await writeFile(dataFile, `${JSON.stringify([nsfw, other], null, 2)}\n`);
+  await writeFile(tagsFile, JSON.stringify(tagGroups));
+  const server = createPanelServer({ dataFile, tagsFile, archiveDir, coversDir });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await (await fetch(`${base}/channel?id=${nsfw.id}`)).text();
+    assert.match(page, /Аватари з архіву Telegram/);
+    assert.match(page, /<img src="\/archive\/kotyky-aaaaaaaaaa\.jpg"/);
+    assert.match(page, /formaction="\/archive\/use" name="archiveFile" value="kotyky-aaaaaaaaaa\.jpg"/);
+    assert.match(page, /позначку NSFW буде знято/);
+    assert.doesNotMatch((await (await fetch(`${base}/channel?id=${other.id}`)).text()), /Аватари з архіву/, 'в іншого проєкту архіву немає');
+
+    const image = await fetch(`${base}/archive/kotyky-aaaaaaaaaa.jpg`);
+    assert.equal(image.status, 200);
+    assert.equal(image.headers.get('content-type'), 'image/jpeg');
+    for (const path of ['/archive/index.json', '/archive/..%2Fchannels.json', '/archive/kotyky-0000000000.jpg'])
+      assert.equal((await fetch(`${base}${path}`)).status, 404, path);
+
+    const token = /name="token" value="([0-9a-f]+)"/.exec(page)[1];
+    const use = form => fetch(`${base}/archive/use`, {
+      method: 'POST', redirect: 'manual', body: form, headers: { 'content-type': 'application/x-www-form-urlencoded', origin: base },
+    });
+    assert.equal((await use(formOf(nsfw, { archiveFile: 'kotyky-aaaaaaaaaa.jpg' }))).status, 403, 'без токена');
+    const missing = await use(formOf(nsfw, { token, archiveFile: 'kotyky-0000000000.jpg' }));
+    assert.equal(missing.status, 422);
+    assert.match(await missing.text(), /його вже немає в архіві/);
+    assert.equal((await use(formOf(nsfw, { token, archiveFile: 'inshyi-cccccccccc.jpg' }))).status, 422, 'не з архіву цього проєкту');
+
+    const used = await use(formOf(nsfw, { token, archiveFile: 'kotyky-aaaaaaaaaa.jpg', tags: ['Неко'] }));
+    assert.equal(used.status, 303);
+    assert.match(decodeURIComponent(used.headers.get('location').replace(/\+/g, ' ')), /позначку NSFW знято/);
+    const saved = JSON.parse(await readFile(dataFile, 'utf8'))[0];
+    assert.equal(saved.cover, '/covers/kotyky-aaaaaaaaaa.jpg');
+    assert.equal(saved.coverNsfw, false);
+    assert.deepEqual(saved.tags, ['Неко'], 'інші зміни форми теж збережено');
+    assert.notEqual(saved.updatedAt, nsfw.updatedAt);
+    assert.deepEqual(await readFile(join(coversDir, 'kotyky-aaaaaaaaaa.jpg')), jpg);
+    assert.match(await (await fetch(`${base}/channel?id=${nsfw.id}`)).text(), /<figure class="taken">/);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  }
 });

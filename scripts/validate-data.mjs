@@ -152,9 +152,10 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     if (!ordered(channel.activities, activities)) problem(`activities: ${activities.join(', ')} без повторів і в цьому порядку`);
     if (![null, ...origins].includes(channel.origin)) problem(`origin «${channel.origin}»: ${origins.join(', ')} або null`);
     if (![null, ...sourcesValues].includes(channel.sources)) problem(`sources «${channel.sources}»: ${sourcesValues.join(', ')} або null`);
-    if (![null, ...styles].includes(channel.style)) problem(`style «${channel.style}»: ${styles.join(', ')} або null`);
+    if (!ordered(channel.styles, styles)) problem(`styles: ${styles.join(', ')} без повторів і в цьому порядку`);
+    if (channel.style !== undefined) problem('style: замінено списком styles («Суміш» — обидва стилі)');
     for (const key of ['ai', 'selfDepicted']) if (typeof channel[key] !== 'boolean') problem(`${key}: true або false`);
-    if (Array.isArray(channel.categories) && Array.isArray(channel.kinds) && Array.isArray(channel.activities) && Array.isArray(channel.tags))
+    if (Array.isArray(channel.categories) && Array.isArray(channel.kinds) && Array.isArray(channel.styles) && Array.isArray(channel.activities) && Array.isArray(channel.tags))
       for (const line of classificationProblems(channel)) problem(line);
     checkDescriptions(channel, problem, 'цього проєкту');
     if (!Array.isArray(channel.tags)) problem('tags: має бути списком');

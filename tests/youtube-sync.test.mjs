@@ -44,7 +44,7 @@ test('youtube: обхід посилань — число й опис на св�
       { platform: 'youtube', url: 'https://www.youtube.com/@kotyky', subscribers: { below: 3000 } },
       { platform: 'youtube', url: 'https://www.youtube.com/watch?v=abc' },
     ],
-    categories: ['Анімації'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null,
+    categories: ['Анімації'], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [], explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null,
     description: null, sourceDescriptions: [], cover: null, coverNsfw: false, verified: true,
     submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
   };

@@ -17,7 +17,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
-  'id', 'slug', 'name', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'style', 'selfDepicted', 'activities',
+  'id', 'slug', 'name', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
   'explicitness', 'level', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
 ];
 
@@ -140,7 +140,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     origin: one('origin', origins),
     sources: one('sources', sourcesValues),
     ai: form.get('ai') === '1',
-    style: one('style', styles),
+    styles: chosen(form, 'styles', styles),
     selfDepicted: form.get('selfDepicted') === '1',
     activities: chosen(form, 'activities', activities),
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,

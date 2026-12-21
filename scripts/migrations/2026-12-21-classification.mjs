@@ -31,6 +31,9 @@ const nextGroups = tagGroups
   });
 const dictionary = nextGroups.flatMap(group => group.tags);
 
+// The style was one value then; it became a list later (2026-12-21-styles.mjs), «mixed» — both.
+const oneStyle = list => list.length > 1 ? 'mixed' : list[0] ?? null;
+
 const problems = [];
 const migrated = channels.map(channel => {
   const old = { ...channel, ...byName[channel.name] };
@@ -40,7 +43,7 @@ const migrated = channels.map(channel => {
   // The axes go after the categories, the tags where they were.
   return Object.fromEntries(entries.flatMap(([key, value]) => {
     if (key === 'categories') return [['categories', next.categories], ['kinds', next.kinds], ['origin', next.origin], ['sources', next.sources],
-      ['ai', next.ai], ['style', next.style], ['selfDepicted', next.selfDepicted], ['activities', next.activities]];
+      ['ai', next.ai], ['style', oneStyle(next.styles)], ['selfDepicted', next.selfDepicted], ['activities', next.activities]];
     if (key === 'interactions') return [[key, value], ['tags', next.tags]];
     return [[key, value]];
   }));

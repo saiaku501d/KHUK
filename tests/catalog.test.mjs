@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compareItems, emptySelection, matches, nextState, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
 import {
-  categoryBlocks, categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, subscribersLabel,
+  categoryBlocks, categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, shortDate, subscribersLabel,
   subscribersBadge, subscribersValue, linkRoles, resourceLevelNote,
 } from '../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
@@ -17,7 +17,7 @@ const channels = JSON.parse(file('src/data/channels.json'));
 
 const base = {
   id: 'ch-00000000', slug: 'test', name: 'Тест', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
-  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], comment: null, description: null, sourceDescriptions: [],
+  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [], explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], comment: null, description: null, sourceDescriptions: [],
   cover: null, coverNsfw: false,
   verified: true, submittedAt: '2026-12-01T10:00:00+02:00', updatedAt: '2026-12-01T10:00:00+02:00',
 };
@@ -137,11 +137,14 @@ test('порядок посилань: Telegram, збірки посилань, 
     ['telegram', 'linktree', 'carrd', 'twitter', 'pixiv', 'patreon', 'discord']);
 });
 
-test('технічний рядок: «Додано до каталогу» або «Запис оновлено»', () => {
+test('технічний рядок: «Додано» завжди, «↻» — лише коли запис змінено пізнішого дня', () => {
   assert.deepEqual(recordStamp({ submittedAt: '2026-09-04T10:00:00+03:00', updatedAt: '2026-09-04T12:00:00+03:00' }),
-    { kind: 'added', date: '2026-09-04T10:00:00+03:00', label: 'Додано до каталогу' });
-  assert.equal(recordStamp({ submittedAt: '2026-09-04T10:00:00+03:00', updatedAt: '2026-12-17T10:00:00+02:00' }).label, 'Запис оновлено');
+    { added: '2026-09-04T10:00:00+03:00', updated: null });
+  assert.deepEqual(recordStamp({ submittedAt: '2026-09-04T10:00:00+03:00', updatedAt: '2026-12-17T10:00:00+02:00' }),
+    { added: '2026-09-04T10:00:00+03:00', updated: '2026-12-17T10:00:00+02:00' });
+  assert.deepEqual(recordStamp({ submittedAt: null, updatedAt: '2026-12-17T10:00:00+02:00' }), { added: null, updated: '2026-12-17T10:00:00+02:00' });
   assert.equal(recordStamp({ submittedAt: null, updatedAt: null }), null);
+  assert.equal(shortDate('2026-09-04T23:30:00Z'), '05.09.2026', 'за київським часом');
   assert.match(file('src/pages/projects/[slug].astro'), /<PageToolbar /);
 });
 
@@ -394,11 +397,12 @@ test('сторінка каналу: ресурси — у правій коло
   assert.match(page, /'cover head' 'cover side' 'cover main'/, 'вужче — ресурси під назвою');
 });
 
-test('обкладинка з бейджами — однакова в картці й на сторінці каналу, без повторів на сторінці', () => {
+test('рівень і неактивність: у картці — бейджами на обкладинці, на сторінці — лише у «Відомостях»', () => {
   assert.match(file('src/components/ChannelCard.astro'), /<BadgedCover channel=\{channel\}/);
-  const page = file('src/pages/projects/[slug].astro');
-  assert.match(page, /<BadgedCover channel=\{channel\} size="page"/);
-  assert.doesNotMatch(page, /Рівень відвертості/, 'рівень — лише бейджем');
-  assert.doesNotMatch(page, /Неактивний з/, 'неактивність — лише бейджем');
   assert.match(file('src/components/BadgedCover.astro'), /title=\{inactiveHint\}/);
+  const page = file('src/pages/projects/[slug].astro');
+  assert.doesNotMatch(page, /<BadgedCover/, 'аватар на сторінці без бейджів');
+  assert.match(page, /<ChannelCover channel=\{channel\} size="page"/);
+  assert.match(page, /term: 'Рівень відвертості'/);
+  assert.match(page, /Неактивний з \$\{formatDate\(channel\.inactive\.since\)\}/);
 });

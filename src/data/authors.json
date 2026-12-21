@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "au-bc28de41",
+    "slug": "boberma-games",
+    "name": "Boberma Games",
+    "aliases": [],
+    "type": "person",
+    "links": [],
+    "description": null,
+    "sourceDescriptions": [],
+    "avatar": null,
+    "kkhuiDeveloper": null,
+    "createdAt": "2026-12-19T11:13:31+02:00",
+    "updatedAt": "2026-12-19T11:13:31+02:00"
+  }
+]
