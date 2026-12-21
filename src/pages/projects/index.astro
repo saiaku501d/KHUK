@@ -9,6 +9,7 @@ import {
 import { compareItems, defaultSort, facetNames, sortOptions, type FacetName } from '../../lib/catalog-filter';
 import { platformName, sortLinks } from '../../lib/platforms';
 import { sortCategories } from '../../lib/categories';
+import { activityLabels, kindLabels, originLabels, sourcesLabels, styleLabels, traitLabels } from '../../lib/classification';
 
 const channels = publishedChannels(rawChannels as Channel[]);
 const cards = channels.map(channel => ({ channel, facets: channelFacets(channel) }));
@@ -23,7 +24,12 @@ const sorted = cards
 
 const facetTitles: Record<FacetName, string> = {
   category: 'Категорія',
-  subcategory: 'Підкатегорія',
+  kind: 'Вид вмісту',
+  origin: 'Походження',
+  sources: 'Джерела чужого',
+  style: 'Стиль',
+  activity: 'Діяльність',
+  trait: 'Особливості',
   tag: 'Теги',
   platform: 'Платформа',
   subscribers: 'Підписників',
@@ -31,7 +37,6 @@ const facetTitles: Record<FacetName, string> = {
   depicted: 'Хто зображений',
   interactions: 'Взаємодії',
   explicitness: 'Частка відвертого',
-  format: 'Формат',
   status: 'Стан',
 };
 
@@ -41,6 +46,12 @@ const fixedLabels: Partial<Record<FacetName, Record<string, string>>> = {
   depicted: depictedLabels,
   interactions: interactionLabels,
   explicitness: explicitnessLabels,
+  kind: kindLabels,
+  origin: originLabels,
+  sources: sourcesLabels,
+  style: styleLabels,
+  activity: activityLabels,
+  trait: traitLabels,
   status: { inactive: 'Неактивні' },
 };
 

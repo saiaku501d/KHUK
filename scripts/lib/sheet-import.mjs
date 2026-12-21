@@ -2,6 +2,7 @@
 // Kept apart from the script so that tests can run them without the network.
 import { createHash } from 'node:crypto';
 import { platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
+import { fromLegacy } from './legacy-classification.mjs';
 
 /** RFC 4180 CSV: quoted fields may hold commas, doubled quotes and line breaks. Returns rows of strings. */
 export function parseCsv(text) {
@@ -209,26 +210,36 @@ export function assignSlugs(channels) {
  * A merged row in the catalog's model (src/lib/channels.ts): links in the display order with their platforms, the
  * form's subscriber bound on the main link, the level as a code. Who is depicted is not in the sheet: left empty.
  */
-export function toModel(row, config) {
+export function toModel(row, config, { dictionary = [], onUnmapped = () => {} } = {}) {
   const links = sortLinks([row.url, ...row.links].filter(Boolean).map(url => ({ platform: platformFromUrl(url), url })));
   if (row.subscribersBelow) {
     const main = links.find(link => link.url === row.url);
     if (main) main.subscribers = { below: row.subscribersBelow };
   }
+  // The form asks the old way (one category, a subcategory, formats): in the axes of src/lib/classification.ts.
+  const { unmapped, ...classified } = fromLegacy({ categories: row.category ? [row.category] : [], subcategory: row.subcategory,
+    format: row.format }, dictionary);
+  if (unmapped.length) onUnmapped(row.name, unmapped);
   return {
     id: row.id,
     slug: row.slug,
     name: row.name,
+    authorIds: [],
     links,
     // The form has one category; further ones are added in the panel.
-    categories: row.category ? [row.category] : [],
-    subcategory: row.subcategory,
+    categories: classified.categories,
+    kinds: classified.kinds,
+    origin: classified.origin,
+    sources: classified.sources,
+    ai: classified.ai,
+    style: classified.style,
+    selfDepicted: classified.selfDepicted,
+    activities: classified.activities,
     explicitness: row.explicitness,
     level: config.levels?.[row.level ?? ''] ?? null,
     depicted: [],
     interactions: [],
-    tags: [],
-    format: row.format,
+    tags: classified.tags,
     comment: row.comment,
     description: null,
     sourceDescriptions: [],
@@ -241,10 +252,10 @@ export function toModel(row, config) {
 }
 
 /** The whole import: CSV text → channels sorted from the newest, with unique slugs. */
-export function importChannels(csvText, config) {
+export function importChannels(csvText, config, options = {}) {
   const channels = csvRecords(csvText).map(record => rowToChannel(record, config)).filter(Boolean);
   const merged = mergeDuplicates(channels)
     .sort((a, b) => String(a.submittedAt).localeCompare(String(b.submittedAt)) || a.id.localeCompare(b.id));
   // Slugs go oldest first, so that an older channel keeps the plain one when two names meet.
-  return assignSlugs(merged).reverse().map(row => toModel(row, config));
+  return assignSlugs(merged).reverse().map(row => toModel(row, config, options));
 }

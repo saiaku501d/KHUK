@@ -7,6 +7,7 @@ import BadgedCover from './BadgedCover.astro';
 import { primarySubscribers, subscribersLabel, subscribersValue, type Channel } from '../lib/channels';
 import type { CardFacets } from '../lib/catalog-filter';
 import { normalizeSearch } from '../lib/catalog-filter';
+import { activityLabels, classification, kindLabels, styleLabels } from '../lib/classification';
 
 interface Props {
   channel: Channel;
@@ -15,8 +16,11 @@ interface Props {
 }
 
 const { channel, facets, eager = false } = Astro.props;
+const full = classification(channel);
+const style = full.style ? styleLabels[full.style] : null;
 const search = normalizeSearch([
-  channel.name, ...channel.categories, channel.subcategory ?? '', channel.comment ?? '', ...channel.format,
+  channel.name, ...channel.categories, style ?? '', channel.comment ?? '', ...full.kinds.map(kind => kindLabels[kind]),
+  ...full.activities.map(activity => activityLabels[activity]),
   ...channel.links.map(link => link.url),
 ].join(' '));
 const subscribers = subscribersLabel(primarySubscribers(channel));
@@ -36,10 +40,10 @@ const subscribers = subscribersLabel(primarySubscribers(channel));
     <span class="card-body">
       <span class="card-title">{channel.name}</span>
       {subscribers && <span class="card-meta">{subscribers}</span>}
-      {(channel.categories.length > 0 || channel.subcategory) && (
+      {(channel.categories.length > 0 || style) && (
         <span class="chips">
           {channel.categories.map(category => <span class="chip">{category}</span>)}
-          {channel.subcategory && <span class="chip chip-soft">{channel.subcategory}</span>}
+          {style && <span class="chip chip-soft">{style}</span>}
         </span>
       )}
     </span>

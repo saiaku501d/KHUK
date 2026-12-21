@@ -23,12 +23,18 @@
 # Data
 
 - `src/data/channels.json` holds the catalog: one channel per row of the source sheet «Сирі дані».
+- Classification (`docs/classification.md`): a category means values of the other axes (`categoryMeanings` in
+  `src/lib/classification.ts`); those values are never stored, pages and filters use `classification()`.
 - `src/data/authors.json` holds authors; projects reference them by `authorIds`. One address belongs to one project or one
   author only (`npm run validate:data` checks it). Authors are not shown on the site yet.
 - It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,
   so it is run only on purpose; edits are made in the JSON itself or in the local panel (`npm run admin:local`,
   `scripts/editor-panel.mjs`) until a two-way sync exists.
 - Only channels with `verified: true` are published.
+- Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds
+  `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).
+- `npm run avatars:telegram` keeps Telegram avatars in a local archive (`data/avatars/telegram/`, not in git) for review;
+  it never changes the data or the NSFW mark.
 - When a record changes, set its `updatedAt` (the page shows «Запис оновлено» from it). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
 - `npm run sync:telegram` refreshes subscriber counts and descriptions from public t.me pages, `npm run sync:youtube`

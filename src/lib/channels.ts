@@ -1,6 +1,7 @@
 // A channel of the catalog (one row of the source sheet) and what pages show about it.
 import { platformFromUrl, platformName, sortLinks } from './platforms.ts';
 import { compareCategories } from './categories.ts';
+import { classification, type Activity, type Kind, type Origin, type Sources, type Style } from './classification.ts';
 import { readableQuery } from './catalog-filter.ts';
 
 /** Share of explicit content in the channel: all of it or a part (memes, aesthetics and the like besides). */
@@ -89,16 +90,26 @@ export type Channel = {
   authorIds: string[];
   /** In the display order: see sortLinks in platforms.ts. */
   links: ChannelLink[];
-  /** In the order of src/lib/categories.ts; a channel is listed in each of them. */
+  /** In the order of src/lib/classification.ts; a channel is listed in each of them. */
   categories: string[];
-  subcategory: string | null;
+  /**
+   * The other axes of classification.ts: only what the categories do not already mean (see classification() for the
+   * full set). Lists in the order of their axes.
+   */
+  kinds: Kind[];
+  origin: Origin | null;
+  /** Only with others' work. */
+  sources: Sources | null;
+  ai: boolean;
+  style: Style | null;
+  selfDepicted: boolean;
+  activities: Activity[];
   explicitness: Explicitness | null;
   level: Level | null;
   depicted: Depicted[];
   interactions: Interaction[];
   /** Names from the dictionary src/data/tags.json, in its order. */
   tags: string[];
-  format: string[];
   comment: string | null;
   /** The catalog's own description of the channel. */
   description: string | null;
@@ -279,18 +290,23 @@ export function subscribersBucket(subscribers: Subscribers | null | undefined) {
 }
 
 export function channelFacets(channel: Channel) {
+  const full = classification(channel);
   const subscribers = subscribersBucket(primarySubscribers(channel));
   return {
     category: channel.categories,
-    subcategory: channel.subcategory ? [channel.subcategory] : [],
+    kind: full.kinds,
+    origin: full.origin ? [full.origin] : [],
+    sources: full.sources ? [full.sources] : [],
+    style: full.style ? [full.style] : [],
+    activity: full.activities,
+    trait: full.traits,
     platform: [...new Set(channel.links.map(link => link.platform))],
     subscribers: subscribers ? [subscribers] : [],
     level: channel.level ? [channel.level] : [],
     depicted: channel.depicted,
     interactions: channel.interactions,
-    tag: channel.tags,
+    tag: full.tags,
     explicitness: channel.explicitness ? [channel.explicitness] : [],
-    format: channel.format,
     status: channel.inactive ? ['inactive'] : [],
   };
 }

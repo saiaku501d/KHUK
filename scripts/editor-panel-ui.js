@@ -1,6 +1,6 @@
 // The local panel's only script (served as /panel.js). The forms work without it; it adds rows (links, descriptions
-// from resources), fills in the platform and the caption of a pasted address and asks before leaving a form with
-// unsaved changes.
+// from resources), fills in the platform and the caption of a pasted address, locks what the ticked categories mean
+// and asks before leaving a form with unsaved changes.
 for (const form of document.querySelectorAll('form[data-editor]')) {
   for (const add of form.querySelectorAll('[data-add]')) {
     const kind = add.dataset.add;
@@ -18,6 +18,7 @@ for (const form of document.querySelectorAll('form[data-editor]')) {
   }
 
   linkAutofill(form);
+  categoryMeanings(form);
 
   let dirty = false;
   form.addEventListener('input', () => { dirty = true; });
@@ -90,4 +91,79 @@ function linkAutofill(form) {
       row.dataset.platform = target.value;
     }
   });
+}
+
+/**
+ * What the ticked categories mean (docs/classification.md) is chosen and locked, with the category beside it, as the
+ * server draws it: each category's checkbox carries its meaning in data-means. Locked inputs are not sent; unlocked
+ * again, an input gets back what the editor had chosen (data-explicit). Sources apply to others' work only.
+ */
+function categoryMeanings(form) {
+  const categories = [...form.querySelectorAll('input[name="categories"][data-means]')];
+  if (!categories.length) return;
+  const lockBox = (input, from) => {
+    if (!input) return;
+    const label = input.closest('label');
+    if (from) {
+      if (!input.disabled) input.dataset.explicit = input.checked ? '1' : '0';
+      input.checked = true;
+      input.disabled = true;
+      label.dataset.from = from;
+    } else {
+      if (input.disabled) {
+        input.checked = input.dataset.explicit === '1';
+        input.disabled = false;
+      }
+      delete label.dataset.from;
+    }
+  };
+  // meant: value → categories meaning it; one value locks the axis, several are a conflict to name.
+  const lockAxis = (name, meant) => {
+    const axis = form.querySelector(`[data-axis="${name}"]`);
+    if (!axis) return;
+    const radios = [...axis.querySelectorAll('input[type="radio"]')];
+    const conflict = form.querySelector(`[data-conflict="${name}"]`);
+    const locked = radios.some(radio => radio.disabled);
+    if (!locked) axis.dataset.explicit = radios.find(radio => radio.checked)?.value ?? '';
+    for (const radio of radios) delete radio.closest('label').dataset.from;
+    if (meant.size === 1) {
+      const [[value, from]] = meant;
+      for (const radio of radios) {
+        radio.checked = radio.value === value;
+        radio.disabled = true;
+        if (radio.checked) radio.closest('label').dataset.from = from;
+      }
+    } else if (locked) {
+      for (const radio of radios) {
+        radio.disabled = false;
+        radio.checked = radio.value === axis.dataset.explicit;
+      }
+    }
+    if (conflict) {
+      conflict.hidden = meant.size < 2;
+      conflict.textContent = meant.size < 2 ? '' : `Категорії ${[...meant.values()].map(category => `«${category}»`).join(' і ')} означають різне — залиште одну з них.`;
+    }
+  };
+  const apply = () => {
+    const meant = { kinds: new Map(), activities: new Map(), tags: new Map(), origin: new Map(), style: new Map(), selfDepicted: null };
+    for (const input of categories.filter(item => item.checked)) {
+      const meaning = JSON.parse(input.dataset.means || '{}');
+      const category = input.value;
+      for (const key of ['kinds', 'activities', 'tags']) for (const value of meaning[key] ?? []) if (!meant[key].has(value)) meant[key].set(value, category);
+      for (const key of ['origin', 'style']) if (meaning[key] && !meant[key].has(meaning[key])) meant[key].set(meaning[key], category);
+      if (meaning.selfDepicted) meant.selfDepicted ??= category;
+    }
+    for (const key of ['kinds', 'activities', 'tags'])
+      for (const input of form.querySelectorAll(`input[type="checkbox"][name="${key}"]`)) lockBox(input, meant[key].get(input.value));
+    lockBox(form.querySelector('input[name="selfDepicted"]'), meant.selfDepicted);
+    lockAxis('origin', meant.origin);
+    lockAxis('style', meant.style);
+    // Sources: only when the project's origin, chosen or meant, is others' work; the choice waits while it is not.
+    const origin = form.querySelector('[data-axis="origin"] input:checked')?.value ?? '';
+    for (const radio of form.querySelectorAll('[data-axis="sources"] input')) radio.disabled = origin !== 'others';
+  };
+  form.addEventListener('change', event => {
+    if (event.target.name === 'categories' || event.target.name === 'origin') apply();
+  });
+  apply();
 }

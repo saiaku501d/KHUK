@@ -7,7 +7,11 @@ import {
 import { platformList, platformName } from '../../src/lib/platforms.ts';
 import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
-import { categoryOrder, sortCategories } from '../../src/lib/categories.ts';
+import { categoryOrder } from '../../src/lib/categories.ts';
+import {
+  activities, activityLabels, categoryMeanings, classification, implied, kindLabels, kinds, originDescriptions, originLabels, origins,
+  sourcesDescriptions, sourcesLabels, sourcesValues, styleLabels, styles as styleValues, traitLabels,
+} from '../../src/lib/classification.ts';
 import { authorProjects, authorTypes } from '../../src/lib/authors.ts';
 import { emptyAuthor, sharedLinks } from './author-editor.mjs';
 
@@ -26,6 +30,8 @@ export const listViews = {
   untagged: { label: 'Без тегів', test: channel => channel.tags.length === 0 },
   nolevel: { label: 'Без рівня відвертості', test: channel => channel.level === null },
   nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.depicted.length === 0 },
+  nokind: { label: 'Без виду вмісту', test: channel => classification(channel).kinds.length === 0 },
+  noorigin: { label: 'Без походження', test: channel => classification(channel).origin === null },
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },
   inactive: { label: 'Неактивні', test: channel => Boolean(channel.inactive) },
 };
@@ -45,7 +51,7 @@ const styles = `
   .notice { padding:10px 14px; border-radius:8px; border:1px solid var(--ok); background:#173323; margin:12px 0; }
   .error { padding:10px 14px; border-radius:8px; border:1px solid var(--bad); background:#3a1a1f; margin:12px 0; }
   .error ul { margin:6px 0 0; padding-left:20px; }
-  section.box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:14px 0; }
+  section.box, form.box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:14px 0; }
   label { display:block; }
   .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
   .field > span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:3px; }
@@ -54,6 +60,9 @@ const styles = `
   textarea { min-height: 90px; resize: vertical; }
   .choices { display:flex; flex-wrap:wrap; gap:6px 14px; }
   .choices label { display:inline-flex; gap:6px; align-items:center; }
+  .choices label[data-from]::after { content: '· ' attr(data-from); color: var(--muted); font-size: 12px; }
+  .choices label:has(input:disabled) { cursor: default; }
+  .conflict { color: var(--bad); margin: 6px 0 0; }
   fieldset { border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:8px 12px 10px; }
   legend { color: var(--muted); font-size:.8rem; padding:0 4px; }
   table { width:100%; border-collapse: collapse; }
@@ -104,7 +113,7 @@ const errorBlock = error => (error ? `<div class="error" role="alert"><strong>${
 export function listPage(channels, { query = '', view = 'all', notice = '' } = {}) {
   const words = query.toLocaleLowerCase('uk').split(/\s+/).filter(Boolean);
   const current = Object.hasOwn(listViews, view) ? view : 'all';
-  const haystack = channel => [channel.name, channel.slug, ...channel.categories, channel.subcategory, channel.comment,
+  const haystack = channel => [channel.name, channel.slug, ...channel.categories, channel.comment,
     ...channel.tags, ...channel.links.map(link => link.url)].join(' ').toLocaleLowerCase('uk');
   const shown = channels
     .filter(listViews[current].test)
@@ -223,19 +232,41 @@ const radioList = (name, entries, selected) => entries.map(([value, label, title
   `<label${title ? ` title="${attr(title)}"` : ''}><input type="radio" name="${name}" value="${value}"${checked(value === (selected ?? ''))}> ${escapeHtml(label)}</label>`).join('');
 
 /**
+ * A checkbox of the classification: as stored, or chosen and locked when a category means it (`from` names the
+ * category). `data-explicit` keeps the stored choice for /panel.js to put back when the category is unticked.
+ */
+const axisBox = (name, value, label, { stored, from, title }) =>
+  `<label${title ? ` title="${attr(title)}"` : ''}${from ? ` data-from="${attr(from)}"` : ''}><input type="checkbox" name="${name}" value="${attr(value)}"${
+    checked(stored || Boolean(from))}${from ? ' disabled' : ''} data-explicit="${stored ? '1' : '0'}"> ${escapeHtml(label)}</label>`;
+
+/**
+ * One value of an axis: as stored, or the categories' value chosen and locked (`meant`: value → category). When the
+ * categories mean different values nothing is locked and the conflict is named; the check will not let it be saved.
+ * `off`: the whole axis does not apply (sources of one's own work).
+ */
+function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
+  const [value, from] = meant.size === 1 ? [...meant][0] : [stored ?? '', null];
+  const conflict = meant.size > 1 ? `Категорії ${[...meant.values()].map(category => `«${category}»`).join(' і ')} означають різне — залиште одну з них.` : '';
+  return `<div class="choices" data-axis="${name}" data-explicit="${attr(stored ?? '')}">${entries.map(([option, label, title]) =>
+    `<label${title ? ` title="${attr(title)}"` : ''}${from && option === value ? ` data-from="${attr(from)}"` : ''}><input type="radio" name="${name}" value="${attr(option)}"${
+      checked(option === value)}${from || off ? ' disabled' : ''}> ${escapeHtml(label)}</label>`).join('')}</div>
+    <p class="conflict" data-conflict="${name}"${conflict ? '' : ' hidden'}>${escapeHtml(conflict)}</p>`;
+}
+
+/**
  * The form of one project. `channel` is the record or, after a mistake, what was entered; `version` is the fingerprint
  * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
  */
-export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null }) {
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null }) {
   const isNew = !channel?.id;
   const record = channel ?? {
-    id: '', slug: '', name: '', authorIds: [], links: [], categories: [], subcategory: null, explicitness: null, level: null, depicted: [],
-    interactions: [], tags: [], format: [], comment: null, cover: null, coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
+    id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, style: null,
+    selfDepicted: false, activities: [], explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null, cover: null,
+    coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
   };
-  const formats = [...new Set([...known.formats, ...record.format])];
-  const otherFormats = record.format.filter(value => !known.formats.includes(value));
-  const otherCategories = record.categories.filter(value => !known.categories.includes(value));
-  const datalist = (id, values) => `<datalist id="${id}">${values.map(value => `<option value="${attr(value)}">`).join('')}</datalist>`;
+  // What the categories mean is shown chosen and locked, with the category beside it (docs/classification.md); locked
+  // inputs are not sent, and /panel.js locks and unlocks them as categories are ticked.
+  const meant = implied(record.categories);
   const title = isNew ? 'Новий проєкт' : record.name || 'Проєкт';
   const body = `
     <h1>${escapeHtml(title)}</h1>
@@ -243,6 +274,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
       : `<a href="${siteBase}/projects/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${record.verified ? 'опубліковано' : 'не опубліковано'}`}</p>
     ${noticeBlock(notice)}
     ${errorBlock(error)}
+    ${isNew ? lookupBox({ ...lookup, token }) : ''}
     <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor>
       <input type="hidden" name="token" value="${attr(token)}">
       ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}
@@ -252,14 +284,30 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         <div class="grid">
           ${field('Назва', 'name', record.name, { extra: ' required' })}
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з назви.' : 'Зміна ламає старі посилання на сторінку.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
-          ${field('Підкатегорія', 'subcategory', record.subcategory, { list: 'subcategories' })}
         </div>
-        ${datalist('subcategories', known.subcategories)}
-        <fieldset><legend>Категорії — проєкт показується в кожній</legend><div class="choices">${choiceList('categories', known.categories,
-          Object.fromEntries(known.categories.map(value => [value, value])), record.categories)}</div>
-          <label class="field" style="margin-top:8px"><span>Інша категорія (через кому) — стане в кінець порядку з <code>src/lib/categories.ts</code></span><input name="categoriesOther" value="${attr(otherCategories.join(', '))}"></label></fieldset>
+        <fieldset><legend>Категорії — проєкт показується в кожній; що кожна означає — у підказці</legend><div class="choices">${known.categories.map(category =>
+          `<label title="${attr(meaningText(category))}"><input type="checkbox" name="categories" value="${attr(category)}"${checked(record.categories.includes(category))} data-means="${attr(JSON.stringify(categoryMeanings[category] ?? {}))}"> ${escapeHtml(category)}</label>`).join('')}</div></fieldset>
         ${authorsFieldset(record, authors, isNew)}
         <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>
+      </section>
+
+      <section class="box">
+        <h2>Що публікує й чиє це</h2>
+        <p class="hint">Те, що означають категорії, позначено й заблоковано — поруч назва категорії (напр. «Арт» — мальоване, власне). Окремо воно не зберігається й знімається разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
+        <fieldset><legend>Вид вмісту</legend><div class="choices">${kinds.map(kind => axisBox('kinds', kind, kindLabels[kind],
+          { stored: record.kinds.includes(kind), from: meant.kinds.get(kind) })).join('')}</div></fieldset>
+        <fieldset><legend>Походження</legend>${axisRadios('origin', [['', 'Не вказано'], ...origins.map(value => [value, originLabels[value], originDescriptions[value]])],
+          { stored: record.origin, meant: meant.origins })}</fieldset>
+        <fieldset><legend>Джерела — лише для чужого</legend>${axisRadios('sources', [['', 'Не вказано'], ...sourcesValues.map(value => [value, sourcesLabels[value], sourcesDescriptions[value]])],
+          { stored: record.sources, off: (record.origin ?? (meant.origins.size === 1 ? [...meant.origins.keys()][0] : null)) !== 'others' })}</fieldset>
+        <fieldset><legend>Стиль</legend>${axisRadios('style', [['', 'Не вказано'], ...styleValues.map(value => [value, styleLabels[value]])],
+          { stored: record.style, meant: meant.styles })}</fieldset>
+        <fieldset><legend>Особливості</legend><div class="choices">
+          <label><input type="checkbox" name="ai" value="1"${checked(record.ai)}> ${escapeHtml(traitLabels.ai)}</label>
+          ${axisBox('selfDepicted', '1', traitLabels.self, { stored: record.selfDepicted, from: meant.selfDepicted, title: 'Власник сам на своїх фото й відео' })}
+        </div></fieldset>
+        <fieldset><legend>Діяльність — що ще робить проєкт</legend><div class="choices">${activities.map(activity => axisBox('activities', activity,
+          activityLabels[activity], { stored: record.activities.includes(activity), from: meant.activities.get(activity) })).join('')}</div></fieldset>
       </section>
 
       ${linksSection(record.links, { whose: 'проєкту', withLevel: true })}
@@ -279,15 +327,12 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
       <section class="box">
         <h2>Теги</h2>
         <p class="hint">Новий тег спершу додають у групу в <code>src/data/tags.json</code>.</p>
-        ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${choiceList('tags', group.tags,
-          Object.fromEntries(group.tags.map(tag => [tag, tag])), record.tags)}</div></fieldset>`).join('')}
+        ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${group.tags.map(tag =>
+          axisBox('tags', tag, tag, { stored: record.tags.includes(tag), from: meant.tags.get(tag) })).join('')}</div></fieldset>`).join('')}
       </section>
 
       <section class="box">
-        <h2>Формат і коментар</h2>
-        <fieldset><legend>Формат</legend><div class="choices">${choiceList('format', known.formats,
-          Object.fromEntries(formats.map(value => [value, value])), record.format)}</div>
-          <label class="field" style="margin-top:8px"><span>Інший формат (через кому)</span><input name="formatOther" value="${attr(otherFormats.join(', '))}"></label></fieldset>
+        <h2>Коментар</h2>
         <label class="field"><span>Коментар — те, що не лягло в теги й інші поля</span><textarea name="comment" rows="4">${escapeHtml(record.comment)}</textarea></label>
       </section>
 
@@ -296,7 +341,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         <div class="cover">
           ${record.cover ? `<img src="${attr(record.cover)}" alt="" referrerpolicy="no-referrer">` : ''}
           <div style="flex:1">
-            ${field('Адреса зображення (https)', 'cover', record.cover, { type: 'url' })}
+            ${field('Зображення — адреса https або /covers/… (збережене панеллю)', 'cover', record.cover, { extra: ' pattern="(https://.+|/covers/.+)"' })}
             <p><label><input type="checkbox" name="coverNsfw" value="1"${checked(record.coverNsfw)}> NSFW — показувати заглушку замість обкладинки</label></p>
           </div>
         </div>
@@ -313,8 +358,26 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
 
       ${isNew ? '' : `<p class="muted">id ${escapeHtml(record.id)} · додано ${escapeHtml(formatDate(record.submittedAt) ?? '—')} · запис оновлено ${escapeHtml(formatDate(record.updatedAt) ?? '—')}. Дата оновлення ставиться сама, якщо щось змінилося.</p>`}
       <div class="actions"><button type="submit">${isNew ? 'Додати проєкт' : 'Зберегти'}</button><a href="/">До списку</a></div>
-    </form>`;
+    </form>
+    ${isNew ? '' : `<p class="danger"><a href="/delete?id=${encodeURIComponent(record.id)}">Видалити проєкт…</a> <span class="muted">— з підтвердженням; посилання можна перенести в інший проєкт.</span></p>`}`;
   return layout(title, body);
+}
+
+/**
+ * Filling a new project in from one address (scripts/lib/project-lookup.mjs): `lookup` is what was entered and what
+ * could not be filled in. A form of its own, beside the project's form, so the draft is only shown and not saved.
+ */
+function lookupBox(lookup) {
+  return `<form method="post" action="/lookup" class="box">
+      <input type="hidden" name="token" value="${attr(lookup?.token)}">
+      <h2>Заповнити з Telegram</h2>
+      <p class="hint">Адреса каналу чи групи: назва, посилання з кількістю підписників, опис і аватар (зберігається в <code>public/covers/</code>). Решту — категорії, рівень, теги — вкажіть самі; нічого не записується, доки не натиснете «Додати проєкт».</p>
+      <div style="display:flex; gap:10px; align-items:flex-end">
+        <label class="field" style="flex:1"><span>Адреса Telegram</span><input name="url" value="${attr(lookup?.url)}" placeholder="https://t.me/назва" required></label>
+        <button type="submit">Заповнити</button>
+      </div>
+      ${lookup?.notes?.length ? `<ul class="hint">${lookup.notes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}
+    </form>`;
 }
 
 /** The authors of a project: those attached (untick to detach), one more to add, and the ways to make an author. */
@@ -384,7 +447,7 @@ export function authorPage(author, { token, version = '', channels, from = null,
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з імені.' : 'Для майбутньої сторінки автора.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
           ${field('Інші імена (через кому)', 'aliases', record.aliases.join(', '))}
           ${field('Сторінка розробника в KKHUI (slug)', 'kkhuiDeveloper', record.kkhuiDeveloper, { hint: 'Напр. sphenodaile — для майбутньої синхронізації.' })}
-          ${field('Аватар (https)', 'avatar', record.avatar, { type: 'url' })}
+          ${field('Аватар — адреса https або /covers/…', 'avatar', record.avatar, { extra: ' pattern="(https://.+|/covers/.+)"' })}
         </div>
         <fieldset><legend>Хто це</legend><div class="choices">${radioList('type', typeChoices, record.type)}</div></fieldset>
       </section>
@@ -435,13 +498,51 @@ export function splitPage(channel, { token, version = '', error = null, entered 
   return layout(title, body);
 }
 
-/** The values the forms offer: formats, categories (those of categories.ts and those in the catalog) and subcategories. */
-export function knownValues(channels) {
-  const count = values => [...values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map())]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'uk')).map(([value]) => value);
-  return {
-    formats: count(channels.flatMap(channel => channel.format)),
-    categories: sortCategories([...new Set([...categoryOrder, ...channels.flatMap(channel => channel.categories)])]),
-    subcategories: count(channels.map(channel => channel.subcategory).filter(Boolean)),
-  };
+/** Deleting a project: what goes, where its links may go instead, and a confirmation. */
+export function deletePage(channel, channels, { token, version = '', error = null, entered = null }) {
+  const title = `Видалити «${channel.name}»`;
+  const moveTo = entered?.get('moveTo') ?? '';
+  // Projects of the same authors first: a project split off by mistake goes back to its own.
+  const related = channel.authorIds.length ? channels.filter(item => item !== channel && item.authorIds.some(id => channel.authorIds.includes(id))) : [];
+  const others = channels.filter(item => item !== channel && !related.includes(item)).toSorted((a, b) => a.name.localeCompare(b.name, 'uk'));
+  const option = item => `<option value="${attr(item.id)}"${item.id === moveTo ? ' selected' : ''}>${escapeHtml(item.name)}</option>`;
+  const body = `
+    <h1>${escapeHtml(title)}</h1>
+    <p class="hint">Запис зникне з <code>src/data/channels.json</code>, а з ним — опис, теги, обкладинка й інше. Відновити його можна лише з Git. Щоб тільки сховати проєкт із сайту, досить зняти «Перевірено» у формі.</p>
+    ${errorBlock(error)}
+    <form method="post" action="/delete">
+      <input type="hidden" name="token" value="${attr(token)}">
+      <input type="hidden" name="id" value="${attr(channel.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(channel))}">
+      <section class="box">
+        <h2>Посилання</h2>
+        <ul>${channel.links.map(link => `<li>${escapeHtml(link.label ?? platformName(link.platform))} · ${escapeHtml(link.url)}</li>`).join('')}</ul>
+        <label class="field"><span>Перенести посилання й їхні описи до проєкту</span><select name="moveTo">
+          <option value="">— не переносити, видалити разом із проєктом</option>
+          ${related.length ? `<optgroup label="Того самого автора">${related.map(option).join('')}</optgroup>` : ''}
+          <optgroup label="Усі проєкти">${others.map(option).join('')}</optgroup>
+        </select></label>
+      </section>
+      <p><label><input type="checkbox" name="confirm" value="1" required> Так, видалити «${escapeHtml(channel.name)}»</label></p>
+      <div class="actions"><button type="submit">Видалити</button><a href="/channel?id=${encodeURIComponent(channel.id)}">Скасувати</a></div>
+    </form>`;
+  return layout(title, body);
+}
+
+/** The values the forms offer: the categories of src/lib/classification.ts, a closed list. */
+export function knownValues() {
+  return { categories: categoryOrder };
+}
+
+/** What a category means, in words: the hint beside it in the form. */
+export function meaningText(category) {
+  const meaning = categoryMeanings[category] ?? {};
+  const parts = [
+    ...(meaning.kinds ?? []).map(kind => kindLabels[kind].toLocaleLowerCase('uk')),
+    meaning.origin && originLabels[meaning.origin].toLocaleLowerCase('uk'),
+    meaning.style && styleLabels[meaning.style].toLocaleLowerCase('uk'),
+    meaning.selfDepicted && traitLabels.self.toLocaleLowerCase('uk'),
+    ...(meaning.activities ?? []).map(activity => activityLabels[activity].toLocaleLowerCase('uk')),
+    ...(meaning.tags ?? []).map(tag => `тема «${tag}»`),
+  ].filter(Boolean);
+  return parts.length ? `Означає: ${parts.join(', ')}` : '';
 }

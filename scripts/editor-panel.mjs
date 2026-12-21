@@ -7,10 +7,13 @@ import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  createChannel, EditProblem, readChannels, splitChannel, updateChannel, writeChannels, channelFromForm,
+  createChannel, deleteChannel, EditProblem, kyivNow, readChannels, splitChannel, updateChannel, writeChannels, channelFromForm,
 } from './lib/channel-editor.mjs';
+import { coversDir as defaultCoversDir } from './lib/covers.mjs';
+import { lookupTelegram } from './lib/project-lookup.mjs';
+import { fetchTelegramPage } from './sync-telegram.mjs';
 import { authorFromForm, createAuthor, deleteAuthor, emptyAuthor, readAuthors, updateAuthor } from './lib/author-editor.mjs';
-import { authorListPage, authorPage, editorPage, knownValues, listPage, splitPage } from './lib/editor-pages.mjs';
+import { authorListPage, authorPage, deletePage, editorPage, knownValues, listPage, splitPage } from './lib/editor-pages.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -21,6 +24,7 @@ const defaults = {
   port: 4311,
 };
 const uiScript = new URL('editor-panel-ui.js', import.meta.url);
+const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
 const maxBody = 256 * 1024;
 
 const securityHeaders = {
@@ -28,7 +32,8 @@ const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
-  // Covers are previewed from their own hosts (postimg.cc and the like); nothing else leaves the panel.
+  // Covers are previewed from their own hosts (postimg.cc and the like) or from public/covers/ (/covers/…); nothing
+  // else leaves the panel.
   'Content-Security-Policy': "default-src 'none'; img-src 'self' https:; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
 
@@ -69,6 +74,10 @@ export function createPanelServer(options = {}) {
   const token = randomBytes(32).toString('hex');
   const serial = queue();
   const tagGroups = async () => JSON.parse(await readFile(tagsFile, 'utf8'));
+  // Where downloaded covers go and how pages and images are fetched: the tests replace all three.
+  const coversDir = options.coversDir ?? defaultCoversDir;
+  const fetchPage = options.fetchPage ?? (page => fetchTelegramPage(page, { retries: 1 }));
+  const fetcher = options.fetcher ?? fetch;
 
   /** Only the panel's own forms: same origin, the form's content type and the token of this run. */
   function formAllowed(req, form, origin) {
@@ -91,6 +100,27 @@ export function createPanelServer(options = {}) {
     try {
       if (req.method === 'GET' && url.pathname === '/panel.js') {
         return send(res, 200, await readFile(uiScript, 'utf8'), 'text/javascript; charset=utf-8');
+      }
+      if (req.method === 'GET' && url.pathname.startsWith('/covers/')) {
+        // Only the panel's own downloaded covers, by their plain file names: no other path of the disk.
+        const name = /^\/covers\/([a-z0-9][a-z0-9_-]*\.(jpg|png|webp|gif))$/.exec(url.pathname);
+        if (!name) return send(res, 404, 'Зображення немає.', 'text/plain; charset=utf-8');
+        const bytes = await readFile(join(coversDir, name[1])).catch(() => null);
+        if (!bytes) return send(res, 404, 'Зображення немає.', 'text/plain; charset=utf-8');
+        return send(res, 200, bytes, imageTypes[name[2]]);
+      }
+      if (req.method === 'POST' && url.pathname === '/lookup') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const [channels, authors] = [await readChannels(dataFile), await readAuthors(authorsFile)];
+        const { draft, notes } = await lookupTelegram(form.get('url') ?? '', {
+          channels, authors, fetchPage, fetcher, coversDir, today: kyivNow().slice(0, 10),
+        });
+        return send(res, 200, editorPage(draft, {
+          token, tagGroups: await tagGroups(), known: knownValues(channels), authors,
+          notice: 'Заповнено з Telegram. Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.',
+          lookup: { url: form.get('url'), notes },
+        }));
       }
       if (req.method === 'GET' && url.pathname === '/') {
         const channels = await readChannels(dataFile);
@@ -122,6 +152,24 @@ export function createPanelServer(options = {}) {
         const channel = channels.find(item => item.id === url.searchParams.get('id'));
         if (!channel) return send(res, 404, listPage(channels, { notice: 'Такого проєкту немає.' }));
         return send(res, 200, splitPage(channel, { token }));
+      }
+      if (req.method === 'GET' && url.pathname === '/delete') {
+        const channels = await readChannels(dataFile);
+        const channel = channels.find(item => item.id === url.searchParams.get('id'));
+        if (!channel) return send(res, 404, listPage(channels, { notice: 'Такого проєкту немає.' }));
+        return send(res, 200, deletePage(channel, channels, { token }));
+      }
+      if (req.method === 'POST' && url.pathname === '/delete') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const outcome = await serial(async () => {
+          const result = deleteChannel(await readChannels(dataFile), form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile) });
+          await writeChannels(dataFile, result.list);
+          return result;
+        });
+        if (outcome.target)
+          return redirect(res, `/channel?${new URLSearchParams({ id: outcome.target.id, notice: `Проєкт «${outcome.channel.name}» видалено, його посилання перенесено сюди.` })}`);
+        return redirect(res, `/?${new URLSearchParams({ notice: `Проєкт «${outcome.channel.name}» видалено.` })}`);
       }
       if (req.method === 'POST' && (url.pathname === '/channel' || url.pathname === '/new')) {
         form = new URLSearchParams(await bodyText(req));
@@ -176,6 +224,11 @@ export function createPanelServer(options = {}) {
       // The same form again, with what was entered and what is wrong.
       const channels = await readChannels(dataFile);
       const authors = await readAuthors(authorsFile);
+      if (url.pathname === '/delete') {
+        const channel = channels.find(item => item.id === form.get('id'));
+        if (!channel) return send(res, error.status, listPage(channels, { notice: error.message }));
+        return send(res, error.status, deletePage(channel, channels, { token, error, entered: form }));
+      }
       if (url.pathname === '/split') {
         const channel = channels.find(item => item.id === form.get('id'));
         if (!channel) return send(res, error.status, listPage(channels, { notice: error.message }));
@@ -192,6 +245,11 @@ export function createPanelServer(options = {}) {
         }));
       }
       const groups = await tagGroups();
+      if (url.pathname === '/lookup') {
+        return send(res, error.status, editorPage(null, {
+          token, tagGroups: groups, known: knownValues(channels), authors, error, lookup: { url: form.get('url') },
+        }));
+      }
       const isNew = url.pathname === '/new';
       const original = isNew ? { id: '', submittedAt: null, updatedAt: null } : channels.find(item => item.id === form.get('id'));
       if (!original) return send(res, error.status, listPage(channels, { notice: error.message }));

@@ -41,8 +41,9 @@ export function htmlText(html) {
 const block = (html, name) => new RegExp(`<div class="${name}[^"]*"[^>]*>([\\s\\S]*?)</div>`).exec(html)?.[1];
 
 /**
- * What a t.me page says: the title, the number of subscribers (channels) or members (groups), the description.
- * `count` is null when the page shows none: a person or a bot, or a name nobody has.
+ * What a t.me page says: the title, the number of subscribers (channels) or members (groups), the description and
+ * the address of the picture (the channel's avatar on Telegram's CDN). `count` is null when the page shows none: a
+ * person or a bot, or a name nobody has; `image` is null without a picture.
  */
 export function parseTelegramPage(html) {
   const title = block(html, 'tgme_page_title');
@@ -50,12 +51,15 @@ export function parseTelegramPage(html) {
   const counted = /([\d][\d\s,.]*)\s+(subscriber|member)s?\b/i.exec(extra.replace(/\u00a0/g, ' '));
   const description = block(html, 'tgme_page_description');
   const text = description ? htmlText(description) : '';
+  // Only a real picture: without an avatar, or when Telegram hides it, the page has an SVG with the initials (data:).
+  const image = /<img class="tgme_page_photo_image"[^>]*\ssrc="(https:\/\/[^"]+)"/.exec(html)?.[1] ?? null;
   return {
     title: title ? htmlText(title) : null,
     kind: counted ? (counted[2].toLowerCase() === 'member' ? 'group' : 'channel') : null,
     count: counted ? Number(counted[1].replace(/[\s,.]/g, '')) : null,
     // A name nobody has shows Telegram's own invitation instead of a description.
     description: text && !/^If you have Telegram, you can contact @/i.test(text) ? text : null,
+    image: image ? htmlText(image) : null,
   };
 }
 

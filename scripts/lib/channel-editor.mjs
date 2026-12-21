@@ -8,6 +8,7 @@ import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
 import { sortCategories } from '../../src/lib/categories.ts';
+import { activities, categoryOrder, kinds, origins, sourcesValues, styles, withoutImplied } from '../../src/lib/classification.ts';
 
 export const levels = ['light', 'erotic', 'explicit'];
 export const explicitnessValues = ['full', 'partial'];
@@ -16,8 +17,8 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
-  'id', 'slug', 'name', 'authorIds', 'links', 'categories', 'subcategory', 'explicitness', 'level', 'depicted', 'interactions', 'tags',
-  'format', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
+  'id', 'slug', 'name', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'style', 'selfDepicted', 'activities',
+  'explicitness', 'level', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
 ];
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
@@ -115,14 +116,9 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
   const dictionary = tagGroups.flatMap(group => group.tags);
   const level = form.get('level');
   const explicitness = form.get('explicitness');
-  const picked = new Set([...form.getAll('format'), ...String(form.get('formatOther') ?? '').split(',')]
-    .map(value => value.trim()).filter(Boolean));
-  // The record's own order first (the form lists formats in its own order), then the new ones.
-  const format = [...(original.format ?? []).filter(value => picked.has(value)), ...picked]
-    .filter((value, index, list) => list.indexOf(value) === index);
-  // Categories are stored in the order of categories.ts, whatever order they were ticked or typed in.
-  const categories = sortCategories([...new Set([...form.getAll('categories'), ...String(form.get('categoriesOther') ?? '').split(',')]
-    .map(value => value.trim()).filter(Boolean))]);
+  // Categories are a closed list (src/lib/classification.ts), stored in its order whatever order they were ticked in.
+  const categories = sortCategories(chosen(form, 'categories', categoryOrder));
+  const one = (name, allowed) => allowed.includes(form.get(name)) ? form.get(name) : null;
   const inactive = form.get('inactive') === '1'
     // Since the last activity; when that is unknown, since the record was changed (docs/decisions.md).
     ? { since: text(form.get('inactiveSince')) ?? now.slice(0, 10), note: text(form.get('inactiveNote')) ?? undefined }
@@ -140,13 +136,18 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     authorIds,
     links: keepTimes(linksFromForm(form), original.links ?? []),
     categories,
-    subcategory: text(form.get('subcategory')),
+    kinds: chosen(form, 'kinds', kinds),
+    origin: one('origin', origins),
+    sources: one('sources', sourcesValues),
+    ai: form.get('ai') === '1',
+    style: one('style', styles),
+    selfDepicted: form.get('selfDepicted') === '1',
+    activities: chosen(form, 'activities', activities),
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,
     level: levels.includes(level) ? level : null,
     depicted: chosen(form, 'depicted', depictedValues),
     interactions: chosen(form, 'interactions', interactionValues),
     tags: chosen(form, 'tags', dictionary),
-    format,
     comment: text(form.get('comment')),
     description: text(form.get('description')),
     sourceDescriptions: sourceDescriptionsFromForm(form, now),
@@ -162,7 +163,8 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     const { level, ...rest } = link;
     return rest;
   });
-  return ordered(next);
+  // The form shows what the categories mean as chosen; that is not stored (docs/classification.md).
+  return ordered(withoutImplied(next));
 }
 
 function ordered(record) {
@@ -239,7 +241,7 @@ function freeId(list, url) {
 /**
  * «Винести в окремий проєкт»: the links ticked in the form (`move`, their addresses) leave the project for a new one
  * named in the form, with their descriptions. The new project takes the classification of the old one (categories,
- * level, tags, authors…) to be corrected afterwards; its own description, comment and cover start empty. It keeps the
+ * level, tags, authors, cover…) to be corrected afterwards; its own description and comment start empty. It keeps the
  * date the old one entered the catalog. Both records are changed now.
  */
 export function splitChannel(list, form, { tagGroups, authors = [], now = kyivNow() }) {
@@ -280,6 +282,46 @@ export function splitChannel(list, form, { tagGroups, authors = [], now = kyivNo
   const problems = newProblems(list, next, tagGroups, authors);
   if (problems.length) throw new EditProblem('Проєкт не розділено: виправте помилки.', { problems });
   return { list: next, channel: created, original: rest, changed: true };
+}
+
+/**
+ * Deletes a project. With `moveTo` (another project's id) its links and their descriptions first go to that project:
+ * the way to undo «Винести в окремий проєкт». Links the other project already has are dropped, and a resource level
+ * that is not milder than the other project's level is dropped too. The other project is changed now.
+ */
+export function deleteChannel(list, form, { tagGroups, authors = [], now = kyivNow() }) {
+  const index = list.findIndex(channel => channel.id === form.get('id'));
+  if (index < 0) throw new EditProblem('Проєкт не знайдено: можливо, його вже видалили з файла.', { status: 404 });
+  const original = list[index];
+  if (form.get('version') !== recordVersion(original))
+    throw new EditProblem('Запис змінився після того, як ви відкрили форму. Відкрийте його знову.', { status: 409 });
+  if (form.get('confirm') !== '1') throw new EditProblem('Підтвердьте видалення: позначте «Так, видалити».');
+  let next = list.toSpliced(index, 1);
+  let target = null;
+  const moveTo = text(form.get('moveTo'));
+  if (moveTo) {
+    const targetIndex = next.findIndex(channel => channel.id === moveTo);
+    if (targetIndex < 0) throw new EditProblem('Проєкт, до якого переносяться посилання, не знайдено.');
+    const receiver = next[targetIndex];
+    const has = new Set(receiver.links.map(link => urlKey(link.url)));
+    const rank = level => resourceLevelOrder.indexOf(level);
+    const moved = original.links.filter(link => !has.has(urlKey(link.url))).map(link => {
+      if (link.level === undefined || (receiver.level && rank(link.level) < rank(receiver.level))) return link;
+      const { level, ...rest } = link;
+      return rest;
+    });
+    const movedUrls = new Set(moved.map(link => link.url));
+    target = ordered({
+      ...receiver,
+      links: sortLinks([...receiver.links, ...moved]),
+      sourceDescriptions: [...receiver.sourceDescriptions, ...original.sourceDescriptions.filter(source => movedUrls.has(source.url))],
+      updatedAt: now,
+    });
+    next = next.with(targetIndex, target);
+  }
+  const problems = newProblems(list, next, tagGroups, authors);
+  if (problems.length) throw new EditProblem('Проєкт не видалено: виправте помилки.', { problems });
+  return { list: next, channel: original, target, changed: true };
 }
 
 export async function readChannels(file) {

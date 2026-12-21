@@ -34,7 +34,11 @@ if (file) {
 const header = csv.split('\n', 1)[0];
 const missing = Object.values(config.columns).filter(name => !header.includes(`"${name}"`) && !header.split(',').includes(name));
 if (missing.length) throw new Error(`У таблиці немає колонок: ${missing.join(', ')}. Оновіть config/sheet-import.json.`);
-const channels = importChannels(csv, config);
+// Old values of the form that have no place in the new classification (docs/classification.md) are reported.
+const dictionary = JSON.parse(await readFile(new URL('src/data/tags.json', root), 'utf8')).flatMap(group => group.tags);
+const channels = importChannels(csv, config, {
+  dictionary, onUnmapped: (name, values) => console.warn(`${name}: не перенесено — ${values.join(', ')}`),
+});
 
 const count = (pred) => channels.filter(pred).length;
 console.log(`Каналів: ${channels.length} (перевірених ${count(c => c.verified)}, з обкладинкою ${count(c => c.cover)}, NSFW-заглушка ${count(c => c.coverNsfw)}).`);

@@ -6,6 +6,7 @@ import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.
 import { sortCategories } from '../src/lib/categories.ts';
 import { linkRoles, resourceLevelOrder } from '../src/lib/channels.ts';
 import { authorTypes } from '../src/lib/authors.ts';
+import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
 import { isMain } from './lib/is-main.mjs';
 
@@ -18,6 +19,8 @@ const authorsData = JSON.parse(await readFile(new URL('../src/data/authors.json'
 const russianHost = url => /(^|\.)(ru|su|xn--p1ai|vk\.com|vk\.me|ok\.ru|dzen\.ru|yandex\.[a-z]+|mail\.ru)$/i.test(URL.parse(url)?.hostname ?? '');
 
 const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
+// An image: an https address, or a local cover kept in public/covers/ (scripts/lib/covers.mjs), uploaded to R2 later.
+const isImage = value => (isUrl(value) && value.startsWith('https://')) || /^\/covers\/[a-z0-9][a-z0-9_-]*\.(jpg|png|webp|gif)$/.test(value);
 const isDate = value => value === null || (typeof value === 'string' && !Number.isNaN(Date.parse(value)));
 const isText = value => value === null || (typeof value === 'string' && value.trim() !== '');
 const strings = value => Array.isArray(value) && value.every(item => typeof item === 'string' && item.trim() !== '');
@@ -99,7 +102,7 @@ function validateAuthors(authors, problems) {
     if (!Object.hasOwn(authorTypes, author.type ?? '')) problem(`type: ${Object.keys(authorTypes).join(', ')}`);
     checkLinks(author.links, problem, { level: false });
     checkDescriptions(author, problem, 'цього автора');
-    if (author.avatar !== null && !(isUrl(author.avatar) && author.avatar.startsWith('https://'))) problem('avatar: адреса https або null');
+    if (author.avatar !== null && !isImage(author.avatar)) problem('avatar: адреса https, /covers/… або null');
     if (author.kkhuiDeveloper !== null && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(author.kkhuiDeveloper ?? '')) problem('kkhuiDeveloper: slug розробника в KKHUI або null');
     for (const key of ['createdAt', 'updatedAt']) if (!isDate(author[key])) problem(`${key}: дата ISO або null`);
   });
@@ -135,11 +138,24 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     else for (const id of channel.authorIds) if (!authorIds.has(id)) problem(`authorIds: автора «${id}» немає в authors.json`);
     if (!strings(channel.categories)) problem('categories: масив непорожніх рядків');
     else if (new Set(channel.categories).size !== channel.categories.length) problem('categories: категорія двічі');
+    else if (channel.categories.some(category => !categoryOrder.includes(category)))
+      problem(`categories: ${channel.categories.filter(category => !categoryOrder.includes(category)).map(category => `«${category}»`).join(', ')} — немає в src/lib/classification.ts`);
     else if (sortCategories(channel.categories).some((category, i) => category !== channel.categories[i]))
-      problem('categories: не в порядку categoryOrder (див. src/lib/categories.ts)');
+      problem('categories: не в порядку categoryOrder (див. src/lib/classification.ts)');
     if (channel.category !== undefined) problem('category: замінено списком categories');
-    for (const key of ['subcategory', 'comment']) if (!isText(channel[key])) problem(`${key}: рядок або null`);
-    if (!strings(channel.format)) problem('format: масив непорожніх рядків');
+    for (const key of ['subcategory', 'format']) if (channel[key] !== undefined) problem(`${key}: замінено (docs/classification.md)`);
+    if (!isText(channel.comment)) problem('comment: рядок або null');
+    // The axes of src/lib/classification.ts: lists in the order of their axis, single values or null, marks.
+    const ordered = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item))
+      && value.every((item, i) => i === 0 || allowed.indexOf(value[i - 1]) < allowed.indexOf(item));
+    if (!ordered(channel.kinds, kinds)) problem(`kinds: ${kinds.join(', ')} без повторів і в цьому порядку`);
+    if (!ordered(channel.activities, activities)) problem(`activities: ${activities.join(', ')} без повторів і в цьому порядку`);
+    if (![null, ...origins].includes(channel.origin)) problem(`origin «${channel.origin}»: ${origins.join(', ')} або null`);
+    if (![null, ...sourcesValues].includes(channel.sources)) problem(`sources «${channel.sources}»: ${sourcesValues.join(', ')} або null`);
+    if (![null, ...styles].includes(channel.style)) problem(`style «${channel.style}»: ${styles.join(', ')} або null`);
+    for (const key of ['ai', 'selfDepicted']) if (typeof channel[key] !== 'boolean') problem(`${key}: true або false`);
+    if (Array.isArray(channel.categories) && Array.isArray(channel.kinds) && Array.isArray(channel.activities) && Array.isArray(channel.tags))
+      for (const line of classificationProblems(channel)) problem(line);
     checkDescriptions(channel, problem, 'цього проєкту');
     if (!Array.isArray(channel.tags)) problem('tags: має бути списком');
     else channel.tags.forEach((tag, index) => {
@@ -151,8 +167,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
     if (!subset(channel.depicted, ['women', 'men', 'futa'])) problem('depicted: women, men, futa без повторів');
     if (!subset(channel.interactions, ['solo', 'mf', 'mm', 'ff'])) problem('interactions: solo, mf, mm, ff без повторів');
-    if (channel.cover !== null && !(isUrl(channel.cover) && channel.cover.startsWith('https://')))
-      problem('cover: адреса https або null');
+    if (channel.cover !== null && !isImage(channel.cover)) problem('cover: адреса https, /covers/… або null');
     if (typeof channel.coverNsfw !== 'boolean') problem('coverNsfw: true або false');
     if (channel.cover && channel.coverNsfw) problem('cover і coverNsfw разом: оберіть одне');
     if (channel.inactive !== undefined) {

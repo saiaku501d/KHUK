@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { validateChannels } from '../scripts/validate-data.mjs';
 import { createAuthor, deleteAuthor, sharedLinks, updateAuthor } from '../scripts/lib/author-editor.mjs';
-import { recordVersion, splitChannel, updateChannel } from '../scripts/lib/channel-editor.mjs';
-import { authorPage, editorPage, knownValues, splitPage } from '../scripts/lib/editor-pages.mjs';
+import { deleteChannel, recordVersion, splitChannel, updateChannel } from '../scripts/lib/channel-editor.mjs';
+import { authorPage, deletePage, editorPage, knownValues, splitPage } from '../scripts/lib/editor-pages.mjs';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { authorProjects } from '../src/lib/authors.ts';
 
@@ -20,7 +20,7 @@ const project = {
     { platform: 'carrd', url: 'https://liyeol.carrd.co/' },
     { platform: 'patreon', url: 'https://www.patreon.com/cw/Liyeol' },
   ],
-  categories: ['Арт'], subcategory: null, explicitness: null, level: 'erotic', depicted: [], interactions: [], tags: ['Фурі'], format: [],
+  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], explicitness: null, level: 'erotic', depicted: [], interactions: [], tags: ['Фурі'],
   comment: 'Арт і VTuber', description: 'Опис каталогу.',
   sourceDescriptions: [
     { url: 'https://t.me/LiyeolUaVtuber', language: 'uk', observedOn: '2026-12-17', text: 'VTuber-канал.' },
@@ -189,6 +189,72 @@ test('панель: автори через сервер — створення 
     assert.deepEqual(channels[0].authorIds, [authors[0].id]);
     assert.equal(channels[0].links.length, 2);
     assert.match(await (await fetch(`${base}/authors`)).text(), /Лійоль/);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('проєкт: видалення — з підтвердженням, за бажанням з перенесенням посилань в інший проєкт', () => {
+  const channels = [{ ...project, authorIds: [author.id] }];
+  const split = splitChannel(channels, new URLSearchParams({ id: project.id, version: recordVersion(channels[0]), name: 'Лійоль — VTuber',
+    move: 'https://t.me/LiyeolUaVtuber' }), { tagGroups, authors: [author], now });
+  const vtuber = split.channel;
+  const form = (changes = {}) => new URLSearchParams({ id: vtuber.id, version: recordVersion(vtuber), confirm: '1', ...changes });
+
+  const page = deletePage(vtuber, split.list, { token: 't' });
+  assert.match(page, /<optgroup label="Того самого автора"><option value="ch-00000001">Лійоль<\/option><\/optgroup>/, 'спершу проєкти того самого автора');
+  assert.match(page, /name="confirm" value="1" required/);
+  assert.match(editorPage(vtuber, { token: 't', tagGroups, known: knownValues(split.list), authors: [author] }), new RegExp(`href="/delete\\?id=${vtuber.id}"`));
+
+  assert.throws(() => deleteChannel(split.list, form({ confirm: '' }), { tagGroups, authors: [author], now }), /Підтвердьте видалення/);
+  assert.throws(() => deleteChannel(split.list, form({ version: 'old' }), { tagGroups, authors: [author], now }), /Запис змінився/);
+  assert.throws(() => deleteChannel(split.list, form({ moveTo: 'ch-ffffffff' }), { tagGroups, authors: [author], now }), /не знайдено/);
+
+  const gone = deleteChannel(split.list, form(), { tagGroups, authors: [author], now });
+  assert.deepEqual(gone.list.map(item => item.name), ['Лійоль']);
+  assert.equal(gone.target, null);
+  assert.equal(gone.list[0].links.length, 3, 'посилання видалено разом із проєктом');
+
+  // Undoing the split: the links and their descriptions go back.
+  const back = deleteChannel(split.list, form({ moveTo: project.id }), { tagGroups, authors: [author], now });
+  assert.equal(back.list.length, 1);
+  assert.deepEqual(back.target.links.map(link => link.url), project.links.map(link => link.url), 'у порядку платформ');
+  assert.deepEqual(back.target.sourceDescriptions.map(source => source.text).toSorted(), project.sourceDescriptions.map(source => source.text).toSorted());
+  assert.equal(back.target.updatedAt, now);
+  assert.deepEqual(validateChannels(back.list, tagGroups, [author]), []);
+
+  // A resource level must stay milder than the receiving project's level, else it goes.
+  const levelled = { ...vtuber, links: [{ ...vtuber.links[0], level: 'erotic' }], level: 'explicit' };
+  const list = split.list.with(1, levelled);
+  const softer = deleteChannel(list, new URLSearchParams({ id: vtuber.id, version: recordVersion(levelled), confirm: '1', moveTo: project.id }), { tagGroups, now });
+  assert.equal(softer.target.links.find(link => link.url === 'https://t.me/LiyeolUaVtuber').level, undefined, 'рівень, що збігається з проєктом, прибрано');
+});
+
+test('панель: видалення проєкту через сервер', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-delete-'));
+  const dataFile = join(dir, 'channels.json');
+  const tagsFile = join(dir, 'tags.json');
+  const other = { ...project, id: 'ch-00000002', slug: 'inshyi', name: 'Інший', links: [{ platform: 'telegram', url: 'https://t.me/inshyi' }], sourceDescriptions: [] };
+  await writeFile(dataFile, `${JSON.stringify([project, other], null, 2)}\n`);
+  await writeFile(tagsFile, JSON.stringify(tagGroups));
+  const server = createPanelServer({ dataFile, tagsFile });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const post = body => fetch(`${base}/delete`, { method: 'POST', redirect: 'manual', body,
+    headers: { 'content-type': 'application/x-www-form-urlencoded', origin: base } });
+  try {
+    const page = await (await fetch(`${base}/delete?id=${other.id}`)).text();
+    const token = /name="token" value="([0-9a-f]+)"/.exec(page)[1];
+    const unconfirmed = await post(new URLSearchParams({ token, id: other.id, version: recordVersion(other) }));
+    assert.equal(unconfirmed.status, 422);
+    assert.match(await unconfirmed.text(), /Підтвердьте видалення/);
+    const deleted = await post(new URLSearchParams({ token, id: other.id, version: recordVersion(other), confirm: '1', moveTo: project.id }));
+    assert.equal(deleted.status, 303);
+    assert.match(decodeURIComponent(deleted.headers.get('location').replaceAll('+', ' ')), /^\/channel\?id=ch-00000001&notice=Проєкт «Інший» видалено, його посилання перенесено сюди\./);
+    const channels = JSON.parse(await readFile(dataFile, 'utf8'));
+    assert.deepEqual(channels.map(item => item.id), [project.id]);
+    assert.ok(channels[0].links.some(link => link.url === 'https://t.me/inshyi'));
   } finally {
     await new Promise(resolve => server.close(resolve));
     await rm(dir, { recursive: true, force: true });
