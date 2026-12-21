@@ -31,9 +31,19 @@ export const sourcesDescriptions: Record<Sources, string> = {
   without: 'Чужі роботи — без посилань на авторів чи джерела.',
 };
 
-export const styles = ['real', 'anime', 'mixed'] as const;
+/** How it looks: real people, or drawn and modelled; a project may have both (there is no «mixed» value). */
+export const styles = ['real', 'anime'] as const;
 export type Style = typeof styles[number];
-export const styleLabels: Record<Style, string> = { real: 'Справжнє життя', anime: 'Аніме та подібне', mixed: 'Суміш' };
+export const styleLabels: Record<Style, string> = { real: 'Реальне', anime: 'Стилізоване' };
+export const styleDescriptions: Record<Style, string> = {
+  real: 'Справжні люди на фото й відео.',
+  anime: 'Намальоване чи змодельоване: аніме, мультики, комікси, 3D — зокрема реалістичне.',
+};
+
+/** The styles in words, for the card: «Реальне», «Реальне й стилізоване». */
+export function stylesText(values: readonly Style[]) {
+  return values.map((style, i) => i ? styleLabels[style].toLocaleLowerCase('uk') : styleLabels[style]).join(' й ');
+}
 
 export const activities = ['community', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'education', 'events', 'official'] as const;
 export type Activity = typeof activities[number];
@@ -59,7 +69,7 @@ export const traitLabels: Record<Trait, string> = { ai: 'ШІ-генерація
 export type Meaning = {
   kinds?: Kind[];
   origin?: Origin;
-  style?: Style;
+  styles?: Style[];
   selfDepicted?: true;
   activities?: Activity[];
   tags?: string[];
@@ -76,9 +86,9 @@ export const categoryMeanings: Record<string, Meaning> = {
   // Channels of artists only: others' art is «Публікація (чужого) контенту» with the kind «Мальоване».
   'Арт': { kinds: ['drawn'], origin: 'own' },
   'Проза': { kinds: ['text'], origin: 'own' },
-  'Косплей': { kinds: ['photo'], origin: 'own', style: 'real', selfDepicted: true, tags: ['Косплей'] },
+  'Косплей': { kinds: ['photo'], origin: 'own', styles: ['real'], selfDepicted: true, tags: ['Косплей'] },
   // The owners post their own explicit photos or videos (an OnlyFans of sorts on other platforms); which of the two — apart.
-  'Приватне': { origin: 'own', style: 'real', selfDepicted: true },
+  'Приватне': { origin: 'own', styles: ['real'], selfDepicted: true },
   'Відео': { kinds: ['video'], origin: 'own' },
   'Переклад': { origin: 'others', activities: ['translations'] },
   'Мерч': { activities: ['merch'] },
@@ -95,7 +105,7 @@ export type StoredClassification = {
   origin: Origin | null;
   sources: Sources | null;
   ai: boolean;
-  style: Style | null;
+  styles: Style[];
   selfDepicted: boolean;
   activities: Activity[];
   tags: string[];
@@ -121,7 +131,7 @@ export function implied(categories: readonly string[]) {
     if (!meaning) continue;
     for (const kind of meaning.kinds ?? []) if (!result.kinds.has(kind)) result.kinds.set(kind, category);
     if (meaning.origin && !result.origins.has(meaning.origin)) result.origins.set(meaning.origin, category);
-    if (meaning.style && !result.styles.has(meaning.style)) result.styles.set(meaning.style, category);
+    for (const style of meaning.styles ?? []) if (!result.styles.has(style)) result.styles.set(style, category);
     if (meaning.selfDepicted && !result.selfDepicted) result.selfDepicted = category;
     for (const activity of meaning.activities ?? []) if (!result.activities.has(activity)) result.activities.set(activity, category);
     for (const tag of meaning.tags ?? []) if (!result.tags.has(tag)) result.tags.set(tag, category);
@@ -137,7 +147,7 @@ export function classification(project: StoredClassification) {
     kinds: inOrder(kinds, [...meant.kinds.keys(), ...project.kinds]),
     origin,
     sources: origin === 'others' ? project.sources : null,
-    style: project.style ?? meant.styles.keys().next().value ?? null,
+    styles: inOrder(styles, [...meant.styles.keys(), ...project.styles]),
     traits: inOrder(traits, [...(project.ai ? ['ai' as const] : []), ...(project.selfDepicted || meant.selfDepicted ? ['self' as const] : [])]),
     activities: inOrder(activities, [...meant.activities.keys(), ...project.activities]),
     /** Stored tags first, in their dictionary order; those of the categories after. */
@@ -155,7 +165,7 @@ export function withoutImplied<T extends StoredClassification>(project: T): T {
     ...project,
     kinds: project.kinds.filter(kind => !meant.kinds.has(kind)),
     origin: project.origin && meant.origins.has(project.origin) ? null : project.origin,
-    style: project.style && meant.styles.has(project.style) ? null : project.style,
+    styles: project.styles.filter(style => !meant.styles.has(style)),
     selfDepicted: project.selfDepicted && !meant.selfDepicted,
     activities: project.activities.filter(activity => !meant.activities.has(activity)),
     tags: project.tags.filter(tag => !meant.tags.has(tag)),
@@ -168,20 +178,16 @@ export function classificationProblems(project: StoredClassification) {
   const meant = implied(project.categories);
   const names = (map: Map<string, string>) => [...map.values()].map(category => `«${category}»`).join(' і ');
   if (meant.origins.size > 1) problems.push(`categories: ${names(meant.origins)} означають різне походження`);
-  if (meant.styles.size > 1) problems.push(`categories: ${names(meant.styles)} означають різний стиль`);
   const extra = (field: string, value: string, category: string) =>
     problems.push(`${field}: «${value}» зайве — випливає з категорії «${category}»`);
   for (const kind of project.kinds) if (meant.kinds.has(kind)) extra('kinds', kind, meant.kinds.get(kind)!);
+  for (const style of project.styles) if (meant.styles.has(style)) extra('styles', style, meant.styles.get(style)!);
   for (const activity of project.activities) if (meant.activities.has(activity)) extra('activities', activity, meant.activities.get(activity)!);
   for (const tag of project.tags) if (meant.tags.has(tag)) extra('tags', tag, meant.tags.get(tag)!);
   if (project.selfDepicted && meant.selfDepicted) extra('selfDepicted', 'true', meant.selfDepicted);
   if (project.origin && meant.origins.size) {
     if (meant.origins.has(project.origin)) extra('origin', project.origin, meant.origins.get(project.origin)!);
     else problems.push(`origin: «${project.origin}» суперечить ${names(meant.origins)}`);
-  }
-  if (project.style && meant.styles.size) {
-    if (meant.styles.has(project.style)) extra('style', project.style, meant.styles.get(project.style)!);
-    else problems.push(`style: «${project.style}» суперечить ${names(meant.styles)}`);
   }
   const origin = project.origin ?? meant.origins.keys().next().value ?? null;
   if (project.sources && origin !== 'others') problems.push('sources: лише для чужого вмісту (походження «Чуже»)');

@@ -232,7 +232,7 @@ export function toModel(row, config, { dictionary = [], onUnmapped = () => {} } 
     origin: classified.origin,
     sources: classified.sources,
     ai: classified.ai,
-    style: classified.style,
+    styles: classified.styles,
     selfDepicted: classified.selfDepicted,
     activities: classified.activities,
     explicitness: row.explicitness,

@@ -50,7 +50,7 @@ export async function lookupTelegram(url, { channels, authors = [], fetchPage, f
 
   const empty = {
     id: '', slug: '', name: page.title, authorIds: [], links: [{ platform: 'telegram', url: target.page }],
-    categories: [], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [],
+    categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [],
     explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null, description: null,
     sourceDescriptions: [], cover, coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
   };

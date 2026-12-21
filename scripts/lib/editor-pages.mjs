@@ -10,7 +10,7 @@ import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptio
 import { categoryOrder } from '../../src/lib/categories.ts';
 import {
   activities, activityLabels, categoryMeanings, classification, implied, kindLabels, kinds, originDescriptions, originLabels, origins,
-  sourcesDescriptions, sourcesLabels, sourcesValues, styleLabels, styles as styleValues, traitLabels,
+  sourcesDescriptions, sourcesLabels, sourcesValues, styleDescriptions, styleLabels, styles as styleValues, traitLabels,
 } from '../../src/lib/classification.ts';
 import { authorProjects, authorTypes } from '../../src/lib/authors.ts';
 import { emptyAuthor, sharedLinks } from './author-editor.mjs';
@@ -266,7 +266,7 @@ function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
 export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [] }) {
   const isNew = !channel?.id;
   const record = channel ?? {
-    id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, style: null,
+    id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [],
     selfDepicted: false, activities: [], explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null, cover: null,
     coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
   };
@@ -306,8 +306,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           { stored: record.origin, meant: meant.origins })}</fieldset>
         <fieldset><legend>Джерела — лише для чужого</legend>${axisRadios('sources', [['', 'Не вказано'], ...sourcesValues.map(value => [value, sourcesLabels[value], sourcesDescriptions[value]])],
           { stored: record.sources, off: (record.origin ?? (meant.origins.size === 1 ? [...meant.origins.keys()][0] : null)) !== 'others' })}</fieldset>
-        <fieldset><legend>Стиль</legend>${axisRadios('style', [['', 'Не вказано'], ...styleValues.map(value => [value, styleLabels[value]])],
-          { stored: record.style, meant: meant.styles })}</fieldset>
+        <fieldset><legend>Стиль — обидва, якщо є і реальне, і стилізоване</legend><div class="choices">${styleValues.map(style => axisBox('styles', style,
+          styleLabels[style], { stored: record.styles.includes(style), from: meant.styles.get(style), title: styleDescriptions[style] })).join('')}</div></fieldset>
         <fieldset><legend>Особливості</legend><div class="choices">
           <label><input type="checkbox" name="ai" value="1"${checked(record.ai)}> ${escapeHtml(traitLabels.ai)}</label>
           ${axisBox('selfDepicted', '1', traitLabels.self, { stored: record.selfDepicted, from: meant.selfDepicted, title: 'Власник сам на своїх фото й відео' })}
@@ -569,7 +569,7 @@ export function meaningText(category) {
   const parts = [
     ...(meaning.kinds ?? []).map(kind => kindLabels[kind].toLocaleLowerCase('uk')),
     meaning.origin && originLabels[meaning.origin].toLocaleLowerCase('uk'),
-    meaning.style && styleLabels[meaning.style].toLocaleLowerCase('uk'),
+    ...(meaning.styles ?? []).map(style => styleLabels[style].toLocaleLowerCase('uk')),
     meaning.selfDepicted && traitLabels.self.toLocaleLowerCase('uk'),
     ...(meaning.activities ?? []).map(activity => activityLabels[activity].toLocaleLowerCase('uk')),
     ...(meaning.tags ?? []).map(tag => `тема «${tag}»`),

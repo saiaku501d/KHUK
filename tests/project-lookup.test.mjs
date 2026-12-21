@@ -25,7 +25,7 @@ const reply = (bytes, status = 200, headers = {}) => ({
 
 const channel = {
   id: 'ch-00000001', slug: 'inshyi', name: 'Інший', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/s/Kotyky' }],
-  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [],
+  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [],
   explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null, description: null, sourceDescriptions: [],
   cover: null, coverNsfw: false, verified: true, submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
 };

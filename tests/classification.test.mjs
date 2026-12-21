@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
-  categoryMeanings, categoryOrder, classification, classificationProblems, implied, withoutImplied,
+  categoryMeanings, categoryOrder, classification, classificationProblems, implied, stylesText, withoutImplied,
 } from '../src/lib/classification.ts';
 import { channelFacets } from '../src/lib/channels.ts';
 import { matches } from '../src/lib/catalog-filter.ts';
@@ -11,7 +11,7 @@ import { validateChannels } from '../scripts/validate-data.mjs';
 
 const tagGroups = [{ id: 'theme', label: 'Тематика', tags: ['Косплей', 'Аніме-фігурки'] }, { id: 'fandom', label: 'Фандоми', tags: ['Аніме', 'Ігри'] }];
 const dictionary = tagGroups.flatMap(group => group.tags);
-const none = { kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], tags: [] };
+const none = { kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [], tags: [] };
 const base = {
   id: 'ch-00000001', slug: 'test', name: 'Тест', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/test' }],
   categories: [], ...none, explicitness: null, level: null, depicted: [], interactions: [], comment: null, description: null,
@@ -24,20 +24,27 @@ test('класифікація: категорія означає значенн
   assert.deepEqual(art.kinds, ['drawn', 'photo'], 'у порядку осі');
   assert.equal(art.origin, 'own');
   const cosplay = classification({ ...base, categories: ['Косплей'], activities: ['blog'] });
-  assert.deepEqual([cosplay.kinds, cosplay.style, cosplay.traits, cosplay.activities, cosplay.tags],
-    [['photo'], 'real', ['self'], ['blog'], ['Косплей']]);
+  assert.deepEqual([cosplay.kinds, cosplay.styles, cosplay.traits, cosplay.activities, cosplay.tags],
+    [['photo'], ['real'], ['self'], ['blog'], ['Косплей']]);
   const privat = classification({ ...base, categories: ['Приватне'] });
-  assert.deepEqual([privat.kinds, privat.origin, privat.style, privat.traits], [[], 'own', 'real', ['self']], 'фото чи відео — окремо');
+  assert.deepEqual([privat.kinds, privat.origin, privat.styles, privat.traits], [[], 'own', ['real'], ['self']], 'фото чи відео — окремо');
   const translation = classification({ ...base, categories: ['Переклад'], sources: 'with' });
   assert.deepEqual([translation.origin, translation.sources, translation.activities], ['others', 'with', ['translations']]);
   assert.equal(classification({ ...base, sources: 'with' }).sources, null, 'джерела — лише для чужого');
   assert.deepEqual(classification({ ...base, ai: true, selfDepicted: true }).traits, ['ai', 'self']);
+  // A style is a list: a category adds its own, the project may have the other one too (no «mixed» value).
+  const both = classification({ ...base, categories: ['Арт', 'Косплей'], styles: ['anime'] });
+  assert.deepEqual(both.styles, ['real', 'anime'], 'у порядку осі');
+  assert.equal(stylesText(both.styles), 'Реальне й стилізоване');
+  assert.equal(stylesText(['anime']), 'Стилізоване');
+  assert.equal(stylesText([]), '');
 });
 
 test('класифікація: те, що означають категорії, не зберігається; суперечності й повтори названо', () => {
-  const ticked = { ...base, categories: ['Арт'], ...none, kinds: ['drawn', 'gif'], origin: 'own', style: 'anime' };
+  const ticked = { ...base, categories: ['Арт'], ...none, kinds: ['drawn', 'gif'], origin: 'own', styles: ['anime'] };
   assert.deepEqual(withoutImplied(ticked).kinds, ['gif']);
   assert.equal(withoutImplied(ticked).origin, null);
+  assert.deepEqual(withoutImplied({ ...base, categories: ['Косплей'], styles: ['real', 'anime'] }).styles, ['anime']);
   assert.equal(withoutImplied({ ...ticked, origin: 'others' }).origin, 'others', 'суперечність лишається — її називає перевірка');
   assert.deepEqual(withoutImplied({ ...base, categories: ['Косплей'], selfDepicted: true, tags: ['Косплей', 'Аніме'] }).tags, ['Аніме']);
 
@@ -45,18 +52,19 @@ test('класифікація: те, що означають категорії
   const lines = [
     ...classificationProblems({ ...base, categories: ['Арт'], kinds: ['drawn'], origin: 'others' }),
     ...classificationProblems({ ...base, categories: ['Арт', 'Публікація (чужого) контенту'] }),
-    ...classificationProblems({ ...base, categories: ['Косплей'], style: 'anime', selfDepicted: true }),
+    ...classificationProblems({ ...base, categories: ['Косплей'], styles: ['real'], selfDepicted: true }),
     ...classificationProblems({ ...base, categories: ['Арт'], sources: 'without' }),
   ].join('\n');
   for (const text of [
     'kinds: «drawn» зайве — випливає з категорії «Арт»',
     'origin: «others» суперечить «Арт»',
     'categories: «Арт» і «Публікація (чужого) контенту» означають різне походження',
-    'style: «anime» суперечить «Косплей»',
+    'styles: «real» зайве — випливає з категорії «Косплей»',
     'selfDepicted: «true» зайве',
     'sources: лише для чужого',
   ]) assert.ok(lines.includes(text), text);
   assert.equal(implied(['Мерч', 'Спільнота']).activities.size, 2);
+  assert.ok(!classificationProblems({ ...base, categories: ['Косплей'], styles: ['anime'] }).length, 'стилізоване поруч із «Косплеєм» — не суперечність');
 });
 
 test('класифікація: фільтри працюють за повним набором — «Власне» знаходить художників', () => {
@@ -69,6 +77,15 @@ test('класифікація: фільтри працюють за повни�
   assert.equal(only({ kind: ['drawn'] }, { category: ['Арт'] }), 1);
   assert.equal(only({ sources: ['without'] }), 1);
   assert.deepEqual(art.facets.kind, ['drawn']);
+
+  // Styles: a mixed project is found by either; «real and not stylized» leaves it out.
+  const item = styles => ({ facets: channelFacets({ ...base, categories: ['Публікація (чужого) контенту'], styles }), search: '', name: '', updated: '', subscribers: 0 });
+  const mixed = item(['real', 'anime']);
+  const real = item(['real']);
+  const styled = (include, exclude = {}) => [mixed, real].filter(entry => matches(entry, { include, exclude })).length;
+  assert.equal(styled({ style: ['real'] }), 2, 'суміш — і серед реального');
+  assert.equal(styled({ style: ['real'] }, { style: ['anime'] }), 1, 'лише реальне');
+  assert.equal(styled({ style: ['anime'] }), 1);
 });
 
 test('класифікація: перевірка даних — нові поля, закритий список категорій, старі поля заборонено', () => {
@@ -81,7 +98,11 @@ test('класифікація: перевірка даних — нові по�
 test('класифікація: стара відповідність — формати, підкатегорії, категорії й теги, що зникли', () => {
   const { unmapped, ...art } = fromLegacy({ categories: ['Арт'], subcategory: 'Аніме та подібне', format: ['Арт', 'Ґіф'] }, dictionary);
   assert.deepEqual(unmapped, []);
-  assert.deepEqual([art.categories, art.kinds, art.style], [['Арт'], ['gif'], 'anime'], '«Арт» уже означає мальоване');
+  assert.deepEqual([art.categories, art.kinds, art.styles], [['Арт'], ['gif'], ['anime']], '«Арт» уже означає мальоване');
+  const style = subcategory => fromLegacy({ categories: ['Арт'], subcategory }, dictionary).styles;
+  assert.deepEqual([style('Стилізоване'), style('Реальне'), style('Справжнє життя')], [['anime'], ['real'], ['real']], 'нові й старі назви');
+  assert.deepEqual(style('Суміш'), ['real', 'anime'], '«Суміш» — обидва стилі');
+  assert.deepEqual(fromLegacy({ categories: ['Косплей'], subcategory: 'Суміш' }, dictionary).styles, ['anime'], 'реальне вже з «Косплею»');
   const author = fromLegacy({ categories: ['Авторське'], format: ['Відео'], tags: ['Офіційний канал проєкту', 'Огляди аніме'] }, dictionary);
   assert.deepEqual([author.categories, author.kinds, author.origin, author.activities, author.tags], [[], ['video'], 'own', ['reviews', 'official'], ['Аніме']]);
   const games = fromLegacy({ categories: ['Ігрова тематика'], tags: ['Новини', 'Із джерелами'] }, dictionary);

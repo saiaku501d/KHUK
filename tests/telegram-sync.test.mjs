@@ -49,7 +49,7 @@ test('telegram: з сторінки — назва, підписники кан�
 const channel = {
   id: 'ch-00000001', slug: 'kotyky', name: 'Котики', authorIds: [],
   links: [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } }, { platform: 'telegram', url: 'https://t.me/+AbC12' }],
-  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null,
+  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [], explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null,
   description: null, sourceDescriptions: [], cover: null, coverNsfw: false, verified: true,
   submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
 };

@@ -18,7 +18,7 @@ const tagGroups = [
 const now = '2026-12-17T21:00:00+02:00';
 const channel = {
   id: 'ch-00000001', slug: 'kotyky', name: 'Котики', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } }],
-  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], explicitness: 'full', level: null, depicted: [], interactions: [], tags: [],
+  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [], explicitness: 'full', level: null, depicted: [], interactions: [], tags: [],
   comment: null, description: null, sourceDescriptions: [], cover: null, coverNsfw: false, verified: true, submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
 };
 const other = { ...channel, id: 'ch-00000002', slug: 'inshyi', name: 'Інший', links: [{ platform: 'telegram', url: 'https://t.me/inshyi' }] };
@@ -36,11 +36,10 @@ function formOf(record, changes = {}) {
     cover: record.cover ?? '', description: record.description ?? '',
   });
   if (meant.origins.size !== 1) form.set('origin', record.origin ?? '');
-  if (meant.styles.size !== 1) form.set('style', record.style ?? '');
   if (full.origin === 'others') form.set('sources', record.sources ?? '');
   if (record.ai) form.set('ai', '1');
   if (record.selfDepicted) form.set('selfDepicted', '1');
-  for (const name of ['kinds', 'activities', 'tags']) for (const value of record[name]) form.append(name, value);
+  for (const name of ['kinds', 'styles', 'activities', 'tags']) for (const value of record[name]) form.append(name, value);
   record.sourceDescriptions.forEach((source, i) => {
     for (const key of ['url', 'language', 'observedOn', 'text']) form.set(`source.${i}.${key}`, source[key]);
   });
@@ -159,11 +158,14 @@ test('панель: те, що означають категорії, вибра
   assert.match(html, /<label title="[^"]+" data-from="Арт"><input type="radio" name="origin" value="own" checked disabled> Власне<\/label>/);
   assert.match(html, /<input type="radio" name="origin" value="" disabled>/, 'уся вісь заблокована');
   assert.match(html, /name="sources" value="with" disabled/, 'джерела — лише для чужого');
-  assert.match(html, /<input type="radio" name="style" value="" checked>/, 'стиль «Арт» не означає');
+  assert.match(html, /<label title="[^"]+"><input type="checkbox" name="styles" value="anime" data-explicit="0"> Стилізоване<\/label>/, 'стиль «Арт» не означає');
+  const cosplay = editorPage({ ...channel, categories: ['Косплей'], kinds: [], styles: ['anime'] }, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.match(cosplay, /data-from="Косплей"><input type="checkbox" name="styles" value="real" checked disabled data-explicit="0"> Реальне/);
+  assert.match(cosplay, /<input type="checkbox" name="styles" value="anime" checked data-explicit="1"> Стилізоване/, 'другий стиль — поруч із категорією');
   assert.match(html, /data-means="\{&quot;kinds&quot;:\[&quot;drawn&quot;\],&quot;origin&quot;:&quot;own&quot;\}"/, 'значення категорії — для скрипту');
 
-  const saved = channelFromForm(formOf(channel, { kinds: ['photo'], activities: ['blog'], style: 'anime', ai: '1' }), channel, { tagGroups, now });
-  assert.deepEqual([saved.kinds, saved.origin, saved.activities, saved.style, saved.ai], [['photo'], null, ['blog'], 'anime', true]);
+  const saved = channelFromForm(formOf(channel, { kinds: ['photo'], activities: ['blog'], styles: ['anime', 'real'], ai: '1' }), channel, { tagGroups, now });
+  assert.deepEqual([saved.kinds, saved.origin, saved.activities, saved.styles, saved.ai], [['photo'], null, ['blog'], ['real', 'anime'], true]);
   // Without the script: another category, and what the old one meant (locked, so not sent) goes with it.
   const moved = channelFromForm(formOf(channel, { categories: ['Публікація (чужого) контенту'], origin: 'others', sources: 'with' }), channel, { tagGroups, now });
   assert.deepEqual([moved.kinds, moved.origin, moved.sources], [[], null, 'with']);
