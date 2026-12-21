@@ -9,7 +9,7 @@ import { depictedValues, explicitnessValues, interactionValues, levels, recordVe
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
 import { categoryOrder } from '../../src/lib/categories.ts';
 import {
-  activities, activityLabels, categoryMeanings, classification, kindLabels, kinds, originDescriptions, originLabels, origins,
+  activities, activityLabels, categoryMeanings, classification, implied, kindLabels, kinds, originDescriptions, originLabels, origins,
   sourcesDescriptions, sourcesLabels, sourcesValues, styleLabels, styles as styleValues, traitLabels,
 } from '../../src/lib/classification.ts';
 import { authorProjects, authorTypes } from '../../src/lib/authors.ts';
@@ -60,6 +60,9 @@ const styles = `
   textarea { min-height: 90px; resize: vertical; }
   .choices { display:flex; flex-wrap:wrap; gap:6px 14px; }
   .choices label { display:inline-flex; gap:6px; align-items:center; }
+  .choices label[data-from]::after { content: '· ' attr(data-from); color: var(--muted); font-size: 12px; }
+  .choices label:has(input:disabled) { cursor: default; }
+  .conflict { color: var(--bad); margin: 6px 0 0; }
   fieldset { border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:8px 12px 10px; }
   legend { color: var(--muted); font-size:.8rem; padding:0 4px; }
   table { width:100%; border-collapse: collapse; }
@@ -229,6 +232,28 @@ const radioList = (name, entries, selected) => entries.map(([value, label, title
   `<label${title ? ` title="${attr(title)}"` : ''}><input type="radio" name="${name}" value="${value}"${checked(value === (selected ?? ''))}> ${escapeHtml(label)}</label>`).join('');
 
 /**
+ * A checkbox of the classification: as stored, or chosen and locked when a category means it (`from` names the
+ * category). `data-explicit` keeps the stored choice for /panel.js to put back when the category is unticked.
+ */
+const axisBox = (name, value, label, { stored, from, title }) =>
+  `<label${title ? ` title="${attr(title)}"` : ''}${from ? ` data-from="${attr(from)}"` : ''}><input type="checkbox" name="${name}" value="${attr(value)}"${
+    checked(stored || Boolean(from))}${from ? ' disabled' : ''} data-explicit="${stored ? '1' : '0'}"> ${escapeHtml(label)}</label>`;
+
+/**
+ * One value of an axis: as stored, or the categories' value chosen and locked (`meant`: value → category). When the
+ * categories mean different values nothing is locked and the conflict is named; the check will not let it be saved.
+ * `off`: the whole axis does not apply (sources of one's own work).
+ */
+function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
+  const [value, from] = meant.size === 1 ? [...meant][0] : [stored ?? '', null];
+  const conflict = meant.size > 1 ? `Категорії ${[...meant.values()].map(category => `«${category}»`).join(' і ')} означають різне — залиште одну з них.` : '';
+  return `<div class="choices" data-axis="${name}" data-explicit="${attr(stored ?? '')}">${entries.map(([option, label, title]) =>
+    `<label${title ? ` title="${attr(title)}"` : ''}${from && option === value ? ` data-from="${attr(from)}"` : ''}><input type="radio" name="${name}" value="${attr(option)}"${
+      checked(option === value)}${from || off ? ' disabled' : ''}> ${escapeHtml(label)}</label>`).join('')}</div>
+    <p class="conflict" data-conflict="${name}"${conflict ? '' : ' hidden'}>${escapeHtml(conflict)}</p>`;
+}
+
+/**
  * The form of one project. `channel` is the record or, after a mistake, what was entered; `version` is the fingerprint
  * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
  */
@@ -239,8 +264,9 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
     selfDepicted: false, activities: [], explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null, cover: null,
     coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
   };
-  // The form shows the full classification: what the categories mean is chosen too, and is not stored on saving.
-  const full = classification(record);
+  // What the categories mean is shown chosen and locked, with the category beside it (docs/classification.md); locked
+  // inputs are not sent, and /panel.js locks and unlocks them as categories are ticked.
+  const meant = implied(record.categories);
   const title = isNew ? 'Новий проєкт' : record.name || 'Проєкт';
   const body = `
     <h1>${escapeHtml(title)}</h1>
@@ -258,28 +284,29 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           ${field('Назва', 'name', record.name, { extra: ' required' })}
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з назви.' : 'Зміна ламає старі посилання на сторінку.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
         </div>
-        <fieldset><legend>Категорії — проєкт показується в кожній; що кожна означає — у підказці</legend><div class="choices">${choiceList('categories', known.categories,
-          Object.fromEntries(known.categories.map(value => [value, value])), record.categories,
-          Object.fromEntries(known.categories.map(value => [value, meaningText(value)])))}</div></fieldset>
+        <fieldset><legend>Категорії — проєкт показується в кожній; що кожна означає — у підказці</legend><div class="choices">${known.categories.map(category =>
+          `<label title="${attr(meaningText(category))}"><input type="checkbox" name="categories" value="${attr(category)}"${checked(record.categories.includes(category))} data-means="${attr(JSON.stringify(categoryMeanings[category] ?? {}))}"> ${escapeHtml(category)}</label>`).join('')}</div></fieldset>
         ${authorsFieldset(record, authors, isNew)}
         <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>
       </section>
 
       <section class="box">
         <h2>Що публікує й чиє це</h2>
-        <p class="hint">Те, що означають категорії, уже позначено (напр. «Арт» — мальоване, власне); окремо його не зберігають, тож зняти таку позначку можна лише разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
-        <fieldset><legend>Вид вмісту</legend><div class="choices">${choiceList('kinds', kinds, kindLabels, full.kinds)}</div></fieldset>
-        <fieldset><legend>Походження</legend><div class="choices">${radioList('origin',
-          [['', 'Не вказано'], ...origins.map(value => [value, originLabels[value], originDescriptions[value]])], full.origin)}</div></fieldset>
-        <fieldset><legend>Джерела — лише для чужого</legend><div class="choices">${radioList('sources',
-          [['', 'Не вказано'], ...sourcesValues.map(value => [value, sourcesLabels[value], sourcesDescriptions[value]])], record.sources)}</div></fieldset>
-        <fieldset><legend>Стиль</legend><div class="choices">${radioList('style',
-          [['', 'Не вказано'], ...styleValues.map(value => [value, styleLabels[value]])], full.style)}</div></fieldset>
+        <p class="hint">Те, що означають категорії, позначено й заблоковано — поруч назва категорії (напр. «Арт» — мальоване, власне). Окремо воно не зберігається й знімається разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
+        <fieldset><legend>Вид вмісту</legend><div class="choices">${kinds.map(kind => axisBox('kinds', kind, kindLabels[kind],
+          { stored: record.kinds.includes(kind), from: meant.kinds.get(kind) })).join('')}</div></fieldset>
+        <fieldset><legend>Походження</legend>${axisRadios('origin', [['', 'Не вказано'], ...origins.map(value => [value, originLabels[value], originDescriptions[value]])],
+          { stored: record.origin, meant: meant.origins })}</fieldset>
+        <fieldset><legend>Джерела — лише для чужого</legend>${axisRadios('sources', [['', 'Не вказано'], ...sourcesValues.map(value => [value, sourcesLabels[value], sourcesDescriptions[value]])],
+          { stored: record.sources, off: (record.origin ?? (meant.origins.size === 1 ? [...meant.origins.keys()][0] : null)) !== 'others' })}</fieldset>
+        <fieldset><legend>Стиль</legend>${axisRadios('style', [['', 'Не вказано'], ...styleValues.map(value => [value, styleLabels[value]])],
+          { stored: record.style, meant: meant.styles })}</fieldset>
         <fieldset><legend>Особливості</legend><div class="choices">
           <label><input type="checkbox" name="ai" value="1"${checked(record.ai)}> ${escapeHtml(traitLabels.ai)}</label>
-          <label title="Власник сам на своїх фото й відео"><input type="checkbox" name="selfDepicted" value="1"${checked(full.traits.includes('self'))}> ${escapeHtml(traitLabels.self)}</label>
+          ${axisBox('selfDepicted', '1', traitLabels.self, { stored: record.selfDepicted, from: meant.selfDepicted, title: 'Власник сам на своїх фото й відео' })}
         </div></fieldset>
-        <fieldset><legend>Діяльність — що ще робить проєкт</legend><div class="choices">${choiceList('activities', activities, activityLabels, full.activities)}</div></fieldset>
+        <fieldset><legend>Діяльність — що ще робить проєкт</legend><div class="choices">${activities.map(activity => axisBox('activities', activity,
+          activityLabels[activity], { stored: record.activities.includes(activity), from: meant.activities.get(activity) })).join('')}</div></fieldset>
       </section>
 
       ${linksSection(record.links, { whose: 'проєкту', withLevel: true })}
@@ -299,8 +326,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
       <section class="box">
         <h2>Теги</h2>
         <p class="hint">Новий тег спершу додають у групу в <code>src/data/tags.json</code>.</p>
-        ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${choiceList('tags', group.tags,
-          Object.fromEntries(group.tags.map(tag => [tag, tag])), full.tags)}</div></fieldset>`).join('')}
+        ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${group.tags.map(tag =>
+          axisBox('tags', tag, tag, { stored: record.tags.includes(tag), from: meant.tags.get(tag) })).join('')}</div></fieldset>`).join('')}
       </section>
 
       <section class="box">

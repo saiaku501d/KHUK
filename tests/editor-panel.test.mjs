@@ -9,7 +9,7 @@ import {
 import { editorPage, knownValues, listPage } from '../scripts/lib/editor-pages.mjs';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
-import { classification } from '../src/lib/classification.ts';
+import { classification, implied } from '../src/lib/classification.ts';
 
 const tagGroups = [
   { id: 'theme', label: 'Тематика', tags: ['Фурі', 'Неко'] },
@@ -23,17 +23,24 @@ const channel = {
 };
 const other = { ...channel, id: 'ch-00000002', slug: 'inshyi', name: 'Інший', links: [{ platform: 'telegram', url: 'https://t.me/inshyi' }] };
 
-/** The form the panel shows for a record, as the browser would send it untouched: with what the categories mean. */
+/**
+ * The form the panel shows for a record, as the browser would send it untouched. What the categories mean is locked
+ * there and locked inputs are not sent: only the stored values go.
+ */
 function formOf(record, changes = {}) {
+  const meant = implied(record.categories);
   const full = classification(record);
   const form = new URLSearchParams({
-    id: record.id, version: recordVersion(record), name: record.name, slug: record.slug, origin: full.origin ?? '', sources: record.sources ?? '',
-    style: full.style ?? '', level: record.level ?? '', explicitness: record.explicitness ?? '', comment: record.comment ?? '',
+    id: record.id, version: recordVersion(record), name: record.name, slug: record.slug,
+    level: record.level ?? '', explicitness: record.explicitness ?? '', comment: record.comment ?? '',
     cover: record.cover ?? '', description: record.description ?? '',
   });
+  if (meant.origins.size !== 1) form.set('origin', record.origin ?? '');
+  if (meant.styles.size !== 1) form.set('style', record.style ?? '');
+  if (full.origin === 'others') form.set('sources', record.sources ?? '');
   if (record.ai) form.set('ai', '1');
-  if (full.traits.includes('self')) form.set('selfDepicted', '1');
-  for (const name of ['kinds', 'activities', 'tags']) for (const value of full[name]) form.append(name, value);
+  if (record.selfDepicted) form.set('selfDepicted', '1');
+  for (const name of ['kinds', 'activities', 'tags']) for (const value of record[name]) form.append(name, value);
   record.sourceDescriptions.forEach((source, i) => {
     for (const key of ['url', 'language', 'observedOn', 'text']) form.set(`source.${i}.${key}`, source[key]);
   });
@@ -142,23 +149,32 @@ test('панель: кілька категорій — у порядку classi
   assert.deepEqual(channelFromForm(formOf(channel, { categories: [] }), channel, { tagGroups, now }).categories, []);
   const html = editorPage(channel, { token: 't', tagGroups, known: knownValues([channel]) });
   assert.doesNotMatch(html, /categoriesOther/);
-  assert.match(html, /<label title="Означає: мальоване, власне"><input type="checkbox" name="categories" value="Арт" checked> Арт<\/label>/);
+  assert.match(html, /<label title="Означає: мальоване, власне"><input type="checkbox" name="categories" value="Арт" checked data-means="[^"]+"> Арт<\/label>/);
 });
 
-test('панель: те, що означають категорії, показано вибраним і не зберігається; суперечність — помилка', () => {
-  const html = editorPage(channel, { token: 't', tagGroups, known: knownValues([channel]) });
-  assert.match(html, /name="kinds" value="drawn" checked/, 'мальоване з «Арт»');
-  assert.match(html, /name="origin" value="own" checked/);
-  assert.match(html, /name="origin" value="" >|name="origin" value="">/);
-  const saved = channelFromForm(formOf(channel, { kinds: ['drawn', 'photo'], activities: ['blog'], style: 'anime', ai: '1' }), channel, { tagGroups, now });
+test('панель: те, що означають категорії, вибрано й заблоковано з назвою категорії; не зберігається; суперечність — помилка', () => {
+  const html = editorPage({ ...channel, kinds: ['photo'] }, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.match(html, /<label data-from="Арт"><input type="checkbox" name="kinds" value="drawn" checked disabled data-explicit="0"> Мальоване<\/label>/);
+  assert.match(html, /<label><input type="checkbox" name="kinds" value="photo" checked data-explicit="1"> Фото<\/label>/, 'збережене — не заблоковане');
+  assert.match(html, /<label title="[^"]+" data-from="Арт"><input type="radio" name="origin" value="own" checked disabled> Власне<\/label>/);
+  assert.match(html, /<input type="radio" name="origin" value="" disabled>/, 'уся вісь заблокована');
+  assert.match(html, /name="sources" value="with" disabled/, 'джерела — лише для чужого');
+  assert.match(html, /<input type="radio" name="style" value="" checked>/, 'стиль «Арт» не означає');
+  assert.match(html, /data-means="\{&quot;kinds&quot;:\[&quot;drawn&quot;\],&quot;origin&quot;:&quot;own&quot;\}"/, 'значення категорії — для скрипту');
+
+  const saved = channelFromForm(formOf(channel, { kinds: ['photo'], activities: ['blog'], style: 'anime', ai: '1' }), channel, { tagGroups, now });
   assert.deepEqual([saved.kinds, saved.origin, saved.activities, saved.style, saved.ai], [['photo'], null, ['blog'], 'anime', true]);
-  // Another category: what the old one meant and stays ticked is stored now.
+  // Without the script: another category, and what the old one meant (locked, so not sent) goes with it.
   const moved = channelFromForm(formOf(channel, { categories: ['Публікація (чужого) контенту'], origin: 'others', sources: 'with' }), channel, { tagGroups, now });
-  assert.deepEqual([moved.kinds, moved.origin, moved.sources], [['drawn'], null, 'with']);
+  assert.deepEqual([moved.kinds, moved.origin, moved.sources], [[], null, 'with']);
+  // Conflicting categories lock nothing and say so; the check refuses them.
+  const both = editorPage({ ...channel, categories: ['Арт', 'Публікація (чужого) контенту'] }, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.match(both, /<p class="conflict" data-conflict="origin">Категорії «Арт» і «Публікація \(чужого\) контенту» означають різне — залиште одну з них\.<\/p>/);
+  assert.match(both, /<input type="radio" name="origin" value="own">/);
+  assert.throws(() => updateChannel([channel], formOf(channel, { categories: ['Арт', 'Публікація (чужого) контенту'] }), { tagGroups, now }),
+    error => error.problems.some(line => /означають різне походження/.test(line)));
   assert.throws(() => updateChannel([channel], formOf(channel, { origin: 'others' }), { tagGroups, now }),
-    error => error.problems.some(line => /origin: «others» суперечить «Арт»/.test(line)));
-  assert.throws(() => updateChannel([channel], formOf(channel, { sources: 'without' }), { tagGroups, now }),
-    error => error.problems.some(line => /sources: лише для чужого/.test(line)));
+    error => error.problems.some(line => /origin: «others» суперечить «Арт»/.test(line)), 'підроблена форма — теж');
 });
 
 test('панель: помилки даних і чужа версія запису не записуються', () => {
@@ -204,7 +220,7 @@ test('панель: сторінки екранують дані й показу
   assert.match(html, /name="tags" value="Неко" checked/);
   assert.match(html, /name="level" value="light" checked/);
   assert.match(html, /name="categories" value="Арт" checked/);
-  assert.match(html, /name="categories" value="Анімації">/, 'усі категорії з categories.ts — на вибір');
+  assert.match(html, /name="categories" value="Анімації" data-means/, 'усі категорії зі списку — на вибір');
   assert.match(html, /name="version" value="[0-9a-f]{64}"/);
   assert.match(html, /name="token" value="t0k"/);
   const list = listPage([tricky, other], { view: 'untagged' });
