@@ -1,24 +1,7 @@
-/**
- * The order of categories on the categories page, the home page and in a channel's list of categories, as the owner
- * set it: animation, 3D, art and authors' own work first, then the rest from the most unique content to the least
- * (writing, cosplay, private photos and videos, games, translations, merch, communities, reposts of others' content).
- * A category missing here goes after these, the larger first: a new category of the form is placed here on purpose.
- */
-export const categoryOrder = [
-  'Анімації',
-  '3D моделі та анімації',
-  'Арт',
-  'Авторське',
-  'Проза',
-  'Косплей',
-  'Приватне',
-  'Відео',
-  'Ігрова тематика',
-  'Переклад',
-  'Мерч',
-  'Спільнота',
-  'Публікація (чужого) контенту',
-];
+// The categories and their order live with their meanings in classification.ts (a closed list).
+import { categoryOrder } from './classification.ts';
+
+export { categoryOrder };
 
 /** Sorts categories by categoryOrder; unknown ones after, by their number of channels, then by name. */
 export function compareCategories(counts: ReadonlyMap<string, number>) {

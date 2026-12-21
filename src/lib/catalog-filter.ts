@@ -5,7 +5,8 @@
  * facet the ✓ values widen (any of them) and every ✕ value is left out; the facets apply together.
  */
 export const facetNames = [
-  'category', 'subcategory', 'tag', 'platform', 'subscribers', 'level', 'depicted', 'interactions', 'explicitness', 'format', 'status',
+  'category', 'kind', 'origin', 'sources', 'style', 'activity', 'trait', 'tag', 'platform', 'subscribers', 'level', 'depicted', 'interactions',
+  'explicitness', 'status',
 ] as const;
 export type FacetName = typeof facetNames[number];
 

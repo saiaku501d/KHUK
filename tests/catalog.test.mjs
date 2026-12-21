@@ -17,14 +17,14 @@ const channels = JSON.parse(file('src/data/channels.json'));
 
 const base = {
   id: 'ch-00000000', slug: 'test', name: 'Тест', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/test', subscribers: { below: 500 } }],
-  categories: ['Арт'], subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: [], comment: null, description: null, sourceDescriptions: [],
+  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], comment: null, description: null, sourceDescriptions: [],
   cover: null, coverNsfw: false,
   verified: true, submittedAt: '2026-12-01T10:00:00+02:00', updatedAt: '2026-12-01T10:00:00+02:00',
 };
 const item = (facets, extra = {}) => ({
   facets: {
-    category: [], subcategory: [], tag: [], platform: [], subscribers: [], level: [], depicted: [], interactions: [], explicitness: [], format: [],
-    status: [], ...facets,
+    category: [], kind: [], origin: [], sources: [], style: [], activity: [], trait: [], tag: [], platform: [], subscribers: [], level: [],
+    depicted: [], interactions: [], explicitness: [], status: [], ...facets,
   },
   search: '', name: '', updated: '', subscribers: 0, ...extra,
 });
@@ -249,9 +249,10 @@ test('описи: абзаци й списки, мова тексту', () => {
   assert.equal(detectLanguage('The Ink Code. A visual journal of tattoo art.'), 'en');
 });
 
-test('перевірка даних: категорії — список без повторів у порядку categories.ts', () => {
-  assert.deepEqual(validateChannels([{ ...base, categories: ['Анімації', 'Арт', 'Нова'] }]), []);
+test('перевірка даних: категорії — зі списку classification.ts, без повторів, у його порядку', () => {
+  assert.deepEqual(validateChannels([{ ...base, categories: ['Анімації', 'Арт'] }]), []);
   assert.deepEqual(validateChannels([{ ...base, categories: [] }]), []);
+  assert.match(validateChannels([{ ...base, categories: ['Арт', 'Нова'] }]).join('\n'), /«Нова» — немає в src\/lib\/classification\.ts/);
   const problems = validateChannels([
     { ...base, id: 'ch-00000001', slug: 'a', links: [{ platform: 'telegram', url: 'https://t.me/a' }], categories: ['Арт', 'Анімації'] },
     { ...base, id: 'ch-00000002', slug: 'b', links: [{ platform: 'telegram', url: 'https://t.me/b' }], categories: ['Арт', 'Арт'] },
@@ -314,8 +315,8 @@ test('підписники: відмінювання точного числа �
   assert.deepEqual(channelFacets({ ...base, links: [{ platform: 'telegram', url: 'https://t.me/a', subscribers: { count: 1200, checkedAt: '2026-12-17' } }] }).subscribers, ['3000']);
 });
 
-test('категорії: анімації, 3D, арт, авторське, далі решта; канал кількох категорій — у кожній', () => {
-  assert.deepEqual(categoryOrder.slice(0, 4), ['Анімації', '3D моделі та анімації', 'Арт', 'Авторське']);
+test('категорії: анімації, 3D, арт, далі решта; канал кількох категорій — у кожній', () => {
+  assert.deepEqual(categoryOrder.slice(0, 3), ['Анімації', '3D моделі та анімації', 'Арт']);
   const inCatalog = new Set(channels.flatMap(channel => channel.categories));
   for (const category of inCatalog) assert.ok(categoryOrder.includes(category), `«${category}» немає в categoryOrder`);
   assert.deepEqual(sortCategories(['Переклад', 'Нова', 'Арт', 'Анімації']), ['Анімації', 'Арт', 'Переклад', 'Нова']);

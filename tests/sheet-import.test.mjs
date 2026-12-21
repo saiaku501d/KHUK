@@ -94,7 +94,9 @@ test('імпорт: порожні рядки пропускаються, пол
   assert.equal(channel.coverNsfw, true);
   assert.equal(channel.verified, true);
   assert.equal(channel.comment, 'Фурі;\nҐеї');
-  assert.deepEqual(channel.format, ['Фото']);
+  assert.deepEqual(channel.kinds, ['photo'], 'формат форми — видом вмісту');
+  assert.equal('format' in channel, false);
+  assert.deepEqual(channel.authorIds, []);
   // Links in the display order (Telegram, link hubs, …, Discord last); the main one is not repeated; the form's
   // subscriber bound belongs to the main link.
   assert.deepEqual(channel.links, [

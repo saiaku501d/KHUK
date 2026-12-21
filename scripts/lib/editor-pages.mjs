@@ -7,7 +7,11 @@ import {
 import { platformList, platformName } from '../../src/lib/platforms.ts';
 import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
-import { categoryOrder, sortCategories } from '../../src/lib/categories.ts';
+import { categoryOrder } from '../../src/lib/categories.ts';
+import {
+  activities, activityLabels, categoryMeanings, classification, kindLabels, kinds, originDescriptions, originLabels, origins,
+  sourcesDescriptions, sourcesLabels, sourcesValues, styleLabels, styles as styleValues, traitLabels,
+} from '../../src/lib/classification.ts';
 import { authorProjects, authorTypes } from '../../src/lib/authors.ts';
 import { emptyAuthor, sharedLinks } from './author-editor.mjs';
 
@@ -26,6 +30,8 @@ export const listViews = {
   untagged: { label: 'Без тегів', test: channel => channel.tags.length === 0 },
   nolevel: { label: 'Без рівня відвертості', test: channel => channel.level === null },
   nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.depicted.length === 0 },
+  nokind: { label: 'Без виду вмісту', test: channel => classification(channel).kinds.length === 0 },
+  noorigin: { label: 'Без походження', test: channel => classification(channel).origin === null },
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },
   inactive: { label: 'Неактивні', test: channel => Boolean(channel.inactive) },
 };
@@ -104,7 +110,7 @@ const errorBlock = error => (error ? `<div class="error" role="alert"><strong>${
 export function listPage(channels, { query = '', view = 'all', notice = '' } = {}) {
   const words = query.toLocaleLowerCase('uk').split(/\s+/).filter(Boolean);
   const current = Object.hasOwn(listViews, view) ? view : 'all';
-  const haystack = channel => [channel.name, channel.slug, ...channel.categories, channel.subcategory, channel.comment,
+  const haystack = channel => [channel.name, channel.slug, ...channel.categories, channel.comment,
     ...channel.tags, ...channel.links.map(link => link.url)].join(' ').toLocaleLowerCase('uk');
   const shown = channels
     .filter(listViews[current].test)
@@ -229,13 +235,12 @@ const radioList = (name, entries, selected) => entries.map(([value, label, title
 export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null }) {
   const isNew = !channel?.id;
   const record = channel ?? {
-    id: '', slug: '', name: '', authorIds: [], links: [], categories: [], subcategory: null, explicitness: null, level: null, depicted: [],
-    interactions: [], tags: [], format: [], comment: null, cover: null, coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
+    id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, style: null,
+    selfDepicted: false, activities: [], explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null, cover: null,
+    coverNsfw: false, verified: true, submittedAt: null, updatedAt: null,
   };
-  const formats = [...new Set([...known.formats, ...record.format])];
-  const otherFormats = record.format.filter(value => !known.formats.includes(value));
-  const otherCategories = record.categories.filter(value => !known.categories.includes(value));
-  const datalist = (id, values) => `<datalist id="${id}">${values.map(value => `<option value="${attr(value)}">`).join('')}</datalist>`;
+  // The form shows the full classification: what the categories mean is chosen too, and is not stored on saving.
+  const full = classification(record);
   const title = isNew ? 'Новий проєкт' : record.name || 'Проєкт';
   const body = `
     <h1>${escapeHtml(title)}</h1>
@@ -252,14 +257,29 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         <div class="grid">
           ${field('Назва', 'name', record.name, { extra: ' required' })}
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з назви.' : 'Зміна ламає старі посилання на сторінку.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
-          ${field('Підкатегорія', 'subcategory', record.subcategory, { list: 'subcategories' })}
         </div>
-        ${datalist('subcategories', known.subcategories)}
-        <fieldset><legend>Категорії — проєкт показується в кожній</legend><div class="choices">${choiceList('categories', known.categories,
-          Object.fromEntries(known.categories.map(value => [value, value])), record.categories)}</div>
-          <label class="field" style="margin-top:8px"><span>Інша категорія (через кому) — стане в кінець порядку з <code>src/lib/categories.ts</code></span><input name="categoriesOther" value="${attr(otherCategories.join(', '))}"></label></fieldset>
+        <fieldset><legend>Категорії — проєкт показується в кожній; що кожна означає — у підказці</legend><div class="choices">${choiceList('categories', known.categories,
+          Object.fromEntries(known.categories.map(value => [value, value])), record.categories,
+          Object.fromEntries(known.categories.map(value => [value, meaningText(value)])))}</div></fieldset>
         ${authorsFieldset(record, authors, isNew)}
         <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>
+      </section>
+
+      <section class="box">
+        <h2>Що публікує й чиє це</h2>
+        <p class="hint">Те, що означають категорії, уже позначено (напр. «Арт» — мальоване, власне); окремо його не зберігають, тож зняти таку позначку можна лише разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
+        <fieldset><legend>Вид вмісту</legend><div class="choices">${choiceList('kinds', kinds, kindLabels, full.kinds)}</div></fieldset>
+        <fieldset><legend>Походження</legend><div class="choices">${radioList('origin',
+          [['', 'Не вказано'], ...origins.map(value => [value, originLabels[value], originDescriptions[value]])], full.origin)}</div></fieldset>
+        <fieldset><legend>Джерела — лише для чужого</legend><div class="choices">${radioList('sources',
+          [['', 'Не вказано'], ...sourcesValues.map(value => [value, sourcesLabels[value], sourcesDescriptions[value]])], record.sources)}</div></fieldset>
+        <fieldset><legend>Стиль</legend><div class="choices">${radioList('style',
+          [['', 'Не вказано'], ...styleValues.map(value => [value, styleLabels[value]])], full.style)}</div></fieldset>
+        <fieldset><legend>Особливості</legend><div class="choices">
+          <label><input type="checkbox" name="ai" value="1"${checked(record.ai)}> ${escapeHtml(traitLabels.ai)}</label>
+          <label title="Власник сам на своїх фото й відео"><input type="checkbox" name="selfDepicted" value="1"${checked(full.traits.includes('self'))}> ${escapeHtml(traitLabels.self)}</label>
+        </div></fieldset>
+        <fieldset><legend>Діяльність — що ще робить проєкт</legend><div class="choices">${choiceList('activities', activities, activityLabels, full.activities)}</div></fieldset>
       </section>
 
       ${linksSection(record.links, { whose: 'проєкту', withLevel: true })}
@@ -280,14 +300,11 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         <h2>Теги</h2>
         <p class="hint">Новий тег спершу додають у групу в <code>src/data/tags.json</code>.</p>
         ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${choiceList('tags', group.tags,
-          Object.fromEntries(group.tags.map(tag => [tag, tag])), record.tags)}</div></fieldset>`).join('')}
+          Object.fromEntries(group.tags.map(tag => [tag, tag])), full.tags)}</div></fieldset>`).join('')}
       </section>
 
       <section class="box">
-        <h2>Формат і коментар</h2>
-        <fieldset><legend>Формат</legend><div class="choices">${choiceList('format', known.formats,
-          Object.fromEntries(formats.map(value => [value, value])), record.format)}</div>
-          <label class="field" style="margin-top:8px"><span>Інший формат (через кому)</span><input name="formatOther" value="${attr(otherFormats.join(', '))}"></label></fieldset>
+        <h2>Коментар</h2>
         <label class="field"><span>Коментар — те, що не лягло в теги й інші поля</span><textarea name="comment" rows="4">${escapeHtml(record.comment)}</textarea></label>
       </section>
 
@@ -466,13 +483,21 @@ export function deletePage(channel, channels, { token, version = '', error = nul
   return layout(title, body);
 }
 
-/** The values the forms offer: formats, categories (those of categories.ts and those in the catalog) and subcategories. */
-export function knownValues(channels) {
-  const count = values => [...values.reduce((map, value) => map.set(value, (map.get(value) ?? 0) + 1), new Map())]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'uk')).map(([value]) => value);
-  return {
-    formats: count(channels.flatMap(channel => channel.format)),
-    categories: sortCategories([...new Set([...categoryOrder, ...channels.flatMap(channel => channel.categories)])]),
-    subcategories: count(channels.map(channel => channel.subcategory).filter(Boolean)),
-  };
+/** The values the forms offer: the categories of src/lib/classification.ts, a closed list. */
+export function knownValues() {
+  return { categories: categoryOrder };
+}
+
+/** What a category means, in words: the hint beside it in the form. */
+export function meaningText(category) {
+  const meaning = categoryMeanings[category] ?? {};
+  const parts = [
+    ...(meaning.kinds ?? []).map(kind => kindLabels[kind].toLocaleLowerCase('uk')),
+    meaning.origin && originLabels[meaning.origin].toLocaleLowerCase('uk'),
+    meaning.style && styleLabels[meaning.style].toLocaleLowerCase('uk'),
+    meaning.selfDepicted && traitLabels.self.toLocaleLowerCase('uk'),
+    ...(meaning.activities ?? []).map(activity => activityLabels[activity].toLocaleLowerCase('uk')),
+    ...(meaning.tags ?? []).map(tag => `тема «${tag}»`),
+  ].filter(Boolean);
+  return parts.length ? `Означає: ${parts.join(', ')}` : '';
 }

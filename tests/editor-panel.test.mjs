@@ -9,6 +9,7 @@ import {
 import { editorPage, knownValues, listPage } from '../scripts/lib/editor-pages.mjs';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
+import { classification } from '../src/lib/classification.ts';
 
 const tagGroups = [
   { id: 'theme', label: 'Тематика', tags: ['Фурі', 'Неко'] },
@@ -17,24 +18,28 @@ const tagGroups = [
 const now = '2026-12-17T21:00:00+02:00';
 const channel = {
   id: 'ch-00000001', slug: 'kotyky', name: 'Котики', authorIds: [], links: [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { below: 500 } }],
-  categories: ['Арт'], subcategory: null, explicitness: 'full', level: null, depicted: [], interactions: [], tags: [], format: ['Арт'],
+  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], explicitness: 'full', level: null, depicted: [], interactions: [], tags: [],
   comment: null, description: null, sourceDescriptions: [], cover: null, coverNsfw: false, verified: true, submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
 };
 const other = { ...channel, id: 'ch-00000002', slug: 'inshyi', name: 'Інший', links: [{ platform: 'telegram', url: 'https://t.me/inshyi' }] };
 
-/** The form the panel shows for a record, as the browser would send it untouched. */
+/** The form the panel shows for a record, as the browser would send it untouched: with what the categories mean. */
 function formOf(record, changes = {}) {
+  const full = classification(record);
   const form = new URLSearchParams({
-    id: record.id, version: recordVersion(record), name: record.name, slug: record.slug, categoriesOther: '',
-    subcategory: record.subcategory ?? '', level: record.level ?? '', explicitness: record.explicitness ?? '', comment: record.comment ?? '',
-    cover: record.cover ?? '', formatOther: '', description: record.description ?? '',
+    id: record.id, version: recordVersion(record), name: record.name, slug: record.slug, origin: full.origin ?? '', sources: record.sources ?? '',
+    style: full.style ?? '', level: record.level ?? '', explicitness: record.explicitness ?? '', comment: record.comment ?? '',
+    cover: record.cover ?? '', description: record.description ?? '',
   });
+  if (record.ai) form.set('ai', '1');
+  if (full.traits.includes('self')) form.set('selfDepicted', '1');
+  for (const name of ['kinds', 'activities', 'tags']) for (const value of full[name]) form.append(name, value);
   record.sourceDescriptions.forEach((source, i) => {
     for (const key of ['url', 'language', 'observedOn', 'text']) form.set(`source.${i}.${key}`, source[key]);
   });
   if (record.verified) form.set('verified', '1');
   if (record.coverNsfw) form.set('coverNsfw', '1');
-  for (const name of ['categories', 'depicted', 'interactions', 'tags', 'format']) for (const value of record[name]) form.append(name, value);
+  for (const name of ['categories', 'depicted', 'interactions']) for (const value of record[name]) form.append(name, value);
   record.links.forEach((link, i) => {
     form.set(`link.${i}.platform`, '');
     form.set(`link.${i}.url`, link.url);
@@ -87,12 +92,11 @@ test('панель: неактивність без дати — з датою �
   assert.equal(record.level, null);
   assert.equal(Object.keys(record).indexOf('inactive'), Object.keys(record).indexOf('verified') - 1);
 
-  // What the form shows differently from the record (the order of formats, a date without its time) is not a change.
-  const stored = { ...channel, format: ['Фото', 'Ґіф'], links: [{ ...channel.links[0], subscribers: { below: 500, checkedAt: '2026-12-01T10:00:00+02:00' } }] };
-  const same = updateChannel([stored], formOf(stored, { format: ['Ґіф', 'Фото'], 'link.0.checkedAt': '2026-12-01' }), { tagGroups, now });
-  assert.equal(same.changed, false);
-  assert.deepEqual(channelFromForm(formOf(stored, { format: ['Відео', 'Ґіф'], formatOther: 'Фото, Аудіо' }), stored, { tagGroups, now }).format,
-    ['Фото', 'Ґіф', 'Відео', 'Аудіо']);
+  // What the form shows differently from the record (the order of kinds, a date without its time) is not a change.
+  const stored = { ...channel, kinds: ['photo', 'gif'], links: [{ ...channel.links[0], subscribers: { below: 500, checkedAt: '2026-12-01T10:00:00+02:00' } }] };
+  const same = updateChannel([stored], formOf(stored, { kinds: ['gif', 'photo', 'drawn'], 'link.0.checkedAt': '2026-12-01' }), { tagGroups, now });
+  assert.equal(same.changed, false, 'мальоване випливає з «Арт», порядок видів — з classification.ts');
+  assert.deepEqual(channelFromForm(formOf(stored, { kinds: ['video', 'gif', 'audio'] }), stored, { tagGroups, now }).kinds, ['video', 'gif']);
 });
 
 test('панель: підпис за замовчуванням — назва платформи, не зберігається; роль посилання', () => {
@@ -131,14 +135,30 @@ test('панель: рівень ресурсу — лише коли відрі
   assert.match(html, /<option value="">Як у проєкту<\/option>/);
 });
 
-test('панель: кілька категорій — у порядку categories.ts, нові з поля «Інша категорія»', () => {
-  const record = channelFromForm(formOf(channel, { categories: ['Переклад', 'Арт'], categoriesOther: ' Нова,  Анімації ' }), channel, { tagGroups, now });
-  assert.deepEqual(record.categories, ['Анімації', 'Арт', 'Переклад', 'Нова']);
+test('панель: кілька категорій — у порядку classification.ts, лише зі списку', () => {
+  const record = channelFromForm(formOf(channel, { categories: ['Переклад', 'Арт', 'Нова', 'Анімації'] }), channel, { tagGroups, now });
+  assert.deepEqual(record.categories, ['Анімації', 'Арт', 'Переклад']);
   assert.equal(Object.keys(record).indexOf('categories'), Object.keys(channel).indexOf('categories'));
   assert.deepEqual(channelFromForm(formOf(channel, { categories: [] }), channel, { tagGroups, now }).categories, []);
-  const stored = { ...channel, categories: ['Арт', 'Своя'] };
-  assert.match(editorPage(stored, { token: 't', tagGroups, known: knownValues([channel]) }), /name="categoriesOther" value="Своя"/);
-  assert.equal(updateChannel([stored], formOf(stored, { categoriesOther: 'Своя' }), { tagGroups, now }).changed, false);
+  const html = editorPage(channel, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.doesNotMatch(html, /categoriesOther/);
+  assert.match(html, /<label title="Означає: мальоване, власне"><input type="checkbox" name="categories" value="Арт" checked> Арт<\/label>/);
+});
+
+test('панель: те, що означають категорії, показано вибраним і не зберігається; суперечність — помилка', () => {
+  const html = editorPage(channel, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.match(html, /name="kinds" value="drawn" checked/, 'мальоване з «Арт»');
+  assert.match(html, /name="origin" value="own" checked/);
+  assert.match(html, /name="origin" value="" >|name="origin" value="">/);
+  const saved = channelFromForm(formOf(channel, { kinds: ['drawn', 'photo'], activities: ['blog'], style: 'anime', ai: '1' }), channel, { tagGroups, now });
+  assert.deepEqual([saved.kinds, saved.origin, saved.activities, saved.style, saved.ai], [['photo'], null, ['blog'], 'anime', true]);
+  // Another category: what the old one meant and stays ticked is stored now.
+  const moved = channelFromForm(formOf(channel, { categories: ['Публікація (чужого) контенту'], origin: 'others', sources: 'with' }), channel, { tagGroups, now });
+  assert.deepEqual([moved.kinds, moved.origin, moved.sources], [['drawn'], null, 'with']);
+  assert.throws(() => updateChannel([channel], formOf(channel, { origin: 'others' }), { tagGroups, now }),
+    error => error.problems.some(line => /origin: «others» суперечить «Арт»/.test(line)));
+  assert.throws(() => updateChannel([channel], formOf(channel, { sources: 'without' }), { tagGroups, now }),
+    error => error.problems.some(line => /sources: лише для чужого/.test(line)));
 });
 
 test('панель: помилки даних і чужа версія запису не записуються', () => {

@@ -50,14 +50,18 @@ npm run dev
 | `name` | Назва |
 | `authorIds` | Автори проєкту: id з `src/data/authors.json`; порожньо, коли окремого автора немає |
 | `links` | Посилання в порядку виводу: `platform`, `url`, за потреби `label`, `role` (`announcements`, `community`, `support`, `sales`, `backup` — коли посилання не сам вміст), `level` (рівень ресурсу, лише коли він мʼякший за проєкт: `none`, `light`, `erotic`) і `subscribers` (`below` — межа з форми, `count` — точне число, `checkedAt`) |
-| `categories` | Категорії: список у порядку `src/lib/categories.ts` (перша — з таблиці, інші додають у панелі); канал показується в кожній |
-| `subcategory` | Підкатегорія з таблиці |
+| `categories` | Категорії зі списку `src/lib/classification.ts`, у його порядку; проєкт показується в кожній. Кожна категорія «означає» значення інших полів (напр. «Арт» — мальоване, власне), і їх окремо не зберігають — див. `docs/classification.md` |
+| `kinds` | Вид вмісту: `drawn`, `animation`, `3d`, `photo`, `video`, `gif`, `text` — лише те, що не випливає з категорій |
+| `origin` | Походження: `own` — власне, `others` — чуже, або `null`; лише якщо не випливає з категорій |
+| `sources` | Для чужого: `with` — із джерелами, `without` — без джерел, або `null` |
+| `ai`, `selfDepicted` | ШІ-генерація; автор сам у кадрі (якщо не випливає з категорій) |
+| `style` | Стиль: `real` — справжнє життя, `anime` — аніме та подібне, `mixed` — суміш, або `null` |
+| `activities` | Діяльність: `community`, `merch`, `translations`, `reviews`, `news`, `blog`, `streams`, `education`, `events`, `official` |
 | `level` | Рівень відвертості: `light` — легка еротика, `erotic` — еротика, `explicit` — відверто; `null` — не визначено |
 | `explicitness` | Частка відвертого: `full` — увесь вміст, `partial` — частина |
 | `depicted` | Хто зображений: `women`, `men`, `futa` |
 | `interactions` | Взаємодії: `solo`, `mf` (Ч/Ж), `mm` (Ч/Ч), `ff` (Ж/Ж) |
 | `tags` | Теги зі словника `src/data/tags.json` (групи: тематика, практики, фандоми, походження, не лише відверте, діяльність каналу) |
-| `format` | Формат |
 | `comment` | Коментар: те, що не лягло в теги й інші поля, або `null` |
 | `description` | Опис каталогу — власний текст про канал, або `null` |
 | `sourceDescriptions` | Описи з ресурсів каналу: `url` (одне з посилань каналу), `language` (`uk`, `en`, `ru`, `other`), `observedOn` (дата, коли текст узято), `text` |

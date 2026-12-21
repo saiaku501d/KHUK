@@ -4,6 +4,9 @@ import BadgedCover from '../../components/BadgedCover.astro';
 import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
+import {
+  activityLabels, classification, kindLabels, originDescriptions, originLabels, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
+} from '../../lib/classification';
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
 import {
@@ -22,21 +25,27 @@ interface Props { channel: Channel }
 const { channel } = Astro.props;
 
 const links = channelLinks(channel);
+// The stored values with those the categories mean (src/lib/classification.ts).
+const full = classification(channel);
 const shortUrl = (url: string) => {
   const parsed = URL.parse(url);
   return parsed ? `${parsed.host.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}` : url;
 };
 const facts = [
   { term: channel.categories.length > 1 ? 'Категорії' : 'Категорія', value: channel.categories.join(', ') },
-  { term: 'Підкатегорія', value: channel.subcategory },
+  { term: 'Вид вмісту', value: full.kinds.map(kind => kindLabels[kind]).join(', ') },
+  { term: 'Походження', value: full.origin ? [originLabels[full.origin], full.sources && sourcesLabels[full.sources].toLocaleLowerCase('uk-UA')].filter(Boolean).join(', ') : null,
+    note: full.sources ? sourcesDescriptions[full.sources] : full.origin ? originDescriptions[full.origin] : undefined },
+  { term: 'Стиль', value: full.style ? styleLabels[full.style] : null },
+  { term: 'Діяльність', value: full.activities.map(activity => activityLabels[activity]).join(', ') },
+  { term: 'Особливості', value: full.traits.map(trait => traitLabels[trait]).join(', ') },
   { term: 'Частка відвертого', value: channel.explicitness ? explicitnessLabels[channel.explicitness] : null,
     note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
   { term: 'Хто зображений', value: channel.depicted.length ? channel.depicted.map(value => depictedLabels[value]).join(', ') : null },
   { term: 'Взаємодії', value: channel.interactions.length ? channel.interactions.map(value => interactionLabels[value]).join(', ') : null },
-  { term: 'Формат', value: channel.format.length ? channel.format.join(', ') : null },
 ].filter(fact => fact.value);
 // Tags in the order of the dictionary, each leading to the catalog filtered by it.
-const tags = tagGroups.flatMap(group => group.tags.filter(tag => channel.tags.includes(tag)).map(tag => ({
+const tags = tagGroups.flatMap(group => group.tags.filter(tag => full.tags.includes(tag)).map(tag => ({
   tag, group: group.label, href: `/projects/?${readableQuery(new URLSearchParams({ tag }))}`,
 })));
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
@@ -56,7 +65,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
       <div class="channel-head">
         <h1>{channel.name}</h1>
         {channel.categories.length > 0 && (
-          <p class="subtitle">{channel.categories.join(', ')}{channel.subcategory && <> · {channel.subcategory}</>}</p>
+          <p class="subtitle">{channel.categories.join(', ')}{full.style && <> · {styleLabels[full.style]}</>}</p>
         )}
       </div>
 

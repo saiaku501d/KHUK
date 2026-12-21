@@ -18,15 +18,20 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [
+      "photo"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": "erotic",
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -62,7 +67,15 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [],
@@ -70,9 +83,6 @@
     "tags": [
       "Естетика",
       "Меми"
-    ],
-    "format": [
-      "Фото"
     ],
     "comment": null,
     "description": null,
@@ -109,15 +119,20 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [
+      "photo"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": "erotic",
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -153,7 +168,15 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [],
@@ -161,9 +184,6 @@
     "tags": [
       "Естетика",
       "Політика"
-    ],
-    "format": [
-      "Фото"
     ],
     "comment": null,
     "description": null,
@@ -200,7 +220,15 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [
@@ -210,9 +238,6 @@
     "tags": [
       "Меми",
       "Політика"
-    ],
-    "format": [
-      "Фото"
     ],
     "comment": null,
     "description": null,
@@ -249,15 +274,20 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [
+      "photo"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -293,13 +323,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": "erotic",
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -335,17 +370,22 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [],
     "interactions": [],
     "tags": [
       "Меми"
-    ],
-    "format": [
-      "Фото",
-      "Відео"
     ],
     "comment": null,
     "description": null,
@@ -382,15 +422,20 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -419,16 +464,21 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото",
-      "Відео"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -457,16 +507,21 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото",
-      "Відео"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -502,17 +557,22 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo",
+      "video",
+      "gif"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото",
-      "Ґіф",
-      "Відео"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -552,13 +612,18 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -587,17 +652,20 @@
     "categories": [
       "Косплей"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "blog"
+    ],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Блог"
-    ],
-    "format": [
-      "Косплей"
-    ],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -633,13 +701,18 @@
     "categories": [
       "Приватне"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -668,15 +741,20 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "translations"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Переклади"
-    ],
-    "format": [],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -712,7 +790,13 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
@@ -722,7 +806,6 @@
       "mm"
     ],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -758,13 +841,18 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -816,13 +904,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -864,13 +957,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -906,7 +1004,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [
@@ -914,7 +1018,6 @@
     ],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -950,17 +1053,22 @@
     "categories": [
       "Спільнота"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "translations"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Ігри",
-      "Переклади",
-      "Чат"
+      "Ігри"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -996,7 +1104,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [],
@@ -1004,7 +1118,6 @@
     "tags": [
       "Естетика"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1040,7 +1153,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1048,7 +1167,6 @@
     "tags": [
       "Гуро"
     ],
-    "format": [],
     "comment": "Трохи кишок",
     "description": null,
     "sourceDescriptions": [
@@ -1084,13 +1202,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -1119,7 +1242,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -1127,7 +1256,6 @@
     "tags": [
       "Різні фетиші"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1163,13 +1291,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1205,7 +1338,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
@@ -1218,7 +1357,6 @@
     "tags": [
       "Фемдом"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -1247,7 +1385,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
@@ -1255,7 +1399,6 @@
     ],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1291,7 +1434,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Суміш",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "mixed",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1299,7 +1448,6 @@
     "tags": [
       "Меми"
     ],
-    "format": [],
     "comment": "Переважно звичайні меми з вкрапленням NSFW-контенту",
     "description": null,
     "sourceDescriptions": [
@@ -1335,7 +1483,13 @@
     "categories": [
       "Спільнота"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1343,7 +1497,6 @@
     "tags": [
       "Кінбаку/шибарі"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1379,7 +1532,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
@@ -1393,7 +1552,6 @@
       "Фемдом",
       "Бондаж"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1429,16 +1587,21 @@
     "categories": [
       "Спільнота"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "education",
+      "events"
+    ],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Просвітництво",
-      "Заходи"
-    ],
-    "format": [],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1474,7 +1637,13 @@
     "categories": [
       "Спільнота"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1482,7 +1651,6 @@
     "tags": [
       "Кінбаку/шибарі"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1518,13 +1686,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -1553,13 +1726,18 @@
     "categories": [
       "Приватне"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1595,7 +1773,13 @@
     "categories": [
       "Спільнота"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1604,7 +1788,6 @@
       "Бондаж",
       "Кінбаку/шибарі"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1640,13 +1823,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1682,7 +1870,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [],
@@ -1692,7 +1886,6 @@
       "Авто/мото",
       "Цитати"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1728,13 +1921,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1770,7 +1968,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": "erotic",
     "depicted": [],
@@ -1780,7 +1984,6 @@
       "Авто/мото",
       "Цитати"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1816,7 +2019,13 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1824,7 +2033,6 @@
     "tags": [
       "Blue Archive"
     ],
-    "format": [],
     "comment": "Переважно Blue Archive",
     "description": null,
     "sourceDescriptions": [
@@ -1860,16 +2068,21 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото",
-      "Відео"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1905,7 +2118,16 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
@@ -1913,10 +2135,6 @@
     ],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото",
-      "Відео"
-    ],
     "comment": "Короткі відео",
     "description": null,
     "sourceDescriptions": [],
@@ -1945,7 +2163,16 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": "erotic",
     "depicted": [
@@ -1953,10 +2180,6 @@
     ],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Фото",
-      "Відео"
-    ],
     "comment": "Короткі відео",
     "description": null,
     "sourceDescriptions": [],
@@ -1985,15 +2208,20 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "gif"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Ґіф"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -2022,15 +2250,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": true,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "ШІ-генерація"
-    ],
-    "format": [],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2066,17 +2297,22 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [
       "Публічна оголеність"
-    ],
-    "format": [
-      "Фото",
-      "Відео"
     ],
     "comment": null,
     "description": null,
@@ -2113,13 +2349,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2159,7 +2400,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -2167,7 +2414,6 @@
     "tags": [
       "Пишні форми"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -2196,7 +2442,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -2204,7 +2456,6 @@
     "tags": [
       "БДСМ"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2240,13 +2491,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2282,13 +2538,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2324,13 +2585,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Суміш",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "mixed",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2366,15 +2632,22 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [
+      "photo"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": "erotic",
     "depicted": [
       "women"
     ],
     "interactions": [],
-    "tags": [],
-    "format": [
+    "tags": [
       "Косплей"
     ],
     "comment": null,
@@ -2412,13 +2685,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": "erotic",
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2454,13 +2732,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Суміш",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "mixed",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2496,13 +2779,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -2531,13 +2819,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Суміш",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "mixed",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2573,13 +2866,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2615,13 +2913,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2665,7 +2968,13 @@
     "categories": [
       "3D моделі та анімації"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
@@ -2678,7 +2987,6 @@
     "tags": [
       "Фурі"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2714,7 +3022,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [
@@ -2724,7 +3038,6 @@
       "mm"
     ],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2760,7 +3073,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Суміш",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "mixed",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -2768,7 +3087,6 @@
     "tags": [
       "Аніме"
     ],
-    "format": [],
     "comment": "Переважно аніме",
     "description": null,
     "sourceDescriptions": [],
@@ -2797,13 +3115,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2839,7 +3162,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
@@ -2849,7 +3178,6 @@
       "mm"
     ],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2885,7 +3213,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
@@ -2897,7 +3231,6 @@
     "tags": [
       "Фурі"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2933,7 +3266,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
@@ -2945,7 +3284,6 @@
     "tags": [
       "Фурі"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2981,7 +3319,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -2989,7 +3333,6 @@
     "tags": [
       "Фурі"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3025,7 +3368,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -3033,7 +3382,6 @@
     "tags": [
       "Фурі"
     ],
-    "format": [],
     "comment": "Інколи з фурі",
     "description": null,
     "sourceDescriptions": [
@@ -3069,7 +3417,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -3077,7 +3431,6 @@
     "tags": [
       "Фурі"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3113,16 +3466,22 @@
     "categories": [
       "Мерч"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [
+      "news"
+    ],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Новини",
       "Аніме-фігурки"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3164,13 +3523,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -3221,13 +3585,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -3270,13 +3639,18 @@
     "categories": [
       "Косплей"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3318,13 +3692,18 @@
     "categories": [
       "Косплей"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -3353,13 +3732,18 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3399,7 +3783,13 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": "light",
     "depicted": [],
@@ -3407,7 +3797,6 @@
     "tags": [
       "Неко"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3443,17 +3832,20 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": "without",
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [
       "women"
     ],
     "interactions": [],
-    "tags": [
-      "Без джерел"
-    ],
-    "format": [],
+    "tags": [],
     "comment": "Зі теґами",
     "description": null,
     "sourceDescriptions": [
@@ -3489,15 +3881,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": "with",
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Із джерелами"
-    ],
-    "format": [],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3533,7 +3928,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -3541,7 +3942,6 @@
     "tags": [
       "Пишні форми"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3577,13 +3977,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3619,13 +4024,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": "кіберемокор",
     "description": null,
     "sourceDescriptions": [
@@ -3661,13 +4071,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3711,13 +4126,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3753,13 +4173,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Суміш",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "mixed",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3795,15 +4220,20 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [
+      "translations"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Переклади"
-    ],
-    "format": [],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3837,7 +4267,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -3845,7 +4281,6 @@
     "tags": [
       "Вітубери"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -3874,13 +4309,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3916,13 +4356,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -3951,13 +4396,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Справжнє життя",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "real",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -3990,13 +4440,18 @@
     "categories": [
       "3D моделі та анімації"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4032,13 +4487,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4074,7 +4534,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [
@@ -4084,7 +4550,6 @@
       "mm"
     ],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4120,7 +4585,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -4128,7 +4599,6 @@
     "tags": [
       "Фурі"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4164,13 +4634,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4206,13 +4681,18 @@
     "categories": [
       "Проза"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4264,7 +4744,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -4272,7 +4758,6 @@
     "tags": [
       "Вітубери"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4308,13 +4793,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4350,13 +4840,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4390,18 +4885,21 @@
       }
     ],
     "categories": [
-      "Авторське"
+      "Арт",
+      "Косплей"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Арт",
-      "Косплей"
-    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4435,13 +4933,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -4482,13 +4985,18 @@
     "categories": [
       "3D моделі та анімації"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4536,13 +5044,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": "Зовсім не сумно",
     "description": null,
     "sourceDescriptions": [],
@@ -4571,13 +5084,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4613,7 +5131,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -4621,7 +5145,6 @@
     "tags": [
       "Mariverse"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4657,13 +5180,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4697,13 +5225,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -4732,13 +5265,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4774,13 +5312,18 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4816,13 +5359,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4858,13 +5406,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4930,16 +5483,21 @@
     "categories": [
       "Анімації"
     ],
-    "subcategory": null,
+    "kinds": [
+      "drawn"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [
       "Вітубери"
-    ],
-    "format": [
-      "Арт"
     ],
     "comment": null,
     "description": null,
@@ -4975,16 +5533,21 @@
     "categories": [
       "Анімації"
     ],
-    "subcategory": null,
+    "kinds": [
+      "drawn"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [
       "Вітубери"
-    ],
-    "format": [
-      "Арт"
     ],
     "comment": null,
     "description": null,
@@ -5014,7 +5577,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -5022,7 +5591,6 @@
     "tags": [
       "Вітубери"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5056,13 +5624,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -5088,18 +5661,21 @@
         }
       }
     ],
-    "categories": [
-      "Авторське"
+    "categories": [],
+    "kinds": [],
+    "origin": "own",
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "official"
     ],
-    "subcategory": null,
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Офіційний канал проєкту"
-    ],
-    "format": [],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5132,18 +5708,21 @@
         }
       }
     ],
-    "categories": [
-      "Авторське"
+    "categories": [],
+    "kinds": [],
+    "origin": "own",
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "official"
     ],
-    "subcategory": null,
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Офіційний канал проєкту"
-    ],
-    "format": [],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5176,20 +5755,24 @@
         }
       }
     ],
-    "categories": [
-      "Авторське"
+    "categories": [],
+    "kinds": [
+      "video"
     ],
-    "subcategory": null,
+    "origin": "own",
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "official"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Меми",
-      "Офіційний канал проєкту"
-    ],
-    "format": [
-      "Відео"
+      "Меми"
     ],
     "comment": null,
     "description": null,
@@ -5226,15 +5809,20 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Аніме та подібне",
+    "kinds": [
+      "drawn"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "anime",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [
-      "Арт"
-    ],
     "comment": "Фрейми манґи",
     "description": null,
     "sourceDescriptions": [
@@ -5270,13 +5858,18 @@
     "categories": [
       "Публікація (чужого) контенту"
     ],
-    "subcategory": "Суміш",
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": "mixed",
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5312,15 +5905,20 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "translations"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Переклади"
-    ],
-    "format": [],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5353,20 +5951,24 @@
         }
       }
     ],
-    "categories": [
-      "Ігрова тематика"
+    "categories": [],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "news",
+      "streams"
     ],
-    "subcategory": null,
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Ігри",
-      "Новини",
-      "Стріми"
+      "Ігри"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5410,13 +6012,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5452,13 +6059,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5494,13 +6106,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5536,13 +6153,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5576,17 +6198,22 @@
       }
     ],
     "categories": [
-      "Косплей"
+      "Мерч"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Продаж костюмів"
+      "Косплей"
     ],
-    "format": [],
     "comment": "Продаж костюмів?",
     "description": null,
     "sourceDescriptions": [
@@ -5622,13 +6249,18 @@
     "categories": [
       "Косплей"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5664,13 +6296,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5710,7 +6347,13 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -5718,7 +6361,6 @@
     "tags": [
       "Монстри"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5754,13 +6396,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5796,13 +6443,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5836,13 +6488,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -5871,13 +6528,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5913,13 +6575,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -5948,13 +6615,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5990,13 +6662,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6032,13 +6709,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6074,13 +6756,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6116,13 +6803,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6162,13 +6854,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6204,13 +6901,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6246,13 +6948,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -6281,13 +6988,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6323,13 +7035,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6365,13 +7082,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6407,13 +7129,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6449,13 +7176,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6491,13 +7223,18 @@
     "categories": [
       "Арт"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6533,13 +7270,18 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6575,13 +7317,18 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6617,13 +7364,18 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6659,13 +7411,18 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -6694,13 +7451,18 @@
     "categories": [
       "Переклад"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6736,13 +7498,18 @@
     "categories": [
       "Анімації"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -6771,16 +7538,22 @@
     "categories": [
       "Відео"
     ],
-    "subcategory": null,
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "reviews"
+    ],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Ігри",
-      "Огляди ігор"
+      "Ігри"
     ],
-    "format": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [

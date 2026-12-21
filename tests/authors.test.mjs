@@ -20,7 +20,7 @@ const project = {
     { platform: 'carrd', url: 'https://liyeol.carrd.co/' },
     { platform: 'patreon', url: 'https://www.patreon.com/cw/Liyeol' },
   ],
-  categories: ['Арт'], subcategory: null, explicitness: null, level: 'erotic', depicted: [], interactions: [], tags: ['Фурі'], format: [],
+  categories: ['Арт'], kinds: [], origin: null, sources: null, ai: false, style: null, selfDepicted: false, activities: [], explicitness: null, level: 'erotic', depicted: [], interactions: [], tags: ['Фурі'],
   comment: 'Арт і VTuber', description: 'Опис каталогу.',
   sourceDescriptions: [
     { url: 'https://t.me/LiyeolUaVtuber', language: 'uk', observedOn: '2026-12-17', text: 'VTuber-канал.' },

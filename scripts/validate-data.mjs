@@ -6,6 +6,7 @@ import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.
 import { sortCategories } from '../src/lib/categories.ts';
 import { linkRoles, resourceLevelOrder } from '../src/lib/channels.ts';
 import { authorTypes } from '../src/lib/authors.ts';
+import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
 import { isMain } from './lib/is-main.mjs';
 
@@ -135,11 +136,24 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     else for (const id of channel.authorIds) if (!authorIds.has(id)) problem(`authorIds: автора «${id}» немає в authors.json`);
     if (!strings(channel.categories)) problem('categories: масив непорожніх рядків');
     else if (new Set(channel.categories).size !== channel.categories.length) problem('categories: категорія двічі');
+    else if (channel.categories.some(category => !categoryOrder.includes(category)))
+      problem(`categories: ${channel.categories.filter(category => !categoryOrder.includes(category)).map(category => `«${category}»`).join(', ')} — немає в src/lib/classification.ts`);
     else if (sortCategories(channel.categories).some((category, i) => category !== channel.categories[i]))
-      problem('categories: не в порядку categoryOrder (див. src/lib/categories.ts)');
+      problem('categories: не в порядку categoryOrder (див. src/lib/classification.ts)');
     if (channel.category !== undefined) problem('category: замінено списком categories');
-    for (const key of ['subcategory', 'comment']) if (!isText(channel[key])) problem(`${key}: рядок або null`);
-    if (!strings(channel.format)) problem('format: масив непорожніх рядків');
+    for (const key of ['subcategory', 'format']) if (channel[key] !== undefined) problem(`${key}: замінено (docs/classification.md)`);
+    if (!isText(channel.comment)) problem('comment: рядок або null');
+    // The axes of src/lib/classification.ts: lists in the order of their axis, single values or null, marks.
+    const ordered = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item))
+      && value.every((item, i) => i === 0 || allowed.indexOf(value[i - 1]) < allowed.indexOf(item));
+    if (!ordered(channel.kinds, kinds)) problem(`kinds: ${kinds.join(', ')} без повторів і в цьому порядку`);
+    if (!ordered(channel.activities, activities)) problem(`activities: ${activities.join(', ')} без повторів і в цьому порядку`);
+    if (![null, ...origins].includes(channel.origin)) problem(`origin «${channel.origin}»: ${origins.join(', ')} або null`);
+    if (![null, ...sourcesValues].includes(channel.sources)) problem(`sources «${channel.sources}»: ${sourcesValues.join(', ')} або null`);
+    if (![null, ...styles].includes(channel.style)) problem(`style «${channel.style}»: ${styles.join(', ')} або null`);
+    for (const key of ['ai', 'selfDepicted']) if (typeof channel[key] !== 'boolean') problem(`${key}: true або false`);
+    if (Array.isArray(channel.categories) && Array.isArray(channel.kinds) && Array.isArray(channel.activities) && Array.isArray(channel.tags))
+      for (const line of classificationProblems(channel)) problem(line);
     checkDescriptions(channel, problem, 'цього проєкту');
     if (!Array.isArray(channel.tags)) problem('tags: має бути списком');
     else channel.tags.forEach((tag, index) => {
