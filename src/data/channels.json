@@ -280,7 +280,7 @@
     "origin": null,
     "sources": null,
     "ai": false,
-    "style": null,
+    "style": "anime",
     "selfDepicted": false,
     "activities": [],
     "explicitness": "partial",
@@ -302,7 +302,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-14T15:05:43+02:00",
-    "updatedAt": "2026-12-14T15:05:43+02:00"
+    "updatedAt": "2026-12-21T20:17:23+02:00"
   },
   {
     "id": "ch-264d975d",
@@ -7569,5 +7569,60 @@
     "verified": true,
     "submittedAt": "2026-09-04T17:54:00+03:00",
     "updatedAt": "2026-09-04T17:54:00+03:00"
+  },
+  {
+    "id": "ch-17cb25ce",
+    "slug": "kosmichna-divchynka",
+    "name": "✨Космічна дівчинка✨",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/+VikxXT5e5DphDZeg",
+        "subscribers": {
+          "count": 1362,
+          "checkedAt": "2026-12-21"
+        }
+      }
+    ],
+    "categories": [
+      "Косплей",
+      "Приватне"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "style": null,
+    "selfDepicted": false,
+    "activities": [
+      "blog"
+    ],
+    "explicitness": null,
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/+VikxXT5e5DphDZeg",
+        "language": "uk",
+        "observedOn": "2026-12-21",
+        "text": "https://send.monobank.ua/jar/FcnWjvzor\n↑якщо маєте бажання фінансово підтримати канал↑\n\nВішлист - https://rewish.io/h50DAA/wishes\n\nчат для підписників - https://t.me/+TlMlVVkZTdKTBHPD"
+      }
+    ],
+    "cover": "https://i.postimg.cc/KcTcGx10/Kosmicna-divcinka.png",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-21T19:17:25+02:00",
+    "updatedAt": "2026-12-21T19:17:25+02:00"
   }
 ]
