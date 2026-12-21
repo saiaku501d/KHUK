@@ -7,8 +7,10 @@ import { activities, categoryOrder, kinds, withoutImplied } from '../../src/lib/
 export const formatKinds = { 'Фото': ['photo'], 'Відео': ['video'], 'Арт': ['drawn'], 'Ґіф': ['gif'], 'Косплей': ['photo'] };
 export const formatTags = { 'Косплей': ['Косплей'] };
 
-/** The form's subcategories → styles; «Аніме та подібне» is the old name of «Стилізоване». */
-export const subcategoryStyles = { 'Справжнє життя': 'real', 'Аніме та подібне': 'anime', 'Стилізоване': 'anime', 'Суміш': 'mixed' };
+/** The form's subcategories → styles; «Справжнє життя» and «Аніме та подібне» are the old names. */
+export const subcategoryStyles = {
+  'Справжнє життя': 'real', 'Реальне': 'real', 'Аніме та подібне': 'anime', 'Стилізоване': 'anime', 'Суміш': 'mixed',
+};
 
 /** Categories that are gone: «Авторське» says only «own» (the content is marked by kind); «Ігрова тематика» is a theme. */
 export const goneCategories = { 'Авторське': { origin: 'own' }, 'Ігрова тематика': { tags: ['Ігри'] } };

@@ -83,6 +83,7 @@ test('класифікація: стара відповідність — фор
   assert.deepEqual(unmapped, []);
   assert.deepEqual([art.categories, art.kinds, art.style], [['Арт'], ['gif'], 'anime'], '«Арт» уже означає мальоване');
   assert.equal(fromLegacy({ categories: ['Арт'], subcategory: 'Стилізоване' }, dictionary).style, 'anime', 'нова назва стилю');
+  assert.equal(fromLegacy({ categories: ['Арт'], subcategory: 'Реальне' }, dictionary).style, 'real', 'нова назва стилю');
   const author = fromLegacy({ categories: ['Авторське'], format: ['Відео'], tags: ['Офіційний канал проєкту', 'Огляди аніме'] }, dictionary);
   assert.deepEqual([author.categories, author.kinds, author.origin, author.activities, author.tags], [[], ['video'], 'own', ['reviews', 'official'], ['Аніме']]);
   const games = fromLegacy({ categories: ['Ігрова тематика'], tags: ['Новини', 'Із джерелами'] }, dictionary);
