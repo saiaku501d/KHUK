@@ -39,23 +39,24 @@ const inactiveHint = channel.inactive
   .cover-wrap { position: relative; display: block; }
   .cover-wrap::after {
     content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
-    background: linear-gradient(to bottom, #0d0a1066, transparent 24%, transparent 62%, #0d0a1099);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--shade) 40%, transparent), transparent 24%, transparent 62%,
+      color-mix(in srgb, var(--shade) 60%, transparent));
   }
   .badge { z-index: 1; }
   .cover-bottom {
     position: absolute; z-index: 1; left: 7px; right: 7px; bottom: 7px; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0;
   }
   .cover-bottom .badge { position: static; max-width: 100%; }
-  .badge-category { background: #1a1520dd; color: #eee4f3; border: 1px solid #4a3f55; }
+  .badge-category { background: color-mix(in srgb, var(--panel) 87%, transparent); color: var(--text); border: 1px solid var(--line-strong); }
   .badge {
     position: absolute; top: 7px; max-width: calc(50% - 10px); box-sizing: border-box;
     padding: 3px 7px; border-radius: 6px; font-size: .7rem; font-weight: 700; line-height: 1.2;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    backdrop-filter: blur(4px); box-shadow: 0 1px 4px #0008;
+    backdrop-filter: blur(4px); box-shadow: 0 1px 4px color-mix(in srgb, var(--shade) 55%, transparent);
   }
   .badge-level { left: 7px; }
-  .badge-inactive { right: 7px; background: #26232bd9; color: #d9d2de; border: 1px solid #5d5566; }
-  .level-light { background: #3b2e1fd9; color: #f5d6a8; border: 1px solid #8a6a3f; }
-  .level-erotic { background: #5a2a44d9; color: #ffc6d8; border: 1px solid #b0607e; }
-  .level-explicit { background: #7a1f2ed9; color: #ffd6dc; border: 1px solid #e0566e; }
+  .badge-inactive { right: 7px; background: color-mix(in srgb, var(--neutral-bg) 85%, transparent); color: var(--neutral-text); border: 1px solid var(--neutral-line); }
+  .level-light { background: color-mix(in srgb, var(--level-light-bg) 85%, transparent); color: var(--level-light-text); border: 1px solid var(--level-light-line); }
+  .level-erotic { background: color-mix(in srgb, var(--level-erotic-bg) 85%, transparent); color: var(--level-erotic-text); border: 1px solid var(--level-erotic-line); }
+  .level-explicit { background: color-mix(in srgb, var(--level-explicit-bg) 85%, transparent); color: var(--level-explicit-text); border: 1px solid var(--level-explicit-line); }
 </style>

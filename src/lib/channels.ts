@@ -240,15 +240,13 @@ export function linkFromUrl(url: string): ChannelLink {
 
 export type CoverView =
   | { kind: 'image'; src: string }
-  | { kind: 'nsfw'; src: string }
+  | { kind: 'nsfw' }
   | { kind: 'none'; letter: string };
-
-export const nsfwPlaceholder = '/nsfw-placeholder.svg';
 
 /** What stands in the cover's place: the image, the NSFW placeholder, or the first letter of the name. */
 export function coverView(channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name'>): CoverView {
   if (channel.cover) return { kind: 'image', src: channel.cover };
-  if (channel.coverNsfw) return { kind: 'nsfw', src: nsfwPlaceholder };
+  if (channel.coverNsfw) return { kind: 'nsfw' };
   const letter = [...channel.name.normalize('NFKC')].find(ch => /\p{L}|\p{N}/u.test(ch)) ?? '•';
   return { kind: 'none', letter: letter.toLocaleUpperCase('uk') };
 }

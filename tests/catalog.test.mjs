@@ -123,7 +123,7 @@ test('канал: платформи, посилання, обкладинка �
   assert.equal(primarySubscribers(channel).link.platform, 'twitter');
   assert.equal(subscribersValue({ links: [{ platform: 'telegram', url: 'x', subscribers: { below: 500, count: 321 } }] }), 321, 'точне число важливіше за межу');
   assert.deepEqual(channelFacets({ ...base, inactive: { since: '2026-01-01' } }).status, ['inactive']);
-  assert.deepEqual(coverView({ ...base, coverNsfw: true }), { kind: 'nsfw', src: '/nsfw-placeholder.svg' });
+  assert.deepEqual(coverView({ ...base, coverNsfw: true }), { kind: 'nsfw' });
   assert.deepEqual(coverView({ ...base, name: '𝕿𝖍𝖊 Ink' }), { kind: 'none', letter: 'T' });
   assert.equal(coverView({ ...base, cover: 'https://i.postimg.cc/a.png' }).kind, 'image');
   assert.equal(subscribersLabel({ below: 3000 }), 'до 3\u00a0000 підписників');

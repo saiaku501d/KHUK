@@ -69,19 +69,19 @@ const stats = [
   .home { box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 24px 24px 40px; }
   .intro {
     padding: 28px; border-radius: 14px; border: 1px solid var(--line);
-    background: radial-gradient(circle at 85% 0%, #3c1b2e 0, transparent 55%), var(--panel);
+    background: radial-gradient(circle at 85% 0%, var(--glow) 0, transparent 55%), var(--panel);
   }
   .intro h1 { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.5rem); }
-  .lead { margin: 10px 0 0; max-width: 720px; font-size: 1.05rem; line-height: 1.55; color: #e6dcec; }
+  .lead { margin: 10px 0 0; max-width: 720px; font-size: 1.05rem; line-height: 1.55; color: var(--text-soft); }
   .note { margin: 8px 0 0; max-width: 720px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
   .intro-actions { margin-top: 18px; }
   .button {
     display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 8px;
-    background: var(--accent); color: #fff; font-weight: 700; text-decoration: none;
+    background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none;
   }
-  .button:hover { background: #ec6a8c; }
+  .button:hover { background: var(--accent-hover); }
   .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
-  .stats div { min-width: 120px; padding: 10px 14px; border-radius: 10px; background: #00000033; border: 1px solid var(--line); }
+  .stats div { min-width: 120px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--shade) 20%, transparent); border: 1px solid var(--line); }
   .stats dt { font-size: .78rem; color: var(--muted); }
   .stats dd { margin: 2px 0 0; font-size: 1.5rem; font-weight: 800; order: -1; }
   .stats div { display: flex; flex-direction: column; }
@@ -96,7 +96,7 @@ const stats = [
     display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 10px;
     background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none;
   }
-  .categories a:hover { border-color: #8a4a64; background: var(--panel-2); }
+  .categories a:hover { border-color: var(--active-line); background: var(--panel-2); }
   .category-count { color: var(--muted); }
   @media (max-width: 600px) {
     .home { padding: 16px 14px 32px; }

@@ -165,13 +165,13 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .channel-main { grid-area: main; min-width: 0; }
   h1 { margin: 0; font-size: 1.9rem; overflow-wrap: anywhere; }
   .eyebrow { margin: 0 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .eyebrow a { color: #f0a9c4; text-decoration: none; }
+  .eyebrow a { color: var(--link); text-decoration: none; }
   .eyebrow a:hover, .eyebrow a:focus-visible { text-decoration: underline; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
   .chip { display: inline-block; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); font-size: .78rem; line-height: 1.3; text-decoration: none; }
-  .chip-kind { background: #3a2333; border-color: #5a3550; color: #f6dbe8; }
-  .chip-trait { background: var(--panel); color: #ddd3e4; }
-  .chip-tag { background: #221d2b; color: #c9b8f0; border-color: #3a3150; }
+  .chip-kind { background: var(--kind-bg); border-color: var(--kind-line); color: var(--kind-text); }
+  .chip-trait { background: var(--panel); color: var(--text-soft); }
+  .chip-tag { background: var(--tag-bg); color: var(--tag-text); border-color: var(--tag-line); }
   .chip:hover, .chip:focus-visible { border-color: var(--accent); }
   .channel-side h2 { font-size: 1.05rem; margin: 0 0 10px; }
   .channel-side .facts + h2 { margin-top: 22px; }
@@ -190,11 +190,11 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .link-title { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .link-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .link-role { flex: none; color: var(--muted); font-size: .74rem; text-transform: lowercase; }
-  .link-level { flex: none; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); color: #d9cfe0; font-size: .7rem; line-height: 1.5; }
-  .link-level.level-none { color: #a9d8b8; border-color: #2f5a3d; }
+  .link-level { flex: none; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); color: var(--text-soft); font-size: .7rem; line-height: 1.5; }
+  .link-level.level-none { color: var(--level-none-text); border-color: var(--level-none-line); }
   .link-host { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .link-subscribers {
-    flex: none; padding: 2px 8px; border-radius: 999px; background: #3a2030; color: #f1cddd;
+    flex: none; padding: 2px 8px; border-radius: 999px; background: var(--active-bg); color: var(--active-text);
     font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   .facts { margin: 0; padding: 4px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
@@ -205,12 +205,12 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   dd.detail { color: var(--muted); font-size: .85rem; }
   /* The same colours as the badges over the cover in the catalog's card (BadgedCover.astro). */
   .pill { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: .88rem; font-weight: 700; }
-  .pill.level-light { background: #3b2e1f; color: #f5d6a8; border: 1px solid #8a6a3f; }
-  .pill.level-erotic { background: #5a2a44; color: #ffc6d8; border: 1px solid #b0607e; }
-  .pill.level-explicit { background: #7a1f2e; color: #ffd6dc; border: 1px solid #e0566e; }
-  .pill.inactive { background: #26232b; color: #d9d2de; border: 1px solid #5d5566; }
+  .pill.level-light { background: var(--level-light-bg); color: var(--level-light-text); border: 1px solid var(--level-light-line); }
+  .pill.level-erotic { background: var(--level-erotic-bg); color: var(--level-erotic-text); border: 1px solid var(--level-erotic-line); }
+  .pill.level-explicit { background: var(--level-explicit-bg); color: var(--level-explicit-text); border: 1px solid var(--level-explicit-line); }
+  .pill.inactive { background: var(--neutral-bg); color: var(--neutral-text); border: 1px solid var(--neutral-line); }
   .comment h2 { font-size: 1rem; margin: 22px 0 6px; }
-  .comment p { margin: 4px 0; line-height: 1.55; color: #ddd3e4; }
+  .comment p { margin: 4px 0; line-height: 1.55; color: var(--text-soft); }
   @media (max-width: 1100px) {
     .channel { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: 'cover head' 'cover side' 'cover main'; }
     .channel-side { margin-top: 18px; }

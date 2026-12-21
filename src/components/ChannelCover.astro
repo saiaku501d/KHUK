@@ -1,7 +1,8 @@
 ---
 /**
  * A channel's cover in a square frame: the image (postimg.cc for now), the NSFW placeholder, or the first letter of
- * the name. When an image does not load, the letter shows in its place.
+ * the name. When an image does not load, the letter shows in its place. The placeholder is drawn in the page, not
+ * loaded, so that it takes the palette's colours.
  */
 import { coverView, type Channel } from '../lib/channels';
 
@@ -18,11 +19,30 @@ const letter = coverView({ ...channel, cover: null, coverNsfw: false });
 ---
 
 <div class:list={['cover', `cover-${size}`, `cover-${view.kind}`]}>
-  <span class="cover-letter" aria-hidden="true">{letter.kind === 'none' ? letter.letter : ''}</span>
-  {view.kind !== 'none' && (
+  <span class="cover-letter" aria-hidden="true">{letter.kind === 'none' && view.kind !== 'nsfw' ? letter.letter : ''}</span>
+  {view.kind === 'nsfw' && (
+    <svg class="cover-nsfw-art" viewBox="0 0 400 400" role="img" aria-label="Обкладинку приховано: NSFW">
+      <defs>
+        <linearGradient id="nsfw-gradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style="stop-color: var(--kind-bg)" />
+          <stop offset="1" style="stop-color: var(--cover-to)" />
+        </linearGradient>
+        <pattern id="nsfw-stripes" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="12" height="24" fill="#fff" opacity=".025" />
+        </pattern>
+      </defs>
+      <rect width="400" height="400" fill="url(#nsfw-gradient)" />
+      <rect width="400" height="400" fill="url(#nsfw-stripes)" />
+      <circle cx="200" cy="170" r="62" fill="none" stroke-width="8" style="stroke: var(--accent)" />
+      <text x="200" y="192" text-anchor="middle" font-size="56" font-weight="800" style="fill: var(--accent-soft)">18+</text>
+      <text x="200" y="290" text-anchor="middle" font-size="40" font-weight="800" letter-spacing="6" style="fill: var(--text)">NSFW</text>
+      <text x="200" y="328" text-anchor="middle" font-size="18" style="fill: var(--muted)">обкладинку приховано</text>
+    </svg>
+  )}
+  {view.kind === 'image' && (
     <img
       src={view.src}
-      alt={view.kind === 'nsfw' ? 'Обкладинку приховано: NSFW' : ''}
+      alt=""
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       referrerpolicy="no-referrer"
@@ -37,9 +57,10 @@ const letter = coverView({ ...channel, cover: null, coverNsfw: false });
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: 10px;
-    background: radial-gradient(circle at 30% 25%, #3a2a44, #1c1822 75%);
+    background: radial-gradient(circle at 30% 25%, var(--cover-from), var(--cover-to) 75%);
   }
-  .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover img, .cover-nsfw-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover-nsfw-art text { font-family: system-ui, sans-serif; }
   .cover-letter {
     position: absolute;
     inset: 0;
@@ -48,7 +69,7 @@ const letter = coverView({ ...channel, cover: null, coverNsfw: false });
     justify-content: center;
     font-size: 3rem;
     font-weight: 800;
-    color: #e6c3d2;
+    color: var(--cover-letter);
   }
   .cover-page .cover-letter { font-size: 3rem; }
 </style>

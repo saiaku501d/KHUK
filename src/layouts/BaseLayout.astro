@@ -79,19 +79,60 @@ const currentPath = Astro.url.pathname;
     --header-height: 52px;
     /* One width for every page, the header and the footer: the width of the catalog. */
     --page-width: 1420px;
+    /* The palette: every colour of the site is one of these (docs/decisions.md). */
     --bg: #121015;
     --panel: #1b1820;
     --panel-2: #231f2a;
     --line: #342e3d;
+    --line-strong: #4a405a;
     --text: #f3eff6;
+    --text-soft: #ddd3e4;
     --muted: #a99fb3;
+    --shade: #0d0a10;
+    --input-bg: #16131a;
+    --chip-bg: #2a2431;
     --accent: #e0567a;
+    --accent-hover: #ec6a8c;
     --accent-soft: #ff9db5;
+    --on-accent: #fff;
     --link: #f0a8c0;
+    /* Chosen: a ticked filter, an active filter chip, the subscribers. */
+    --selected-bg: #5a2a44;
+    --selected-line: #d0708f;
+    --selected-text: #fff;
+    --active-bg: #4a2236;
+    --active-line: #8a4a64;
+    --active-text: #ffd9e5;
+    /* Chips of a project: kinds and styles, themes; the gradient of a cover without a picture. */
+    --kind-bg: #3a2333;
+    --kind-line: #5a3550;
+    --kind-text: #f6dbe8;
+    --tag-bg: #221d2b;
+    --tag-line: #3a3150;
+    --tag-text: #c9b8f0;
+    --cover-from: #3a2a44;
+    --cover-to: #1c1822;
+    --cover-letter: #e6c3d2;
+    --glow: #3c1b2e;
+    /* Levels of explicitness, from the lightest; «inactive» and excluded filters are neutral. */
+    --level-none-text: #a9d8b8;
+    --level-none-line: #2f5a3d;
+    --level-light-bg: #3b2e1f;
+    --level-light-text: #f5d6a8;
+    --level-light-line: #8a6a3f;
+    --level-erotic-bg: #5a2a44;
+    --level-erotic-text: #ffc6d8;
+    --level-erotic-line: #b0607e;
+    --level-explicit-bg: #7a1f2e;
+    --level-explicit-text: #ffd6dc;
+    --level-explicit-line: #e0566e;
+    --neutral-bg: #26232b;
+    --neutral-text: #d9d2de;
+    --neutral-line: #5d5566;
     color-scheme: dark;
     scroll-padding-top: calc(var(--header-height) + 12px);
   }
-  * { scrollbar-width: thin; scrollbar-color: #463d52 transparent; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   body {
     margin: 0;
     min-height: 100vh;
@@ -112,7 +153,7 @@ const currentPath = Astro.url.pathname;
     position: sticky;
     top: 0;
     z-index: 50;
-    background: #1b1820f2;
+    background: color-mix(in srgb, var(--panel) 95%, transparent);
     backdrop-filter: blur(6px);
     border-bottom: 1px solid var(--line);
   }

@@ -55,7 +55,7 @@ const meta = [subscribers, style].filter(Boolean).join(' · ');
     display: block; border: 1px solid var(--line); border-radius: 11px; overflow: hidden;
     transition: border-color .2s, transform .2s;
   }
-  .card-link:hover .card-cover, .card-link:focus-visible .card-cover { border-color: #7a6488; transform: translateY(-2px); }
+  .card-link:hover .card-cover, .card-link:focus-visible .card-cover { border-color: var(--active-line); transform: translateY(-2px); }
   .card-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 2px 0; }
   .card-title, .card-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card-title { font-weight: 700; font-size: .92rem; line-height: 1.35; }
