@@ -7,10 +7,10 @@ import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  createChannel, EditProblem, readChannels, splitChannel, updateChannel, writeChannels, channelFromForm,
+  createChannel, deleteChannel, EditProblem, readChannels, splitChannel, updateChannel, writeChannels, channelFromForm,
 } from './lib/channel-editor.mjs';
 import { authorFromForm, createAuthor, deleteAuthor, emptyAuthor, readAuthors, updateAuthor } from './lib/author-editor.mjs';
-import { authorListPage, authorPage, editorPage, knownValues, listPage, splitPage } from './lib/editor-pages.mjs';
+import { authorListPage, authorPage, deletePage, editorPage, knownValues, listPage, splitPage } from './lib/editor-pages.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -123,6 +123,24 @@ export function createPanelServer(options = {}) {
         if (!channel) return send(res, 404, listPage(channels, { notice: 'Такого проєкту немає.' }));
         return send(res, 200, splitPage(channel, { token }));
       }
+      if (req.method === 'GET' && url.pathname === '/delete') {
+        const channels = await readChannels(dataFile);
+        const channel = channels.find(item => item.id === url.searchParams.get('id'));
+        if (!channel) return send(res, 404, listPage(channels, { notice: 'Такого проєкту немає.' }));
+        return send(res, 200, deletePage(channel, channels, { token }));
+      }
+      if (req.method === 'POST' && url.pathname === '/delete') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const outcome = await serial(async () => {
+          const result = deleteChannel(await readChannels(dataFile), form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile) });
+          await writeChannels(dataFile, result.list);
+          return result;
+        });
+        if (outcome.target)
+          return redirect(res, `/channel?${new URLSearchParams({ id: outcome.target.id, notice: `Проєкт «${outcome.channel.name}» видалено, його посилання перенесено сюди.` })}`);
+        return redirect(res, `/?${new URLSearchParams({ notice: `Проєкт «${outcome.channel.name}» видалено.` })}`);
+      }
       if (req.method === 'POST' && (url.pathname === '/channel' || url.pathname === '/new')) {
         form = new URLSearchParams(await bodyText(req));
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
@@ -176,6 +194,11 @@ export function createPanelServer(options = {}) {
       // The same form again, with what was entered and what is wrong.
       const channels = await readChannels(dataFile);
       const authors = await readAuthors(authorsFile);
+      if (url.pathname === '/delete') {
+        const channel = channels.find(item => item.id === form.get('id'));
+        if (!channel) return send(res, error.status, listPage(channels, { notice: error.message }));
+        return send(res, error.status, deletePage(channel, channels, { token, error, entered: form }));
+      }
       if (url.pathname === '/split') {
         const channel = channels.find(item => item.id === form.get('id'));
         if (!channel) return send(res, error.status, listPage(channels, { notice: error.message }));

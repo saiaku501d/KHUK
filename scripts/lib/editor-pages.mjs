@@ -313,7 +313,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
 
       ${isNew ? '' : `<p class="muted">id ${escapeHtml(record.id)} · додано ${escapeHtml(formatDate(record.submittedAt) ?? '—')} · запис оновлено ${escapeHtml(formatDate(record.updatedAt) ?? '—')}. Дата оновлення ставиться сама, якщо щось змінилося.</p>`}
       <div class="actions"><button type="submit">${isNew ? 'Додати проєкт' : 'Зберегти'}</button><a href="/">До списку</a></div>
-    </form>`;
+    </form>
+    ${isNew ? '' : `<p class="danger"><a href="/delete?id=${encodeURIComponent(record.id)}">Видалити проєкт…</a> <span class="muted">— з підтвердженням; посилання можна перенести в інший проєкт.</span></p>`}`;
   return layout(title, body);
 }
 
@@ -431,6 +432,36 @@ export function splitPage(channel, { token, version = '', error = null, entered 
         </div>
       </section>
       <div class="actions"><button type="submit">Винести</button><a href="/channel?id=${encodeURIComponent(channel.id)}">Скасувати</a></div>
+    </form>`;
+  return layout(title, body);
+}
+
+/** Deleting a project: what goes, where its links may go instead, and a confirmation. */
+export function deletePage(channel, channels, { token, version = '', error = null, entered = null }) {
+  const title = `Видалити «${channel.name}»`;
+  const moveTo = entered?.get('moveTo') ?? '';
+  // Projects of the same authors first: a project split off by mistake goes back to its own.
+  const related = channel.authorIds.length ? channels.filter(item => item !== channel && item.authorIds.some(id => channel.authorIds.includes(id))) : [];
+  const others = channels.filter(item => item !== channel && !related.includes(item)).toSorted((a, b) => a.name.localeCompare(b.name, 'uk'));
+  const option = item => `<option value="${attr(item.id)}"${item.id === moveTo ? ' selected' : ''}>${escapeHtml(item.name)}</option>`;
+  const body = `
+    <h1>${escapeHtml(title)}</h1>
+    <p class="hint">Запис зникне з <code>src/data/channels.json</code>, а з ним — опис, теги, обкладинка й інше. Відновити його можна лише з Git. Щоб тільки сховати проєкт із сайту, досить зняти «Перевірено» у формі.</p>
+    ${errorBlock(error)}
+    <form method="post" action="/delete">
+      <input type="hidden" name="token" value="${attr(token)}">
+      <input type="hidden" name="id" value="${attr(channel.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(channel))}">
+      <section class="box">
+        <h2>Посилання</h2>
+        <ul>${channel.links.map(link => `<li>${escapeHtml(link.label ?? platformName(link.platform))} · ${escapeHtml(link.url)}</li>`).join('')}</ul>
+        <label class="field"><span>Перенести посилання й їхні описи до проєкту</span><select name="moveTo">
+          <option value="">— не переносити, видалити разом із проєктом</option>
+          ${related.length ? `<optgroup label="Того самого автора">${related.map(option).join('')}</optgroup>` : ''}
+          <optgroup label="Усі проєкти">${others.map(option).join('')}</optgroup>
+        </select></label>
+      </section>
+      <p><label><input type="checkbox" name="confirm" value="1" required> Так, видалити «${escapeHtml(channel.name)}»</label></p>
+      <div class="actions"><button type="submit">Видалити</button><a href="/channel?id=${encodeURIComponent(channel.id)}">Скасувати</a></div>
     </form>`;
   return layout(title, body);
 }

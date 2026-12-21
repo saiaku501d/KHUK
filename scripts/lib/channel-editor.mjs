@@ -239,7 +239,7 @@ function freeId(list, url) {
 /**
  * «Винести в окремий проєкт»: the links ticked in the form (`move`, their addresses) leave the project for a new one
  * named in the form, with their descriptions. The new project takes the classification of the old one (categories,
- * level, tags, authors…) to be corrected afterwards; its own description, comment and cover start empty. It keeps the
+ * level, tags, authors, cover…) to be corrected afterwards; its own description and comment start empty. It keeps the
  * date the old one entered the catalog. Both records are changed now.
  */
 export function splitChannel(list, form, { tagGroups, authors = [], now = kyivNow() }) {
@@ -280,6 +280,46 @@ export function splitChannel(list, form, { tagGroups, authors = [], now = kyivNo
   const problems = newProblems(list, next, tagGroups, authors);
   if (problems.length) throw new EditProblem('Проєкт не розділено: виправте помилки.', { problems });
   return { list: next, channel: created, original: rest, changed: true };
+}
+
+/**
+ * Deletes a project. With `moveTo` (another project's id) its links and their descriptions first go to that project:
+ * the way to undo «Винести в окремий проєкт». Links the other project already has are dropped, and a resource level
+ * that is not milder than the other project's level is dropped too. The other project is changed now.
+ */
+export function deleteChannel(list, form, { tagGroups, authors = [], now = kyivNow() }) {
+  const index = list.findIndex(channel => channel.id === form.get('id'));
+  if (index < 0) throw new EditProblem('Проєкт не знайдено: можливо, його вже видалили з файла.', { status: 404 });
+  const original = list[index];
+  if (form.get('version') !== recordVersion(original))
+    throw new EditProblem('Запис змінився після того, як ви відкрили форму. Відкрийте його знову.', { status: 409 });
+  if (form.get('confirm') !== '1') throw new EditProblem('Підтвердьте видалення: позначте «Так, видалити».');
+  let next = list.toSpliced(index, 1);
+  let target = null;
+  const moveTo = text(form.get('moveTo'));
+  if (moveTo) {
+    const targetIndex = next.findIndex(channel => channel.id === moveTo);
+    if (targetIndex < 0) throw new EditProblem('Проєкт, до якого переносяться посилання, не знайдено.');
+    const receiver = next[targetIndex];
+    const has = new Set(receiver.links.map(link => urlKey(link.url)));
+    const rank = level => resourceLevelOrder.indexOf(level);
+    const moved = original.links.filter(link => !has.has(urlKey(link.url))).map(link => {
+      if (link.level === undefined || (receiver.level && rank(link.level) < rank(receiver.level))) return link;
+      const { level, ...rest } = link;
+      return rest;
+    });
+    const movedUrls = new Set(moved.map(link => link.url));
+    target = ordered({
+      ...receiver,
+      links: sortLinks([...receiver.links, ...moved]),
+      sourceDescriptions: [...receiver.sourceDescriptions, ...original.sourceDescriptions.filter(source => movedUrls.has(source.url))],
+      updatedAt: now,
+    });
+    next = next.with(targetIndex, target);
+  }
+  const problems = newProblems(list, next, tagGroups, authors);
+  if (problems.length) throw new EditProblem('Проєкт не видалено: виправте помилки.', { problems });
+  return { list: next, channel: original, target, changed: true };
 }
 
 export async function readChannels(file) {
