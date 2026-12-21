@@ -328,3 +328,79 @@ test('панель: описи — власний і з ресурсів кан�
   assert.match(html, /name="source\.0\.text"[^>]*>Опис з Telegram/);
   assert.match(html, /<template data-row="source">/);
 });
+
+test('архів аватарів: аватари проєкту за його посиланнями — поточний першим; чужі й дивні імена — ні', async () => {
+  const { archiveChoices } = await import('../scripts/lib/avatar-archive.mjs');
+  const archive = {
+    'https://t.me/kotyky': { page: 'https://t.me/kotyky', project: 'ch-зовсім-інший', current: 'kotyky-bbbbbbbbbb.jpg', versions: [
+      { file: 'kotyky-aaaaaaaaaa.jpg', firstSeen: '2026-12-01', lastSeen: '2026-12-14' },
+      { file: 'kotyky-bbbbbbbbbb.jpg', firstSeen: '2026-12-21', lastSeen: '2026-12-21' },
+      { file: '../channels.json', firstSeen: '2026-12-21', lastSeen: '2026-12-21' },
+    ] },
+    'https://t.me/inshyi': { page: 'https://t.me/inshyi', current: 'inshyi-cccccccccc.jpg', versions: [{ file: 'inshyi-cccccccccc.jpg', firstSeen: '2026-12-21', lastSeen: '2026-12-21' }] },
+  };
+  const choices = archiveChoices({ ...channel, links: [{ platform: 'telegram', url: 'https://t.me/s/Kotyky/5' }] }, archive);
+  assert.deepEqual(choices.map(choice => [choice.file, choice.current]), [['kotyky-bbbbbbbbbb.jpg', true], ['kotyky-aaaaaaaaaa.jpg', false]]);
+  assert.deepEqual(archiveChoices({ ...channel, links: [{ platform: 'youtube', url: 'https://youtube.com/@k' }] }, archive), []);
+});
+
+test('панель: «Взяти обкладинкою» з архіву копіює файл, зберігає форму з іншими змінами й знімає NSFW', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-archive-'));
+  const dataFile = join(dir, 'channels.json');
+  const tagsFile = join(dir, 'tags.json');
+  const archiveDir = join(dir, 'archive');
+  const coversDir = join(dir, 'covers');
+  const nsfw = { ...channel, coverNsfw: true };
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 7]);
+  const { mkdir } = await import('node:fs/promises');
+  await mkdir(archiveDir);
+  await writeFile(join(archiveDir, 'kotyky-aaaaaaaaaa.jpg'), jpg);
+  await writeFile(join(archiveDir, 'index.json'), JSON.stringify({ 'https://t.me/kotyky': {
+    page: 'https://t.me/kotyky', project: nsfw.id, current: 'kotyky-aaaaaaaaaa.jpg', versions: [
+      { file: 'kotyky-aaaaaaaaaa.jpg', firstSeen: '2026-12-21', lastSeen: '2026-12-21' },
+      { file: 'kotyky-0000000000.jpg', firstSeen: '2026-12-01', lastSeen: '2026-12-02' },
+    ] } }));
+  await writeFile(dataFile, `${JSON.stringify([nsfw, other], null, 2)}\n`);
+  await writeFile(tagsFile, JSON.stringify(tagGroups));
+  const server = createPanelServer({ dataFile, tagsFile, archiveDir, coversDir });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await (await fetch(`${base}/channel?id=${nsfw.id}`)).text();
+    assert.match(page, /Аватари з архіву Telegram/);
+    assert.match(page, /<img src="\/archive\/kotyky-aaaaaaaaaa\.jpg"/);
+    assert.match(page, /formaction="\/archive\/use" name="archiveFile" value="kotyky-aaaaaaaaaa\.jpg"/);
+    assert.match(page, /позначку NSFW буде знято/);
+    assert.doesNotMatch((await (await fetch(`${base}/channel?id=${other.id}`)).text()), /Аватари з архіву/, 'в іншого проєкту архіву немає');
+
+    const image = await fetch(`${base}/archive/kotyky-aaaaaaaaaa.jpg`);
+    assert.equal(image.status, 200);
+    assert.equal(image.headers.get('content-type'), 'image/jpeg');
+    for (const path of ['/archive/index.json', '/archive/..%2Fchannels.json', '/archive/kotyky-0000000000.jpg'])
+      assert.equal((await fetch(`${base}${path}`)).status, 404, path);
+
+    const token = /name="token" value="([0-9a-f]+)"/.exec(page)[1];
+    const use = form => fetch(`${base}/archive/use`, {
+      method: 'POST', redirect: 'manual', body: form, headers: { 'content-type': 'application/x-www-form-urlencoded', origin: base },
+    });
+    assert.equal((await use(formOf(nsfw, { archiveFile: 'kotyky-aaaaaaaaaa.jpg' }))).status, 403, 'без токена');
+    const missing = await use(formOf(nsfw, { token, archiveFile: 'kotyky-0000000000.jpg' }));
+    assert.equal(missing.status, 422);
+    assert.match(await missing.text(), /його вже немає в архіві/);
+    assert.equal((await use(formOf(nsfw, { token, archiveFile: 'inshyi-cccccccccc.jpg' }))).status, 422, 'не з архіву цього проєкту');
+
+    const used = await use(formOf(nsfw, { token, archiveFile: 'kotyky-aaaaaaaaaa.jpg', tags: ['Неко'] }));
+    assert.equal(used.status, 303);
+    assert.match(decodeURIComponent(used.headers.get('location').replace(/\+/g, ' ')), /позначку NSFW знято/);
+    const saved = JSON.parse(await readFile(dataFile, 'utf8'))[0];
+    assert.equal(saved.cover, '/covers/kotyky-aaaaaaaaaa.jpg');
+    assert.equal(saved.coverNsfw, false);
+    assert.deepEqual(saved.tags, ['Неко'], 'інші зміни форми теж збережено');
+    assert.notEqual(saved.updatedAt, nsfw.updatedAt);
+    assert.deepEqual(await readFile(join(coversDir, 'kotyky-aaaaaaaaaa.jpg')), jpg);
+    assert.match(await (await fetch(`${base}/channel?id=${nsfw.id}`)).text(), /<figure class="taken">/);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  }
+});
