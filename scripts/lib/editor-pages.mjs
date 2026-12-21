@@ -51,7 +51,7 @@ const styles = `
   .notice { padding:10px 14px; border-radius:8px; border:1px solid var(--ok); background:#173323; margin:12px 0; }
   .error { padding:10px 14px; border-radius:8px; border:1px solid var(--bad); background:#3a1a1f; margin:12px 0; }
   .error ul { margin:6px 0 0; padding-left:20px; }
-  section.box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:14px 0; }
+  section.box, form.box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:14px 0; }
   label { display:block; }
   .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
   .field > span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:3px; }
@@ -257,7 +257,7 @@ function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
  * The form of one project. `channel` is the record or, after a mistake, what was entered; `version` is the fingerprint
  * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
  */
-export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null }) {
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null }) {
   const isNew = !channel?.id;
   const record = channel ?? {
     id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, style: null,
@@ -274,6 +274,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
       : `<a href="${siteBase}/projects/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${record.verified ? 'опубліковано' : 'не опубліковано'}`}</p>
     ${noticeBlock(notice)}
     ${errorBlock(error)}
+    ${isNew ? lookupBox({ ...lookup, token }) : ''}
     <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor>
       <input type="hidden" name="token" value="${attr(token)}">
       ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}
@@ -340,7 +341,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         <div class="cover">
           ${record.cover ? `<img src="${attr(record.cover)}" alt="" referrerpolicy="no-referrer">` : ''}
           <div style="flex:1">
-            ${field('Адреса зображення (https)', 'cover', record.cover, { type: 'url' })}
+            ${field('Зображення — адреса https або /covers/… (збережене панеллю)', 'cover', record.cover, { extra: ' pattern="(https://.+|/covers/.+)"' })}
             <p><label><input type="checkbox" name="coverNsfw" value="1"${checked(record.coverNsfw)}> NSFW — показувати заглушку замість обкладинки</label></p>
           </div>
         </div>
@@ -360,6 +361,23 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
     </form>
     ${isNew ? '' : `<p class="danger"><a href="/delete?id=${encodeURIComponent(record.id)}">Видалити проєкт…</a> <span class="muted">— з підтвердженням; посилання можна перенести в інший проєкт.</span></p>`}`;
   return layout(title, body);
+}
+
+/**
+ * Filling a new project in from one address (scripts/lib/project-lookup.mjs): `lookup` is what was entered and what
+ * could not be filled in. A form of its own, beside the project's form, so the draft is only shown and not saved.
+ */
+function lookupBox(lookup) {
+  return `<form method="post" action="/lookup" class="box">
+      <input type="hidden" name="token" value="${attr(lookup?.token)}">
+      <h2>Заповнити з Telegram</h2>
+      <p class="hint">Адреса каналу чи групи: назва, посилання з кількістю підписників, опис і аватар (зберігається в <code>public/covers/</code>). Решту — категорії, рівень, теги — вкажіть самі; нічого не записується, доки не натиснете «Додати проєкт».</p>
+      <div style="display:flex; gap:10px; align-items:flex-end">
+        <label class="field" style="flex:1"><span>Адреса Telegram</span><input name="url" value="${attr(lookup?.url)}" placeholder="https://t.me/назва" required></label>
+        <button type="submit">Заповнити</button>
+      </div>
+      ${lookup?.notes?.length ? `<ul class="hint">${lookup.notes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}
+    </form>`;
 }
 
 /** The authors of a project: those attached (untick to detach), one more to add, and the ways to make an author. */
@@ -429,7 +447,7 @@ export function authorPage(author, { token, version = '', channels, from = null,
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з імені.' : 'Для майбутньої сторінки автора.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
           ${field('Інші імена (через кому)', 'aliases', record.aliases.join(', '))}
           ${field('Сторінка розробника в KKHUI (slug)', 'kkhuiDeveloper', record.kkhuiDeveloper, { hint: 'Напр. sphenodaile — для майбутньої синхронізації.' })}
-          ${field('Аватар (https)', 'avatar', record.avatar, { type: 'url' })}
+          ${field('Аватар — адреса https або /covers/…', 'avatar', record.avatar, { extra: ' pattern="(https://.+|/covers/.+)"' })}
         </div>
         <fieldset><legend>Хто це</legend><div class="choices">${radioList('type', typeChoices, record.type)}</div></fieldset>
       </section>

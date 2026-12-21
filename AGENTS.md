@@ -31,6 +31,8 @@
   so it is run only on purpose; edits are made in the JSON itself or in the local panel (`npm run admin:local`,
   `scripts/editor-panel.mjs`) until a two-way sync exists.
 - Only channels with `verified: true` are published.
+- Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds
+  `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).
 - When a record changes, set its `updatedAt` (the page shows «Запис оновлено» from it). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
 - `npm run sync:telegram` refreshes subscriber counts and descriptions from public t.me pages, `npm run sync:youtube`

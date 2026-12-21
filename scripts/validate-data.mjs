@@ -19,6 +19,8 @@ const authorsData = JSON.parse(await readFile(new URL('../src/data/authors.json'
 const russianHost = url => /(^|\.)(ru|su|xn--p1ai|vk\.com|vk\.me|ok\.ru|dzen\.ru|yandex\.[a-z]+|mail\.ru)$/i.test(URL.parse(url)?.hostname ?? '');
 
 const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
+// An image: an https address, or a local cover kept in public/covers/ (scripts/lib/covers.mjs), uploaded to R2 later.
+const isImage = value => (isUrl(value) && value.startsWith('https://')) || /^\/covers\/[a-z0-9][a-z0-9_-]*\.(jpg|png|webp|gif)$/.test(value);
 const isDate = value => value === null || (typeof value === 'string' && !Number.isNaN(Date.parse(value)));
 const isText = value => value === null || (typeof value === 'string' && value.trim() !== '');
 const strings = value => Array.isArray(value) && value.every(item => typeof item === 'string' && item.trim() !== '');
@@ -100,7 +102,7 @@ function validateAuthors(authors, problems) {
     if (!Object.hasOwn(authorTypes, author.type ?? '')) problem(`type: ${Object.keys(authorTypes).join(', ')}`);
     checkLinks(author.links, problem, { level: false });
     checkDescriptions(author, problem, 'цього автора');
-    if (author.avatar !== null && !(isUrl(author.avatar) && author.avatar.startsWith('https://'))) problem('avatar: адреса https або null');
+    if (author.avatar !== null && !isImage(author.avatar)) problem('avatar: адреса https, /covers/… або null');
     if (author.kkhuiDeveloper !== null && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(author.kkhuiDeveloper ?? '')) problem('kkhuiDeveloper: slug розробника в KKHUI або null');
     for (const key of ['createdAt', 'updatedAt']) if (!isDate(author[key])) problem(`${key}: дата ISO або null`);
   });
@@ -165,8 +167,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
     if (!subset(channel.depicted, ['women', 'men', 'futa'])) problem('depicted: women, men, futa без повторів');
     if (!subset(channel.interactions, ['solo', 'mf', 'mm', 'ff'])) problem('interactions: solo, mf, mm, ff без повторів');
-    if (channel.cover !== null && !(isUrl(channel.cover) && channel.cover.startsWith('https://')))
-      problem('cover: адреса https або null');
+    if (channel.cover !== null && !isImage(channel.cover)) problem('cover: адреса https, /covers/… або null');
     if (typeof channel.coverNsfw !== 'boolean') problem('coverNsfw: true або false');
     if (channel.cover && channel.coverNsfw) problem('cover і coverNsfw разом: оберіть одне');
     if (channel.inactive !== undefined) {

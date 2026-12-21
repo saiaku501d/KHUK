@@ -30,14 +30,16 @@ test('telegram: адреса сторінки для публічного кан
 
 test('telegram: з сторінки — назва, підписники каналу чи учасники групи, опис з рядками', () => {
   assert.deepEqual(parseTelegramPage(page({ extra: '9 687 896 subscribers', description: 'Прайс: https://x.example<br/>Ще &amp; ще &#127800; <a href="https://x">тут</a>' })), {
-    title: 'Котики | 18+', kind: 'channel', count: 9687896, description: 'Прайс: https://x.example\nЩе & ще 🌸 тут',
+    title: 'Котики | 18+', kind: 'channel', count: 9687896, description: 'Прайс: https://x.example\nЩе & ще 🌸 тут', image: null,
   });
-  assert.deepEqual(parseTelegramPage(page({ extra: '1 subscriber' })), { title: 'Котики | 18+', kind: 'channel', count: 1, description: null });
+  assert.deepEqual(parseTelegramPage(page({ extra: '1 subscriber' })), { title: 'Котики | 18+', kind: 'channel', count: 1, description: null, image: null });
   assert.equal(parseTelegramPage(page({ extra: '776 members, 93 online' })).count, 776);
   assert.equal(parseTelegramPage(page({ extra: '776 members, 93 online' })).kind, 'group');
   assert.equal(parseTelegramPage(page({ extra: '12\u00a0345 subscribers' })).count, 12345);
   assert.equal(parseTelegramPage(page({ extra: '@kotyky' })).count, null, 'людина чи бот');
-  assert.deepEqual(parseTelegramPage(missing), { title: null, kind: null, count: null, description: null }, 'назви ніхто не має');
+  assert.deepEqual(parseTelegramPage(missing), { title: null, kind: null, count: null, description: null, image: null }, 'назви ніхто не має');
+  const photo = '<div class="tgme_page_photo"><img class="tgme_page_photo_image" src="https://cdn4.telesco.pe/file/Ab-c_1.jpg?x=1&amp;y=2"></div>';
+  assert.equal(parseTelegramPage(page({ extra: '5 subscribers' }) + photo).image, 'https://cdn4.telesco.pe/file/Ab-c_1.jpg?x=1&y=2');
   assert.equal(htmlText('a&nbsp;b &lt;i&gt; &unknown;'), 'a b <i> &unknown;');
 });
 

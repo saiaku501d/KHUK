@@ -24,3 +24,6 @@ data/raw/
 
 # Cloudflare wrangler cache
 .wrangler/
+
+# Covers downloaded by the panel (scripts/lib/covers.mjs); uploaded to R2 later, never committed
+public/covers/
