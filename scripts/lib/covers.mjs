@@ -28,12 +28,17 @@ export function coverStem(name) {
   return stem || 'cover';
 }
 
+/** Downloads an image into public/covers/ and returns its path for the data, «/covers/<file>» (see downloadImage). */
+export async function saveCover(url, { name, dir = coversDir, fetcher = fetch, timeout = 20000 } = {}) {
+  return `/covers/${await downloadImage(url, { name, dir, fetcher, timeout })}`;
+}
+
 /**
  * Downloads an image and keeps it in `dir` under a name made of `name` and the first characters of its SHA-256, so
- * the same picture is stored once and a changed one gets a new name. Returns the path for the data. `fetcher` is the
- * network (replaced in the tests).
+ * the same picture is stored once and a changed one gets a new name. Returns the file name. `fetcher` is the network
+ * (replaced in the tests).
  */
-export async function saveCover(url, { name, dir = coversDir, fetcher = fetch, timeout = 20000 } = {}) {
+export async function downloadImage(url, { name, dir, fetcher = fetch, timeout = 20000 }) {
   const address = URL.parse(String(url ?? ''));
   if (!address || address.protocol !== 'https:') throw new EditProblem('Зображення: потрібна адреса https.');
   let response;
@@ -58,5 +63,5 @@ export async function saveCover(url, { name, dir = coversDir, fetcher = fetch, t
     await writeFile(temporary, bytes);
     await rename(temporary, target);
   }
-  return `/covers/${file}`;
+  return file;
 }

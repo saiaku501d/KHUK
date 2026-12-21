@@ -27,3 +27,5 @@ data/raw/
 
 # Covers downloaded by the panel (scripts/lib/covers.mjs); uploaded to R2 later, never committed
 public/covers/
+# The archive of Telegram avatars for review (npm run avatars:telegram)
+data/avatars/

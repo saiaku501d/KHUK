@@ -33,6 +33,8 @@
 - Only channels with `verified: true` are published.
 - Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds
   `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).
+- `npm run avatars:telegram` keeps Telegram avatars in a local archive (`data/avatars/telegram/`, not in git) for review;
+  it never changes the data or the NSFW mark.
 - When a record changes, set its `updatedAt` (the page shows «Запис оновлено» from it). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
 - `npm run sync:telegram` refreshes subscriber counts and descriptions from public t.me pages, `npm run sync:youtube`

@@ -51,6 +51,7 @@ export function parseTelegramPage(html) {
   const counted = /([\d][\d\s,.]*)\s+(subscriber|member)s?\b/i.exec(extra.replace(/\u00a0/g, ' '));
   const description = block(html, 'tgme_page_description');
   const text = description ? htmlText(description) : '';
+  // Only a real picture: without an avatar, or when Telegram hides it, the page has an SVG with the initials (data:).
   const image = /<img class="tgme_page_photo_image"[^>]*\ssrc="(https:\/\/[^"]+)"/.exec(html)?.[1] ?? null;
   return {
     title: title ? htmlText(title) : null,

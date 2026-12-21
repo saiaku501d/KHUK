@@ -44,7 +44,7 @@ export async function lookupTelegram(url, { channels, authors = [], fetchPage, f
     } catch (error) {
       notes.push(`Аватар не збережено: ${error.message}`);
     }
-  } else notes.push('У каналу немає аватара.');
+  } else notes.push('Аватара на сторінці t.me немає: його немає або Telegram приховує його (так буває з каналами, позначеними як відверті).');
   if (page.count === null) notes.push('Сторінка не показує кількості підписників (особистий профіль, бот чи закрите запрошення).');
   if (!page.description) notes.push('Опису на сторінці немає.');
 

@@ -40,6 +40,9 @@ test('telegram: з сторінки — назва, підписники кан�
   assert.deepEqual(parseTelegramPage(missing), { title: null, kind: null, count: null, description: null, image: null }, 'назви ніхто не має');
   const photo = '<div class="tgme_page_photo"><img class="tgme_page_photo_image" src="https://cdn4.telesco.pe/file/Ab-c_1.jpg?x=1&amp;y=2"></div>';
   assert.equal(parseTelegramPage(page({ extra: '5 subscribers' }) + photo).image, 'https://cdn4.telesco.pe/file/Ab-c_1.jpg?x=1&y=2');
+  // Without an avatar (or when Telegram hides it) the page has a generated placeholder with the initials.
+  const initials = '<img class="tgme_page_photo_image" src="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4%3D">';
+  assert.equal(parseTelegramPage(page({ extra: '5 subscribers' }) + initials).image, null);
   assert.equal(htmlText('a&nbsp;b &lt;i&gt; &unknown;'), 'a b <i> &unknown;');
 });
 
