@@ -120,6 +120,9 @@ const styles = `
   .subhead { font-size: .95rem; margin: 16px 0 4px; }
   .source { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; display:grid; gap:8px; }
   .cover { display:flex; gap:14px; align-items:flex-start; }
+  .picture-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0; }
+  .picture-tools[hidden], .cover img[hidden] { display:none; }
+  [data-picture].drop { outline:2px dashed var(--accent-soft); outline-offset:6px; border-radius:8px; }
   .cover img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
   .archive h3 { font-size:1rem; margin:16px 0 4px; }
   .archive-grid { display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
@@ -175,6 +178,13 @@ export const errorBlock = error => (error ? `<div class="error" role="alert"><st
 const draftForm = (key, url, title) => ` data-draft="${attr(key)}" data-draft-url="${attr(url)}" data-draft-title="${attr(title)}" autocomplete="off"`;
 /** Empty when the form is opened; the draft's id when the form comes back with a mistake. */
 const draftInput = draft => `<input type="hidden" name="draft" value="${attr(draft)}">`;
+
+/** A picture from a file, the clipboard or dropped on the block: /panel.js sends it to the panel and fills in its address. */
+const pictureTools = `<p class="picture-tools" data-picture-tools hidden>
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+              <button type="button" class="secondary" data-pick>Вибрати файл…</button>
+              <button type="button" class="secondary" data-paste>Вставити з буфера</button>
+              <span class="muted" role="status">або Ctrl+V чи перетягніть зображення сюди</span></p>`;
 
 /**
  * A block of a form, folded or open; `state` says in a word what a folded one holds. The rarely filled ones start
@@ -410,10 +420,11 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${group.tags.map(tag =>
           axisBox('tags', tag, tag, { stored: record.tags.includes(tag), from: meant.tags.get(tag), title: group.descriptions?.[tag] })).join('')}</div></fieldset>`).join('')}`, { state: record.tags.join(', ') || 'немає' })}
 
-      ${block('cover', 'Обкладинка', `<div class="cover">
-          ${record.cover ? `<img src="${attr(record.cover)}" alt="" referrerpolicy="no-referrer">` : ''}
+      ${block('cover', 'Обкладинка', `<div class="cover" data-picture="cover">
+          <img${record.cover ? ` src="${attr(record.cover)}"` : ' hidden'} alt="" referrerpolicy="no-referrer" data-preview>
           <div style="flex:1">
             ${field('Зображення — адреса https або /covers/… (збережене панеллю)', 'cover', record.cover, { extra: ' pattern="(https://.+|/covers/.+)"' })}
+            ${pictureTools}
             <p><label><input type="checkbox" name="coverNsfw" value="1"${checked(record.coverNsfw)}> NSFW — саме це зображення відверте</label></p>
             <p class="hint">На сайті воно показується; позначка потрібна, щоб за потреби приховати всі такі разом. Нове зображення — нова позначка. Без зображення — аватар відвертий, але його ще не додано.</p>
           </div>
@@ -552,7 +563,8 @@ export function authorPage(author, { token, version = '', channels, from = null,
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з імені.' : 'Для майбутньої сторінки автора.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
           ${field('Інші імена (через кому)', 'aliases', record.aliases.join(', '))}
           ${field('Сторінка розробника в KKHUI (slug)', 'kkhuiDeveloper', record.kkhuiDeveloper, { hint: 'Напр. sphenodaile: npm run sync:kkhui додасть авторові ресурси, імена й аватар розробника, яких у нас ще немає.' })}
-          ${field('Аватар — адреса https або /covers/…', 'avatar', record.avatar, { extra: ' pattern="(https://.+|/covers/.+)"' })}
+          <div data-picture="avatar">${field('Аватар — адреса https або /covers/…', 'avatar', record.avatar, { extra: ' pattern="(https://.+|/covers/.+)"' })}
+            ${pictureTools}</div>
         </div>
         <fieldset><legend>Хто це</legend><div class="choices">${radioList('type', typeChoices, record.type)}</div></fieldset>`)}
 

@@ -13,7 +13,7 @@ import {
 } from './lib/channel-editor.mjs';
 import { archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, readArchive, useArchiveAvatar } from './lib/avatar-archive.mjs';
 import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
-import { coversDir as defaultCoversDir } from './lib/covers.mjs';
+import { coversDir as defaultCoversDir, imageTypeOf, keepImage, maxCoverBytes } from './lib/covers.mjs';
 import { lookupTelegram } from './lib/project-lookup.mjs';
 import { fetchTelegramPage } from './sync-telegram.mjs';
 import { authorFromForm, createAuthor, deleteAuthor, emptyAuthor, readAuthors, updateAuthor } from './lib/author-editor.mjs';
@@ -45,7 +45,7 @@ const securityHeaders = {
   'Referrer-Policy': 'no-referrer',
   // Covers are previewed from their own hosts (postimg.cc and the like) or from public/covers/ (/covers/…); nothing
   // else leaves the panel.
-  'Content-Security-Policy': "default-src 'none'; img-src 'self' https:; style-src 'unsafe-inline'; font-src 'self'; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'none'; img-src 'self' https:; style-src 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
 
 function send(res, status, body, type = 'text/html; charset=utf-8') {
@@ -57,16 +57,17 @@ function redirect(res, location) {
   res.end();
 }
 
-async function bodyText(req) {
+async function bodyBytes(req, limit, tooLarge) {
   const parts = [];
   let total = 0;
   for await (const chunk of req) {
     total += chunk.length;
-    if (total > maxBody) throw new EditProblem('Завелика форма.', { status: 413 });
+    if (total > limit) throw new EditProblem(tooLarge, { status: 413 });
     parts.push(chunk);
   }
-  return Buffer.concat(parts).toString('utf8');
+  return Buffer.concat(parts);
 }
+const bodyText = async req => (await bodyBytes(req, maxBody, 'Завелика форма.')).toString('utf8');
 
 /** The browser's draft of a form (scripts/editor-drafts.js): its id goes back when the form is saved, or stays in it. */
 const draftOf = form => (/^[\w-]{1,64}$/.test(form.get('draft') ?? '') ? form.get('draft') : '');
@@ -128,15 +129,17 @@ export function createPanelServer(options = {}) {
     token, channels: await readChannels(dataFile), authors: await readAuthors(authorsFile), ...options,
   });
 
-  /** Only the panel's own forms: same origin, the form's content type and the token of this run. */
-  function formAllowed(req, form, origin) {
-    const type = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+  const contentType = req => String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+  function ownPage(req, origin) {
     const site = req.headers['sec-fetch-site'];
-    if (type !== 'application/x-www-form-urlencoded') return false;
     if (site && site !== 'same-origin') return false;
     // With «Referrer-Policy: no-referrer» the browser sends «Origin: null» for the panel's own forms.
     const from = req.headers.origin;
-    if (from && from !== origin && !(from === 'null' && site === 'same-origin')) return false;
+    return !from || from === origin || (from === 'null' && site === 'same-origin');
+  }
+  /** Only the panel's own forms: same origin, the form's content type and the token of this run. */
+  function formAllowed(req, form, origin) {
+    if (contentType(req) !== 'application/x-www-form-urlencoded' || !ownPage(req, origin)) return false;
     return form.getAll('token').length === 1 && form.get('token') === token;
   }
 
@@ -166,6 +169,21 @@ export function createPanelServer(options = {}) {
         const bytes = match ? await readFile(join(archiveDir, name)).catch(() => null) : null;
         if (!bytes) return send(res, 404, 'Зображення немає.', 'text/plain; charset=utf-8');
         return send(res, 200, bytes, imageTypes[match[1]]);
+      }
+      if (req.method === 'POST' && url.pathname === '/covers') {
+        // A picture given in the form: the bytes themselves, the token in a header. Only the file is kept; the record
+        // gets its address when the form is saved.
+        const answer = (status, body) => send(res, status, JSON.stringify(body), 'application/json; charset=utf-8');
+        if (!contentType(req).startsWith('image/') || !ownPage(req, origin) || req.headers['x-panel-token'] !== token)
+          return answer(403, { error: 'Запит відхилено: відкрийте форму в панелі ще раз.' });
+        try {
+          const bytes = await bodyBytes(req, maxCoverBytes, 'Зображення завелике (понад 5 МБ).');
+          if (!imageTypeOf(bytes)) throw new EditProblem('Це не зображення JPEG, PNG, WebP чи GIF.');
+          return answer(200, { cover: `/covers/${await keepImage(bytes, { name: url.searchParams.get('name'), dir: coversDir })}` });
+        } catch (error) {
+          if (!(error instanceof EditProblem)) throw error;
+          return answer(error.status, { error: error.message });
+        }
       }
       if (req.method === 'POST' && url.pathname === '/archive/use') {
         form = new URLSearchParams(await bodyText(req));

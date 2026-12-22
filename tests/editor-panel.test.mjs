@@ -426,3 +426,37 @@ test('панель: платний доступ — перемикач; «Нем
   assert.equal(save(channel, '').changed, false);
   assert.equal(save(channel, 'вигадане').changed, false);
 });
+
+test('панель: зображення з файла чи буфера зберігається в public/covers/, запис не змінюється', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-picture-'));
+  const [dataFile, tagsFile, coversDir] = ['channels.json', 'tags.json', 'covers'].map(name => join(dir, name));
+  const data = `${JSON.stringify([channel], null, 2)}\n`;
+  await writeFile(dataFile, data);
+  await writeFile(tagsFile, JSON.stringify(tagGroups));
+  const server = createPanelServer({ dataFile, tagsFile, coversDir });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await (await fetch(`${base}/channel?id=${channel.id}`)).text();
+    assert.match(page, /data-picture="cover"/);
+    const token = /name="token" value="([0-9a-f]+)"/.exec(page)[1];
+    const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 9]);
+    const post = (body, headers = {}) => fetch(`${base}/covers?name=${encodeURIComponent('../Котики_1')}`, { method: 'POST', body,
+      headers: { 'content-type': 'image/jpeg', 'x-panel-token': token, origin: base, ...headers } });
+    const saved = await post(jpg);
+    assert.equal(saved.status, 200);
+    const { cover } = await saved.json();
+    assert.match(cover, /^\/covers\/1-[0-9a-f]{10}\.jpg$/, 'безпечне імʼя в самій теці обкладинок');
+    assert.deepEqual(Buffer.from(await (await fetch(`${base}${cover}`)).arrayBuffer()), jpg);
+    assert.equal(await readFile(dataFile, 'utf8'), data);
+    assert.equal((await post(jpg, { 'x-panel-token': 'інший'.length.toString() })).status, 403);
+    assert.equal((await post(jpg, { origin: 'https://example.com' })).status, 403);
+    assert.equal((await post(jpg, { 'content-type': 'text/plain' })).status, 403);
+    const fake = await post(Buffer.from('<svg onload="alert(1)"/>'));
+    assert.deepEqual([fake.status, (await fake.json()).error], [422, 'Це не зображення JPEG, PNG, WebP чи GIF.']);
+    assert.equal((await post(Buffer.alloc(5 * 1024 * 1024 + 1, 0xff))).status, 413);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  }
+});

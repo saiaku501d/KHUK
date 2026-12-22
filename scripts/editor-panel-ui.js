@@ -31,6 +31,7 @@ for (const form of document.querySelectorAll('form[data-editor]')) {
   const sources = sourceLinks(form);
   foldedBlocks(form);
   coverMark(form);
+  for (const box of form.querySelectorAll('[data-picture]')) pictureInput(form, box);
   categoryMeanings(form);
 
   if (form.dataset.draft) {
@@ -160,6 +161,82 @@ function sourceLinks(form) {
       if (free) select.value = free.url;
     },
   };
+}
+
+/**
+ * A picture for the cover (or an author's avatar) from a file, the clipboard or dropped on the block. The panel keeps
+ * it in public/covers/ and answers with its address, which goes into the field as if typed: the record changes only
+ * when the form is saved. Telegram hides the avatars of explicit channels, so these are added by hand.
+ */
+function pictureInput(form, box) {
+  const field = box.querySelector(`[name="${box.dataset.picture}"]`);
+  const tools = box.querySelector('[data-picture-tools]');
+  const [file, status, preview] = [tools.querySelector('input[type=file]'), tools.querySelector('[role=status]'), box.querySelector('[data-preview]')];
+  const images = list => [...list ?? []].filter(item => item.type.startsWith('image/'));
+  const nameFor = () => form.querySelector('[name=slug]')?.value.trim()
+    || form.querySelector('[data-link] input[name$=".url"]')?.value.trim().split('/').filter(Boolean).pop() || '';
+  const show = () => {
+    if (!preview) return;
+    const address = field.value.trim();
+    preview.hidden = !address || !field.checkValidity();
+    if (!preview.hidden && preview.getAttribute('src') !== address) preview.src = address;
+  };
+  const take = async picture => {
+    box.closest('details')?.setAttribute('open', '');
+    if (picture.size > 5 * 1024 * 1024) { status.textContent = 'Зображення завелике (понад 5 МБ).'; return; }
+    status.textContent = 'Зберігаю зображення…';
+    try {
+      const response = await fetch(`/covers?name=${encodeURIComponent(nameFor())}`, { method: 'POST', body: picture,
+        headers: { 'content-type': picture.type, 'x-panel-token': form.querySelector('[name=token]').value } });
+      const answer = await response.json();
+      if (!response.ok) throw new Error(answer.error);
+      field.value = answer.cover;
+      for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
+      status.textContent = 'Зображення додано. Не забудьте зберегти форму.';
+    } catch (error) {
+      status.textContent = error instanceof TypeError ? 'Панель не відповідає: чи вона запущена?' : error.message;
+    }
+  };
+
+  tools.hidden = false;
+  tools.querySelector('[data-pick]').addEventListener('click', () => file.click());
+  // The chosen file is sent at once: it is not a field of the form.
+  file.addEventListener('change', event => { event.stopPropagation(); if (file.files[0]) take(file.files[0]); file.value = ''; });
+  file.addEventListener('input', event => event.stopPropagation());
+  tools.querySelector('[data-paste]').addEventListener('click', async () => {
+    try {
+      for (const item of await navigator.clipboard.read()) {
+        const type = item.types.find(name => name.startsWith('image/'));
+        if (type) return await take(await item.getType(type));
+      }
+      status.textContent = 'У буфері немає зображення.';
+    } catch {
+      status.textContent = 'Браузер не дав прочитати буфер: натисніть Ctrl+V.';
+    }
+  });
+  document.addEventListener('paste', event => {
+    const [picture] = images(event.clipboardData?.files);
+    // Text copied together with its picture goes where it is pasted.
+    if (!picture || (event.target.closest?.('input, textarea') && event.clipboardData.types.includes('text/plain'))) return;
+    event.preventDefault();
+    take(picture);
+  });
+  box.addEventListener('dragover', event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    box.classList.add('drop');
+  });
+  box.addEventListener('dragleave', () => box.classList.remove('drop'));
+  box.addEventListener('drop', event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    box.classList.remove('drop');
+    const [picture] = images(event.dataTransfer.files);
+    if (picture) take(picture);
+    else status.textContent = 'Це не зображення.';
+  });
+  field.addEventListener('change', show);
+  form.addEventListener('draft-restored', show);
 }
 
 /** The NSFW mark is about the picture it was put on: another address starts without it, the former one gets it back. */
