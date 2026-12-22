@@ -62,6 +62,7 @@ npm run dev
 | `activities` | Діяльність: `community`, `merch`, `translations`, `reviews`, `news`, `blog`, `streams`, `education`, `events`, `official` |
 | `level` | Рівень відвертості: `light` — легка еротика, `erotic` — еротика, `explicit` — відверто; `null` — не визначено |
 | `explicitness` | Частка відвертого: `full` — увесь вміст, `partial` — частина |
+| `paywall` | Платний доступ, лише коли він є: `partial` — частина вмісту за плату, `full` — лише за плату. Донати, замовлення й мерч не рахуються |
 | `depicted` | Хто зображений: `women`, `men`, `futa` |
 | `interactions` | Взаємодії: `solo`, `mf` (Ч/Ж), `mm` (Ч/Ч), `ff` (Ж/Ж) |
 | `tags` | Теги зі словника `src/data/tags.json` (групи: тематика, практики, фандоми, походження, не лише відверте, діяльність каналу) |

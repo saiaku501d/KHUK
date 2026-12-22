@@ -170,6 +170,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       else if (channel.tags.indexOf(tag) !== index) problem(`tags: «${tag}» двічі`);
     });
     if (![null, 'full', 'partial'].includes(channel.explicitness)) problem(`explicitness «${channel.explicitness}»: full, partial або null`);
+    if (channel.paywall !== undefined && !['partial', 'full'].includes(channel.paywall)) problem(`paywall «${channel.paywall}»: partial, full або без поля`);
     if (![null, 'light', 'erotic', 'explicit'].includes(channel.level)) problem(`level «${channel.level}»: light, erotic, explicit або null`);
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
     if (!subset(channel.depicted, ['women', 'men', 'futa'])) problem('depicted: women, men, futa без повторів');

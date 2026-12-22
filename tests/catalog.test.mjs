@@ -24,7 +24,7 @@ const base = {
 const item = (facets, extra = {}) => ({
   facets: {
     category: [], kind: [], origin: [], sources: [], style: [], activity: [], trait: [], tag: [], platform: [], subscribers: [], level: [],
-    depicted: [], interactions: [], explicitness: [], status: [], ...facets,
+    depicted: [], interactions: [], explicitness: [], paywall: [], status: [], ...facets,
   },
   search: '', name: '', updated: '', subscribers: 0, ...extra,
 });
@@ -405,4 +405,13 @@ test('рівень і неактивність: у картці — бейджа
   assert.match(page, /<ChannelCover channel=\{channel\} size="page"/);
   assert.match(page, /term: 'Рівень відвертості'/);
   assert.match(page, /term: 'Активність', value: silence\?\.text/);
+});
+
+test('платний доступ: лише відомі значення, свій фільтр, бейдж і рядок у «Відомостях»', () => {
+  assert.deepEqual(channelFacets(base).paywall, []);
+  assert.deepEqual(channelFacets({ ...base, paywall: 'partial' }).paywall, ['partial']);
+  assert.deepEqual(validateChannels([{ ...base, paywall: 'full' }]), []);
+  for (const paywall of ['yes', null, true]) assert.ok(validateChannels([{ ...base, paywall }]).some(line => line.includes('paywall')), String(paywall));
+  assert.match(file('src/components/BadgedCover.astro'), /paywallBadges\[channel\.paywall\]/);
+  assert.match(file('src/pages/projects/[slug].astro'), /term: 'Платний доступ'/);
 });

@@ -7,6 +7,8 @@ import { activityStateLabels, projectActivity, type LastPost } from './activity.
 
 /** Share of explicit content in the channel: all of it or a part (memes, aesthetics and the like besides). */
 export type Explicitness = 'full' | 'partial';
+/** Content behind a payment (a paid private channel, a subscription): a part of it or all. Donations and commissions are not it. */
+export type Paywall = 'partial' | 'full';
 /**
  * How explicit the channel's explicit content mostly is. It describes what prevails, not the boldest post: a channel
  * of light erotica stays «light» when one post in twenty is bolder.
@@ -109,6 +111,8 @@ export type Channel = {
   selfDepicted: boolean;
   activities: Activity[];
   explicitness: Explicitness | null;
+  /** Absent when there is none, or nobody has noted it. */
+  paywall?: Paywall;
   level: Level | null;
   depicted: Depicted[];
   interactions: Interaction[];
@@ -139,6 +143,18 @@ export const explicitnessLabels: Record<Explicitness, string> = {
 export const explicitnessDescriptions: Record<Explicitness, string> = {
   full: 'Канал повністю присвячений відвертому контенту.',
   partial: 'Відвертий контент — лише частина вмісту проєкту.',
+};
+
+export const paywallLabels: Record<Paywall, string> = {
+  partial: 'Частина за плату',
+  full: 'Лише за плату',
+};
+/** The badge on the card, beside the level: short enough for half of the cover. */
+export const paywallBadges: Record<Paywall, string> = { partial: '₴ Частково', full: '₴ Платний' };
+
+export const paywallDescriptions: Record<Paywall, string> = {
+  partial: 'Частину вмісту видно вільно, решта — за плату: приватний канал, підписка, окремі дописи.',
+  full: 'Сам вміст — лише за плату; вільно видно хіба що анонси чи уривки.',
 };
 
 export const levelLabels: Record<Level, string> = {
@@ -326,6 +342,7 @@ export function channelFacets(channel: Channel) {
     interactions: channel.interactions,
     tag: full.tags,
     explicitness: channel.explicitness ? [channel.explicitness] : [],
+    paywall: channel.paywall ? [channel.paywall] : [],
     status: state === 'quiet' || state === 'inactive' ? [state] : [],
   };
 }

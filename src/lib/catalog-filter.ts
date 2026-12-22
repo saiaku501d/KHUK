@@ -6,7 +6,7 @@
  */
 export const facetNames = [
   'category', 'kind', 'origin', 'sources', 'style', 'activity', 'trait', 'tag', 'platform', 'subscribers', 'level', 'depicted', 'interactions',
-  'explicitness', 'status',
+  'explicitness', 'paywall', 'status',
 ] as const;
 export type FacetName = typeof facetNames[number];
 

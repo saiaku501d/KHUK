@@ -12,13 +12,14 @@ import { activities, categoryOrder, kinds, origins, sourcesValues, styles, witho
 
 export const levels = ['light', 'erotic', 'explicit'];
 export const explicitnessValues = ['full', 'partial'];
+export const paywallValues = ['partial', 'full'];
 export const depictedValues = ['women', 'men', 'futa'];
 export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
   'id', 'slug', 'name', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
-  'explicitness', 'level', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
+  'explicitness', 'paywall', 'level', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
 ];
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
@@ -157,6 +158,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     selfDepicted: form.get('selfDepicted') === '1',
     activities: chosen(form, 'activities', activities),
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,
+    paywall: one('paywall', paywallValues) ?? undefined,
     level: levels.includes(level) ? level : null,
     depicted: chosen(form, 'depicted', depictedValues),
     interactions: chosen(form, 'interactions', interactionValues),
@@ -170,6 +172,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     verified: form.get('verified') === '1',
   };
   if (!next.inactive) delete next.inactive;
+  if (!next.paywall) delete next.paywall;
   // A resource level equal to the project's says nothing: «as the project».
   next.links = next.links.map(link => {
     if (link.level !== next.level) return link;

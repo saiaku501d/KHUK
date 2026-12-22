@@ -2,11 +2,11 @@
 // /panel.js only adds rows, fills in the platform and caption of a pasted address and warns about unsaved changes.
 import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
-  levelNote, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
+  levelNote, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
 } from '../../src/lib/channels.ts';
 import { activityStateLabels, inactiveMonths, needsActivityCheck, projectActivity, quietMonths } from '../../src/lib/activity.ts';
 import { platformList, platformName } from '../../src/lib/platforms.ts';
-import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
+import { depictedValues, explicitnessValues, interactionValues, levels, paywallValues, recordVersion } from './channel-editor.mjs';
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
 import { categoryOrder } from '../../src/lib/categories.ts';
 import {
@@ -50,6 +50,7 @@ export const listViews = {
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },
   inactive: { label: 'Неактивні', test: channel => projectActivity(channel).state === 'inactive' },
   quiet: { label: 'Затишшя', test: channel => projectActivity(channel).state === 'quiet' },
+  paywall: { label: 'З платним доступом', test: channel => Boolean(channel.paywall) },
   noactivity: { label: 'Активність не перевірено', test: channel => needsActivityCheck(channel) },
 };
 
@@ -355,6 +356,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.level)}</div></fieldset>
         <fieldset><legend>Частка відвертого</legend><div class="choices">${radioList('explicitness',
           [['', 'Не вказано'], ...explicitnessValues.map(value => [value, explicitnessLabels[value], explicitnessDescriptions[value]])], record.explicitness)}</div></fieldset>
+        <fieldset><legend>Платний доступ — вміст закрито оплатою; донати, замовлення й мерч не рахуються</legend><div class="choices">${radioList('paywall',
+          [['', 'Немає'], ...paywallValues.map(value => [value, paywallLabels[value], paywallDescriptions[value]])], record.paywall)}</div></fieldset>
         <fieldset><legend>Хто зображений</legend><div class="choices">${choiceList('depicted', depictedValues, depictedLabels, record.depicted)}</div></fieldset>
         <fieldset><legend>Взаємодії</legend><div class="choices">${choiceList('interactions', interactionValues, interactionLabels, record.interactions)}</div></fieldset>
       </section>

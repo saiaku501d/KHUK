@@ -410,3 +410,14 @@ test('панель: «Взяти обкладинкою» з архіву коп
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('панель: платний доступ — перемикач; «Немає» прибирає поле, незмінена форма нічого не змінює', () => {
+  const save = (record, paywall) => updateChannel([record], formOf(record, { paywall }), { tagGroups, now });
+  const paid = save(channel, 'partial').channel;
+  assert.equal(paid.paywall, 'partial');
+  assert.match(editorPage(paid, { token: 't', tagGroups, known: knownValues() }), /name="paywall" value="partial" checked/);
+  assert.equal(save(paid, 'partial').changed, false);
+  assert.equal(Object.hasOwn(save(paid, '').channel, 'paywall'), false);
+  assert.equal(save(channel, '').changed, false);
+  assert.equal(save(channel, 'вигадане').changed, false);
+});
