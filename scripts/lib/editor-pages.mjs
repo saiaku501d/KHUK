@@ -48,6 +48,10 @@ export const listViews = {
   nomaxlevel: { label: 'Без «Найвідвертіше»', test: channel => maxLevelOf(channel) === null },
   nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.depicted.length === 0 },
   nokind: { label: 'Без виду вмісту', test: channel => classification(channel).kinds.length === 0 },
+  transnokind: { label: 'Перекладачі без виду вмісту', test: channel => {
+    const full = classification(channel);
+    return full.activities.includes('translations') && full.kinds.length === 0 && !full.tags.includes('Ігри');
+  } },
   noorigin: { label: 'Без походження', test: channel => classification(channel).origin === null },
   deadlinks: { label: 'З неробочими посиланнями', test: channel => channel.links.some(link => link.inactive) },
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },

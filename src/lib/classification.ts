@@ -2,10 +2,11 @@
 // filters by; it means values of the other axes («Арт» → drawn, own work). Those values are not stored: filters and
 // pages use the full set, the stored values with those of the categories.
 
-export const kinds = ['drawn', 'animation', '3d', 'photo', 'video', 'gif', 'text'] as const;
+export const kinds = ['drawn', 'comics', 'animation', '3d', 'photo', 'video', 'gif', 'text'] as const;
 export type Kind = typeof kinds[number];
 export const kindLabels: Record<Kind, string> = {
   drawn: 'Мальоване',
+  comics: 'Комікси й манґа',
   animation: 'Анімація',
   '3d': '3D',
   photo: 'Фотографії',
@@ -14,7 +15,8 @@ export const kindLabels: Record<Kind, string> = {
   text: 'Текст',
 };
 export const kindDescriptions: Record<Kind, string> = {
-  drawn: 'Малюнки й арт — від руки чи цифрові.',
+  drawn: 'Малюнки й арт — від руки чи цифрові. Історії в кадрах — «Комікси й манґа».',
+  comics: 'Намальовані історії: комікси, манґа, манхва, додзінсі — власні, чужі чи в перекладі.',
   animation: 'Мальована чи компʼютерна анімація, що рухається. Зняте камерою — «Відео».',
   '3d': '3D-моделі й рендери, зокрема реалістичні.',
   photo: 'Фотознімки справжніх людей і речей. Намальоване — «Мальоване», рендери — «3D».',

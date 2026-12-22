@@ -666,7 +666,9 @@
     "categories": [
       "Переклад"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -685,7 +687,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-05T20:49:46+02:00",
-    "updatedAt": "2026-12-05T20:49:46+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-4524d8ec",
@@ -831,7 +833,9 @@
     "categories": [
       "Арт"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -859,7 +863,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-11-24T19:45:47+02:00",
-    "updatedAt": "2026-12-22T22:03:11+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-ec765e2d",
@@ -3334,7 +3338,9 @@
     "categories": [
       "Арт"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -3364,7 +3370,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-01T22:36:36+03:00",
-    "updatedAt": "2026-10-01T22:36:36+03:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-d5243c78",
@@ -4741,7 +4747,9 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -4769,7 +4777,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-06T03:37:38+03:00",
-    "updatedAt": "2026-12-21T21:09:16+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-638f2e1a",
@@ -6231,7 +6239,9 @@
       }
     ],
     "categories": [],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": "own",
     "sources": null,
     "ai": false,
@@ -6259,7 +6269,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:55:43+03:00",
-    "updatedAt": "2026-12-21T21:09:48+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-cc42821f",
@@ -6282,7 +6292,9 @@
       }
     ],
     "categories": [],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": "own",
     "sources": null,
     "ai": false,
@@ -6310,7 +6322,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:54:20+03:00",
-    "updatedAt": "2026-12-21T21:11:58+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-05772df7",
@@ -6387,7 +6399,8 @@
       "Добірки"
     ],
     "kinds": [
-      "drawn"
+      "drawn",
+      "comics"
     ],
     "origin": null,
     "sources": "without",
@@ -6424,7 +6437,7 @@
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-09-05T13:47:31+03:00",
-    "updatedAt": "2026-12-22T22:34:48+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-a2715874",
@@ -7977,7 +7990,9 @@
     "categories": [
       "Переклад"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -8003,7 +8018,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:03:57+03:00",
-    "updatedAt": "2026-09-04T18:03:57+03:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-0c586f39",
@@ -8166,7 +8181,9 @@
     "categories": [
       "Переклад"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -8192,7 +8209,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:01:07+03:00",
-    "updatedAt": "2026-12-21T21:11:33+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-2f612fb8",

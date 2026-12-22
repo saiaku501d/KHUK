@@ -7,6 +7,7 @@ import {
 import { channelFacets } from '../src/lib/channels.ts';
 import { matches } from '../src/lib/catalog-filter.ts';
 import { fromLegacy } from '../scripts/lib/legacy-classification.mjs';
+import { listViews } from '../scripts/lib/editor-pages.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
 const tagGroups = [{ id: 'theme', label: 'Тематика', tags: ['Косплей', 'Аніме-фігурки'] }, { id: 'fandom', label: 'Фандоми', tags: ['Аніме', 'Ігри'] }];
@@ -124,4 +125,14 @@ test('класифікація: дані каталогу — у новій мо
   const terezа = channels.find(channel => channel.name === 'Тереза');
   assert.deepEqual(terezа.categories, ['Арт', 'Косплей']);
   assert.deepEqual(classification(channels.find(channel => channel.name === 'Boberma Games')).activities, ['reviews']);
+});
+
+test('«Комікси й манґа» — вид для перекладачів, художників і добірок; панель показує перекладачів без виду', () => {
+  const comics = { ...base, categories: ['Арт'], kinds: ['comics'] };
+  assert.deepEqual(classification(comics).kinds, ['drawn', 'comics'], 'разом із «Мальоване» від категорії');
+  const missing = changes => listViews.transnokind.test({ ...base, categories: ['Переклад'], kinds: [], tags: [], ...changes });
+  assert.equal(missing({}), true);
+  assert.equal(missing({ kinds: ['comics'] }), false);
+  assert.equal(missing({ tags: ['Ігри'] }), false, 'ігри каже тег');
+  assert.equal(missing({ categories: ['Добірки'] }), false, 'не перекладач');
 });
