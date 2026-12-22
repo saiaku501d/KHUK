@@ -33,7 +33,7 @@ const defaults = {
   host: '127.0.0.1',
   port: 4311,
 };
-const uiScript = new URL('editor-panel-ui.js', import.meta.url);
+const uiScripts = { '/panel.js': new URL('editor-panel-ui.js', import.meta.url), '/drafts.js': new URL('editor-drafts.js', import.meta.url) };
 const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
 const maxBody = 256 * 1024;
 
@@ -66,6 +66,10 @@ async function bodyText(req) {
   }
   return Buffer.concat(parts).toString('utf8');
 }
+
+/** The browser's draft of a form (scripts/editor-drafts.js): its id goes back when the form is saved, or stays in it. */
+const draftOf = form => (/^[\w-]{1,64}$/.test(form.get('draft') ?? '') ? form.get('draft') : '');
+const savedDraft = form => (draftOf(form) ? { saved: draftOf(form) } : {});
 
 /** One write at a time: two quick saves must not read the same file and overwrite each other. */
 function queue() {
@@ -142,8 +146,8 @@ export function createPanelServer(options = {}) {
     const url = new URL(req.url ?? '/', origin);
     let form = null;
     try {
-      if (req.method === 'GET' && url.pathname === '/panel.js') {
-        return send(res, 200, await readFile(uiScript, 'utf8'), 'text/javascript; charset=utf-8');
+      if (req.method === 'GET' && Object.hasOwn(uiScripts, url.pathname)) {
+        return send(res, 200, await readFile(uiScripts[url.pathname], 'utf8'), 'text/javascript; charset=utf-8');
       }
       if (req.method === 'GET' && url.pathname.startsWith('/covers/')) {
         // Only the panel's own downloaded covers, by their plain file names: no other path of the disk.
@@ -175,7 +179,7 @@ export function createPanelServer(options = {}) {
           return { ...result, wasNsfw: used.wasNsfw };
         });
         const notice = `Обкладинку взято з архіву Telegram${outcome.wasNsfw ? ', позначку NSFW знято' : ''}. Збережено.`;
-        return redirect(res, `/channel?${new URLSearchParams({ id: outcome.channel.id, notice })}`);
+        return redirect(res, `/channel?${new URLSearchParams({ id: outcome.channel.id, notice, ...savedDraft(form) })}`);
       }
       if (req.method === 'POST' && url.pathname === '/lookup') {
         form = new URLSearchParams(await bodyText(req));
@@ -241,7 +245,7 @@ export function createPanelServer(options = {}) {
           return result;
         });
         if (url.pathname === '/candidate') return redirect(res, `/candidate?${new URLSearchParams({ id: candidate.id, notice: 'Збережено.' })}`);
-        return redirect(res, `/candidates?${new URLSearchParams({ notice: `«${candidate.name}»: ${notice}` })}`);
+        return redirect(res, `/candidates?${new URLSearchParams({ notice: `«${candidate.name}»: ${notice}`, ...savedDraft(form) })}`);
       }
       if (req.method === 'GET' && url.pathname === '/split') {
         const channels = await readChannels(dataFile);
@@ -287,7 +291,7 @@ export function createPanelServer(options = {}) {
           return result;
         });
         const notice = url.pathname === '/new' ? 'Проєкт додано.' : outcome.changed ? 'Збережено.' : 'Змін немає — нічого не записано.';
-        return redirect(res, `/channel?${new URLSearchParams({ id: outcome.channel.id, notice })}`);
+        return redirect(res, `/channel?${new URLSearchParams({ id: outcome.channel.id, notice, ...savedDraft(form) })}`);
       }
       if (req.method === 'POST' && url.pathname === '/split') {
         form = new URLSearchParams(await bodyText(req));
@@ -317,7 +321,7 @@ export function createPanelServer(options = {}) {
         });
         if (url.pathname === '/author/delete') return redirect(res, `/authors?${new URLSearchParams({ notice: `Автора «${outcome.author.name}» видалено.` })}`);
         const notice = url.pathname === '/authors/new' ? 'Автора додано.' : outcome.changed ? 'Збережено.' : 'Змін немає — нічого не записано.';
-        return redirect(res, `/author?${new URLSearchParams({ id: outcome.author.id, notice: outcome.channelsChanged ? `${notice} Спільні посилання перенесено з проєктів до автора.` : notice })}`);
+        return redirect(res, `/author?${new URLSearchParams({ id: outcome.author.id, notice: outcome.channelsChanged ? `${notice} Спільні посилання перенесено з проєктів до автора.` : notice, ...savedDraft(form) })}`);
       }
       return send(res, 404, 'Сторінки немає.', 'text/plain; charset=utf-8');
     } catch (error) {
@@ -353,7 +357,7 @@ export function createPanelServer(options = {}) {
         const from = form.get('from') ? channels.find(item => item.id === form.get('from')) ?? null : null;
         const entered = url.pathname === '/author/delete' ? original : authorFromForm(form, original);
         return send(res, error.status, authorPage(isNewAuthor ? { ...entered, id: '' } : entered, {
-          token, version: form.get('version') ?? '', channels, from, error, suspects: await suspects(),
+          token, version: form.get('version') ?? '', channels, from, error, suspects: await suspects(), draft: draftOf(form),
         }));
       }
       const groups = await tagGroups();
@@ -370,7 +374,7 @@ export function createPanelServer(options = {}) {
       const entered = channelFromForm(form, original, { tagGroups: groups });
       return send(res, error.status, editorPage(entered, {
         token, version: form.get('version') ?? '', tagGroups: groups, known: knownValues(channels), authors, error, candidates: isNew ? warned : [],
-        archive: await archiveOf(original), suspects: await suspects(),
+        archive: await archiveOf(original), suspects: await suspects(), draft: draftOf(form),
       }));
     }
   });

@@ -1,5 +1,5 @@
 // The pages of the local editing panel (scripts/editor-panel.mjs): plain HTML forms that work without the script;
-// /panel.js only adds rows, fills in the platform and caption of a pasted address and warns about unsaved changes.
+// /panel.js only adds rows, fills in the platform and caption of a pasted address and keeps drafts (/drafts.js).
 import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
   levelNote, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
@@ -104,6 +104,9 @@ const styles = `
   button, .button { display:inline-block; padding:8px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent);
     color:#fff; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
   button.secondary { background: transparent; color: var(--accent-soft); }
+  .draft { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .draft-status { margin-left:auto; }
+  .draft-text { white-space: pre-wrap; overflow-wrap: anywhere; }
   .actions { position: sticky; bottom: 0; display:flex; gap:10px; align-items:center; padding:12px 0; background: var(--bg); }
   .subhead { font-size: .95rem; margin: 16px 0 4px; }
   .source { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; display:grid; gap:8px; }
@@ -130,7 +133,7 @@ export function layout(title, body) {
 <meta name="robots" content="noindex">
 <title>${escapeHtml(title)} · Панель Хтивого каталогу</title>
 <style>${styles}</style>
-<script src="/panel.js" defer></script>
+<script type="module" src="/panel.js"></script>
 </head>
 <body>
 <header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
@@ -146,6 +149,14 @@ export const errorBlock = error => (error ? `<div class="error" role="alert"><st
   error.twin ? ` <a href="/channel?id=${encodeURIComponent(error.twin.id)}">Відкрити «${escapeHtml(error.twin.name)}»</a>` : ''}${
   error.candidate ? `<p>Переглянуто ${escapeHtml(formatDate(error.candidate.reviewedAt))}${error.candidate.note ? `. ${escapeHtml(error.candidate.note)}` : ''} <a href="/candidate?id=${
     encodeURIComponent(error.candidate.id)}">Відкрити кандидата</a></p>` : ''}</div>` : '');
+
+/**
+ * What makes the browser keep a draft of a form (scripts/editor-drafts.js): whose it is and where it is opened again.
+ * `autocomplete=off`: after a reload the browser must not put typed values back by itself, the draft does it.
+ */
+const draftForm = (key, url, title) => ` data-draft="${attr(key)}" data-draft-url="${attr(url)}" data-draft-title="${attr(title)}" autocomplete="off"`;
+/** Empty when the form is opened; the draft's id when the form comes back with a mistake. */
+const draftInput = draft => `<input type="hidden" name="draft" value="${attr(draft)}">`;
 
 /** The list of channels with a search and the moderator's views. */
 export function listPage(channels, { query = '', view = 'all', notice = '', suspects = new Map() } = {}) {
@@ -172,6 +183,7 @@ export function listPage(channels, { query = '', view = 'all', notice = '', susp
     <h1>Проєкти</h1>
     <p class="muted">Зміни одразу записуються в <code>src/data/channels.json</code> і проходять ту саму перевірку, що й збірка. Комітьте їх, як звичайно.</p>
     ${noticeBlock(notice)}
+    <div data-drafts="channel"></div>
     <form class="filters" method="get" action="/">
       <label class="field"><span>Пошук</span><input type="search" name="q" value="${attr(query)}" placeholder="Назва, адреса, тег…"></label>
       <label class="field"><span>Показати</span><select name="show">${options}</select></label>
@@ -305,7 +317,7 @@ function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
  * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
  * `candidates` are the ids of the candidates a new project is made from, or that the moderator was warned about.
  */
-export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [], candidates = [], suspects }) {
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [], candidates = [], suspects, draft = '' }) {
   const isNew = !channel?.id;
   const record = channel ?? {
     id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [],
@@ -323,7 +335,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
     ${noticeBlock(notice)}
     ${errorBlock(error)}
     ${isNew ? lookupBox({ ...lookup, token, candidates }) : ''}
-    <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor>${isNew ? candidateInputs(candidates) : ''}
+    <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor${isNew
+      ? draftForm('channel:new', '/new', 'Новий проєкт') : draftForm(`channel:${record.id}`, `/channel?id=${encodeURIComponent(record.id)}`, record.name)}>${draftInput(draft)}${isNew ? candidateInputs(candidates) : ''}
       <input type="hidden" name="token" value="${attr(token)}">
       ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}
 
@@ -488,6 +501,7 @@ export function authorListPage(authors, channels, { notice = '' } = {}) {
     <h1>Автори</h1>
     <p class="muted">Автор — людина, група чи студія з кількома проєктами або спільними ресурсами (<code>src/data/authors.json</code>). На сайті авторів поки не видно. Автора найзручніше створити з проєкту: «Створити автора з цього проєкту» у формі проєкту.</p>
     ${noticeBlock(notice)}
+    <div data-drafts="author"></div>
     ${authors.length ? `<table><thead><tr><th>Імʼя</th><th>Тип</th><th>Проєкти</th><th>Посилань</th><th>Оновлено</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p>Авторів ще немає.</p>'}
     <p><a class="button" href="/authors/new">Додати автора</a></p>`);
@@ -497,7 +511,7 @@ export function authorListPage(authors, channels, { notice = '' } = {}) {
  * The form of one author. `from` is the project an author is being made from: its name and shared links (hubs,
  * support, sales) are offered, and the links kept in the form move from the project to the author.
  */
-export function authorPage(author, { token, version = '', channels, from = null, notice = '', error = null, suspects }) {
+export function authorPage(author, { token, version = '', channels, from = null, notice = '', error = null, suspects, draft = '' }) {
   const isNew = !author?.id;
   const record = author ?? {
     ...emptyAuthor(),
@@ -514,7 +528,9 @@ export function authorPage(author, { token, version = '', channels, from = null,
     ${from ? `<p class="hint">Автора буде приєднано до проєкту «${escapeHtml(from.name)}». Посилання, які лишаться в таблиці нижче, перейдуть із проєкту до автора разом з їхніми описами; приберіть ті, що належать саме проєкту. Patreon і подібні за замовчуванням належать автору.</p>` : ''}
     ${noticeBlock(notice)}
     ${errorBlock(error)}
-    <form method="post" action="${isNew ? '/authors/new' : '/author'}" data-editor>
+    <form method="post" action="${isNew ? '/authors/new' : '/author'}" data-editor${isNew
+      ? draftForm(`author:new${from ? `:${from.id}` : ''}`, `/authors/new${from ? `?from=${encodeURIComponent(from.id)}` : ''}`, 'Новий автор')
+      : draftForm(`author:${record.id}`, `/author?id=${encodeURIComponent(record.id)}`, record.name)}>${draftInput(draft)}
       <input type="hidden" name="token" value="${attr(token)}">
       ${from ? `<input type="hidden" name="from" value="${attr(from.id)}">` : ''}
       ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}

@@ -1,25 +1,37 @@
-// The local panel's only script (served as /panel.js). The forms work without it; it adds rows (links, descriptions
+// The local panel's script (served as /panel.js). The forms work without it; it adds rows (links, descriptions
 // from resources), fills in the platform and the caption of a pasted address, locks what the ticked categories mean
-// and asks before leaving a form with unsaved changes.
+// and keeps a draft of what is typed (/drafts.js); a form without drafts asks before it is left with unsaved changes.
+import { draftStore, dropSaved, keepDraft, listDrafts } from './drafts.js';
+
+const store = draftStore();
+dropSaved(store);
+for (const place of document.querySelectorAll('[data-drafts]')) listDrafts(place, store);
+
 for (const form of document.querySelectorAll('form[data-editor]')) {
-  for (const add of form.querySelectorAll('[data-add]')) {
-    const kind = add.dataset.add;
+  const addRow = (kind, index) => {
     const rows = form.querySelector(`[data-rows="${kind}"]`);
     const template = form.querySelector(`template[data-row="${kind}"]`);
-    if (!rows || !template) continue;
+    if (!rows || !template) return null;
+    const target = rows.querySelector('tbody') ?? rows;
+    target.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__index__', String(index)));
+    return target.lastElementChild;
+  };
+  for (const add of form.querySelectorAll('[data-add]')) {
+    const kind = add.dataset.add;
     add.hidden = false;
     add.addEventListener('click', () => {
       const used = [...form.querySelectorAll(`[name^="${kind}."]`)].map(input => Number(input.name.split('.')[1]));
-      const index = Math.max(-1, ...used) + 1;
-      const target = rows.querySelector('tbody') ?? rows;
-      target.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__index__', String(index)));
-      target.lastElementChild?.querySelector('input[type=url], textarea')?.focus();
+      addRow(kind, Math.max(-1, ...used) + 1)?.querySelector('input[type=url], textarea')?.focus();
     });
   }
 
   linkAutofill(form);
   categoryMeanings(form);
 
+  if (form.dataset.draft) {
+    keepDraft(form, { store, addRow });
+    continue;
+  }
   let dirty = false;
   form.addEventListener('input', () => { dirty = true; });
   form.addEventListener('change', () => { dirty = true; });
@@ -57,10 +69,14 @@ function linkAutofill(form) {
     const caption = label.value.trim();
     if (!caption || caption === nameOf(before)) label.value = nameOf(after);
   };
-  for (const row of form.querySelectorAll('[data-link]')) {
-    row.dataset.detected = detect(parts(row).url.value) ?? '';
-    row.dataset.platform = parts(row).platform.value;
-  }
+  const remember = () => {
+    for (const row of form.querySelectorAll('[data-link]')) {
+      row.dataset.detected = detect(parts(row).url.value) ?? '';
+      row.dataset.platform = parts(row).platform.value;
+    }
+  };
+  remember();
+  form.addEventListener('draft-restored', remember);
 
   const update = input => {
     const row = input.closest('[data-link]');
@@ -164,5 +180,6 @@ function categoryMeanings(form) {
   form.addEventListener('change', event => {
     if (event.target.name === 'categories' || event.target.name === 'origin') apply();
   });
+  form.addEventListener('draft-restored', apply);
   apply();
 }
