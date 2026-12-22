@@ -2349,11 +2349,11 @@
     "comment": "Короткі відео",
     "description": null,
     "sourceDescriptions": [],
-    "cover": null,
+    "cover": "/covers/otse-tsytsky-b12e801c28.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-18T02:55:19+03:00",
-    "updatedAt": "2026-10-18T02:55:19+03:00"
+    "updatedAt": "2026-12-22T22:27:27+02:00"
   },
   {
     "id": "ch-e63a251c",
@@ -2547,11 +2547,11 @@
         "text": "Тільки для 18+\n\nРеклама/зв'язок — @Shanovanii\nAdvertising/communication — @Shanovanii\n\n#PublicNudity\nPublic Nudity"
       }
     ],
-    "cover": null,
+    "cover": "/covers/publichno-oholeni-78ebf17e20.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-18T02:48:57+03:00",
-    "updatedAt": "2026-10-18T02:48:57+03:00"
+    "updatedAt": "2026-12-22T22:27:45+02:00"
   },
   {
     "id": "ch-a838a653",
@@ -2574,7 +2574,7 @@
     ],
     "kinds": [],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "anime"
@@ -2582,9 +2582,15 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
@@ -2596,11 +2602,11 @@
         "text": "Канал з картинками та з фотками адмінши:3 не забувайте що маю приватку!"
       }
     ],
-    "cover": null,
+    "cover": "/covers/torbach-lena-3fb2c97cfd.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-18T02:47:18+03:00",
-    "updatedAt": "2026-10-18T02:47:18+03:00"
+    "updatedAt": "2026-12-22T22:36:47+02:00"
   },
   {
     "id": "ch-da869b65",
@@ -2697,11 +2703,11 @@
         "text": "Зв'язок: @Deatlonely\nРезерв: https://t.me/worldwithoutcolors\nПравило: за неповнолітніх бан назавжди\n\nКонтент +18\n⛔️Усім людям на фото та відео більше 18-ти років⛔️\n\n🔞 Приєднуючись ви підтверджуєте те що вам більше 18-ти років🔞"
       }
     ],
-    "cover": null,
+    "cover": "/covers/radist-z-bolem-59cd786a29.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-02T16:12:07+03:00",
-    "updatedAt": "2026-10-02T16:12:07+03:00"
+    "updatedAt": "2026-12-22T22:28:18+02:00"
   },
   {
     "id": "ch-b7cbc13f",
@@ -3727,11 +3733,11 @@
         "text": "Мій колекція артів, можливо еротишного характеру :3\n\n‼️Середа не хтивий день‼️\n\nросіська мова в коментах - бан ☠️\n\nP.s. увесь кіньтент чесно спізжений))0)0\n©J4ck50n\n\nПосилання на к4нал: @KorT9n04ki\nЗв‘язок: @Moriki_J4ck50n"
       }
     ],
-    "cover": null,
-    "coverNsfw": false,
+    "cover": "/covers/kortian0chky-e0333122f5.png",
+    "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-09-30T00:57:04+03:00",
-    "updatedAt": "2026-09-30T00:57:04+03:00"
+    "updatedAt": "2026-12-22T22:27:09+02:00"
   },
   {
     "id": "ch-b7e3fc1c",
@@ -4089,9 +4095,15 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
@@ -4103,7 +4115,7 @@
         "text": "перекладаю, всіх на хую маю\n\n🔞NSFW"
       }
     ],
-    "cover": null,
+    "cover": "/covers/khentainyi-krok-7510ee79dc.png",
     "coverNsfw": false,
     "inactive": {
       "since": "2026-09-07",
@@ -4111,7 +4123,7 @@
     },
     "verified": true,
     "submittedAt": "2026-09-07T21:26:46+03:00",
-    "updatedAt": "2026-09-07T21:26:46+03:00"
+    "updatedAt": "2026-12-22T22:41:39+02:00"
   },
   {
     "id": "ch-b5ae4fdd",
@@ -4348,9 +4360,13 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "drawn",
+      "animation",
+      "gif"
+    ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "anime"
@@ -4358,10 +4374,17 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "level": "explicit",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [
+      "Аніме"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4372,11 +4395,11 @@
         "text": "Той самий Стів Хенд-Джобс"
       }
     ],
-    "cover": null,
+    "cover": "/covers/stiv-khend-dzhobs-28317254fb.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-09-06T21:02:34+03:00",
-    "updatedAt": "2026-09-06T21:02:34+03:00"
+    "updatedAt": "2026-12-22T22:32:20+02:00"
   },
   {
     "id": "ch-38037bef",
@@ -4914,19 +4937,26 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "drawn"
+    ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "anime"
     ],
     "selfDepicted": false,
     "activities": [],
-    "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "explicitness": "partial",
+    "level": "nude",
+    "maxLevel": "explicit",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
@@ -4938,11 +4968,11 @@
         "text": "Українська Хорні Імперія\nUkrainian Horny Empire\n\nНАШІ СТІКУРИ : https://t.me/+vtrBBEU2GcE4Mzgy\n\nМОЇ БІПОЛЯРОЧКИ :\nhunters_pidval.t.me\nhntr_log.t.me\n\nНЯ😽"
       }
     ],
-    "cover": null,
+    "cover": "/covers/ukhi-65f532588e.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-06T02:35:52+03:00",
-    "updatedAt": "2026-09-06T02:35:52+03:00"
+    "updatedAt": "2026-12-22T22:39:51+02:00"
   },
   {
     "id": "ch-d721d0e5",
@@ -6360,7 +6390,7 @@
       "drawn"
     ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "anime"
@@ -6368,10 +6398,18 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [
+      "Аніме"
+    ],
     "comment": "Фрейми манґи",
     "description": null,
     "sourceDescriptions": [
@@ -6382,11 +6420,11 @@
         "text": "Зв'язок: @DeatLonely\n\nВідправляйте посилання друзям https://t.me/white_pics\n\nЗа кацапську в коментарях - мут/бан\nВсім персонажам в каналі більше 18 років"
       }
     ],
-    "cover": null,
+    "cover": "/covers/skhovyshche-bandery-e40c357c55.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-09-05T13:47:31+03:00",
-    "updatedAt": "2026-09-05T13:47:31+03:00"
+    "updatedAt": "2026-12-22T22:34:48+02:00"
   },
   {
     "id": "ch-a2715874",
@@ -7126,6 +7164,9 @@
         "url": "https://t.me/mr_shtormyk",
         "subscribers": {
           "below": 200
+        },
+        "inactive": {
+          "since": "2026-12-22"
         }
       }
     ],
@@ -7149,9 +7190,13 @@
     "sourceDescriptions": [],
     "cover": null,
     "coverNsfw": false,
+    "inactive": {
+      "since": "2026-12-22",
+      "note": "Посилання не працює"
+    },
     "verified": true,
     "submittedAt": "2026-09-04T19:12:12+03:00",
-    "updatedAt": "2026-09-04T19:12:12+03:00"
+    "updatedAt": "2026-12-22T22:26:39+02:00"
   },
   {
     "id": "ch-8bfb5d75",
@@ -8502,11 +8547,12 @@
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
-    "cover": null,
-    "coverNsfw": false,
+    "cover": "/covers/toxic-girls-06e736340c.png",
+    "coverNsfw": true,
     "verified": true,
+    "inRussian": true,
     "submittedAt": "2026-12-22T17:06:09+02:00",
-    "updatedAt": "2026-12-22T21:14:18+02:00"
+    "updatedAt": "2026-12-22T22:22:50+02:00"
   },
   {
     "id": "ch-bda77f89",
@@ -9218,10 +9264,10 @@
         "text": "Фокусом цього каналу слугує краса - естетика, стиль, форма, колір, почуття, емоції.\n\nХтивість лиш прикрашає усю композицією, і не має бути єдиною рисою арту чи фотографії."
       }
     ],
-    "cover": null,
+    "cover": "/covers/bezsoromna-krasa-8a82320863.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T18:50:24+02:00",
-    "updatedAt": "2026-12-22T18:50:24+02:00"
+    "updatedAt": "2026-12-22T22:23:33+02:00"
   }
 ]
