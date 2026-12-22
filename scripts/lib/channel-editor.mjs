@@ -19,7 +19,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
   'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
-  'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
+  'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'inRussian', 'submittedAt', 'updatedAt',
 ];
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
@@ -180,6 +180,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     coverNsfw: form.get('coverNsfw') === '1',
     inactive,
     verified: form.get('verified') === '1',
+    ...(form.get('inRussian') === '1' ? { inRussian: true } : {}),
   };
   if (!next.inactive) delete next.inactive;
   if (!next.paywall) delete next.paywall;

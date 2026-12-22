@@ -190,7 +190,6 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     if (!subset(channel.interactions, ['solo', 'mf', 'mm', 'ff'])) problem('interactions: solo, mf, mm, ff без повторів');
     if (channel.cover !== null && !isImage(channel.cover)) problem('cover: адреса https, /covers/… або null');
     if (typeof channel.coverNsfw !== 'boolean') problem('coverNsfw: true або false');
-    if (channel.cover && channel.coverNsfw) problem('cover і coverNsfw разом: оберіть одне');
     if (channel.inactive !== undefined) {
       // The date is required: since the last activity, or since the record was changed when that is unknown.
       if (typeof channel.inactive !== 'object' || channel.inactive === null || !/^\d{4}-\d{2}-\d{2}/.test(channel.inactive.since ?? '') || Number.isNaN(Date.parse(channel.inactive.since)))
@@ -198,6 +197,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       if (channel.inactive?.note !== undefined && !isText(channel.inactive.note)) problem('inactive.note: непорожній рядок');
     }
     if (typeof channel.verified !== 'boolean') problem('verified: true або false');
+    if (channel.inRussian !== undefined && channel.inRussian !== true) problem('inRussian: true або без поля');
     for (const key of ['submittedAt', 'updatedAt']) if (!isDate(channel[key])) problem(`${key}: дата ISO або null`);
   });
 

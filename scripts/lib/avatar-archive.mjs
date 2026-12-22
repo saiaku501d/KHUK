@@ -41,11 +41,12 @@ export function archiveChoices(channel, archive) {
 
 /**
  * The project's form with an archived avatar as its cover: the file (one of the project's own choices) is copied
- * into public/covers/ unless it is there already. A cover replaces the NSFW placeholder, so the mark is taken off —
- * choosing the picture is the moderator's decision that it is fit to show.
+ * into public/covers/ unless it is there already. The NSFW mark is about the picture, so it is set by the button that
+ * took it («archiveFile» or «archiveNsfwFile») and not left from the cover before.
  */
 export async function useArchiveAvatar(form, channel, { archive, dir = archiveDir, coversDir = defaultCoversDir }) {
-  const file = form.get('archiveFile');
+  const nsfw = form.has('archiveNsfwFile');
+  const file = form.get(nsfw ? 'archiveNsfwFile' : 'archiveFile');
   if (!archiveChoices(channel, archive).some(choice => choice.file === file))
     throw new EditProblem('Такого аватара немає в архіві цього проєкту: оновіть сторінку.');
   const target = join(coversDir, file);
@@ -57,7 +58,9 @@ export async function useArchiveAvatar(form, channel, { archive, dir = archiveDi
   }
   const next = new URLSearchParams(form);
   next.delete('archiveFile');
+  next.delete('archiveNsfwFile');
   next.set('cover', `/covers/${file}`);
-  next.delete('coverNsfw');
-  return { form: next, file, wasNsfw: form.get('coverNsfw') === '1' };
+  if (nsfw) next.set('coverNsfw', '1');
+  else next.delete('coverNsfw');
+  return { form: next, file, nsfw };
 }

@@ -2,7 +2,7 @@
 // descriptions, offers new links as the source of a description, remembers folded blocks, fills in the platform and caption of a pasted address and keeps drafts (/drafts.js).
 import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
-  levelNote, maxLevelNote, maxLevelOf, depictedDescriptions, interactionDescriptions, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, privateLinkNote, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
+  isPublished, levelNote, maxLevelNote, maxLevelOf, depictedDescriptions, interactionDescriptions, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, privateLinkNote, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
 } from '../../src/lib/channels.ts';
 import { activityStateLabels, inactiveMonths, needsActivityCheck, projectActivity, quietMonths } from '../../src/lib/activity.ts';
 import { platformList, platformName } from '../../src/lib/platforms.ts';
@@ -51,6 +51,9 @@ export const listViews = {
   noorigin: { label: 'Без походження', test: channel => classification(channel).origin === null },
   deadlinks: { label: 'З неробочими посиланнями', test: channel => channel.links.some(link => link.inactive) },
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },
+  russian: { label: 'Ведуться російською', test: channel => Boolean(channel.inRussian) },
+  nocover: { label: 'Без обкладинки', test: channel => !channel.cover },
+  nsfwcover: { label: 'З позначкою NSFW на обкладинці', test: channel => channel.coverNsfw },
   inactive: { label: 'Неактивні', test: channel => projectActivity(channel).state === 'inactive' },
   quiet: { label: 'Затишшя', test: channel => projectActivity(channel).state === 'quiet' },
   paywall: { label: 'З платним доступом', test: channel => Boolean(channel.paywall) },
@@ -61,12 +64,13 @@ export const listViews = {
 };
 
 const styles = `
+  @font-face { font-family:'Country Flags'; src:url('/fonts/flags.woff2') format('woff2'); unicode-range:U+1F1E6-1F1FF; font-weight:1 1000; }
   :root { color-scheme: dark; --bg:#121015; --panel:#1b1820; --panel-2:#231f2a; --line:#3a3342; --text:#f3eff6; --muted:#a99fb3;
     --accent:#e0567a; --accent-soft:#ff9db5; --ok:#5ed69a; --bad:#ff7b7b;
     /* What the categories mean: chosen by them and locked. */
     --auto-bg:#173a36; --auto-line:#2f8f82; --auto-text:#c4f1ea; --auto-from:#8be3d6; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 'Country Flags', system-ui, sans-serif; }
   a { color: var(--accent-soft); }
   header.top { display:flex; gap:16px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); background:var(--panel); }
   header.top strong { margin-right:auto; }
@@ -196,7 +200,7 @@ export function listPage(channels, { query = '', view = 'all', notice = '', susp
     `<option value="${key}"${key === current ? ' selected' : ''}>${escapeHtml(label)} (${channels.filter(test).length})</option>`).join('');
   const rows = shown.map(channel => `<tr>
       <td><a href="/channel?id=${encodeURIComponent(channel.id)}">${escapeHtml(channel.name)}</a>${
-        channel.verified ? '' : ' <span class="badge bad">не перевірено</span>'}${silentBadge(channel)}</td>
+        channel.verified ? '' : ' <span class="badge bad">не перевірено</span>'}${channel.inRussian ? ' <span class="badge bad">російською</span>' : ''}${silentBadge(channel)}</td>
       <td>${escapeHtml(channel.categories.join(', ') || '—')}</td>
       <td>${escapeHtml(channel.level ? levelLabels[channel.level] : '—')}</td>
       <td>${channel.tags.length ? escapeHtml(channel.tags.join(', ')) : '<span class="muted">—</span>'}</td>
@@ -354,7 +358,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
   const body = `
     <h1>${escapeHtml(title)}</h1>
     <p class="muted">${isNew ? 'Новий запис отримає id з головного посилання, дату додавання й адресу сторінки з назви.'
-      : `<a href="${siteBase}/projects/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${record.verified ? 'опубліковано' : 'не опубліковано'}`}</p>
+      : `<a href="${siteBase}/projects/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${isPublished(record) ? 'опубліковано' : `не опубліковано${record.inRussian ? ': ведеться російською' : ''}`}`}</p>
     ${noticeBlock(notice)}
     ${errorBlock(error)}
     ${isNew ? lookupBox({ ...lookup, token, candidates }) : ''}
@@ -370,7 +374,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         </div>
         <fieldset><legend>Категорії — проєкт показується в кожній; що кожна означає — у підказці</legend><div class="choices">${known.categories.map(category =>
           `<label title="${attr(meaningText(category))}"><input type="checkbox" name="categories" value="${attr(category)}"${checked(record.categories.includes(category))} data-means="${attr(JSON.stringify(categoryMeanings[category] ?? {}))}"> ${escapeHtml(category)}</label>`).join('')}</div></fieldset>
-        <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>`)}
+        <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>
+        <p><label><input type="checkbox" name="inRussian" value="1"${checked(record.inRussian)}> Ведеться російською — лишити в даних, на сайті не показувати</label></p>`)}
 
       ${linksSection(record.links, { whose: 'проєкту', withLevel: true, suspects })}
 
@@ -409,10 +414,11 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           ${record.cover ? `<img src="${attr(record.cover)}" alt="" referrerpolicy="no-referrer">` : ''}
           <div style="flex:1">
             ${field('Зображення — адреса https або /covers/… (збережене панеллю)', 'cover', record.cover, { extra: ' pattern="(https://.+|/covers/.+)"' })}
-            <p><label><input type="checkbox" name="coverNsfw" value="1"${checked(record.coverNsfw)}> NSFW — показувати заглушку замість обкладинки</label></p>
+            <p><label><input type="checkbox" name="coverNsfw" value="1"${checked(record.coverNsfw)}> NSFW — саме це зображення відверте</label></p>
+            <p class="hint">На сайті воно показується; позначка потрібна, щоб за потреби приховати всі такі разом. Нове зображення — нова позначка. Без зображення — аватар відвертий, але його ще не додано.</p>
           </div>
         </div>
-        ${isNew ? '' : archiveBlock(record, archive)}`, { open: rare || !(record.cover || record.coverNsfw), state: record.cover ? 'є' : record.coverNsfw ? 'NSFW-заглушка' : 'немає' })}
+        ${isNew ? '' : archiveBlock(record, archive)}`, { open: rare || !record.cover, state: record.cover ? record.coverNsfw ? 'є, NSFW' : 'є' : record.coverNsfw ? 'немає, аватар NSFW' : 'немає' })}
 
       ${descriptionsSection(record, { whose: 'проєкту', open: rare })}
 
@@ -444,7 +450,7 @@ function archiveBlock(record, archive) {
   const several = new Set(archive.map(choice => choice.page)).size > 1;
   return `<div class="archive">
           <h3>Аватари з архіву Telegram</h3>
-          <p class="hint">Зібрані <code>npm run avatars:telegram</code>. «Взяти обкладинкою» копіює файл у <code>public/covers/</code> і зберігає форму разом з іншими змінами${record.coverNsfw ? '; позначку NSFW буде знято — обкладинка замінить заглушку' : ''}.</p>
+          <p class="hint">Зібрані <code>npm run avatars:telegram</code>. «Взяти обкладинкою» копіює файл у <code>public/covers/</code> і зберігає форму разом з іншими змінами; «Взяти, NSFW» — те саме для відвертого зображення, з позначкою.</p>
           <div class="archive-grid">${archive.map(choice => {
     const taken = record.cover === `/covers/${choice.file}`;
     const when = choice.current ? 'поточний' : `був до ${choice.lastSeen}`;
@@ -452,7 +458,8 @@ function archiveBlock(record, archive) {
               <img src="/archive/${encodeURIComponent(choice.file)}" alt="" loading="lazy">
               <figcaption>${escapeHtml(several ? `${choice.page.replace('https://', '')} · ${when}` : when)}</figcaption>
               ${taken ? '<span class="muted">Це обкладинка</span>'
-      : `<button type="submit" formaction="/archive/use" name="archiveFile" value="${attr(choice.file)}">Взяти обкладинкою</button>`}
+      : `<button type="submit" formaction="/archive/use" name="archiveFile" value="${attr(choice.file)}">Взяти обкладинкою</button>
+              <button type="submit" class="secondary" formaction="/archive/use" name="archiveNsfwFile" value="${attr(choice.file)}">Взяти, NSFW</button>`}
             </figure>`;
   }).join('')}</div>
         </div>`;

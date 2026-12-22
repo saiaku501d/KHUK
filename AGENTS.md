@@ -38,13 +38,14 @@
   (`scripts/lib/edit-history.mjs`). The panel and `sync:kkhui` write it; a script that edits records as an editor would
   must call `historyEntries` and `appendHistory` too. Counts and texts of `sync:telegram`/`sync:youtube`, moved covers and
   renames by migrations are not edits. The site does not show it yet.
-- Only channels with `verified: true` are published.
+- Only channels with `verified: true` and without `inRussian` (run in Russian: marked, not shown for now) are published: `isPublished()`.
 - Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds
   `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).
   `npm run covers:download` brings the remaining postimg.cc covers there the same way (it does not touch `updatedAt`).
 - `npm run avatars:telegram` keeps Telegram avatars in a local archive (`data/avatars/telegram/`, not in git) for review;
   it never changes the data or the NSFW mark. The panel's «Взяти обкладинкою» copies an archived avatar to `public/covers/`
-  and clears NSFW: that is the moderator's decision.
+  («Взяти, NSFW» — marked explicit). `coverNsfw` belongs to that very cover; explicit covers are shown, `censorNsfwCovers`
+  (`src/lib/channels.ts`) hides them all at once.
 - When a record changes, set its `updatedAt` (the page's technical row shows it as «↻ <date>», before «Додано: <date>»). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
 - `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`

@@ -34,6 +34,7 @@ const defaults = {
   port: 4311,
 };
 const uiScripts = { '/panel.js': new URL('editor-panel-ui.js', import.meta.url), '/drafts.js': new URL('editor-drafts.js', import.meta.url) };
+const flagsFont = new URL('../public/fonts/TwemojiCountryFlags.woff2', import.meta.url);
 const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
 const maxBody = 256 * 1024;
 
@@ -44,7 +45,7 @@ const securityHeaders = {
   'Referrer-Policy': 'no-referrer',
   // Covers are previewed from their own hosts (postimg.cc and the like) or from public/covers/ (/covers/…); nothing
   // else leaves the panel.
-  'Content-Security-Policy': "default-src 'none'; img-src 'self' https:; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'none'; img-src 'self' https:; style-src 'unsafe-inline'; font-src 'self'; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
 
 function send(res, status, body, type = 'text/html; charset=utf-8') {
@@ -157,6 +158,7 @@ export function createPanelServer(options = {}) {
         if (!bytes) return send(res, 404, 'Зображення немає.', 'text/plain; charset=utf-8');
         return send(res, 200, bytes, imageTypes[name[2]]);
       }
+      if (req.method === 'GET' && url.pathname === '/fonts/flags.woff2') return send(res, 200, await readFile(flagsFont), 'font/woff2');
       if (req.method === 'GET' && url.pathname.startsWith('/archive/')) {
         // Only pictures of the archive, by their plain file names.
         const name = url.pathname.slice('/archive/'.length);
@@ -176,9 +178,9 @@ export function createPanelServer(options = {}) {
           const now = kyivNow();
           const result = updateChannel(channels, used.form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now });
           if (result.changed) await commit({ channels }, { channels: result.list }, { now });
-          return { ...result, wasNsfw: used.wasNsfw };
+          return { ...result, nsfw: used.nsfw };
         });
-        const notice = `Обкладинку взято з архіву Telegram${outcome.wasNsfw ? ', позначку NSFW знято' : ''}. Збережено.`;
+        const notice = `Обкладинку взято з архіву Telegram${outcome.nsfw ? ' з позначкою NSFW' : ''}. Збережено.`;
         return redirect(res, `/channel?${new URLSearchParams({ id: outcome.channel.id, notice, ...savedDraft(form) })}`);
       }
       if (req.method === 'POST' && url.pathname === '/lookup') {

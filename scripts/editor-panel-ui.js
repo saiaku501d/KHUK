@@ -30,6 +30,7 @@ for (const form of document.querySelectorAll('form[data-editor]')) {
   linkAutofill(form);
   const sources = sourceLinks(form);
   foldedBlocks(form);
+  coverMark(form);
   categoryMeanings(form);
 
   if (form.dataset.draft) {
@@ -159,6 +160,21 @@ function sourceLinks(form) {
       if (free) select.value = free.url;
     },
   };
+}
+
+/** The NSFW mark is about the picture it was put on: another address starts without it, the former one gets it back. */
+function coverMark(form) {
+  const [cover, mark] = [form.querySelector('[name=cover]'), form.querySelector('[name=coverNsfw]')];
+  if (!cover || !mark) return;
+  // No picture yet: the mark is about the avatar to be added, so it stays with it.
+  let marked = { cover: cover.value.trim(), nsfw: mark.checked };
+  mark.addEventListener('change', () => { marked = { cover: cover.value.trim(), nsfw: mark.checked }; });
+  form.addEventListener('draft-restored', () => { marked = { cover: cover.value.trim(), nsfw: mark.checked }; });
+  cover.addEventListener('change', () => {
+    const now = cover.value.trim();
+    if (!marked.cover) marked.cover = now;
+    else mark.checked = now === marked.cover && marked.nsfw;
+  });
 }
 
 /**

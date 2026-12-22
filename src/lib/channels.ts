@@ -131,12 +131,15 @@ export type Channel = {
   description: string | null;
   /** Descriptions from the channel's own resources, each a tab beside the catalog's own (DescriptionTabs). */
   sourceDescriptions: SourceDescription[];
-  /** An image address; null with coverNsfw = true means «show the NSFW placeholder». */
+  /** An image address. */
   cover: string | null;
+  /** The picture is explicit. Belongs to this very cover: another one needs its own mark. Without a cover: the avatar is explicit but not collected yet. See coverView(). */
   coverNsfw: boolean;
   /** The moderator's own mark; what pages show is projectActivity() of activity.ts. */
   inactive?: Inactive;
   verified: boolean;
+  /** Run in Russian: kept in the data and marked, not shown on the site for now. */
+  inRussian?: true;
   /** When the channel was added to the catalog. */
   submittedAt: string | null;
   /** When the record last changed. */
@@ -219,9 +222,11 @@ export const interactionDescriptions: Record<Interaction, string> = {
   solo: 'Одна людина чи персонаж у кадрі.', mf: 'Чоловік і жінка.', mm: 'Чоловік і чоловік.', ff: 'Жінка й жінка.',
 };
 
-/** Only channels checked by the editors are published. */
+/** Whether the site shows the project: checked by the editors and not run in Russian. */
+export const isPublished = (channel: Pick<Channel, 'verified' | 'inRussian'>) => channel.verified && !channel.inRussian;
+
 export function publishedChannels(channels: readonly Channel[]) {
-  return channels.filter(channel => channel.verified);
+  return channels.filter(isPublished);
 }
 
 /**
@@ -321,9 +326,12 @@ export type CoverView =
   | { kind: 'nsfw' }
   | { kind: 'none'; letter: string };
 
-/** What stands in the cover's place: the image, the NSFW placeholder, or the first letter of the name. */
-export function coverView(channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name'>): CoverView {
-  if (channel.cover) return { kind: 'image', src: channel.cover };
+/** Explicit covers are shown. `true` hides all of them at once behind the placeholder: the pages do not mention the pictures then. */
+export const censorNsfwCovers: boolean = false;
+
+/** What stands in the cover's place: the image, the NSFW placeholder (censored or not collected yet), or the first letter of the name. */
+export function coverView(channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name'>, censor = censorNsfwCovers): CoverView {
+  if (channel.cover && !(censor && channel.coverNsfw)) return { kind: 'image', src: channel.cover };
   if (channel.coverNsfw) return { kind: 'nsfw' };
   const letter = [...channel.name.normalize('NFKC')].find(ch => /\p{L}|\p{N}/u.test(ch)) ?? '•';
   return { kind: 'none', letter: letter.toLocaleUpperCase('uk') };

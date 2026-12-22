@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { guideHints, guideParts } from '../src/lib/guide.ts';
 import { facetNames } from '../src/lib/catalog-filter.ts';
-import { bolderLevel, channelFacets, maxLevelOf, privacyOf } from '../src/lib/channels.ts';
+import { bolderLevel, channelFacets, maxLevelOf, privacyOf, publishedChannels } from '../src/lib/channels.ts';
 import { channelFromForm } from '../scripts/lib/channel-editor.mjs';
 import { editorPage } from '../scripts/lib/editor-pages.mjs';
 import { validateChannels, validateTagGroups } from '../scripts/validate-data.mjs';
@@ -58,7 +58,7 @@ test('форма: порожніх рядків немає, рідкісне з�
   assert.equal(page(null).match(/<tr data-link>/g).length, 1, 'новому проєкту — один рядок');
   const open = text => [...text.matchAll(/data-block="(\w+)" open/g)].map(match => match[1]);
   assert.deepEqual(open(html), ['main', 'links', 'content', 'level', 'tags', 'cover']);
-  assert.deepEqual(open(page({ ...channel, coverNsfw: true })).includes('cover'), false);
+  assert.deepEqual(open(page({ ...channel, cover: '/covers/a.jpg' })).includes('cover'), false);
   assert.equal(open(page(channel, { error: new Error('Помилка') })).length, 10);
 });
 
@@ -77,4 +77,15 @@ test('приватність: позначка посилання, проєкт 
   assert.equal(form({ 'link.0.private': '1' }).private, true);
   assert.equal('private' in form({}), false);
   assert.match(editorPage({ ...channel, links: [closed] }, { token: 't', tagGroups: [], known: { categories: [] } }), /name="link\.0\.private" value="1" checked/);
+});
+
+test('«Ведеться російською»: у даних з позначкою, на сайті немає', () => {
+  const russian = { ...channel, id: 'ch-00000002', slug: 'inshyi', inRussian: true };
+  assert.deepEqual(publishedChannels([channel, russian, { ...channel, verified: false }]), [channel]);
+  const form = changes => channelFromForm(new URLSearchParams({ name: 'Котики', 'link.0.url': 'https://t.me/kotyky', ...changes }), channel, { tagGroups: [] });
+  assert.equal(form({ inRussian: '1' }).inRussian, true);
+  assert.equal('inRussian' in form({}), false);
+  const html = editorPage(russian, { token: 't', tagGroups: [], known: { categories: [] } });
+  assert.match(html, /name="inRussian" value="1" checked/);
+  assert.match(html, /не опубліковано: ведеться російською/);
 });

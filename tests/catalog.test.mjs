@@ -38,7 +38,7 @@ test('перевірка даних ловить типові помилки', (
   const tg = { platform: 'telegram', url: 'https://t.me/a' };
   const problems = validateChannels([
     { ...base, slug: 'Bad Slug', links: [{ platform: 'telegram', url: 'ftp://x' }], explicitness: 'maybe', level: 'Еротика' },
-    { ...base, cover: 'https://i.postimg.cc/a.png', coverNsfw: true, inactive: { note: 'без дати' } },
+    { ...base, cover: 'https://i.postimg.cc/a.png', coverNsfw: true, inRussian: false, inactive: { note: 'без дати' } },
     { ...base, id: 'ch-00000001', slug: 'b', links: [{ platform: 'patreon', url: 'https://www.patreon.com/a' }, tg], depicted: ['women', 'women'] },
     { ...base, id: 'ch-00000002', slug: 'c', links: [{ platform: 'twitter', url: 'https://t.me/a' }, { ...tg, subscribers: { below: 0 } }], interactions: ['gay'] },
     { ...base, id: 'ch-00000003', slug: 'd', links: [{ platform: 'telegram', url: 'https://t.me/d' }], tags: ['Фурі', 'Фурі', 'Вигаданий тег'] },
@@ -50,7 +50,8 @@ test('перевірка даних ловить типові помилки', (
   has('explicitness');
   has('level «Еротика»');
   has('id «ch-00000000» уже є');
-  has('cover і coverNsfw разом');
+  has('inRussian: true або без поля');
+  assert.ok(!problems.some(line => line.includes('coverNsfw')), 'обкладинка може мати позначку NSFW');
   has('inactive.since: обов’язкова дата');
   has('не в порядку виводу');
   has('depicted');
@@ -123,7 +124,11 @@ test('канал: платформи, посилання, обкладинка �
   assert.equal(primarySubscribers(channel).link.platform, 'twitter');
   assert.equal(subscribersValue({ links: [{ platform: 'telegram', url: 'x', subscribers: { below: 500, count: 321 } }] }), 321, 'точне число важливіше за межу');
   assert.deepEqual(channelFacets({ ...base, inactive: { since: '2026-01-01' } }).status, ['inactive']);
-  assert.deepEqual(coverView({ ...base, coverNsfw: true }), { kind: 'nsfw' });
+  assert.deepEqual(coverView({ ...base, coverNsfw: true }), { kind: 'nsfw' }, 'відвертий аватар ще не додано');
+  const explicit = { ...base, cover: '/covers/a.jpg', coverNsfw: true };
+  assert.deepEqual(coverView(explicit), { kind: 'image', src: '/covers/a.jpg' }, 'відверта обкладинка показується');
+  assert.deepEqual(coverView(explicit, true), { kind: 'nsfw' }, 'цензура ховає всі позначені разом');
+  assert.equal(coverView({ ...explicit, coverNsfw: false }, true).kind, 'image');
   assert.deepEqual(coverView({ ...base, name: '𝕿𝖍𝖊 Ink' }), { kind: 'none', letter: 'T' });
   assert.equal(coverView({ ...base, cover: 'https://i.postimg.cc/a.png' }).kind, 'image');
   assert.equal(subscribersLabel({ below: 3000 }), 'до 3\u00a0000 підписників');

@@ -187,7 +187,6 @@ test('панель: помилки даних і чужа версія запи�
   fails(formOf(channel, { slug: 'inshyi' }), 422, 'slug «inshyi» уже є');
   fails(formOf(channel, { 'link.0.url': 'https://vk.com/kotyky' }), 422, 'російський ресурс');
   fails(formOf(channel, { 'link.0.below': 'сотня' }), 422, 'subscribers');
-  fails(formOf(channel, { cover: 'https://i.postimg.cc/a.png', coverNsfw: '1' }), 422, 'cover і coverNsfw');
   fails(formOf(channel, { version: recordVersion(other) }), 409, 'Запис змінився');
   fails(formOf({ ...channel, id: 'ch-0000000f' }), 404, 'не знайдено');
 });
@@ -350,7 +349,7 @@ test('архів аватарів: аватари проєкту за його �
   assert.deepEqual(archiveChoices({ ...channel, links: [{ platform: 'youtube', url: 'https://youtube.com/@k' }] }, archive), []);
 });
 
-test('панель: «Взяти обкладинкою» з архіву копіює файл, зберігає форму з іншими змінами й знімає NSFW', async () => {
+test('панель: «Взяти обкладинкою» з архіву копіює файл, зберігає форму з іншими змінами ; NSFW — за кнопкою', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'khuk-archive-'));
   const dataFile = join(dir, 'channels.json');
   const tagsFile = join(dir, 'tags.json');
@@ -376,7 +375,7 @@ test('панель: «Взяти обкладинкою» з архіву коп
     assert.match(page, /Аватари з архіву Telegram/);
     assert.match(page, /<img src="\/archive\/kotyky-aaaaaaaaaa\.jpg"/);
     assert.match(page, /formaction="\/archive\/use" name="archiveFile" value="kotyky-aaaaaaaaaa\.jpg"/);
-    assert.match(page, /позначку NSFW буде знято/);
+    assert.match(page, /name="archiveNsfwFile" value="kotyky-aaaaaaaaaa\.jpg"/);
     assert.doesNotMatch((await (await fetch(`${base}/channel?id=${other.id}`)).text()), /Аватари з архіву/, 'в іншого проєкту архіву немає');
 
     const image = await fetch(`${base}/archive/kotyky-aaaaaaaaaa.jpg`);
@@ -397,7 +396,6 @@ test('панель: «Взяти обкладинкою» з архіву коп
 
     const used = await use(formOf(nsfw, { token, archiveFile: 'kotyky-aaaaaaaaaa.jpg', tags: ['Неко'] }));
     assert.equal(used.status, 303);
-    assert.match(decodeURIComponent(used.headers.get('location').replace(/\+/g, ' ')), /позначку NSFW знято/);
     const saved = JSON.parse(await readFile(dataFile, 'utf8'))[0];
     assert.equal(saved.cover, '/covers/kotyky-aaaaaaaaaa.jpg');
     assert.equal(saved.coverNsfw, false);
@@ -405,6 +403,13 @@ test('панель: «Взяти обкладинкою» з архіву коп
     assert.notEqual(saved.updatedAt, nsfw.updatedAt);
     assert.deepEqual(await readFile(join(coversDir, 'kotyky-aaaaaaaaaa.jpg')), jpg);
     assert.match(await (await fetch(`${base}/channel?id=${nsfw.id}`)).text(), /<figure class="taken">/);
+
+    const explicit = await use(formOf(saved, { token, archiveNsfwFile: 'kotyky-aaaaaaaaaa.jpg' }));
+    assert.match(decodeURIComponent(explicit.headers.get('location').replace(/\+/g, ' ')), /з позначкою NSFW/);
+    const marked = JSON.parse(await readFile(dataFile, 'utf8'))[0];
+    assert.deepEqual([marked.cover, marked.coverNsfw], ['/covers/kotyky-aaaaaaaaaa.jpg', true], 'відверта обкладинка з позначкою');
+    const font = await fetch(`${base}/fonts/flags.woff2`);
+    assert.deepEqual([font.status, font.headers.get('content-type')], [200, 'font/woff2']);
   } finally {
     await new Promise(resolve => server.close(resolve));
     await rm(dir, { recursive: true, force: true });
