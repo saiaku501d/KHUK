@@ -54,6 +54,12 @@ export async function downloadImage(url, { name, dir, fetcher = fetch, timeout =
   if (declared > maxCoverBytes) throw new EditProblem('Зображення завелике (понад 5 МБ).', { status: 502 });
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length > maxCoverBytes) throw new EditProblem('Зображення завелике (понад 5 МБ).', { status: 502 });
+  return keepImage(bytes, { name, dir });
+}
+
+/** Keeps an image's bytes in `dir` under «<name>-<SHA-256, 10 characters>.<type>» and returns the file name. */
+export async function keepImage(bytes, { name, dir = coversDir }) {
+  if (bytes.length > maxCoverBytes) throw new EditProblem('Зображення завелике (понад 5 МБ).', { status: 502 });
   const type = imageTypeOf(bytes);
   if (!type) throw new EditProblem('За адресою не зображення JPEG, PNG, WebP чи GIF.', { status: 502 });
   const file = `${coverStem(name)}-${createHash('sha256').update(bytes).digest('hex').slice(0, 10)}.${type}`;

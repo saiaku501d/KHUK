@@ -5068,7 +5068,9 @@
     "id": "ch-2f00f996",
     "slug": "road-foster",
     "name": "Роад Фостер",
-    "authorIds": [],
+    "authorIds": [
+      "au-ac16ceed"
+    ],
     "links": [
       {
         "platform": "telegram",
@@ -5121,7 +5123,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T22:03:25+03:00",
-    "updatedAt": "2026-09-05T22:03:25+03:00"
+    "updatedAt": "2026-12-22T04:59:46+02:00"
   },
   {
     "id": "ch-7ddf8724",
@@ -7236,7 +7238,9 @@
     "id": "ch-e10c79b3",
     "slug": "kramnychka-sfen",
     "name": "Крамничка Сфен",
-    "authorIds": [],
+    "authorIds": [
+      "au-0b7df5da"
+    ],
     "links": [
       {
         "platform": "telegram",
@@ -7277,7 +7281,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:05:53+03:00",
-    "updatedAt": "2026-09-04T18:05:53+03:00"
+    "updatedAt": "2026-12-22T04:59:46+02:00"
   },
   {
     "id": "ch-05cc6dd2",

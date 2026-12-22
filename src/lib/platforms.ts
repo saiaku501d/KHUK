@@ -32,11 +32,16 @@ const platforms: Record<string, Platform> = {
   cara: { name: 'Cara', group: 'art', color: '#e8e8e8', hosts: ['cara.app'] },
   artfight: { name: 'Art Fight', group: 'art', color: '#ff6b6b', hosts: ['artfight.net'] },
   mangadex: { name: 'MangaDex', group: 'art', color: '#ff6740', hosts: ['mangadex.org'] },
+  newgrounds: { name: 'Newgrounds', group: 'art', icon: 'newgrounds', color: '#fda238', hosts: ['newgrounds.com'] },
+  cults: { name: 'Cults3D', group: 'art', color: '#23d2a0', hosts: ['cults3d.com'] },
   patreon: { name: 'Patreon', group: 'support', icon: 'patreon', color: '#ff424d', hosts: ['patreon.com'] },
   boosty: { name: 'Boosty', group: 'support', color: '#f15f2c', hosts: ['boosty.to'] },
   onlyfans: { name: 'OnlyFans', group: 'support', color: '#00aff0', hosts: ['onlyfans.com'] },
+  kickstarter: { name: 'Kickstarter', group: 'support', icon: 'kickstarter', color: '#05ce78', hosts: ['kickstarter.com'] },
+  ych: { name: 'YCH.commishes', group: 'support', color: '#ff7a59', hosts: ['ych.commishes.com'] },
   discord: { name: 'Discord', group: 'community', icon: 'discord', color: '#7984f5', hosts: ['discord.gg', 'discord.com'] },
   github: { name: 'GitHub', group: 'other', icon: 'github', color: '#e6edf3', hosts: ['github.com'] },
+  redbubble: { name: 'Redbubble', group: 'other', icon: 'redbubble', color: '#ff4b4b', hosts: ['redbubble.com'] },
   other: { name: 'Інший ресурс', group: 'other' },
 };
 
