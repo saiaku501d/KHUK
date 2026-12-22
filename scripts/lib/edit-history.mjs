@@ -7,15 +7,19 @@
 // - updated: `changes`, each field with `before` and `after` (absent when there was or is no value);
 // - created: only the fact, the time the page appeared (earlier values follow from the record and later changes);
 // - deleted: `record`, the whole record, so it can be brought back;
-// `relation` names the other project of a split or of a deletion that moved the links.
+// `relation` names the other project of a split or of a deletion that moved the links. `commit` marks an entry restored
+// from git (scripts/migrations/2026-12-22-restore-history.mjs): it may hold several saves made before that commit.
 import { randomUUID } from 'node:crypto';
 import { appendFile, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 export const historyFile = fileURLToPath(new URL('../../src/data/edit-history.jsonl', import.meta.url));
 
-/** Who made the edit: the panel, or a script that changes what an editor would (counts and texts of sync:telegram are not edits). */
-export const historyOrigins = ['editor', 'kkhui'];
+/**
+ * Who made the edit: the panel, a script that changes what an editor would (counts and texts of sync:telegram are not
+ * edits), or the first import of the sheet.
+ */
+export const historyOrigins = ['editor', 'kkhui', 'import'];
 const actions = ['created', 'updated', 'deleted'];
 const relations = ['splitFrom', 'movedTo'];
 const kinds = { project: /^ch-[0-9a-f]{8}$/, author: /^au-[0-9a-f]{8}$/ };
@@ -114,6 +118,7 @@ export async function historyProblems(file = historyFile) {
     if (entry.action === 'updated' && !(Array.isArray(entry.changes) && entry.changes.length && entry.changes.every(change => typeof change?.field === 'string')))
       problem('changes: хоча б одне поле');
     if (entry.action === 'deleted' && entry.record?.id !== entry.subject?.id) problem('record: видалений запис цілком');
+    if (entry.commit !== undefined && !/^[0-9a-f]{40}$/.test(entry.commit)) problem('commit: повний SHA');
     if (entry.relation !== undefined && !Object.entries(entry.relation ?? {}).every(([key, id]) => relations.includes(key) && kinds.project.test(id)))
       problem(`relation: ${relations.join(' чи ')} з id проєкту`);
   }
