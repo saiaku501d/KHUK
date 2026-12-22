@@ -1,9 +1,49 @@
 /*
  * The palettes of the site (docs/decisions.md): every colour is one of these variables, components use only them.
- * The default palette is the bare :root; a visitor's choice (the picker in the header, src/lib/palettes.ts) sets
+ * The default palette is the one that is also the bare :root; a visitor's choice (the picker in the header, src/lib/palettes.ts) sets
  * data-palette on <html>. Each palette defines every variable of the default one — tests/palettes.test.mjs checks it.
  */
+/* Бірюза (типова): холодне тло, бірюзовий акцент. */
 :root,
+:root[data-palette='teal'] {
+  --bg: #0e1214;
+  --panel: #151b1e;
+  --panel-2: #1c2428;
+  --line: #2a3539;
+  --line-strong: #3d4c52;
+  --text: #eef5f5;
+  --text-soft: #cfdcdc;
+  --muted: #8fa3a6;
+  --shade: #070a0b;
+  --input-bg: #11171a;
+  --chip-bg: #1d272b;
+  --accent: #2fb8a6;
+  --accent-hover: #45c9b7;
+  --accent-soft: #8be3d6;
+  --on-accent: #04201c;
+  --link: #7fd8cb;
+  --selected-bg: #154a44;
+  --selected-line: #2fb8a6;
+  --selected-text: #fff;
+  --active-bg: #11352f;
+  --active-line: #2a7a6f;
+  --active-text: #c4f1ea;
+  --kind-bg: #163330;
+  --kind-line: #255650;
+  --kind-text: #d3f3ee;
+  --tag-bg: #1f1d2b;
+  --tag-line: #3a3352;
+  --tag-text: #c3b5ec;
+  --cover-from: #1d3a3a;
+  --cover-to: #12181a;
+  --cover-letter: #a9e0d8;
+  --glow: #0f3a36;
+  --neutral-bg: #22272a;
+  --neutral-text: #d2d8da;
+  --neutral-line: #4f585c;
+}
+
+/* Рожева: перша палітра каталогу. */
 :root[data-palette='rose'] {
   --bg: #121015;
   --panel: #1b1820;
@@ -39,18 +79,6 @@
   --cover-to: #1c1822;
   --cover-letter: #e6c3d2;
   --glow: #3c1b2e;
-  /* Levels of explicitness, from the lightest; «inactive» and excluded filters are neutral. */
-  --level-none-text: #a9d8b8;
-  --level-none-line: #2f5a3d;
-  --level-light-bg: #3b2e1f;
-  --level-light-text: #f5d6a8;
-  --level-light-line: #8a6a3f;
-  --level-erotic-bg: #5a2a44;
-  --level-erotic-text: #ffc6d8;
-  --level-erotic-line: #b0607e;
-  --level-explicit-bg: #7a1f2e;
-  --level-explicit-text: #ffd6dc;
-  --level-explicit-line: #e0566e;
   --neutral-bg: #26232b;
   --neutral-text: #d9d2de;
   --neutral-line: #5d5566;
@@ -90,17 +118,6 @@
   --cover-to: #17141f;
   --cover-letter: #cfc3f7;
   --glow: #2a1f4d;
-  --level-none-text: #9fd6c0;
-  --level-none-line: #2d5246;
-  --level-light-bg: #26213a;
-  --level-light-text: #c6bbef;
-  --level-light-line: #4a4175;
-  --level-erotic-bg: #3d2f6e;
-  --level-erotic-text: #e3daff;
-  --level-erotic-line: #7a62d8;
-  --level-explicit-bg: #6c4fdc;
-  --level-explicit-text: #fff;
-  --level-explicit-line: #ad98ff;
   --neutral-bg: #24222b;
   --neutral-text: #d4d0dc;
   --neutral-line: #55515f;
@@ -140,17 +157,6 @@
   --cover-to: #1a1713;
   --cover-letter: #ecd2a8;
   --glow: #3a2a12;
-  --level-none-text: #a9d8b8;
-  --level-none-line: #2f5a3d;
-  --level-light-bg: #2c271e;
-  --level-light-text: #e6d6b8;
-  --level-light-line: #5a4f3a;
-  --level-erotic-bg: #52391a;
-  --level-erotic-text: #f8d9a6;
-  --level-erotic-line: #a77b3c;
-  --level-explicit-bg: #c98a34;
-  --level-explicit-text: #1a1208;
-  --level-explicit-line: #f3bd6c;
   --neutral-bg: #25231f;
   --neutral-text: #d8d2c8;
   --neutral-line: #5a554c;
@@ -190,68 +196,35 @@
   --cover-to: #1a140e;
   --cover-letter: #ffc78a;
   --glow: #4a2406;
-  --level-none-text: #a9d8b8;
-  --level-none-line: #2f5a3d;
-  --level-light-bg: #332a1c;
-  --level-light-text: #f0d9a8;
-  --level-light-line: #6e5a33;
-  --level-erotic-bg: #6b3a0c;
-  --level-erotic-text: #ffd3a0;
-  --level-erotic-line: #d0701e;
-  --level-explicit-bg: #ff8c1a;
-  --level-explicit-text: #1f0f00;
-  --level-explicit-line: #ffb866;
   --neutral-bg: #27231d;
   --neutral-text: #dcd4c6;
   --neutral-line: #5c564b;
 }
 
-/* Бірюза: холодне тло, бірюзовий акцент. */
-:root[data-palette='teal'] {
-  --bg: #0e1214;
-  --panel: #151b1e;
-  --panel-2: #1c2428;
-  --line: #2a3539;
-  --line-strong: #3d4c52;
-  --text: #eef5f5;
-  --text-soft: #cfdcdc;
-  --muted: #8fa3a6;
-  --shade: #070a0b;
-  --input-bg: #11171a;
-  --chip-bg: #1d272b;
-  --accent: #2fb8a6;
-  --accent-hover: #45c9b7;
-  --accent-soft: #8be3d6;
-  --on-accent: #04201c;
-  --link: #7fd8cb;
-  --selected-bg: #154a44;
-  --selected-line: #2fb8a6;
-  --selected-text: #fff;
-  --active-bg: #11352f;
-  --active-line: #2a7a6f;
-  --active-text: #c4f1ea;
-  --kind-bg: #163330;
-  --kind-line: #255650;
-  --kind-text: #d3f3ee;
-  --tag-bg: #1f1d2b;
-  --tag-line: #3a3352;
-  --tag-text: #c3b5ec;
-  --cover-from: #1d3a3a;
-  --cover-to: #12181a;
-  --cover-letter: #a9e0d8;
-  --glow: #0f3a36;
-  --level-none-text: #b6dca0;
-  --level-none-line: #3d5a2f;
-  --level-light-bg: #1a2828;
-  --level-light-text: #bfe0da;
-  --level-light-line: #35524e;
-  --level-erotic-bg: #154a44;
-  --level-erotic-text: #c9f3ec;
-  --level-erotic-line: #2f8f82;
-  --level-explicit-bg: #22a594;
-  --level-explicit-text: #04201c;
-  --level-explicit-line: #6ddccd;
-  --neutral-bg: #22272a;
-  --neutral-text: #d2d8da;
-  --neutral-line: #4f585c;
+/*
+ * Badges: the same in every palette — bright fills with dark text, so they stand out over any cover. Levels of
+ * explicitness are three hues from blue to magenta (a scale, not a warning: explicitness is the catalog's subject);
+ * categories are coloured by what they are about (src/lib/categories.ts). Not a palette: not chosen, always here.
+ */
+:root {
+  --level-none-text: #8fe0a8;
+  --level-none-line: #2f6a45;
+  --level-light-bg: #8ccbff;
+  --level-light-text: #0a2236;
+  --level-erotic-bg: #c3a6ff;
+  --level-erotic-text: #1d1238;
+  --level-explicit-bg: #ff8fcf;
+  --level-explicit-text: #3a0a27;
+  /* Own work: drawn, animated, modelled, written. */
+  --category-craft-bg: #ffd27a;
+  --category-craft-text: #2e1f00;
+  /* People in the frame: cosplay, private, video. */
+  --category-people-bg: #ffab85;
+  --category-people-text: #3a1504;
+  /* Others' work: reposts and translations. */
+  --category-others-bg: #b8c4d6;
+  --category-others-text: #18202c;
+  /* Around the content: merch and communities. */
+  --category-community-bg: #c8e67a;
+  --category-community-text: #23300a;
 }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { defaultPalette, palettes } from '../src/lib/palettes.ts';
+import { categoryOrder, categoryTones } from '../src/lib/categories.ts';
 
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const css = file('src/styles/palettes.css');
@@ -10,6 +11,10 @@ const css = file('src/styles/palettes.css');
 const blocks = [...css.matchAll(/((?::root,\s*)?):root\[data-palette='([a-z-]+)'\]\s*\{([^}]*)\}/g)].map(([, bare, id, body]) => ({
   id, bare: Boolean(bare), vars: Object.fromEntries([...body.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()])),
 }));
+
+/** The badges' colours: one bare :root block, the same in every palette. */
+const shared = Object.fromEntries([...css.matchAll(/(?:^|\})\s*(?:\/\*[^*]*(?:\*(?!\/)[^*]*)*\*\/\s*)?:root\s*\{([^}]*)\}/g)]
+  .flatMap(([, body]) => [...body.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()])));
 
 const luminance = hex => {
   const value = hex.replace('#', '');
@@ -38,11 +43,36 @@ test('палітри: текст читається на своєму тлі', (
     ['--text', '--bg'], ['--text', '--panel'], ['--text-soft', '--panel'], ['--muted', '--bg'],
     ['--on-accent', '--accent'], ['--selected-text', '--selected-bg'], ['--active-text', '--active-bg'],
     ['--kind-text', '--kind-bg'], ['--tag-text', '--tag-bg'], ['--neutral-text', '--neutral-bg'],
-    ['--level-light-text', '--level-light-bg'], ['--level-erotic-text', '--level-erotic-bg'], ['--level-explicit-text', '--level-explicit-bg'],
   ];
   const low = blocks.flatMap(block => pairs.map(([text, background]) => [block.id, text, background, contrast(block.vars[text], block.vars[background])])
     .filter(([, , , ratio]) => ratio < 4.5).map(([id, text, background, ratio]) => `«${id}»: ${text} на ${background} — ${ratio.toFixed(2)}`));
   assert.deepEqual(low, []);
+});
+
+test('бейджі: рівні й категорії — свої кольори, однакові в усіх палітрах, текст читається', () => {
+  const badges = ['level-light', 'level-erotic', 'level-explicit', ...new Set(Object.values(categoryTones))].map(name =>
+    name.startsWith('level-') ? name : `category-${name}`);
+  for (const badge of badges) {
+    const ratio = contrast(shared[`--${badge}-text`], shared[`--${badge}-bg`]);
+    assert.ok(ratio >= 4.5, `${badge}: ${ratio.toFixed(2)}`);
+    for (const block of blocks) assert.ok(!(`--${badge}-bg` in block.vars), `«${block.id}» не перевизначає ${badge}`);
+  }
+  // Each a hue of its own: no two badge fills alike.
+  const fills = badges.map(badge => shared[`--${badge}-bg`]);
+  assert.equal(new Set(fills).size, fills.length);
+  for (const category of categoryOrder) assert.ok(categoryTones[category], `категорія «${category}» має колір`);
+});
+
+test('палітри: кожна змінна, яку беруть компоненти, визначена', () => {
+  const defined = new Set([...Object.keys(blocks.find(block => block.id === defaultPalette).vars), ...Object.keys(shared)]);
+  const sources = ['src/components', 'src/pages', 'src/pages/projects', 'src/pages/categories', 'src/layouts']
+    .flatMap(dir => readdirSync(new URL(`../${dir}`, import.meta.url)).filter(name => name.endsWith('.astro')).map(name => `${dir}/${name}`));
+  // Layout variables and those a component sets itself.
+  const own = ['--brand', '--icon', '--platform-icon', '--header-height', '--page-width', '--cols'];
+  for (const source of sources) {
+    const used = [...file(source).matchAll(/var\((--[a-z0-9-]+)/g)].map(([, name]) => name).filter(name => !own.includes(name));
+    assert.deepEqual([...new Set(used)].filter(name => !defined.has(name)), [], source);
+  }
 });
 
 test('палітри: компоненти й сторінки не пишуть кольорів, лише змінні', () => {

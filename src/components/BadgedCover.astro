@@ -4,9 +4,11 @@
  * explicitness on the left (its hint names the milder resources), «Неактивний» on the right. What a badge says is not repeated elsewhere on the page; the
  * details (what the level means, since when and why the channel is inactive) are in the badge's hint. The project's
  * page shows the same in its «Відомості» card, beside the other facts, and the small avatar without badges. The
- * categories stand at the bottom of the cover; a shadow at the top and the bottom keeps the badges readable.
+ * categories stand at the bottom of the cover, coloured by what they are about (categoryTone). The badges are bright
+ * fills with dark text, so they stand out over any picture; their colours are the same in every palette.
  */
 import ChannelCover from './ChannelCover.astro';
+import { categoryTone } from '../lib/categories';
 import { formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote, type Channel } from '../lib/channels';
 
 interface Props {
@@ -31,7 +33,7 @@ const inactiveHint = channel.inactive
   )}
   {channel.inactive && <span class="badge badge-inactive" title={inactiveHint}>Неактивний</span>}
   {categories.length > 0 && (
-    <span class="cover-bottom">{categories.map(category => <span class="badge badge-category" title={category}>{category}</span>)}</span>
+    <span class="cover-bottom">{categories.map(category => <span class:list={['badge', 'badge-category', `tone-${categoryTone(category)}`]} title={category}>{category}</span>)}</span>
   )}
 </div>
 
@@ -47,16 +49,19 @@ const inactiveHint = channel.inactive
     position: absolute; z-index: 1; left: 7px; right: 7px; bottom: 7px; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0;
   }
   .cover-bottom .badge { position: static; max-width: 100%; }
-  .badge-category { background: color-mix(in srgb, var(--panel) 87%, transparent); color: var(--text); border: 1px solid var(--line-strong); }
+  .tone-craft { background: var(--category-craft-bg); color: var(--category-craft-text); }
+  .tone-people { background: var(--category-people-bg); color: var(--category-people-text); }
+  .tone-others { background: var(--category-others-bg); color: var(--category-others-text); }
+  .tone-community { background: var(--category-community-bg); color: var(--category-community-text); }
   .badge {
     position: absolute; top: 7px; max-width: calc(50% - 10px); box-sizing: border-box;
-    padding: 3px 7px; border-radius: 6px; font-size: .7rem; font-weight: 700; line-height: 1.2;
+    padding: 3px 7px; border: 1px solid transparent; border-radius: 6px; font-size: .7rem; font-weight: 700; line-height: 1.2;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     backdrop-filter: blur(4px); box-shadow: 0 1px 4px color-mix(in srgb, var(--shade) 55%, transparent);
   }
   .badge-level { left: 7px; }
   .badge-inactive { right: 7px; background: color-mix(in srgb, var(--neutral-bg) 85%, transparent); color: var(--neutral-text); border: 1px solid var(--neutral-line); }
-  .level-light { background: color-mix(in srgb, var(--level-light-bg) 85%, transparent); color: var(--level-light-text); border: 1px solid var(--level-light-line); }
-  .level-erotic { background: color-mix(in srgb, var(--level-erotic-bg) 85%, transparent); color: var(--level-erotic-text); border: 1px solid var(--level-erotic-line); }
-  .level-explicit { background: color-mix(in srgb, var(--level-explicit-bg) 85%, transparent); color: var(--level-explicit-text); border: 1px solid var(--level-explicit-line); }
+  .level-light { background: var(--level-light-bg); color: var(--level-light-text); }
+  .level-erotic { background: var(--level-erotic-bg); color: var(--level-erotic-text); }
+  .level-explicit { background: var(--level-explicit-bg); color: var(--level-explicit-text); }
 </style>

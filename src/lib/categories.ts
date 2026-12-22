@@ -3,6 +3,26 @@ import { categoryOrder } from './classification.ts';
 
 export { categoryOrder };
 
+/**
+ * The colour of a category's badge: what the category is about — own work (craft), people in the frame, others' work,
+ * or what goes around the content (community). The colours are in src/styles/palettes.css, the same in every palette.
+ */
+export type CategoryTone = 'craft' | 'people' | 'others' | 'community';
+export const categoryTones: Record<string, CategoryTone> = {
+  'Анімації': 'craft',
+  '3D моделі та анімації': 'craft',
+  'Арт': 'craft',
+  'Проза': 'craft',
+  'Косплей': 'people',
+  'Приватне': 'people',
+  'Відео': 'people',
+  'Переклад': 'others',
+  'Публікація (чужого) контенту': 'others',
+  'Мерч': 'community',
+  'Спільнота': 'community',
+};
+export const categoryTone = (category: string): CategoryTone => categoryTones[category] ?? 'others';
+
 /** Sorts categories by categoryOrder; unknown ones after, by their number of channels, then by name. */
 export function compareCategories(counts: ReadonlyMap<string, number>) {
   const rank = (category: string) => {
