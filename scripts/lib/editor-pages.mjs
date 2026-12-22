@@ -22,7 +22,7 @@ export const siteBase = 'http://127.0.0.1:4321';
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[ch]);
-const attr = escapeHtml;
+export const attr = escapeHtml;
 const checked = on => (on ? ' checked' : '');
 
 const silentBadge = channel => {
@@ -126,17 +126,19 @@ export function layout(title, body) {
 <script src="/panel.js" defer></script>
 </head>
 <body>
-<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
 <main>${body}</main>
 </body>
 </html>`;
 }
 
-const noticeBlock = notice => (notice ? `<p class="notice" role="status">${escapeHtml(notice)}</p>` : '');
-const errorBlock = error => (error ? `<div class="error" role="alert"><strong>${escapeHtml(error.message)}</strong>${
+export const noticeBlock = notice => (notice ? `<p class="notice" role="status">${escapeHtml(notice)}</p>` : '');
+export const errorBlock = error => (error ? `<div class="error" role="alert"><strong>${escapeHtml(error.message)}</strong>${
   // «#18 liiol: links[3]: …» → «links[3]: …»: the form is already about this record.
   error.problems?.length ? `<ul>${error.problems.map(line => `<li>${escapeHtml(line.replace(/^#\d+ [^:\s]*: /, ''))}</li>`).join('')}</ul>` : ''}${
-  error.twin ? ` <a href="/channel?id=${encodeURIComponent(error.twin.id)}">Відкрити «${escapeHtml(error.twin.name)}»</a>` : ''}</div>` : '');
+  error.twin ? ` <a href="/channel?id=${encodeURIComponent(error.twin.id)}">Відкрити «${escapeHtml(error.twin.name)}»</a>` : ''}${
+  error.candidate ? `<p>Переглянуто ${escapeHtml(formatDate(error.candidate.reviewedAt))}${error.candidate.note ? `. ${escapeHtml(error.candidate.note)}` : ''} <a href="/candidate?id=${
+    encodeURIComponent(error.candidate.id)}">Відкрити кандидата</a></p>` : ''}</div>` : '');
 
 /** The list of channels with a search and the moderator's views. */
 export function listPage(channels, { query = '', view = 'all', notice = '' } = {}) {
@@ -174,7 +176,7 @@ export function listPage(channels, { query = '', view = 'all', notice = '' } = {
     </table>`);
 }
 
-const field = (label, name, value, { hint = '', type = 'text', list = '', extra = '' } = {}) => `
+export const field = (label, name, value, { hint = '', type = 'text', list = '', extra = '' } = {}) => `
   <label class="field"><span>${escapeHtml(label)}</span><input type="${type}" name="${name}" value="${attr(value)}"${
     list ? ` list="${list}"` : ''}${extra}>${hint ? `<span class="hint">${escapeHtml(hint)}</span>` : ''}</label>`;
 
@@ -288,8 +290,9 @@ function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
 /**
  * The form of one project. `channel` is the record or, after a mistake, what was entered; `version` is the fingerprint
  * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
+ * `candidates` are the ids of the candidates a new project is made from, or that the moderator was warned about.
  */
-export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [] }) {
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [], candidates = [] }) {
   const isNew = !channel?.id;
   const record = channel ?? {
     id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [],
@@ -306,8 +309,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
       : `<a href="${siteBase}/projects/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${record.verified ? 'опубліковано' : 'не опубліковано'}`}</p>
     ${noticeBlock(notice)}
     ${errorBlock(error)}
-    ${isNew ? lookupBox({ ...lookup, token }) : ''}
-    <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor>
+    ${isNew ? lookupBox({ ...lookup, token, candidates }) : ''}
+    <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor>${isNew ? candidateInputs(candidates) : ''}
       <input type="hidden" name="token" value="${attr(token)}">
       ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}
 
@@ -391,7 +394,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
       </section>
 
       ${isNew ? '' : `<p class="muted">id ${escapeHtml(record.id)} · додано ${escapeHtml(formatDate(record.submittedAt) ?? '—')} · запис оновлено ${escapeHtml(formatDate(record.updatedAt) ?? '—')}. Дата оновлення ставиться сама, якщо щось змінилося.</p>`}
-      <div class="actions"><button type="submit">${isNew ? 'Додати проєкт' : 'Зберегти'}</button><a href="/">До списку</a></div>
+      <div class="actions"><button type="submit">${isNew ? 'Додати проєкт' : 'Зберегти'}</button>${isNew && !candidates.length
+        ? '<button type="submit" class="secondary" formaction="/candidates/keep" title="Лише назва, посилання й коментар як нотатка: на сайті не показується">Відкласти в кандидати</button>' : ''}<a href="/">До списку</a></div>
     </form>
     ${isNew ? '' : `<p class="danger"><a href="/delete?id=${encodeURIComponent(record.id)}">Видалити проєкт…</a> <span class="muted">— з підтвердженням; посилання можна перенести в інший проєкт.</span></p>`}`;
   return layout(title, body);
@@ -420,13 +424,15 @@ function archiveBlock(record, archive) {
         </div>`;
 }
 
+const candidateInputs = ids => ids.map(id => `<input type="hidden" name="candidate" value="${attr(id)}">`).join('');
+
 /**
  * Filling a new project in from one address (scripts/lib/project-lookup.mjs): `lookup` is what was entered and what
  * could not be filled in. A form of its own, beside the project's form, so the draft is only shown and not saved.
  */
 function lookupBox(lookup) {
   return `<form method="post" action="/lookup" class="box">
-      <input type="hidden" name="token" value="${attr(lookup?.token)}">
+      <input type="hidden" name="token" value="${attr(lookup?.token)}">${candidateInputs(lookup?.candidates ?? [])}
       <h2>Заповнити з Telegram</h2>
       <p class="hint">Адреса каналу чи групи: назва, посилання з кількістю підписників, опис і аватар (зберігається в <code>public/covers/</code>). Решту — категорії, рівень, теги — вкажіть самі; нічого не записується, доки не натиснете «Додати проєкт».</p>
       <div style="display:flex; gap:10px; align-items:flex-end">

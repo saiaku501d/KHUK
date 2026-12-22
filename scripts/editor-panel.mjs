@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createChannel, deleteChannel, EditProblem, kyivNow, readChannels, splitChannel, updateChannel, writeChannels, channelFromForm,
+  linksFromForm,
 } from './lib/channel-editor.mjs';
 import { archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, readArchive, useArchiveAvatar } from './lib/avatar-archive.mjs';
 import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
@@ -17,6 +18,11 @@ import { lookupTelegram } from './lib/project-lookup.mjs';
 import { fetchTelegramPage } from './sync-telegram.mjs';
 import { authorFromForm, createAuthor, deleteAuthor, emptyAuthor, readAuthors, updateAuthor } from './lib/author-editor.mjs';
 import { authorListPage, authorPage, deletePage, editorPage, knownValues, listPage, splitPage } from './lib/editor-pages.mjs';
+import { candidateListPage, candidatePage } from './lib/candidate-pages.mjs';
+import {
+  candidatesFile as defaultCandidatesFile, createCandidate, deleteCandidate, readCandidates, reviewCandidate, updateCandidate, warnOfCandidate,
+  withCandidateLinks, withoutPromoted, writeCandidates,
+} from './lib/candidates.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -70,11 +76,22 @@ function queue() {
   };
 }
 
+/** The forms of the candidates: what each does and what it says afterwards. */
+const candidateActions = {
+  '/candidates': [createCandidate, 'додано до кандидатів.'],
+  '/candidates/keep': [createCandidate, 'відкладено в кандидати.'],
+  '/candidate': [updateCandidate, 'збережено.'],
+  '/candidate/reviewed': [reviewCandidate, 'переглянуто сьогодні.'],
+  '/candidate/delete': [deleteCandidate, 'прибрано з кандидатів.'],
+};
+
 export function createPanelServer(options = {}) {
   const { dataFile, tagsFile, host } = { ...defaults, ...options };
   // The authors live beside the projects (src/data/authors.json); a test's own data folder has its own.
   const authorsFile = options.authorsFile ?? join(dirname(dataFile), 'authors.json');
   const historyFile = options.historyFile ?? join(dirname(dataFile), 'edit-history.jsonl');
+  // Candidates are outside the repository's data: data/candidates.json, not in git.
+  const candidatesFile = options.candidatesFile ?? (options.dataFile ? join(dirname(dataFile), 'candidates.json') : defaultCandidatesFile);
   const token = randomBytes(32).toString('hex');
   const serial = queue();
   const tagGroups = async () => JSON.parse(await readFile(tagsFile, 'utf8'));
@@ -97,6 +114,10 @@ export function createPanelServer(options = {}) {
     if (after.channels && after.channels !== before.channels) await writeChannels(dataFile, after.channels);
     await appendHistory(entries, historyFile);
   }
+
+  const candidatesView = async options => candidateListPage(await readCandidates(candidatesFile), {
+    token, channels: await readChannels(dataFile), authors: await readAuthors(authorsFile), ...options,
+  });
 
   /** Only the panel's own forms: same origin, the form's content type and the token of this run. */
   function formAllowed(req, form, origin) {
@@ -155,14 +176,16 @@ export function createPanelServer(options = {}) {
       if (req.method === 'POST' && url.pathname === '/lookup') {
         form = new URLSearchParams(await bodyText(req));
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
-        const [channels, authors] = [await readChannels(dataFile), await readAuthors(authorsFile)];
+        const [channels, authors, candidates] = [await readChannels(dataFile), await readAuthors(authorsFile), await readCandidates(candidatesFile)];
+        const confirmed = form.getAll('candidate');
         const { draft, notes } = await lookupTelegram(form.get('url') ?? '', {
-          channels, authors, fetchPage, fetcher, coversDir, today: kyivNow().slice(0, 10),
+          channels, authors, candidates, confirmed, fetchPage, fetcher, coversDir, today: kyivNow().slice(0, 10),
         });
-        return send(res, 200, editorPage(draft, {
+        const filled = candidates.filter(item => confirmed.includes(item.id)).reduce(withCandidateLinks, draft);
+        return send(res, 200, editorPage(filled, {
           token, tagGroups: await tagGroups(), known: knownValues(channels), authors,
           notice: 'Заповнено з Telegram. Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.',
-          lookup: { url: form.get('url'), notes },
+          lookup: { url: form.get('url'), notes }, candidates: confirmed,
         }));
       }
       if (req.method === 'GET' && url.pathname === '/') {
@@ -175,8 +198,12 @@ export function createPanelServer(options = {}) {
         const channels = await readChannels(dataFile);
         const channel = url.pathname === '/new' ? null : channels.find(item => item.id === url.searchParams.get('id'));
         if (url.pathname === '/channel' && !channel) return send(res, 404, listPage(channels, { notice: 'Такого проєкту немає.' }));
-        return send(res, 200, editorPage(channel, {
-          token, tagGroups: await tagGroups(), known: knownValues(channels), authors: await readAuthors(authorsFile),
+        // A new project from a candidate without Telegram: its name and links in the form.
+        const candidate = url.searchParams.get('candidate') && !channel
+          ? (await readCandidates(candidatesFile)).find(item => item.id === url.searchParams.get('candidate')) : null;
+        const draft = candidate ? withCandidateLinks(channelFromForm(new URLSearchParams({ verified: '1' }), { id: '', slug: '' }, { tagGroups: [] }), candidate) : channel;
+        return send(res, 200, editorPage(draft, {
+          candidates: candidate ? [candidate.id] : [], token, tagGroups: await tagGroups(), known: knownValues(channels), authors: await readAuthors(authorsFile),
           notice: url.searchParams.get('notice') ?? '', archive: await archiveOf(channel),
         }));
       }
@@ -189,6 +216,28 @@ export function createPanelServer(options = {}) {
         if (url.pathname === '/author' && !author) return send(res, 404, authorListPage(authors, channels, { notice: 'Такого автора немає.' }));
         const from = url.searchParams.get('from') ? channels.find(item => item.id === url.searchParams.get('from')) ?? null : null;
         return send(res, 200, authorPage(author, { token, channels, from, notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'GET' && url.pathname === '/candidates') {
+        return send(res, 200, await candidatesView({ query: url.searchParams.get('q') ?? '', notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'GET' && url.pathname === '/candidate') {
+        const candidate = (await readCandidates(candidatesFile)).find(item => item.id === url.searchParams.get('id'));
+        if (!candidate) return send(res, 404, await candidatesView({ notice: 'Такого кандидата немає.' }));
+        return send(res, 200, candidatePage(candidate, { token, notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'POST' && Object.hasOwn(candidateActions, url.pathname)) {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const [save, notice] = candidateActions[url.pathname];
+        const { candidate } = await serial(async () => {
+          const result = await save(await readCandidates(candidatesFile), form, {
+            channels: await readChannels(dataFile), authors: await readAuthors(authorsFile), fetchPage, project: url.pathname === '/candidates/keep',
+          });
+          await writeCandidates(candidatesFile, result.candidates);
+          return result;
+        });
+        if (url.pathname === '/candidate') return redirect(res, `/candidate?${new URLSearchParams({ id: candidate.id, notice: 'Збережено.' })}`);
+        return redirect(res, `/candidates?${new URLSearchParams({ notice: `«${candidate.name}»: ${notice}` })}`);
       }
       if (req.method === 'GET' && url.pathname === '/split') {
         const channels = await readChannels(dataFile);
@@ -222,9 +271,15 @@ export function createPanelServer(options = {}) {
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
         const outcome = await serial(async () => {
           const [channels, now] = [await readChannels(dataFile), kyivNow()];
-          const save = url.pathname === '/new' ? createChannel : updateChannel;
+          const isNew = url.pathname === '/new';
+          const candidates = isNew ? await readCandidates(candidatesFile) : [];
+          const confirmed = form.getAll('candidate');
+          if (isNew) warnOfCandidate(linksFromForm(form), candidates, confirmed, 'Додати проєкт');
+          const save = isNew ? createChannel : updateChannel;
           const result = save(channels, form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now });
           if (result.changed) await commit({ channels }, { channels: result.list }, { now });
+          const left = isNew ? withoutPromoted(candidates, result.channel, confirmed) : candidates;
+          if (left.length !== candidates.length) await writeCandidates(candidatesFile, left);
           return result;
         });
         const notice = url.pathname === '/new' ? 'Проєкт додано.' : outcome.changed ? 'Збережено.' : 'Змін немає — нічого не записано.';
@@ -270,6 +325,13 @@ export function createPanelServer(options = {}) {
       // The same form again, with what was entered and what is wrong.
       const channels = await readChannels(dataFile);
       const authors = await readAuthors(authorsFile);
+      if (url.pathname.startsWith('/candidate') && url.pathname !== '/candidates/keep') {
+        const list = await readCandidates(candidatesFile).catch(() => null);
+        if (!list) return send(res, error.status, error.message, 'text/plain; charset=utf-8');
+        const candidate = list.find(item => item.id === form.get('id'));
+        if (candidate) return send(res, error.status, candidatePage(candidate, { token, error, entered: url.pathname === '/candidate' ? form : null }));
+        return send(res, error.status, await candidatesView({ error, entered: form }));
+      }
       if (url.pathname === '/delete') {
         const channel = channels.find(item => item.id === form.get('id'));
         if (!channel) return send(res, error.status, listPage(channels, { notice: error.message }));
@@ -291,17 +353,19 @@ export function createPanelServer(options = {}) {
         }));
       }
       const groups = await tagGroups();
+      // Warned once: the same form sent again goes on.
+      const warned = [...new Set([...form.getAll('candidate'), ...(error.candidate ? [error.candidate.id] : [])])];
       if (url.pathname === '/lookup') {
         return send(res, error.status, editorPage(null, {
-          token, tagGroups: groups, known: knownValues(channels), authors, error, lookup: { url: form.get('url') },
+          token, tagGroups: groups, known: knownValues(channels), authors, error, lookup: { url: form.get('url') }, candidates: warned,
         }));
       }
-      const isNew = url.pathname === '/new';
+      const isNew = ['/new', '/candidates/keep'].includes(url.pathname);
       const original = isNew ? { id: '', submittedAt: null, updatedAt: null } : channels.find(item => item.id === form.get('id'));
       if (!original) return send(res, error.status, listPage(channels, { notice: error.message }));
       const entered = channelFromForm(form, original, { tagGroups: groups });
       return send(res, error.status, editorPage(entered, {
-        token, version: form.get('version') ?? '', tagGroups: groups, known: knownValues(channels), authors, error,
+        token, version: form.get('version') ?? '', tagGroups: groups, known: knownValues(channels), authors, error, candidates: isNew ? warned : [],
         archive: await archiveOf(original),
       }));
     }

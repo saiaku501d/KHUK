@@ -23,12 +23,14 @@ const fieldOrder = [
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
 export class EditProblem extends Error {
-  constructor(message, { status = 422, problems = [], twin = null } = {}) {
+  constructor(message, { status = 422, problems = [], twin = null, candidate = null } = {}) {
     super(message);
     this.status = status;
     this.problems = problems;
     /** The channel that already has the address of a new one. */
     this.twin = twin;
+    /** The candidate that has it (scripts/lib/candidates.mjs). */
+    this.candidate = candidate;
   }
 }
 

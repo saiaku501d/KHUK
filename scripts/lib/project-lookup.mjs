@@ -2,6 +2,7 @@
 // fills in what it says — the name, the link with the number of subscribers, the channel's description and the
 // avatar, downloaded into public/covers/. The draft is only shown in the form; nothing is written until it is saved.
 import { EditProblem } from './channel-editor.mjs';
+import { warnOfCandidate } from './candidates.mjs';
 import { saveCover } from './covers.mjs';
 import { applyTelegram, parseTelegramPage, telegramTarget } from './telegram.mjs';
 
@@ -18,14 +19,15 @@ export function telegramTwin(page, channels, authors = []) {
 /**
  * Reads a Telegram address and returns `{ draft, notes }`: the draft of a new project for the form and what could
  * not be filled in. `fetchPage` reads a t.me page, `fetcher` downloads the avatar (both are the network, replaced in
- * the tests); `today` is the day the numbers and the description were read.
+ * the tests); `candidates` are warned about unless `confirmed` (their ids); `today` is the day the numbers and the description were read.
  */
-export async function lookupTelegram(url, { channels, authors = [], fetchPage, fetcher, coversDir, today }) {
+export async function lookupTelegram(url, { channels, authors = [], candidates = [], confirmed = [], fetchPage, fetcher, coversDir, today }) {
   const target = telegramTarget(url);
   if (!target) throw new EditProblem('Це не адреса каналу чи групи Telegram (t.me/назва або запрошення t.me/+…).');
   const twin = telegramTwin(target.page, channels, authors);
   if (twin?.channel) throw new EditProblem(`Цей канал уже є в проєкті «${twin.channel.name}».`, { status: 409, twin: twin.channel });
   if (twin?.author) throw new EditProblem(`Цей канал уже є серед посилань автора «${twin.author.name}».`, { status: 409 });
+  warnOfCandidate([{ url: target.page }], candidates, confirmed, 'Заповнити');
 
   let html;
   try {

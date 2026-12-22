@@ -48,6 +48,8 @@
 - `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`
   the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`
   (counts and texts carry their own dates).
+- Candidates (channels looked at and not in the catalog) live in `data/candidates.json`, local and never committed: the repository is
+  public. Only the panel uses them (`scripts/lib/candidates.mjs`); never put their names or addresses into git, docs or tests.
 - Activity («Затишшя», «Неактивний») is worked out from `lastPost` by `projectActivity()` (`src/lib/activity.ts`) and never stored;
   `inactive` is only the moderator's mark. Pages and filters use `projectActivity()`, not `inactive`.
 - In this cloud environment Node's `fetch` needs `NODE_USE_ENV_PROXY=1` to reach docs.google.com, t.me and www.googleapis.com.
