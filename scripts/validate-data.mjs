@@ -8,6 +8,7 @@ import { linkRoles, resourceLevelOrder } from '../src/lib/channels.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
+import { historyProblems } from './lib/edit-history.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 const file = new URL('../src/data/channels.json', import.meta.url);
@@ -54,6 +55,15 @@ function checkLinks(links, problem, { level }) {
       if (typeof subs !== 'object' || subs === null || !positive(subs.below) || !positive(subs.count) || (!subs.below && !subs.count))
         problem(`${at}.subscribers: below і/або count — додатні цілі`);
       if (subs?.checkedAt !== undefined && !isDate(subs.checkedAt)) problem(`${at}.subscribers.checkedAt: дата ISO`);
+    }
+    if (link.inactive !== undefined) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(link.inactive?.since ?? '') || !isDate(link.inactive.since)) problem(`${at}.inactive.since: дата YYYY-MM-DD`);
+      if (link.inactive?.note !== undefined && (link.inactive.note === null || !isText(link.inactive.note))) problem(`${at}.inactive.note: непорожній рядок`);
+    }
+    if (link.lastPost !== undefined) {
+      const { date, checkedAt } = link.lastPost ?? {};
+      if (![date, checkedAt].every(day => /^\d{4}-\d{2}-\d{2}$/.test(day ?? '') && isDate(day))) problem(`${at}.lastPost: date і checkedAt — дати YYYY-MM-DD`);
+      else if (date > checkedAt) problem(`${at}.lastPost: допис пізніший за перевірку`);
     }
   });
   const urls = links.map(link => link?.url);
@@ -132,6 +142,8 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       seen[key].set(channel[key], index);
     }
     if (typeof channel.name !== 'string' || !channel.name.trim()) problem('немає назви');
+    if (channel.aliases !== undefined && (!strings(channel.aliases) || !channel.aliases.length || new Set(channel.aliases).size !== channel.aliases.length))
+      problem('aliases: непорожній список назв без повторів або без поля');
     if (Array.isArray(channel.links) && channel.links.length === 0) problem('links: хоча б одне посилання');
     checkLinks(channel.links, problem, { level: channel.level });
     if (!strings(channel.authorIds) || new Set(channel.authorIds).size !== channel.authorIds.length) problem('authorIds: список id авторів без повторів');
@@ -164,6 +176,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       else if (channel.tags.indexOf(tag) !== index) problem(`tags: «${tag}» двічі`);
     });
     if (![null, 'full', 'partial'].includes(channel.explicitness)) problem(`explicitness «${channel.explicitness}»: full, partial або null`);
+    if (channel.paywall !== undefined && !['partial', 'full'].includes(channel.paywall)) problem(`paywall «${channel.paywall}»: partial, full або без поля`);
     if (![null, 'light', 'erotic', 'explicit'].includes(channel.level)) problem(`level «${channel.level}»: light, erotic, explicit або null`);
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
     if (!subset(channel.depicted, ['women', 'men', 'futa'])) problem('depicted: women, men, futa без повторів');
@@ -199,7 +212,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
 }
 
 if (isMain(import.meta.url)) {
-  const problems = validateChannels(channels);
+  const problems = [...validateChannels(channels), ...await historyProblems()];
   if (problems.length) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);

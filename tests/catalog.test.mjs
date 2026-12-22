@@ -24,7 +24,7 @@ const base = {
 const item = (facets, extra = {}) => ({
   facets: {
     category: [], kind: [], origin: [], sources: [], style: [], activity: [], trait: [], tag: [], platform: [], subscribers: [], level: [],
-    depicted: [], interactions: [], explicitness: [], status: [], ...facets,
+    depicted: [], interactions: [], explicitness: [], paywall: [], status: [], ...facets,
   },
   search: '', name: '', updated: '', subscribers: 0, ...extra,
 });
@@ -123,7 +123,7 @@ test('канал: платформи, посилання, обкладинка �
   assert.equal(primarySubscribers(channel).link.platform, 'twitter');
   assert.equal(subscribersValue({ links: [{ platform: 'telegram', url: 'x', subscribers: { below: 500, count: 321 } }] }), 321, 'точне число важливіше за межу');
   assert.deepEqual(channelFacets({ ...base, inactive: { since: '2026-01-01' } }).status, ['inactive']);
-  assert.deepEqual(coverView({ ...base, coverNsfw: true }), { kind: 'nsfw', src: '/nsfw-placeholder.svg' });
+  assert.deepEqual(coverView({ ...base, coverNsfw: true }), { kind: 'nsfw' });
   assert.deepEqual(coverView({ ...base, name: '𝕿𝖍𝖊 Ink' }), { kind: 'none', letter: 'T' });
   assert.equal(coverView({ ...base, cover: 'https://i.postimg.cc/a.png' }).kind, 'image');
   assert.equal(subscribersLabel({ below: 3000 }), 'до 3\u00a0000 підписників');
@@ -325,7 +325,7 @@ test('категорії: анімації, 3D, арт, далі решта; к�
   assert.deepEqual(sortCategories(['Переклад', 'Нова', 'Арт', 'Анімації']), ['Анімації', 'Арт', 'Переклад', 'Нова']);
   const tg = count => [{ platform: 'telegram', url: `https://t.me/c${count}`, subscribers: { count } }];
   const list = [
-    { ...base, id: 'ch-1', name: 'Репост', categories: ['Публікація (чужого) контенту'], links: tg(9000) },
+    { ...base, id: 'ch-1', name: 'Репост', categories: ['Добірки'], links: tg(9000) },
     { ...base, id: 'ch-2', name: 'Малий арт', categories: ['Арт'], links: tg(100) },
     { ...base, id: 'ch-3', name: 'Великий арт', categories: ['Анімації', 'Арт'], links: tg(5000) },
     { ...base, id: 'ch-4', name: 'Тихий арт', categories: ['Арт'], links: tg(90000), inactive: { since: '2026-01-01' } },
@@ -334,7 +334,7 @@ test('категорії: анімації, 3D, арт, далі решта; к�
     { ...base, id: 'ch-7', name: 'Без категорії', categories: [], links: tg(1) },
   ];
   assert.deepEqual(categorySummary(list).map(item => [item.category, item.count]),
-    [['Анімації', 1], ['Арт', 3], ['Проза', 1], ['Публікація (чужого) контенту', 1], ['Нова категорія', 1]]);
+    [['Анімації', 1], ['Арт', 3], ['Проза', 1], ['Добірки', 1], ['Нова категорія', 1]]);
   assert.deepEqual(topChannels(list.filter(c => c.categories.includes('Арт'))).map(c => c.name), ['Великий арт', 'Малий арт', 'Тихий арт']);
   assert.deepEqual(channelFacets(list[2]).category, ['Анімації', 'Арт'], 'фільтр знаходить канал за кожною категорією');
   const blocks = categoryBlocks(list, 2);
@@ -399,10 +399,19 @@ test('сторінка каналу: ресурси — у правій коло
 
 test('рівень і неактивність: у картці — бейджами на обкладинці, на сторінці — лише у «Відомостях»', () => {
   assert.match(file('src/components/ChannelCard.astro'), /<BadgedCover channel=\{channel\}/);
-  assert.match(file('src/components/BadgedCover.astro'), /title=\{inactiveHint\}/);
+  assert.match(file('src/components/BadgedCover.astro'), /silenceLabel\(channel\)[\s\S]*title=\{\[`\$\{silence\.text\}/);
   const page = file('src/pages/projects/[slug].astro');
   assert.doesNotMatch(page, /<BadgedCover/, 'аватар на сторінці без бейджів');
   assert.match(page, /<ChannelCover channel=\{channel\} size="page"/);
   assert.match(page, /term: 'Рівень відвертості'/);
-  assert.match(page, /Неактивний з \$\{formatDate\(channel\.inactive\.since\)\}/);
+  assert.match(page, /term: 'Активність', value: silence\?\.text/);
+});
+
+test('платний доступ: лише відомі значення, свій фільтр, бейдж і рядок у «Відомостях»', () => {
+  assert.deepEqual(channelFacets(base).paywall, []);
+  assert.deepEqual(channelFacets({ ...base, paywall: 'partial' }).paywall, ['partial']);
+  assert.deepEqual(validateChannels([{ ...base, paywall: 'full' }]), []);
+  for (const paywall of ['yes', null, true]) assert.ok(validateChannels([{ ...base, paywall }]).some(line => line.includes('paywall')), String(paywall));
+  assert.match(file('src/components/BadgedCover.astro'), /paywallBadges\[channel\.paywall\]/);
+  assert.match(file('src/pages/projects/[slug].astro'), /term: 'Платний доступ'/);
 });

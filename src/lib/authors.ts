@@ -22,7 +22,7 @@ export type Author = {
   sourceDescriptions: SourceDescription[];
   /** An image address (https) or null. */
   avatar: string | null;
-  /** The slug of the developer's page in KKHUI, for a later sync of the author's resources. */
+  /** The slug of the developer's page in KKHUI: `npm run sync:kkhui` brings the resources the author lacks. */
   kkhuiDeveloper: string | null;
   createdAt: string | null;
   updatedAt: string | null;

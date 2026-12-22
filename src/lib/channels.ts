@@ -3,9 +3,12 @@ import { platformFromUrl, platformName, sortLinks } from './platforms.ts';
 import { compareCategories } from './categories.ts';
 import { classification, type Activity, type Kind, type Origin, type Sources, type Style } from './classification.ts';
 import { readableQuery } from './catalog-filter.ts';
+import { activityStateLabels, isWorking, projectActivity, type LastPost } from './activity.ts';
 
 /** Share of explicit content in the channel: all of it or a part (memes, aesthetics and the like besides). */
 export type Explicitness = 'full' | 'partial';
+/** Content behind a payment (a paid private channel, a subscription): a part of it or all. Donations and commissions are not it. */
+export type Paywall = 'partial' | 'full';
 /**
  * How explicit the channel's explicit content mostly is. It describes what prevails, not the boldest post: a channel
  * of light erotica stays «light» when one post in twenty is bolder.
@@ -40,6 +43,10 @@ export type ChannelLink = {
    */
   level?: ResourceLevel;
   subscribers?: Subscribers;
+  /** The project's activity is worked out from it (activity.ts). */
+  lastPost?: LastPost;
+  /** «Не працює»: since when and why. The address stays as history, but the page does not lead there. */
+  inactive?: Inactive;
 };
 
 /**
@@ -86,6 +93,8 @@ export type Channel = {
   id: string;
   slug: string;
   name: string;
+  /** Other names it is known or searched by; absent when there are none. */
+  aliases?: string[];
   /** The authors of the project (src/data/authors.json); empty when the project needs no separate author. */
   authorIds: string[];
   /** In the display order: see sortLinks in platforms.ts. */
@@ -106,6 +115,8 @@ export type Channel = {
   selfDepicted: boolean;
   activities: Activity[];
   explicitness: Explicitness | null;
+  /** Absent when there is none, or nobody has noted it. */
+  paywall?: Paywall;
   level: Level | null;
   depicted: Depicted[];
   interactions: Interaction[];
@@ -119,6 +130,7 @@ export type Channel = {
   /** An image address; null with coverNsfw = true means «show the NSFW placeholder». */
   cover: string | null;
   coverNsfw: boolean;
+  /** The moderator's own mark; what pages show is projectActivity() of activity.ts. */
   inactive?: Inactive;
   verified: boolean;
   /** When the channel was added to the catalog. */
@@ -135,6 +147,18 @@ export const explicitnessLabels: Record<Explicitness, string> = {
 export const explicitnessDescriptions: Record<Explicitness, string> = {
   full: 'Канал повністю присвячений відвертому контенту.',
   partial: 'Відвертий контент — лише частина вмісту проєкту.',
+};
+
+export const paywallLabels: Record<Paywall, string> = {
+  partial: 'Частина за плату',
+  full: 'Лише за плату',
+};
+/** The badge on the card, beside the level: short enough for half of the cover. */
+export const paywallBadges: Record<Paywall, string> = { partial: '₴ Частково', full: '₴ Платний' };
+
+export const paywallDescriptions: Record<Paywall, string> = {
+  partial: 'Частину вмісту видно вільно, решта — за плату: приватний канал, підписка, окремі дописи.',
+  full: 'Сам вміст — лише за плату; вільно видно хіба що анонси чи уривки.',
 };
 
 export const levelLabels: Record<Level, string> = {
@@ -159,7 +183,7 @@ export const resourceLevelOrder: ResourceLevel[] = ['none', 'light', 'erotic', '
 
 /** The resources whose level differs from the project's, for the hint of the level badge: «YouTube — без відвертого». */
 export function resourceLevelNote(channel: Pick<Channel, 'links'>) {
-  const differing = channelLinks(channel).filter(link => link.level);
+  const differing = channelLinks(channel).filter(link => link.level && isWorking(link));
   return differing.length
     ? `${differing.map(link => `${link.name} — ${resourceLevelLabels[link.level!].toLocaleLowerCase('uk-UA')}`).join(', ')}.`
     : '';
@@ -191,7 +215,7 @@ export function audienceValue(subscribers: Subscribers | null | undefined) {
  */
 export function primarySubscribers(channel: Pick<Channel, 'links'>) {
   let best: ChannelLink | undefined;
-  for (const link of channel.links) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
+  for (const link of channel.links.filter(isWorking)) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
   return best ? { link: best, ...best.subscribers! } : null;
 }
 
@@ -228,6 +252,14 @@ export function subscribersBadge(subscribers: Subscribers | null | undefined) {
   return { text, label, title: checked ? `${label}, перевірено ${checked}` : `${label} (за формою)` };
 }
 
+/** What pages say about a project gone silent («Затишшя з 13 серпня 2026», with the reason); null for the others. */
+export function silenceLabel(channel: Pick<Channel, 'links' | 'inactive'>) {
+  const { state, since, checkedAt, note } = projectActivity(channel);
+  if (state !== 'quiet' && state !== 'inactive') return null;
+  const name = activityStateLabels[state];
+  return { state, name, text: `${name} з ${formatDate(since)}`, detail: note ?? (checkedAt ? `Останній допис; перевірено ${formatDate(checkedAt)}` : undefined) };
+}
+
 /** Links of a channel in the display order, with their names. */
 export function channelLinks(channel: Pick<Channel, 'links'>) {
   return sortLinks(channel.links).map(link => ({ ...link, name: link.label ?? platformName(link.platform) }));
@@ -240,15 +272,13 @@ export function linkFromUrl(url: string): ChannelLink {
 
 export type CoverView =
   | { kind: 'image'; src: string }
-  | { kind: 'nsfw'; src: string }
+  | { kind: 'nsfw' }
   | { kind: 'none'; letter: string };
-
-export const nsfwPlaceholder = '/nsfw-placeholder.svg';
 
 /** What stands in the cover's place: the image, the NSFW placeholder, or the first letter of the name. */
 export function coverView(channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name'>): CoverView {
   if (channel.cover) return { kind: 'image', src: channel.cover };
-  if (channel.coverNsfw) return { kind: 'nsfw', src: nsfwPlaceholder };
+  if (channel.coverNsfw) return { kind: 'nsfw' };
   const letter = [...channel.name.normalize('NFKC')].find(ch => /\p{L}|\p{N}/u.test(ch)) ?? '•';
   return { kind: 'none', letter: letter.toLocaleUpperCase('uk') };
 }
@@ -298,6 +328,7 @@ export function subscribersBucket(subscribers: Subscribers | null | undefined) {
 }
 
 export function channelFacets(channel: Channel) {
+  const { state } = projectActivity(channel);
   const full = classification(channel);
   const subscribers = subscribersBucket(primarySubscribers(channel));
   return {
@@ -308,14 +339,15 @@ export function channelFacets(channel: Channel) {
     style: full.styles,
     activity: full.activities,
     trait: full.traits,
-    platform: [...new Set(channel.links.map(link => link.platform))],
+    platform: [...new Set(channel.links.filter(isWorking).map(link => link.platform))],
     subscribers: subscribers ? [subscribers] : [],
     level: channel.level ? [channel.level] : [],
     depicted: channel.depicted,
     interactions: channel.interactions,
     tag: full.tags,
     explicitness: channel.explicitness ? [channel.explicitness] : [],
-    status: channel.inactive ? ['inactive'] : [],
+    paywall: channel.paywall ? [channel.paywall] : [],
+    status: state === 'quiet' || state === 'inactive' ? [state] : [],
   };
 }
 
@@ -340,7 +372,8 @@ export function categorySummary(channels: readonly Channel[]) {
  * page shows as many of them as fit in a row.
  */
 export function topChannels(channels: readonly Channel[]) {
-  return [...channels].sort((a, b) => Number(Boolean(a.inactive)) - Number(Boolean(b.inactive))
+  const silent = (channel: Channel) => Number(projectActivity(channel).state === 'inactive');
+  return [...channels].sort((a, b) => silent(a) - silent(b)
     || subscribersValue(b) - subscribersValue(a)
     || String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? ''))
     || a.name.localeCompare(b.name, 'uk'));

@@ -7,6 +7,7 @@ import {
   channelFromForm, createChannel, EditProblem, kyivNow, linksFromForm, recordVersion, sourceDescriptionsFromForm, updateChannel,
 } from '../scripts/lib/channel-editor.mjs';
 import { editorPage, knownValues, listPage } from '../scripts/lib/editor-pages.mjs';
+import { readHistory } from '../scripts/lib/edit-history.mjs';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 import { classification, implied } from '../src/lib/classification.ts';
@@ -167,13 +168,13 @@ test('панель: те, що означають категорії, вибра
   const saved = channelFromForm(formOf(channel, { kinds: ['photo'], activities: ['blog'], styles: ['anime', 'real'], ai: '1' }), channel, { tagGroups, now });
   assert.deepEqual([saved.kinds, saved.origin, saved.activities, saved.styles, saved.ai], [['photo'], null, ['blog'], ['real', 'anime'], true]);
   // Without the script: another category, and what the old one meant (locked, so not sent) goes with it.
-  const moved = channelFromForm(formOf(channel, { categories: ['Публікація (чужого) контенту'], origin: 'others', sources: 'with' }), channel, { tagGroups, now });
+  const moved = channelFromForm(formOf(channel, { categories: ['Добірки'], origin: 'others', sources: 'with' }), channel, { tagGroups, now });
   assert.deepEqual([moved.kinds, moved.origin, moved.sources], [[], null, 'with']);
   // Conflicting categories lock nothing and say so; the check refuses them.
-  const both = editorPage({ ...channel, categories: ['Арт', 'Публікація (чужого) контенту'] }, { token: 't', tagGroups, known: knownValues([channel]) });
-  assert.match(both, /<p class="conflict" data-conflict="origin">Категорії «Арт» і «Публікація \(чужого\) контенту» означають різне — залиште одну з них\.<\/p>/);
+  const both = editorPage({ ...channel, categories: ['Арт', 'Добірки'] }, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.match(both, /<p class="conflict" data-conflict="origin">Категорії «Арт» і «Добірки» означають різне — залиште одну з них\.<\/p>/);
   assert.match(both, /<input type="radio" name="origin" value="own">/);
-  assert.throws(() => updateChannel([channel], formOf(channel, { categories: ['Арт', 'Публікація (чужого) контенту'] }), { tagGroups, now }),
+  assert.throws(() => updateChannel([channel], formOf(channel, { categories: ['Арт', 'Добірки'] }), { tagGroups, now }),
     error => error.problems.some(line => /означають різне походження/.test(line)));
   assert.throws(() => updateChannel([channel], formOf(channel, { origin: 'others' }), { tagGroups, now }),
     error => error.problems.some(line => /origin: «others» суперечить «Арт»/.test(line)), 'підроблена форма — теж');
@@ -262,6 +263,9 @@ test('панель: сервер приймає лише власні форми
     const written = JSON.parse(await readFile(dataFile, 'utf8'));
     assert.deepEqual(written[0].tags, ['Фурі']);
     assert.notEqual(written[0].updatedAt, channel.updatedAt);
+    const [edit, ...more] = await readHistory(join(dir, 'edit-history.jsonl'));
+    assert.equal(more.length, 0, 'відхилені запити не потрапили до історії');
+    assert.deepEqual([edit.action, edit.appliedAt, edit.changes], ['updated', written[0].updatedAt, [{ field: 'tags', before: [], after: ['Фурі'] }]]);
     assert.ok((await readFile(dataFile, 'utf8')).endsWith('}\n]\n'), 'формат файла як у репозиторії');
 
     // The same old form again: the record changed since, so nothing is written and the form is shown with the reason.
@@ -405,4 +409,15 @@ test('панель: «Взяти обкладинкою» з архіву коп
     await new Promise(resolve => server.close(resolve));
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('панель: платний доступ — перемикач; «Немає» прибирає поле, незмінена форма нічого не змінює', () => {
+  const save = (record, paywall) => updateChannel([record], formOf(record, { paywall }), { tagGroups, now });
+  const paid = save(channel, 'partial').channel;
+  assert.equal(paid.paywall, 'partial');
+  assert.match(editorPage(paid, { token: 't', tagGroups, known: knownValues() }), /name="paywall" value="partial" checked/);
+  assert.equal(save(paid, 'partial').changed, false);
+  assert.equal(Object.hasOwn(save(paid, '').channel, 'paywall'), false);
+  assert.equal(save(channel, '').changed, false);
+  assert.equal(save(channel, 'вигадане').changed, false);
 });

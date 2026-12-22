@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyTelegram, htmlText, parseTelegramPage, telegramTarget } from '../scripts/lib/telegram.mjs';
+import { applyTelegram, htmlText, parseLastPost, parseTelegramPage, postsPage, telegramTarget } from '../scripts/lib/telegram.mjs';
 import { syncTelegram } from '../scripts/sync-telegram.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
@@ -92,7 +92,7 @@ test('telegram: обхід усіх посилань — звіт про змі�
     return pages[url];
   };
   const { channels: next, report } = await syncTelegram([channel, other], { fetchPage, today: '2026-12-17' });
-  assert.deepEqual(asked, ['https://t.me/kotyky', 'https://t.me/+AbC12', 'https://t.me/nikhto'], 'patreon і t.me/c/ не читаються');
+  assert.deepEqual(asked, ['https://t.me/kotyky', 'https://t.me/s/kotyky', 'https://t.me/+AbC12', 'https://t.me/nikhto', 'https://t.me/s/nikhto'], 'patreon і t.me/c/ не читаються, у запрошень дописів не видно');
   assert.equal(report.read, 2);
   assert.deepEqual(report.changed.map(item => item.url), ['https://t.me/kotyky']);
   assert.deepEqual(report.failed, [{ channel: 'Котики', url: 'https://t.me/+AbC12', reason: 'HTTP 500' }]);
@@ -104,4 +104,39 @@ test('telegram: обхід усіх посилань — звіт про змі�
 
   const only = await syncTelegram([channel, other], { fetchPage: async url => pages[url], today: '2026-12-17', only: new Set(['inshi']) });
   assert.equal(only.channels[0], channel);
+});
+
+const post = (time, kind = 'text_not_supported_wrap js-widget_message') => `<div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message ${kind}" data-post="kotyky/1">
+<div class="tgme_widget_message_text js-message_text" dir="auto">Няв</div><time datetime="2030-01-01T00:00:00+00:00">чуже</time>
+<a class="tgme_widget_message_date" href="https://t.me/kotyky/1"><time datetime="${time}" class="time">10:00</time></a></div></div>`;
+
+test('telegram: останній допис — найновіший зі сторінки дописів, без службових; закритий канал — нічого', () => {
+  assert.equal(postsPage(telegramTarget('https://t.me/kotyky/5')), 'https://t.me/s/kotyky');
+  assert.equal(postsPage(telegramTarget('https://t.me/+AbC12')), null);
+  const feed = post('2026-08-13T10:00:00+00:00') + post('2026-08-01T10:00:00+00:00') + post('2026-12-20T10:00:00+00:00', 'service_message js-widget_message');
+  assert.equal(parseLastPost(feed), '2026-08-13T10:00:00+00:00');
+  assert.equal(parseLastPost(page({ extra: '412 subscribers' })), null);
+  assert.equal(parseLastPost(undefined), null);
+});
+
+test('telegram: дата допису стає на посилання за Києвом; коли дописів не видно, лишається попередня', async () => {
+  const typed = { ...channel, links: [{ ...channel.links[0], lastPost: { date: '2026-05-01', checkedAt: '2026-12-01' } }] };
+  const run = posts => syncTelegram([typed], { today: '2026-12-22', fetchPage: async url => {
+    if (!url.includes('/s/')) return page({ extra: '412 subscribers' });
+    if (posts instanceof Error) throw posts;
+    return posts;
+  } });
+  const seen = await run(post('2026-12-20T22:30:00+00:00'));
+  assert.deepEqual(seen.channels[0].links[0].lastPost, { date: '2026-12-21', checkedAt: '2026-12-22' });
+  assert.equal(seen.channels[0].updatedAt, channel.updatedAt);
+  assert.deepEqual(seen.report.activity, [{ channel: 'Котики', before: 'inactive', after: 'active', since: '2026-12-21' }]);
+  assert.deepEqual(validateChannels(seen.channels), []);
+
+  const closed = await run(page({ extra: '412 subscribers' }));
+  assert.deepEqual(closed.channels[0].links[0].lastPost, typed.links[0].lastPost);
+  assert.deepEqual(closed.report.activity, []);
+
+  const broken = await run(new Error('HTTP 500'));
+  assert.equal(broken.channels[0].links[0].subscribers.count, 412, 'решта сторінки не губиться');
+  assert.deepEqual(broken.report.failed.map(item => item.reason), ['дописи: HTTP 500']);
 });

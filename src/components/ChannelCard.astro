@@ -7,7 +7,7 @@
 import BadgedCover from './BadgedCover.astro';
 import { primarySubscribers, subscribersLabel, subscribersValue, type Channel } from '../lib/channels';
 import type { CardFacets } from '../lib/catalog-filter';
-import { normalizeSearch } from '../lib/catalog-filter';
+import { normalizeSearch, sortName } from '../lib/catalog-filter';
 import { activityLabels, classification, kindLabels, stylesText } from '../lib/classification';
 
 interface Props {
@@ -20,7 +20,7 @@ const { channel, facets, eager = false } = Astro.props;
 const full = classification(channel);
 const style = stylesText(full.styles);
 const search = normalizeSearch([
-  channel.name, ...channel.categories, style, channel.comment ?? '', ...full.kinds.map(kind => kindLabels[kind]),
+  channel.name, ...(channel.aliases ?? []), ...channel.categories, style, channel.comment ?? '', ...full.kinds.map(kind => kindLabels[kind]),
   ...full.activities.map(activity => activityLabels[activity]),
   ...channel.links.map(link => link.url),
 ].join(' '));
@@ -33,7 +33,7 @@ const meta = [subscribers, style].filter(Boolean).join(' · ');
   data-card
   data-facets={JSON.stringify(facets)}
   data-search={search}
-  data-name={channel.name.toLocaleLowerCase('uk-UA')}
+  data-name={sortName(channel.name)}
   data-updated={channel.updatedAt ?? ''}
   data-subscribers={subscribersValue(channel)}
 >
@@ -55,7 +55,7 @@ const meta = [subscribers, style].filter(Boolean).join(' · ');
     display: block; border: 1px solid var(--line); border-radius: 11px; overflow: hidden;
     transition: border-color .2s, transform .2s;
   }
-  .card-link:hover .card-cover, .card-link:focus-visible .card-cover { border-color: #7a6488; transform: translateY(-2px); }
+  .card-link:hover .card-cover, .card-link:focus-visible .card-cover { border-color: var(--active-line); transform: translateY(-2px); }
   .card-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 2px 0; }
   .card-title, .card-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card-title { font-weight: 700; font-size: .92rem; line-height: 1.35; }

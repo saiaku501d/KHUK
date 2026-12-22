@@ -12,6 +12,9 @@ export const subcategoryStyles = {
   'Справжнє життя': ['real'], 'Реальне': ['real'], 'Аніме та подібне': ['anime'], 'Стилізоване': ['anime'], 'Суміш': ['real', 'anime'],
 };
 
+/** Categories whose name changed: the form's → ours. */
+export const renamedCategories = { 'Публікація (чужого) контенту': 'Добірки' };
+
 /** Categories that are gone: «Авторське» says only «own» (the content is marked by kind); «Ігрова тематика» is a theme. */
 export const goneCategories = { 'Авторське': { origin: 'own' }, 'Ігрова тематика': { tags: ['Ігри'] } };
 
@@ -44,7 +47,8 @@ export function fromLegacy({ categories = [], subcategory = null, format = [], t
     categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [], tags: [],
   };
   const addTags = list => next.tags.push(...list);
-  for (const category of categories) {
+  for (const name of categories) {
+    const category = renamedCategories[name] ?? name;
     if (categoryOrder.includes(category)) next.categories.push(category);
     else if (goneCategories[category]) {
       next.origin ??= goneCategories[category].origin ?? null;

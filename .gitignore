@@ -27,5 +27,10 @@ data/raw/
 
 # Covers downloaded by the panel (scripts/lib/covers.mjs); uploaded to R2 later, never committed
 public/covers/
+# Channels looked at and not in the catalog (scripts/lib/candidates.mjs): the repository is public, so they stay local
+data/candidates.json
+data/candidates.json.tmp
+# What npm run check:links found on this machine
+data/reports/
 # The archive of Telegram avatars for review (npm run avatars:telegram)
 data/avatars/

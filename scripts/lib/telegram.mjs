@@ -63,5 +63,20 @@ export function parseTelegramPage(html) {
   };
 }
 
+/** The page with the latest posts of a public channel (t.me/s/…); null for invites, which show none. */
+export const postsPage = target => (target.kind === 'public' ? `https://t.me/s/${target.name}` : null);
+
+/**
+ * The time of the newest post on a t.me/s/ page (ISO), service messages («photo updated» and the like) aside. Null
+ * when there are none: Telegram sends groups and channels marked as pornographic to their ordinary page instead.
+ */
+export function parseLastPost(html) {
+  const times = String(html ?? '').split(/(?=<div class="tgme_widget_message[ "])/).slice(1)
+    .filter(post => !/^<div class="[^"]*\bservice_message\b/.test(post))
+    .flatMap(post => /class="tgme_widget_message_date"[^>]*><time datetime="([^"]+)"/.exec(post)?.[1] ?? [])
+    .filter(time => !Number.isNaN(Date.parse(time)));
+  return times.toSorted((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null;
+}
+
 // The record side is shared with the other platforms (scripts/lib/link-sync.mjs).
 export { applyLinkReading as applyTelegram } from './link-sync.mjs';

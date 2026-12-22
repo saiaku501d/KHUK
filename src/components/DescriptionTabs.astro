@@ -44,7 +44,7 @@ const flags: Record<string, { country: string; name: string }> = {
           </div>
           {tab.link && (
             <p class="description-source">
-              <a href={tab.link.url} target="_blank" rel="noopener noreferrer nofollow">Джерело</a>
+              {tab.link.inactive ? 'Джерело вже не працює' : <a href={tab.link.url} target="_blank" rel="noopener noreferrer nofollow">Джерело</a>}
               {tab.observedOn && <> · текст узято <time datetime={tab.observedOn}>{formatDate(tab.observedOn)}</time></>}
             </p>
           )}
@@ -128,11 +128,11 @@ const flags: Record<string, { country: string; name: string }> = {
     border: 0; border-bottom: 2px solid transparent; font: inherit; font-size: .85rem; cursor: pointer; }
   .tab-list button[aria-selected='true'] { color: var(--text); border-bottom-color: var(--accent); }
   .tab-list button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: -2px; }
-  .tab-language-flag { flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #ffffff24; }
+  .tab-language-flag { flex: none; border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent); }
   .tab-language { font-size: .72rem; color: var(--muted); }
   .tab-panel { padding: 12px 0; min-width: 0; }
   .tab-panel[hidden] { display: none; }
-  .tab-text { color: #ddd3e4; font-size: .93rem; line-height: 1.65; overflow-wrap: anywhere; }
+  .tab-text { color: var(--text-soft); font-size: .93rem; line-height: 1.65; overflow-wrap: anywhere; }
   .tab-text p { margin: 0 0 .75em; white-space: pre-line; }
   .tab-text ul, .tab-text ol { margin: 0 0 .75em; padding-left: 1.4em; }
   .tab-text ul { list-style: none; }

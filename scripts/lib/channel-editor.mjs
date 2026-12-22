@@ -12,23 +12,26 @@ import { activities, categoryOrder, kinds, origins, sourcesValues, styles, witho
 
 export const levels = ['light', 'erotic', 'explicit'];
 export const explicitnessValues = ['full', 'partial'];
+export const paywallValues = ['partial', 'full'];
 export const depictedValues = ['women', 'men', 'futa'];
 export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
-  'id', 'slug', 'name', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
-  'explicitness', 'level', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
+  'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
+  'explicitness', 'paywall', 'level', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
 ];
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
 export class EditProblem extends Error {
-  constructor(message, { status = 422, problems = [], twin = null } = {}) {
+  constructor(message, { status = 422, problems = [], twin = null, candidate = null } = {}) {
     super(message);
     this.status = status;
     this.problems = problems;
     /** The channel that already has the address of a new one. */
     this.twin = twin;
+    /** The candidate that has it (scripts/lib/candidates.mjs). */
+    this.candidate = candidate;
   }
 }
 
@@ -54,6 +57,8 @@ const whole = value => {
   if (raw === '') return undefined;
   return /^\d+$/.test(raw) ? Number(raw) : raw;
 };
+/** Names typed with commas between them, each once. */
+export const namesFromText = value => [...new Set(String(value ?? '').split(',').map(name => name.trim()).filter(Boolean))];
 const chosen = (form, name, allowed) => {
   const picked = new Set(form.getAll(name));
   return allowed.filter(value => picked.has(value));
@@ -81,6 +86,13 @@ export function linksFromForm(form) {
     if (checkedAt) subscribers.checkedAt = checkedAt;
     for (const key of Object.keys(subscribers)) if (subscribers[key] === undefined) delete subscribers[key];
     if (Object.keys(subscribers).length) link.subscribers = subscribers;
+    // Looked up on the day of the change unless said otherwise (keepTimes knows what was stored).
+    const lastPost = text(field('lastPost'));
+    if (lastPost) link.lastPost = { date: lastPost, checkedAt: text(field('lastPostChecked')) ?? '' };
+    if (field('inactive') === '1') {
+      const note = text(field('inactiveNote'));
+      link.inactive = { since: text(field('inactiveSince')) ?? '', ...(note ? { note } : {}) };
+    }
     links.push(link);
   }
   return sortLinks(links);
@@ -102,9 +114,18 @@ export function sourceDescriptionsFromForm(form, now = kyivNow()) {
   });
 }
 
-/** A date field shows only the day: a stored time of the same day stays, so an untouched form changes nothing. */
-export function keepTimes(links, before) {
+/**
+ * A date field shows only the day: a stored time of the same day stays, so an untouched form changes nothing. A new
+ * day of the last post was looked up today, unless the day of the check was changed as well. A link marked «не працює»
+ * without a day does not work since today.
+ */
+export function keepTimes(links, before, now = kyivNow()) {
   return links.map(link => {
+    const old = before.find(item => item.url === link.url);
+    const post = link.lastPost;
+    if (!post || (post.checkedAt && (post.date === old?.lastPost?.date || post.checkedAt !== old?.lastPost?.checkedAt))) return link;
+    return { ...link, lastPost: { ...post, checkedAt: now.slice(0, 10) } };
+  }).map(link => (link.inactive && !link.inactive.since ? { ...link, inactive: { ...link.inactive, since: now.slice(0, 10) } } : link)).map(link => {
     const stored = before.find(item => item.url === link.url)?.subscribers?.checkedAt;
     const day = link.subscribers?.checkedAt;
     return day && stored?.startsWith(day) ? { ...link, subscribers: { ...link.subscribers, checkedAt: stored } } : link;
@@ -133,8 +154,9 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     ...original,
     slug: text(form.get('slug')) ?? original.slug,
     name: text(form.get('name')) ?? '',
+    aliases: namesFromText(form.get('aliases')).filter(name => name !== text(form.get('name'))),
     authorIds,
-    links: keepTimes(linksFromForm(form), original.links ?? []),
+    links: keepTimes(linksFromForm(form), original.links ?? [], now),
     categories,
     kinds: chosen(form, 'kinds', kinds),
     origin: one('origin', origins),
@@ -144,6 +166,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     selfDepicted: form.get('selfDepicted') === '1',
     activities: chosen(form, 'activities', activities),
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,
+    paywall: one('paywall', paywallValues) ?? undefined,
     level: levels.includes(level) ? level : null,
     depicted: chosen(form, 'depicted', depictedValues),
     interactions: chosen(form, 'interactions', interactionValues),
@@ -157,6 +180,8 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     verified: form.get('verified') === '1',
   };
   if (!next.inactive) delete next.inactive;
+  if (!next.paywall) delete next.paywall;
+  if (!next.aliases.length) delete next.aliases;
   // A resource level equal to the project's says nothing: «as the project».
   next.links = next.links.map(link => {
     if (link.level !== next.level) return link;
@@ -272,6 +297,8 @@ export function splitChannel(list, form, { tagGroups, authors = [], now = kyivNo
     updatedAt: now,
   });
   delete created.inactive;
+  // Other names are the old project's.
+  delete created.aliases;
   const rest = ordered({
     ...original,
     links: kept,

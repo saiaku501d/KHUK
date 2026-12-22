@@ -1,6 +1,9 @@
 ---
 import AgeGate from '../components/AgeGate.astro';
+import PalettePicker from '../components/PalettePicker.astro';
 import { ageGateDays, ageGateKey } from '../lib/age-gate';
+import { paletteKey, palettes } from '../lib/palettes';
+import '../styles/palettes.css';
 import { documentTitle, siteDescription, siteName } from '../lib/site';
 
 interface Props {
@@ -16,6 +19,7 @@ const { title, description = siteDescription, noindex = false } = Astro.props;
 // covers may be explicit.
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
 const currentPath = Astro.url.pathname;
+const paletteIds = palettes.map(palette => palette.id);
 ---
 
 <!doctype html>
@@ -45,6 +49,13 @@ const currentPath = Astro.url.pathname;
           document.documentElement.setAttribute("data-age-confirmed", "");
       } catch {}
     </script>
+    <!-- The palette chosen in this browser, before the page shows (no flash of the default one); see PalettePicker. -->
+    <script is:inline define:vars={{ paletteKey, paletteIds }}>
+      try {
+        const palette = localStorage.getItem(paletteKey);
+        if (palette && paletteIds.includes(palette)) document.documentElement.setAttribute("data-palette", palette);
+      } catch {}
+    </script>
   </head>
 
   <body>
@@ -56,6 +67,7 @@ const currentPath = Astro.url.pathname;
           <a href="/projects/" aria-current={currentPath.startsWith('/projects') ? 'page' : undefined}>Проєкти</a>
           <a href="/categories/" aria-current={currentPath.startsWith('/categories') ? 'page' : undefined}>Категорії</a>
         </nav>
+        <PalettePicker />
       </div>
     </header>
 
@@ -79,25 +91,16 @@ const currentPath = Astro.url.pathname;
     --header-height: 52px;
     /* One width for every page, the header and the footer: the width of the catalog. */
     --page-width: 1420px;
-    --bg: #121015;
-    --panel: #1b1820;
-    --panel-2: #231f2a;
-    --line: #342e3d;
-    --text: #f3eff6;
-    --muted: #a99fb3;
-    --accent: #e0567a;
-    --accent-soft: #ff9db5;
-    --link: #f0a8c0;
     color-scheme: dark;
     scroll-padding-top: calc(var(--header-height) + 12px);
   }
-  * { scrollbar-width: thin; scrollbar-color: #463d52 transparent; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   body {
     margin: 0;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    font-family: system-ui, sans-serif;
+    font-family: system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
     background: var(--bg);
     color: var(--text);
   }
@@ -112,7 +115,7 @@ const currentPath = Astro.url.pathname;
     position: sticky;
     top: 0;
     z-index: 50;
-    background: #1b1820f2;
+    background: color-mix(in srgb, var(--panel) 95%, transparent);
     backdrop-filter: blur(6px);
     border-bottom: 1px solid var(--line);
   }

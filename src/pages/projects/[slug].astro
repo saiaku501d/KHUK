@@ -10,12 +10,14 @@ import {
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
 import {
-  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, primarySubscribers, publishedChannels,
+  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
-  formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote,
+  formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
+import { isWorking } from '../../lib/activity';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 import { readableQuery } from '../../lib/catalog-filter';
+import { categoryDescriptions, categoryTone } from '../../lib/categories';
 import tagGroups from '../../data/tags.json';
 
 export function getStaticPaths() {
@@ -25,7 +27,8 @@ export function getStaticPaths() {
 interface Props { channel: Channel }
 const { channel } = Astro.props;
 
-const links = channelLinks(channel);
+const links = channelLinks(channel).filter(isWorking);
+const deadLinks = channelLinks(channel).filter(link => !isWorking(link));
 // The stored values with those the categories mean (src/lib/classification.ts).
 const full = classification(channel);
 const shortUrl = (url: string) => {
@@ -36,7 +39,7 @@ const filterHref = (facet: string, value: string) => `/projects/?${readableQuery
 // Above the name: the categories, the project's main choice. Under it, a row of chips as on a KKHUI game page — what
 // the project publishes and is (kind, style, traits, activities), then its themes; each leads to the catalog filtered
 // by it. The rest — how much and whom — is the «Відомості» card beside the resources.
-const categoryLinks = channel.categories.map(category => ({ label: category, href: filterHref('category', category) }));
+const categoryLinks = channel.categories.map(category => ({ label: category, href: filterHref('category', category), tone: categoryTone(category) }));
 const chips = [
   ...full.kinds.map(kind => ({ label: kindLabels[kind], href: filterHref('kind', kind), title: 'Вид вмісту', tone: 'kind' })),
   ...full.styles.map(style => ({ label: styleLabels[style], href: filterHref('style', style), title: 'Стиль', tone: 'kind' })),
@@ -46,6 +49,7 @@ const chips = [
     .map(tag => ({ label: tag, href: filterHref('tag', tag), title: `Тема · ${group.label}`, tone: 'tag' }))),
   // The theme «Косплей» of the category «Косплей» says nothing new: it is above the name already.
 ].filter(chip => !channel.categories.includes(chip.label));
+const silence = silenceLabel(channel);
 // Everything about the project in one place, beside its resources: the level and the activity, which the catalog's
 // card shows as badges over the cover, come first and last here.
 const facts: { term: string; value: string | null; note?: string; detail?: string; tone?: string }[] = [
@@ -53,12 +57,13 @@ const facts: { term: string; value: string | null; note?: string; detail?: strin
     note: channel.level ? [levelDescriptions[channel.level], levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ') : undefined },
   { term: 'Частка відвертого', value: channel.explicitness ? explicitnessLabels[channel.explicitness] : null,
     note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
+  { term: 'Платний доступ', value: channel.paywall ? paywallLabels[channel.paywall] : null,
+    note: channel.paywall ? paywallDescriptions[channel.paywall] : undefined },
   { term: 'Хто зображений', value: channel.depicted.length ? channel.depicted.map(value => depictedLabels[value]).join(', ') : null },
   { term: 'Взаємодії', value: channel.interactions.length ? channel.interactions.map(value => interactionLabels[value]).join(', ') : null },
   { term: 'Походження', value: full.origin ? [originLabels[full.origin], full.sources && sourcesLabels[full.sources].toLocaleLowerCase('uk-UA')].filter(Boolean).join(', ') : null,
     note: full.sources ? sourcesDescriptions[full.sources] : full.origin ? originDescriptions[full.origin] : undefined },
-  { term: 'Активність', value: channel.inactive ? `Неактивний з ${formatDate(channel.inactive.since)}` : null, tone: 'inactive',
-    detail: channel.inactive?.note },
+  { term: 'Активність', value: silence?.text ?? null, tone: 'inactive', detail: silence?.detail },
 ].filter(fact => fact.value);
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
   || 'Канал у Хтивому каталозі.';
@@ -76,9 +81,10 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
 
       <div class="channel-head">
         {categoryLinks.length > 0 && (
-          <p class="eyebrow">{categoryLinks.map((item, index) => <>{index > 0 && <span aria-hidden="true"> · </span>}<a href={item.href} title="Усі проєкти категорії">{item.label}</a></>)}</p>
+          <p class="eyebrow">{categoryLinks.map((item, index) => <>{index > 0 && <span aria-hidden="true"> · </span>}<a class={`tone-${item.tone}`} href={item.href} title={[categoryDescriptions[item.label], 'Усі проєкти категорії'].filter(Boolean).join(' ')}>{item.label}</a></>)}</p>
         )}
         <h1>{channel.name}</h1>
+        {channel.aliases && <p class="aliases">Також: {channel.aliases.join(', ')}</p>}
         {chips.length > 0 && (
           <ul class="chips" aria-label="Що це за проєкт">
             {chips.map(chip => <li><a class={`chip chip-${chip.tone}`} href={chip.href} title={`${chip.title}: усі проєкти`}>{chip.label}</a></li>)}
@@ -129,6 +135,20 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
             );
           })}
         </ul>
+        {/* No way there: a freed name in Telegram may belong to anyone by now. */}
+        {deadLinks.length > 0 && (
+          <>
+            <h3 class="dead-title">Не працюють</h3>
+            <ul class="dead-links">
+              {deadLinks.map(link => (
+                <li title={link.inactive!.note}>
+                  <span>{link.name} · {shortUrl(link.url)}</span>
+                  <span class="dead-since">з {formatDate(link.inactive!.since)}{link.inactive!.note && ` · ${link.inactive!.note}`}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </aside>
 
       <div class="channel-main">
@@ -165,13 +185,18 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .channel-main { grid-area: main; min-width: 0; }
   h1 { margin: 0; font-size: 1.9rem; overflow-wrap: anywhere; }
   .eyebrow { margin: 0 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .eyebrow a { color: #f0a9c4; text-decoration: none; }
+  .eyebrow a { color: var(--link); text-decoration: none; }
+  /* The colours of the category badges in the catalog's card (BadgedCover.astro). */
+  .eyebrow a.tone-craft { color: var(--category-craft-bg); }
+  .eyebrow a.tone-people { color: var(--category-people-bg); }
+  .eyebrow a.tone-others { color: var(--category-others-bg); }
+  .eyebrow a.tone-community { color: var(--category-community-bg); }
   .eyebrow a:hover, .eyebrow a:focus-visible { text-decoration: underline; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
   .chip { display: inline-block; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); font-size: .78rem; line-height: 1.3; text-decoration: none; }
-  .chip-kind { background: #3a2333; border-color: #5a3550; color: #f6dbe8; }
-  .chip-trait { background: var(--panel); color: #ddd3e4; }
-  .chip-tag { background: #221d2b; color: #c9b8f0; border-color: #3a3150; }
+  .chip-kind { background: var(--kind-bg); border-color: var(--kind-line); color: var(--kind-text); }
+  .chip-trait { background: var(--panel); color: var(--text-soft); }
+  .chip-tag { background: var(--tag-bg); color: var(--tag-text); border-color: var(--tag-line); }
   .chip:hover, .chip:focus-visible { border-color: var(--accent); }
   .channel-side h2 { font-size: 1.05rem; margin: 0 0 10px; }
   .channel-side .facts + h2 { margin-top: 22px; }
@@ -181,6 +206,11 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
     background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none;
   }
   .link:hover, .link:focus-visible { border-color: var(--brand); }
+  .aliases { margin: 4px 0 0; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+  .dead-title { margin: 16px 0 6px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+  .dead-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+  .dead-links li { display: flex; flex-direction: column; }
+  .dead-since { font-size: .76rem; }
   .link-icon {
     width: 18px; height: 18px; flex: none; background: var(--brand);
     mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat;
@@ -190,11 +220,11 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .link-title { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .link-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .link-role { flex: none; color: var(--muted); font-size: .74rem; text-transform: lowercase; }
-  .link-level { flex: none; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); color: #d9cfe0; font-size: .7rem; line-height: 1.5; }
-  .link-level.level-none { color: #a9d8b8; border-color: #2f5a3d; }
+  .link-level { flex: none; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); color: var(--text-soft); font-size: .7rem; line-height: 1.5; }
+  .link-level.level-none { color: var(--level-none-text); border-color: var(--level-none-line); }
   .link-host { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .link-subscribers {
-    flex: none; padding: 2px 8px; border-radius: 999px; background: #3a2030; color: #f1cddd;
+    flex: none; padding: 2px 8px; border-radius: 999px; background: var(--active-bg); color: var(--active-text);
     font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   .facts { margin: 0; padding: 4px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
@@ -205,12 +235,12 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   dd.detail { color: var(--muted); font-size: .85rem; }
   /* The same colours as the badges over the cover in the catalog's card (BadgedCover.astro). */
   .pill { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: .88rem; font-weight: 700; }
-  .pill.level-light { background: #3b2e1f; color: #f5d6a8; border: 1px solid #8a6a3f; }
-  .pill.level-erotic { background: #5a2a44; color: #ffc6d8; border: 1px solid #b0607e; }
-  .pill.level-explicit { background: #7a1f2e; color: #ffd6dc; border: 1px solid #e0566e; }
-  .pill.inactive { background: #26232b; color: #d9d2de; border: 1px solid #5d5566; }
+  .pill.level-light { background: var(--level-light-bg); color: var(--level-light-text); }
+  .pill.level-erotic { background: var(--level-erotic-bg); color: var(--level-erotic-text); }
+  .pill.level-explicit { background: var(--level-explicit-bg); color: var(--level-explicit-text); }
+  .pill.inactive { background: var(--neutral-bg); color: var(--neutral-text); border: 1px solid var(--neutral-line); }
   .comment h2 { font-size: 1rem; margin: 22px 0 6px; }
-  .comment p { margin: 4px 0; line-height: 1.55; color: #ddd3e4; }
+  .comment p { margin: 4px 0; line-height: 1.55; color: var(--text-soft); }
   @media (max-width: 1100px) {
     .channel { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: 'cover head' 'cover side' 'cover main'; }
     .channel-side { margin-top: 18px; }

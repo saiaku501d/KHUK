@@ -1,0 +1,2 @@
+# One edit per line: both sides' new lines are kept (scripts/lib/edit-history.mjs).
+src/data/edit-history.jsonl text eol=lf merge=union

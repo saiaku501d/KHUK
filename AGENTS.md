@@ -27,21 +27,39 @@
   `src/lib/classification.ts`); those values are never stored, pages and filters use `classification()`.
 - `src/data/authors.json` holds authors; projects reference them by `authorIds`. One address belongs to one project or one
   author only (`npm run validate:data` checks it). Authors are not shown on the site yet.
+  `npm run sync:kkhui` adds to authors with `kkhuiDeveloper` the KKHUI developer's resources, descriptions, names and avatar they lack,
+  and their projects the descriptions of their own links (never removes or rewrites).
 - It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,
   so it is run only on purpose; edits are made in the JSON itself or in the local panel (`npm run admin:local`,
   `scripts/editor-panel.mjs`) until a two-way sync exists.
+- `src/data/edit-history.jsonl` keeps every edit of a project or an author, one per line, only appended
+  (`scripts/lib/edit-history.mjs`). The panel and `sync:kkhui` write it; a script that edits records as an editor would
+  must call `historyEntries` and `appendHistory` too. Counts and texts of `sync:telegram`/`sync:youtube`, moved covers and
+  renames by migrations are not edits. The site does not show it yet.
 - Only channels with `verified: true` are published.
 - Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds
   `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).
+  `npm run covers:download` brings the remaining postimg.cc covers there the same way (it does not touch `updatedAt`).
 - `npm run avatars:telegram` keeps Telegram avatars in a local archive (`data/avatars/telegram/`, not in git) for review;
   it never changes the data or the NSFW mark. The panel's «Взяти обкладинкою» copies an archived avatar to `public/covers/`
   and clears NSFW: that is the moderator's decision.
 - When a record changes, set its `updatedAt` (the page's technical row shows it as «↻ <date>», before «Додано: <date>»). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
-- `npm run sync:telegram` refreshes subscriber counts and descriptions from public t.me pages, `npm run sync:youtube`
+- `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`
   the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`
   (counts and texts carry their own dates).
+- A link that no longer works keeps its place with `inactive: { since, note? }`; use `isWorking()` (`src/lib/activity.ts`) wherever a living
+  resource is needed. `npm run check:links` only reports, the moderator marks.
+- Candidates (channels looked at and not in the catalog) live in `data/candidates.json`, local and never committed: the repository is
+  public. Only the panel uses them (`scripts/lib/candidates.mjs`); never put their names or addresses into git, docs or tests.
+- Activity («Затишшя», «Неактивний») is worked out from `lastPost` by `projectActivity()` (`src/lib/activity.ts`) and never stored;
+  `inactive` is only the moderator's mark. Pages and filters use `projectActivity()`, not `inactive`.
 - In this cloud environment Node's `fetch` needs `NODE_USE_ENV_PROXY=1` to reach docs.google.com, t.me and www.googleapis.com.
+
+# Design
+
+- Colours are only the variables of `src/styles/palettes.css`; a new variable goes into every palette
+  (`tests/palettes.test.mjs` checks it and the contrast of text on its background).
 
 # Link policy
 

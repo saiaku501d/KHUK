@@ -4,9 +4,10 @@ import ChannelCard from '../../components/ChannelCard.astro';
 import rawChannels from '../../data/channels.json';
 import tagGroups from '../../data/tags.json';
 import {
-  channelFacets, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, publishedChannels, subscribersValue, type Channel,
+  channelFacets, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, paywallLabels, publishedChannels, subscribersValue, type Channel,
 } from '../../lib/channels';
-import { compareItems, defaultSort, facetNames, sortOptions, type FacetName } from '../../lib/catalog-filter';
+import { compareItems, defaultSort, facetNames, sortName, sortOptions, type FacetName } from '../../lib/catalog-filter';
+import { silentStateLabels } from '../../lib/activity';
 import { platformName, sortLinks } from '../../lib/platforms';
 import { sortCategories } from '../../lib/categories';
 import { activityLabels, kindLabels, originLabels, sourcesLabels, styleLabels, traitLabels } from '../../lib/classification';
@@ -16,7 +17,7 @@ const cards = channels.map(channel => ({ channel, facets: channelFacets(channel)
 // The default order is the one the page is built in, so the list looks right before the script runs.
 const sorted = cards
   .map(card => ({ card, item: {
-    facets: card.facets, search: '', name: card.channel.name.toLocaleLowerCase('uk-UA'),
+    facets: card.facets, search: '', name: sortName(card.channel.name),
     updated: card.channel.updatedAt ?? '', subscribers: subscribersValue(card.channel),
   } }))
   .sort((a, b) => compareItems(defaultSort)(a.item, b.item))
@@ -37,6 +38,7 @@ const facetTitles: Record<FacetName, string> = {
   depicted: 'Хто зображений',
   interactions: 'Взаємодії',
   explicitness: 'Частка відвертого',
+  paywall: 'Платний доступ',
   status: 'Стан',
 };
 
@@ -46,13 +48,14 @@ const fixedLabels: Partial<Record<FacetName, Record<string, string>>> = {
   depicted: depictedLabels,
   interactions: interactionLabels,
   explicitness: explicitnessLabels,
+  paywall: paywallLabels,
   kind: kindLabels,
   origin: originLabels,
   sources: sourcesLabels,
   style: styleLabels,
   activity: activityLabels,
   trait: traitLabels,
-  status: { inactive: 'Неактивні' },
+  status: silentStateLabels,
 };
 
 /** Values of a facet that occur in the catalog, with labels and counts, in a stable order. */
@@ -291,10 +294,10 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
   .toolbar { display: flex; align-items: end; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
   .search-wrap { min-width: 0; flex: 1; }
   .sort-wrap { width: 220px; min-width: 145px; }
-  .toolbar label { display: block; margin-bottom: 5px; color: #d2c6da; font-size: .77rem; }
+  .toolbar label { display: block; margin-bottom: 5px; color: var(--text-soft); font-size: .77rem; }
   input[type='search'], select {
-    width: 100%; height: 38px; box-sizing: border-box; background: #16131a; color: var(--text);
-    border: 1px solid #4a405a; border-radius: 7px; padding: 0 11px; font: inherit; font-size: .83rem;
+    width: 100%; height: 38px; box-sizing: border-box; background: var(--input-bg); color: var(--text);
+    border: 1px solid var(--line-strong); border-radius: 7px; padding: 0 11px; font: inherit; font-size: .83rem;
   }
   .mobile-filters { display: none; }
   .result-count { font-size: .8rem; color: var(--muted); margin: 12px 0 10px; }
@@ -318,22 +321,22 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
   .option { position: relative; cursor: pointer; }
   .option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .option span {
-    display: block; border: 1px solid #4a405a; border-radius: 7px; padding: 6px 9px; background: #2a2431;
-    color: #e2d6ea; font-size: .76rem; line-height: 1.2; max-width: 240px; overflow-wrap: anywhere;
+    display: block; border: 1px solid var(--line-strong); border-radius: 7px; padding: 6px 9px; background: var(--chip-bg);
+    color: var(--text-soft); font-size: .76rem; line-height: 1.2; max-width: 240px; overflow-wrap: anywhere;
   }
-  .option:hover span { border-color: #6a5a7a; }
-  .option input:checked + span { background: #5a2a44; border-color: #d0708f; color: #fff; }
+  .option:hover span { border-color: var(--active-line); }
+  .option input:checked + span { background: var(--selected-bg); border-color: var(--selected-line); color: var(--selected-text); }
   .option input[data-state='include'] + span::before { content: '✓ '; }
-  .option input[data-state='exclude'] + span { background: #2a2a2e; border-color: #8a8290; color: #c9c2cf; text-decoration: line-through; }
+  .option input[data-state='exclude'] + span { background: var(--neutral-bg); border-color: var(--neutral-line); color: var(--neutral-text); text-decoration: line-through; }
   .option input[data-state='exclude'] + span::before { content: '✕ '; }
   .option input:focus-visible + span { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
   .selected-bar { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin: 14px 0; }
   .selected-chips { display: flex; flex-wrap: wrap; gap: 7px; }
   :global(.active-chip), .clear-button {
-    border: 1px solid #8a4a64; background: #4a2236; color: #ffd9e5; border-radius: 6px; padding: 6px 9px;
+    border: 1px solid var(--active-line); background: var(--active-bg); color: var(--active-text); border-radius: 6px; padding: 6px 9px;
     cursor: pointer; font: inherit; font-size: .75rem;
   }
-  :global(.active-chip[data-exclude]) { border-color: #6f6876; background: #2a2a2e; color: #d6d0db; }
+  :global(.active-chip[data-exclude]) { border-color: var(--neutral-line); background: var(--neutral-bg); color: var(--neutral-text); }
   .clear-button { background: transparent; white-space: nowrap; }
   .selected-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   .subgroup { flex-basis: 100%; margin: 6px 0 0; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
@@ -348,7 +351,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
     .facets { display: none; position: static; max-height: none; overflow: visible; grid-row: 1; }
     .facets.mobile-open { display: block; }
     .mobile-filters {
-      display: block; height: 38px; border: 1px solid #8a4a64; background: #4a2236; color: #ffe6ee;
+      display: block; height: 38px; border: 1px solid var(--active-line); background: var(--active-bg); color: var(--active-text);
       border-radius: 7px; padding: 0 12px; cursor: pointer; font: inherit; font-size: .83rem;
     }
     .sort-wrap { width: 175px; }

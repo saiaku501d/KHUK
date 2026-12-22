@@ -38,25 +38,25 @@
   /* The checkbox stays focusable (Space confirms), but is not seen: its label is the button. */
   .age-ok{position:fixed;top:0;left:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
   .age-gate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;
-    box-sizing:border-box;overflow:auto;background:radial-gradient(circle at 50% 30%,#2a1b2a,#0d0b10 70%)}
+    box-sizing:border-box;overflow:auto;background:radial-gradient(circle at 50% 30%,var(--glow),var(--shade) 70%)}
   /* Once confirmed, neither the screen nor its checkbox stays in the page (nor in the keyboard order). */
   html[data-age-confirmed] .age-gate,html[data-age-confirmed] .age-ok,.age-ok:checked ~ .age-gate{display:none}
   .age-ok:checked{display:none}
   /* Until confirmed, the page behind is neither seen, nor reachable by keyboard or screen reader. */
   html:not([data-age-confirmed]) body:not(:has(.age-ok:checked)){overflow:hidden}
   html:not([data-age-confirmed]) body:not(:has(.age-ok:checked)) > :not(.age-gate):not(.age-ok){visibility:hidden}
-  .age-gate-box{max-width:480px;width:100%;box-sizing:border-box;padding:28px 28px 22px;background:#1b1820;border:1px solid #3a3044;
-    border-radius:14px;box-shadow:0 20px 60px #0009;text-align:center;color:#f3eff6}
+  .age-gate-box{max-width:480px;width:100%;box-sizing:border-box;padding:28px 28px 22px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;box-shadow:0 20px 60px color-mix(in srgb,var(--shade) 60%,transparent);text-align:center;color:var(--text)}
   .age-gate .age-badge{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 0 12px;border-radius:50%;
-    border:3px solid #d65a5a;color:#ff8f8f;font-size:1.4rem;font-weight:800}
+    border:3px solid var(--accent);color:var(--accent-soft);font-size:1.4rem;font-weight:800}
   .age-gate h2{margin:0 0 10px;font-size:1.4rem}
-  .age-gate p{line-height:1.6;color:#cfc4d6;margin:0}
+  .age-gate p{line-height:1.6;color:var(--text-soft);margin:0}
   .age-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0 4px}
   .age-enter,.age-leave{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:700;
     text-decoration:none;cursor:pointer;font-size:.95rem}
-  .age-enter{background:#b8466a;color:#fff}
-  .age-enter:hover{background:#cc5a7e}
-  .age-ok:focus-visible ~ .age-gate .age-enter{outline:2px solid #ff9db5;outline-offset:3px}
-  .age-leave{background:#2a2430;color:#ece4f0}
-  .age-leave:hover{background:#362e3d}
+  .age-enter{background:var(--accent);color:var(--on-accent)}
+  .age-enter:hover{background:var(--accent-hover)}
+  .age-ok:focus-visible ~ .age-gate .age-enter{outline:2px solid var(--accent-soft);outline-offset:3px}
+  .age-leave{background:var(--chip-bg);color:var(--text)}
+  .age-leave:hover{background:var(--panel-2)}
 </style>

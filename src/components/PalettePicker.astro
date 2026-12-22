@@ -1,0 +1,52 @@
+---
+/**
+ * The palette picker in the header: a dot of the accent colour and the word «Палітра» over a native select, so it is
+ * small on a phone and works with the keyboard and screen readers. The choice is applied before the page shows by
+ * the script in BaseLayout; here it is changed and kept (src/lib/palettes.ts).
+ */
+import { palettes } from '../lib/palettes';
+---
+
+<label class="palette-picker" title="Палітра сайту">
+  <span class="palette-dot" aria-hidden="true"></span>
+  <span class="palette-word">Палітра</span>
+  <select data-palette-picker aria-label="Палітра сайту">
+    {palettes.map(palette => <option value={palette.id}>{palette.label}</option>)}
+  </select>
+</label>
+
+<script>
+  import { defaultPalette, paletteKey, palettes } from '../lib/palettes';
+
+  const known = new Set<string>(palettes.map(palette => palette.id));
+  const root = document.documentElement;
+  for (const select of document.querySelectorAll<HTMLSelectElement>('[data-palette-picker]')) {
+    select.value = root.dataset.palette && known.has(root.dataset.palette) ? root.dataset.palette : defaultPalette;
+    select.addEventListener('change', () => {
+      if (!known.has(select.value)) return;
+      // The choice is kept as made: if the default changes later, a visitor who chose keeps their palette.
+      root.dataset.palette = select.value;
+      try { localStorage.setItem(paletteKey, select.value); } catch {}
+    });
+  }
+</script>
+
+<style>
+  .palette-picker {
+    position: relative; margin-left: auto; display: inline-flex; align-items: center; gap: 7px; flex: none;
+    padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .85rem; cursor: pointer;
+  }
+  .palette-picker:hover { border-color: var(--line-strong); color: var(--text); }
+  .palette-picker:has(select:focus-visible) { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+  .palette-dot {
+    width: 14px; height: 14px; border-radius: 50%; flex: none;
+    background: linear-gradient(135deg, var(--accent) 50%, var(--tag-text) 50%); box-shadow: 0 0 0 1px var(--line-strong);
+  }
+  /* The select covers the whole pill: a tap anywhere opens the browser's own list. */
+  .palette-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; }
+  .palette-picker option { color: initial; background: initial; }
+  @media (max-width: 600px) {
+    .palette-word { display: none; }
+    .palette-picker { padding: 8px; }
+  }
+</style>
