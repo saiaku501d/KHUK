@@ -43,6 +43,11 @@
   (counts and texts carry their own dates).
 - In this cloud environment Node's `fetch` needs `NODE_USE_ENV_PROXY=1` to reach docs.google.com, t.me and www.googleapis.com.
 
+# Design
+
+- Colours are only the variables of `src/styles/palettes.css`; a new variable goes into every palette
+  (`tests/palettes.test.mjs` checks it and the contrast of text on its background).
+
 # Link policy
 
 - Public links point only to the channel's or the author's own resources: channels, social networks, support pages

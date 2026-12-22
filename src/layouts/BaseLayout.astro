@@ -1,6 +1,9 @@
 ---
 import AgeGate from '../components/AgeGate.astro';
+import PalettePicker from '../components/PalettePicker.astro';
 import { ageGateDays, ageGateKey } from '../lib/age-gate';
+import { paletteKey, palettes } from '../lib/palettes';
+import '../styles/palettes.css';
 import { documentTitle, siteDescription, siteName } from '../lib/site';
 
 interface Props {
@@ -16,6 +19,7 @@ const { title, description = siteDescription, noindex = false } = Astro.props;
 // covers may be explicit.
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
 const currentPath = Astro.url.pathname;
+const paletteIds = palettes.map(palette => palette.id);
 ---
 
 <!doctype html>
@@ -45,6 +49,13 @@ const currentPath = Astro.url.pathname;
           document.documentElement.setAttribute("data-age-confirmed", "");
       } catch {}
     </script>
+    <!-- The palette chosen in this browser, before the page shows (no flash of the default one); see PalettePicker. -->
+    <script is:inline define:vars={{ paletteKey, paletteIds }}>
+      try {
+        const palette = localStorage.getItem(paletteKey);
+        if (palette && paletteIds.includes(palette)) document.documentElement.setAttribute("data-palette", palette);
+      } catch {}
+    </script>
   </head>
 
   <body>
@@ -56,6 +67,7 @@ const currentPath = Astro.url.pathname;
           <a href="/projects/" aria-current={currentPath.startsWith('/projects') ? 'page' : undefined}>Проєкти</a>
           <a href="/categories/" aria-current={currentPath.startsWith('/categories') ? 'page' : undefined}>Категорії</a>
         </nav>
+        <PalettePicker />
       </div>
     </header>
 
@@ -79,56 +91,6 @@ const currentPath = Astro.url.pathname;
     --header-height: 52px;
     /* One width for every page, the header and the footer: the width of the catalog. */
     --page-width: 1420px;
-    /* The palette: every colour of the site is one of these (docs/decisions.md). */
-    --bg: #121015;
-    --panel: #1b1820;
-    --panel-2: #231f2a;
-    --line: #342e3d;
-    --line-strong: #4a405a;
-    --text: #f3eff6;
-    --text-soft: #ddd3e4;
-    --muted: #a99fb3;
-    --shade: #0d0a10;
-    --input-bg: #16131a;
-    --chip-bg: #2a2431;
-    --accent: #e0567a;
-    --accent-hover: #ec6a8c;
-    --accent-soft: #ff9db5;
-    --on-accent: #fff;
-    --link: #f0a8c0;
-    /* Chosen: a ticked filter, an active filter chip, the subscribers. */
-    --selected-bg: #5a2a44;
-    --selected-line: #d0708f;
-    --selected-text: #fff;
-    --active-bg: #4a2236;
-    --active-line: #8a4a64;
-    --active-text: #ffd9e5;
-    /* Chips of a project: kinds and styles, themes; the gradient of a cover without a picture. */
-    --kind-bg: #3a2333;
-    --kind-line: #5a3550;
-    --kind-text: #f6dbe8;
-    --tag-bg: #221d2b;
-    --tag-line: #3a3150;
-    --tag-text: #c9b8f0;
-    --cover-from: #3a2a44;
-    --cover-to: #1c1822;
-    --cover-letter: #e6c3d2;
-    --glow: #3c1b2e;
-    /* Levels of explicitness, from the lightest; «inactive» and excluded filters are neutral. */
-    --level-none-text: #a9d8b8;
-    --level-none-line: #2f5a3d;
-    --level-light-bg: #3b2e1f;
-    --level-light-text: #f5d6a8;
-    --level-light-line: #8a6a3f;
-    --level-erotic-bg: #5a2a44;
-    --level-erotic-text: #ffc6d8;
-    --level-erotic-line: #b0607e;
-    --level-explicit-bg: #7a1f2e;
-    --level-explicit-text: #ffd6dc;
-    --level-explicit-line: #e0566e;
-    --neutral-bg: #26232b;
-    --neutral-text: #d9d2de;
-    --neutral-line: #5d5566;
     color-scheme: dark;
     scroll-padding-top: calc(var(--header-height) + 12px);
   }
