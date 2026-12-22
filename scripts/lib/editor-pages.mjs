@@ -38,7 +38,9 @@ export const listViews = {
 
 const styles = `
   :root { color-scheme: dark; --bg:#121015; --panel:#1b1820; --panel-2:#231f2a; --line:#3a3342; --text:#f3eff6; --muted:#a99fb3;
-    --accent:#e0567a; --accent-soft:#ff9db5; --ok:#5ed69a; --bad:#ff7b7b; }
+    --accent:#e0567a; --accent-soft:#ff9db5; --ok:#5ed69a; --bad:#ff7b7b;
+    /* What the categories mean: chosen by them and locked. */
+    --auto-bg:#173a36; --auto-line:#2f8f82; --auto-text:#c4f1ea; --auto-from:#8be3d6; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
   a { color: var(--accent-soft); }
@@ -58,10 +60,14 @@ const styles = `
   input[type=text], input[type=url], input[type=search], input[type=date], input:not([type]), select, textarea {
     width:100%; padding:7px 9px; border-radius:7px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); font:inherit; }
   textarea { min-height: 90px; resize: vertical; }
-  .choices { display:flex; flex-wrap:wrap; gap:6px 14px; }
-  .choices label { display:inline-flex; gap:6px; align-items:center; }
-  .choices label[data-from]::after { content: '· ' attr(data-from); color: var(--muted); font-size: 12px; }
+  .choices { display:flex; flex-wrap:wrap; gap:4px 6px; }
+  .choices label { display:inline-flex; gap:6px; align-items:center; padding:2px 9px 2px 6px; border:1px solid transparent; border-radius:999px; }
   .choices label:has(input:disabled) { cursor: default; }
+  /* Chosen by a category and locked: a tinted pill with the category's name, so it is not taken for the editor's own choice. */
+  .choices label[data-from] { background: var(--auto-bg); border-color: var(--auto-line); color: var(--auto-text); }
+  .choices label[data-from]::after { content: '🔒 ' attr(data-from); color: var(--auto-from); font-size: 12px; }
+  /* Locked out without being chosen (the other values of an axis a category fixes, sources of one's own work): dimmed. */
+  .choices label:has(input:disabled):not([data-from]) { opacity: .4; }
   .conflict { color: var(--bad); margin: 6px 0 0; }
   fieldset { border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:8px 12px 10px; }
   legend { color: var(--muted); font-size:.8rem; padding:0 4px; }
@@ -299,7 +305,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
 
       <section class="box">
         <h2>Що публікує й чиє це</h2>
-        <p class="hint">Те, що означають категорії, позначено й заблоковано — поруч назва категорії (напр. «Арт» — мальоване, власне). Окремо воно не зберігається й знімається разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
+        <p class="hint">Те, що означають категорії, позначено й заблоковано: бірюзова плашка з 🔒 і назвою категорії (напр. «Арт» — мальоване, власне); інші значення такої осі притемнено. Окремо воно не зберігається й знімається разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
         <fieldset><legend>Вид вмісту</legend><div class="choices">${kinds.map(kind => axisBox('kinds', kind, kindLabels[kind],
           { stored: record.kinds.includes(kind), from: meant.kinds.get(kind), title: kindDescriptions[kind] })).join('')}</div></fieldset>
         <fieldset><legend>Походження</legend>${axisRadios('origin', [['', 'Не вказано'], ...origins.map(value => [value, originLabels[value], originDescriptions[value]])],
