@@ -5,7 +5,7 @@ import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
 import {
-  activityLabels, classification, kindLabels, originDescriptions, originLabels, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
+  activityLabels, classification, kindLabels, originDescriptions, originsText, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
 } from '../../lib/classification';
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
@@ -66,8 +66,8 @@ const facts: { term: string; value: string | null; note?: string; detail?: strin
   { term: 'Приватність', value: privacy ? privacyLabels[privacy] : null, note: privacy ? privacyDescriptions[privacy] : undefined },
   { term: 'Хто зображений', value: channel.depicted.length ? channel.depicted.map(value => depictedLabels[value]).join(', ') : null },
   { term: 'Взаємодії', value: channel.interactions.length ? channel.interactions.map(value => interactionLabels[value]).join(', ') : null },
-  { term: 'Походження', value: full.origin ? [originLabels[full.origin], full.sources && sourcesLabels[full.sources].toLocaleLowerCase('uk-UA')].filter(Boolean).join(', ') : null,
-    note: full.sources ? sourcesDescriptions[full.sources] : full.origin ? originDescriptions[full.origin] : undefined },
+  { term: 'Походження', value: full.origins.length ? [originsText(full.origins), full.sources && sourcesLabels[full.sources].toLocaleLowerCase('uk-UA')].filter(Boolean).join(', ') : null,
+    note: full.sources ? sourcesDescriptions[full.sources] : full.origins.map(origin => originDescriptions[origin]).join(' ') || undefined },
   { term: 'Активність', value: silence?.text ?? null, tone: 'inactive', detail: silence?.detail },
 ].filter(fact => fact.value);
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')

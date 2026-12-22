@@ -163,7 +163,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       && value.every((item, i) => i === 0 || allowed.indexOf(value[i - 1]) < allowed.indexOf(item));
     if (!ordered(channel.kinds, kinds)) problem(`kinds: ${kinds.join(', ')} без повторів і в цьому порядку`);
     if (!ordered(channel.activities, activities)) problem(`activities: ${activities.join(', ')} без повторів і в цьому порядку`);
-    if (![null, ...origins].includes(channel.origin)) problem(`origin «${channel.origin}»: ${origins.join(', ')} або null`);
+    if (![null, ...origins, 'both'].includes(channel.origin)) problem(`origin «${channel.origin}»: ${origins.join(', ')}, both або null`);
     if (![null, ...sourcesValues].includes(channel.sources)) problem(`sources «${channel.sources}»: ${sourcesValues.join(', ')} або null`);
     if (!ordered(channel.styles, styles)) problem(`styles: ${styles.join(', ')} без повторів і в цьому порядку`);
     if (channel.style !== undefined) problem('style: замінено списком styles («Суміш» — обидва стилі)');

@@ -33,6 +33,15 @@ export const originDescriptions: Record<Origin, string> = {
   others: 'Проєкт публікує чужі роботи (зокрема в перекладі).',
 };
 
+/** The stored value: «both» is own and others' work in one project (an artist who translates too), when no category says it. */
+export type StoredOrigin = Origin | 'both';
+const originsOf = (stored: StoredOrigin | null): Origin[] => (stored === 'both' ? [...origins] : stored ? [stored] : []);
+export const storedOrigin = (values: readonly Origin[]): StoredOrigin | null => (values.length > 1 ? 'both' : values[0] ?? null);
+
+/** The origins in words: «Власне», «Власне й чуже». */
+export const originsText = (values: readonly Origin[]) =>
+  values.map((origin, i) => i ? originLabels[origin].toLocaleLowerCase('uk') : originLabels[origin]).join(' й ');
+
 /** For others' work only: whether the project names where it comes from. */
 export const sourcesValues = ['with', 'without'] as const;
 export type Sources = typeof sourcesValues[number];
@@ -146,7 +155,7 @@ export const categoryDescriptions: Partial<Record<string, string>> = {
 export type StoredClassification = {
   categories: string[];
   kinds: Kind[];
-  origin: Origin | null;
+  origin: StoredOrigin | null;
   sources: Sources | null;
   ai: boolean;
   styles: Style[];
@@ -186,11 +195,11 @@ export function implied(categories: readonly string[]) {
 /** The full classification of a project: the stored values with those its categories mean. */
 export function classification(project: StoredClassification) {
   const meant = implied(project.categories);
-  const origin = project.origin ?? meant.origins.keys().next().value ?? null;
+  const full = inOrder(origins, [...meant.origins.keys(), ...originsOf(project.origin)]);
   return {
     kinds: inOrder(kinds, [...meant.kinds.keys(), ...project.kinds]),
-    origin,
-    sources: origin === 'others' ? project.sources : null,
+    origins: full,
+    sources: full.includes('others') ? project.sources : null,
     styles: inOrder(styles, [...meant.styles.keys(), ...project.styles]),
     traits: inOrder(traits, [...(project.ai ? ['ai' as const] : []), ...(project.selfDepicted || meant.selfDepicted ? ['self' as const] : [])]),
     activities: inOrder(activities, [...meant.activities.keys(), ...project.activities]),
@@ -199,16 +208,13 @@ export function classification(project: StoredClassification) {
   };
 }
 
-/**
- * The stored values without those the categories already mean: what the panel writes. A value that contradicts a
- * category is kept, for the check to name it.
- */
+/** The stored values without those the categories already mean: what the panel writes. */
 export function withoutImplied<T extends StoredClassification>(project: T): T {
   const meant = implied(project.categories);
   return {
     ...project,
     kinds: project.kinds.filter(kind => !meant.kinds.has(kind)),
-    origin: project.origin && meant.origins.has(project.origin) ? null : project.origin,
+    origin: storedOrigin(originsOf(project.origin).filter(origin => !meant.origins.has(origin))),
     styles: project.styles.filter(style => !meant.styles.has(style)),
     selfDepicted: project.selfDepicted && !meant.selfDepicted,
     activities: project.activities.filter(activity => !meant.activities.has(activity)),
@@ -216,12 +222,10 @@ export function withoutImplied<T extends StoredClassification>(project: T): T {
   };
 }
 
-/** Contradictions and repetitions between the categories and the stored values, each a line for validate-data. */
+/** Repetitions and contradictions between the categories and the stored values, each a line for validate-data. */
 export function classificationProblems(project: StoredClassification) {
   const problems: string[] = [];
   const meant = implied(project.categories);
-  const names = (map: Map<string, string>) => [...map.values()].map(category => `«${category}»`).join(' і ');
-  if (meant.origins.size > 1) problems.push(`categories: ${names(meant.origins)} означають різне походження`);
   const extra = (field: string, value: string, category: string) =>
     problems.push(`${field}: «${value}» зайве — випливає з категорії «${category}»`);
   for (const kind of project.kinds) if (meant.kinds.has(kind)) extra('kinds', kind, meant.kinds.get(kind)!);
@@ -229,11 +233,8 @@ export function classificationProblems(project: StoredClassification) {
   for (const activity of project.activities) if (meant.activities.has(activity)) extra('activities', activity, meant.activities.get(activity)!);
   for (const tag of project.tags) if (meant.tags.has(tag)) extra('tags', tag, meant.tags.get(tag)!);
   if (project.selfDepicted && meant.selfDepicted) extra('selfDepicted', 'true', meant.selfDepicted);
-  if (project.origin && meant.origins.size) {
-    if (meant.origins.has(project.origin)) extra('origin', project.origin, meant.origins.get(project.origin)!);
-    else problems.push(`origin: «${project.origin}» суперечить ${names(meant.origins)}`);
-  }
-  const origin = project.origin ?? meant.origins.keys().next().value ?? null;
-  if (project.sources && origin !== 'others') problems.push('sources: лише для чужого вмісту (походження «Чуже»)');
+  for (const origin of originsOf(project.origin)) if (meant.origins.has(origin)) extra('origin', origin, meant.origins.get(origin)!);
+  if (project.sources && ![...meant.origins.keys(), ...originsOf(project.origin)].includes('others'))
+    problems.push('sources: лише для чужого вмісту (походження «Чуже»)');
   return problems;
 }

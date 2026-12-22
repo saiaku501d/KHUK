@@ -8,7 +8,7 @@ import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
 import { sortCategories } from '../../src/lib/categories.ts';
-import { activities, categoryOrder, kinds, origins, sourcesValues, styles, withoutImplied } from '../../src/lib/classification.ts';
+import { activities, categoryOrder, kinds, origins, sourcesValues, styles, storedOrigin, withoutImplied } from '../../src/lib/classification.ts';
 
 export const levels = levelOrder;
 export const explicitnessValues = ['full', 'partial'];
@@ -160,7 +160,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     links: keepTimes(linksFromForm(form), original.links ?? [], now),
     categories,
     kinds: chosen(form, 'kinds', kinds),
-    origin: one('origin', origins),
+    origin: storedOrigin(chosen(form, 'origin', origins)),
     sources: one('sources', sourcesValues),
     ai: form.get('ai') === '1',
     styles: chosen(form, 'styles', styles),

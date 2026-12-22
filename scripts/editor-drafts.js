@@ -65,7 +65,13 @@ export function draftStore(getStorage = () => localStorage) {
   };
   const get = id => attempt(storage => {
     const draft = JSON.parse(storage.getItem(prefix + id));
-    return draft?.schema === 1 && draft.base && draft.now ? draft : null;
+    if (draft?.schema !== 1 || !draft.base || !draft.now) return null;
+    // Until 22.12.2026 the origin was one choice; now it is a checkbox for each value.
+    for (const state of [draft.base, draft.now]) {
+      if (state.origin) state[`origin=${state.origin}`] = '1';
+      delete state.origin;
+    }
+    return draft;
   }, null);
   return {
     get,
@@ -109,12 +115,6 @@ export function listDrafts(place, store) {
 
 const kept = control => control.name && control.type !== 'hidden' && control.matches('input, select, textarea');
 const keyOf = control => (control.type === 'checkbox' ? `${control.name}=${control.value}` : control.name);
-/** The axis whose value the categories have locked: the editor's own choice waits in data-explicit. */
-const lockedAxis = control => {
-  const axis = control.closest('[data-axis]');
-  return axis?.querySelector('label[data-from]') ? axis : null;
-};
-
 /** What the form holds, by the editor's own choice: what the categories only lock is not a change. */
 function snapshot(form) {
   const state = {};
@@ -122,9 +122,7 @@ function snapshot(form) {
     const key = keyOf(control);
     if (control.type === 'checkbox') state[key] = (control.disabled ? control.dataset.explicit === '1' : control.checked) ? '1' : '';
     else if (control.type === 'radio') {
-      const axis = lockedAxis(control);
-      if (axis) state[key] = axis.dataset.explicit ?? '';
-      else if (control.checked) state[key] = control.value;
+      if (control.checked) state[key] = control.value;
       else state[key] ??= '';
     } else state[key] = control.value;
   }
@@ -147,9 +145,7 @@ function fill(form, set, addRow) {
       if (control.disabled) control.dataset.explicit = set[key] ? '1' : '0';
       else control.checked = Boolean(set[key]);
     } else if (control.type === 'radio') {
-      const axis = lockedAxis(control);
-      if (axis) axis.dataset.explicit = set[key];
-      else control.checked = control.value === set[key];
+      control.checked = control.value === set[key];
     } else {
       // A text taken from a link the form did not know yet when it was opened.
       if (control.matches('select[name^="source."][name$=".url"]') && set[key] && ![...control.options].some(option => option.value === set[key]))

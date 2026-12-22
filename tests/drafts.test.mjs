@@ -42,6 +42,8 @@ test('сховище чернеток: свіжіші першими, чуже �
   const store = draftStore(() => storage);
   for (const [id, savedAt] of [['a', '2026-12-22T10:00:00Z'], ['b', '2026-12-22T11:00:00Z']]) assert.ok(store.put({ id, key: 'channel:1', savedAt, base: {}, now: {} }));
   assert.deepEqual(store.list(() => true).map(draft => draft.id), ['b', 'a']);
+  store.put({ id: 'old', key: 'channel:2', savedAt: '2026-12-22T09:00:00Z', base: { origin: '' }, now: { origin: 'own' } });
+  assert.deepEqual([store.get('old').base, store.get('old').now], [{}, { 'origin=own': '1' }], 'походження зі старої форми');
   store.remove('b');
   assert.equal(store.get('b'), null);
   const off = draftStore(() => { throw new Error('SecurityError'); });

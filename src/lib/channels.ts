@@ -1,7 +1,7 @@
 // A channel of the catalog (one row of the source sheet) and what pages show about it.
 import { platformFromUrl, platformGroup, platformName, sortLinks } from './platforms.ts';
 import { compareCategories } from './categories.ts';
-import { classification, type Activity, type Kind, type Origin, type Sources, type Style } from './classification.ts';
+import { classification, type Activity, type Kind, type Sources, type StoredOrigin, type Style } from './classification.ts';
 import { readableQuery } from './catalog-filter.ts';
 import { activityStateLabels, isWorking, projectActivity, type LastPost } from './activity.ts';
 
@@ -108,7 +108,7 @@ export type Channel = {
    * full set). Lists in the order of their axes.
    */
   kinds: Kind[];
-  origin: Origin | null;
+  origin: StoredOrigin | null;
   /** Only with others' work. */
   sources: Sources | null;
   ai: boolean;
@@ -388,7 +388,7 @@ export function channelFacets(channel: Channel) {
   return {
     category: channel.categories,
     kind: full.kinds,
-    origin: full.origin ? [full.origin] : [],
+    origin: full.origins,
     sources: full.sources ? [full.sources] : [],
     style: full.styles,
     activity: full.activities,

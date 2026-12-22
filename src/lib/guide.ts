@@ -29,7 +29,7 @@ export function guideParts(tagGroups: readonly TagGroup[]): GuidePart[] {
       list('category', 'Проєкт показується в кожній своїй категорії.', Object.fromEntries(categoryOrder.map(name => [name, name])), categoryDescriptions),
       list('kind', 'Що саме публікує; можна кілька.', kindLabels, kindDescriptions),
       list('style', 'Обидва, якщо є і те, і те.', styleLabels, styleDescriptions),
-      list('origin', 'Одне — те, що переважає.', originLabels, originDescriptions),
+      list('origin', 'Обидва, якщо є і те, і те.', originLabels, originDescriptions),
       list('sources', 'Лише для чужого вмісту.', sourcesLabels, sourcesDescriptions),
       list('activity', 'Що проєкт робить, крім самого вмісту; можна кілька.', activityLabels, activityDescriptions),
       list('trait', 'Додаткові позначки.', traitLabels, traitDescriptions),

@@ -52,7 +52,7 @@ export const listViews = {
     const full = classification(channel);
     return full.activities.includes('translations') && full.kinds.length === 0 && !full.tags.includes('Ігри');
   } },
-  noorigin: { label: 'Без походження', test: channel => classification(channel).origin === null },
+  noorigin: { label: 'Без походження', test: channel => classification(channel).origins.length === 0 },
   deadlinks: { label: 'З неробочими посиланнями', test: channel => channel.links.some(link => link.inactive) },
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },
   russian: { label: 'Ведуться російською', test: channel => Boolean(channel.inRussian) },
@@ -100,7 +100,6 @@ const styles = `
   .choices label[data-from]::after { content: '🔒 ' attr(data-from); color: var(--auto-from); font-size: 12px; }
   /* Locked out without being chosen (the other values of an axis a category fixes, sources of one's own work): dimmed. */
   .choices label:has(input:disabled):not([data-from]) { opacity: .4; }
-  .conflict { color: var(--bad); margin: 6px 0 0; }
   fieldset { border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:8px 12px 10px; }
   legend { color: var(--muted); font-size:.8rem; padding:0 4px; }
   table { width:100%; border-collapse: collapse; }
@@ -337,18 +336,11 @@ const axisBox = (name, value, label, { stored, from, title }) =>
   `<label${title ? ` title="${attr(title)}"` : ''}${from ? ` data-from="${attr(from)}"` : ''}><input type="checkbox" name="${name}" value="${attr(value)}"${
     checked(stored || Boolean(from))}${from ? ' disabled' : ''} data-explicit="${stored ? '1' : '0'}"> ${escapeHtml(label)}</label>`;
 
-/**
- * One value of an axis: as stored, or the categories' value chosen and locked (`meant`: value → category). When the
- * categories mean different values nothing is locked and the conflict is named; the check will not let it be saved.
- * `off`: the whole axis does not apply (sources of one's own work).
- */
-function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
-  const [value, from] = meant.size === 1 ? [...meant][0] : [stored ?? '', null];
-  const conflict = meant.size > 1 ? `Категорії ${[...meant.values()].map(category => `«${category}»`).join(' і ')} означають різне — залиште одну з них.` : '';
-  return `<div class="choices" data-axis="${name}" data-explicit="${attr(stored ?? '')}">${entries.map(([option, label, title]) =>
-    `<label${title ? ` title="${attr(title)}"` : ''}${from && option === value ? ` data-from="${attr(from)}"` : ''}><input type="radio" name="${name}" value="${attr(option)}"${
-      checked(option === value)}${from || off ? ' disabled' : ''}> ${escapeHtml(label)}</label>`).join('')}</div>
-    <p class="conflict" data-conflict="${name}"${conflict ? '' : ' hidden'}>${escapeHtml(conflict)}</p>`;
+/** One value of an axis. `off`: the axis does not apply (sources of one's own work). */
+function axisRadios(name, entries, { stored, off = false }) {
+  return `<div class="choices" data-axis="${name}">${entries.map(([option, label, title]) =>
+    `<label${title ? ` title="${attr(title)}"` : ''}><input type="radio" name="${name}" value="${attr(option)}"${
+      checked(option === (stored ?? ''))}${off ? ' disabled' : ''}> ${escapeHtml(label)}</label>`).join('')}</div>`;
 }
 
 /**
@@ -396,10 +388,10 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
       ${block('content', 'Що публікує й чиє це', `<p class="hint">Те, що означають категорії, позначено й заблоковано: бірюзова плашка з 🔒 і назвою категорії (напр. «Арт» — мальоване, власне); інші значення такої осі притемнено. Окремо воно не зберігається й знімається разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
         <fieldset><legend>Вид вмісту</legend><div class="choices">${kinds.map(kind => axisBox('kinds', kind, kindLabels[kind],
           { stored: record.kinds.includes(kind), from: meant.kinds.get(kind), title: kindDescriptions[kind] })).join('')}</div></fieldset>
-        <fieldset><legend>Походження</legend>${axisRadios('origin', [['', 'Не вказано'], ...origins.map(value => [value, originLabels[value], originDescriptions[value]])],
-          { stored: record.origin, meant: meant.origins })}</fieldset>
+        <fieldset><legend>Походження — обидва, якщо є і власне, і чуже</legend><div class="choices">${origins.map(origin => axisBox('origin', origin, originLabels[origin],
+          { stored: [origin, 'both'].includes(record.origin), from: meant.origins.get(origin), title: originDescriptions[origin] })).join('')}</div></fieldset>
         <fieldset><legend>Джерела — лише для чужого</legend>${axisRadios('sources', [['', 'Не вказано'], ...sourcesValues.map(value => [value, sourcesLabels[value], sourcesDescriptions[value]])],
-          { stored: record.sources, off: (record.origin ?? (meant.origins.size === 1 ? [...meant.origins.keys()][0] : null)) !== 'others' })}</fieldset>
+          { stored: record.sources, off: !classification(record).origins.includes('others') })}</fieldset>
         <fieldset><legend>Стиль — обидва, якщо є і реальне, і стилізоване</legend><div class="choices">${styleValues.map(style => axisBox('styles', style,
           styleLabels[style], { stored: record.styles.includes(style), from: meant.styles.get(style), title: styleDescriptions[style] })).join('')}</div></fieldset>
         <fieldset><legend>Особливості</legend><div class="choices">

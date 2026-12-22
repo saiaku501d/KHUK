@@ -300,49 +300,21 @@ function categoryMeanings(form) {
       delete label.dataset.from;
     }
   };
-  // meant: value → categories meaning it; one value locks the axis, several are a conflict to name.
-  const lockAxis = (name, meant) => {
-    const axis = form.querySelector(`[data-axis="${name}"]`);
-    if (!axis) return;
-    const radios = [...axis.querySelectorAll('input[type="radio"]')];
-    const conflict = form.querySelector(`[data-conflict="${name}"]`);
-    const locked = radios.some(radio => radio.disabled);
-    if (!locked) axis.dataset.explicit = radios.find(radio => radio.checked)?.value ?? '';
-    for (const radio of radios) delete radio.closest('label').dataset.from;
-    if (meant.size === 1) {
-      const [[value, from]] = meant;
-      for (const radio of radios) {
-        radio.checked = radio.value === value;
-        radio.disabled = true;
-        if (radio.checked) radio.closest('label').dataset.from = from;
-      }
-    } else if (locked) {
-      for (const radio of radios) {
-        radio.disabled = false;
-        radio.checked = radio.value === axis.dataset.explicit;
-      }
-    }
-    if (conflict) {
-      conflict.hidden = meant.size < 2;
-      conflict.textContent = meant.size < 2 ? '' : `Категорії ${[...meant.values()].map(category => `«${category}»`).join(' і ')} означають різне — залиште одну з них.`;
-    }
-  };
   const apply = () => {
     const meant = { kinds: new Map(), activities: new Map(), tags: new Map(), origin: new Map(), styles: new Map(), selfDepicted: null };
     for (const input of categories.filter(item => item.checked)) {
       const meaning = JSON.parse(input.dataset.means || '{}');
       const category = input.value;
       for (const key of ['kinds', 'styles', 'activities', 'tags']) for (const value of meaning[key] ?? []) if (!meant[key].has(value)) meant[key].set(value, category);
-      for (const key of ['origin']) if (meaning[key] && !meant[key].has(meaning[key])) meant[key].set(meaning[key], category);
+      if (meaning.origin && !meant.origin.has(meaning.origin)) meant.origin.set(meaning.origin, category);
       if (meaning.selfDepicted) meant.selfDepicted ??= category;
     }
-    for (const key of ['kinds', 'styles', 'activities', 'tags'])
+    for (const key of ['kinds', 'origin', 'styles', 'activities', 'tags'])
       for (const input of form.querySelectorAll(`input[type="checkbox"][name="${key}"]`)) lockBox(input, meant[key].get(input.value));
     lockBox(form.querySelector('input[name="selfDepicted"]'), meant.selfDepicted);
-    lockAxis('origin', meant.origin);
-    // Sources: only when the project's origin, chosen or meant, is others' work; the choice waits while it is not.
-    const origin = form.querySelector('[data-axis="origin"] input:checked')?.value ?? '';
-    for (const radio of form.querySelectorAll('[data-axis="sources"] input')) radio.disabled = origin !== 'others';
+    // Sources: only when the project has others' work, chosen or meant; the choice waits while it has not.
+    const others = form.querySelector('input[name="origin"][value="others"]')?.checked;
+    for (const radio of form.querySelectorAll('[data-axis="sources"] input')) radio.disabled = !others;
   };
   form.addEventListener('change', event => {
     if (event.target.name === 'categories' || event.target.name === 'origin') apply();
