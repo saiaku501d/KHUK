@@ -1184,7 +1184,9 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "photo"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -1195,10 +1197,16 @@
     "activities": [],
     "explicitness": "partial",
     "level": "erotic",
-    "depicted": [],
-    "interactions": [],
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo"
+    ],
     "tags": [
-      "Естетика"
+      "Естетика",
+      "Меми"
     ],
     "comment": null,
     "description": null,
@@ -1214,7 +1222,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-11-14T19:55:09+02:00",
-    "updatedAt": "2026-11-14T19:55:09+02:00"
+    "updatedAt": "2026-12-22T17:16:28+02:00"
   },
   {
     "id": "ch-6351bee7",
@@ -1973,7 +1981,9 @@
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [],
+    "tags": [
+      "Вітубери"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1988,7 +1998,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-24T23:44:05+03:00",
-    "updatedAt": "2026-10-24T23:44:05+03:00"
+    "updatedAt": "2026-12-22T16:32:08+02:00"
   },
   {
     "id": "ch-a477dcb8",
@@ -4584,10 +4594,19 @@
     "links": [
       {
         "platform": "telegram",
-        "url": "https://t.me/FowieUAVtuber",
+        "url": "https://t.me/FoowieChan",
         "subscribers": {
           "below": 500
         }
+      },
+      {
+        "platform": "telegram",
+        "url": "https://t.me/FowieUAVtuber"
+      },
+      {
+        "platform": "discord",
+        "url": "https://discord.gg/nzvMwpXrF",
+        "role": "community"
       }
     ],
     "categories": [
@@ -4597,13 +4616,19 @@
     "origin": null,
     "sources": null,
     "ai": false,
-    "styles": [],
+    "styles": [
+      "anime"
+    ],
     "selfDepicted": false,
     "activities": [],
     "explicitness": "partial",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
     "tags": [
       "Вітубери"
     ],
@@ -4614,7 +4639,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-06T03:41:50+03:00",
-    "updatedAt": "2026-09-06T03:41:50+03:00"
+    "updatedAt": "2026-12-22T16:52:24+02:00"
   },
   {
     "id": "ch-1e8a91aa",
@@ -8272,5 +8297,211 @@
     "verified": true,
     "submittedAt": "2026-12-22T14:42:13+02:00",
     "updatedAt": "2026-12-22T14:42:13+02:00"
+  },
+  {
+    "id": "ch-a0a54c9d",
+    "slug": "pinji8166",
+    "name": "pinji8166",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/pinji8166",
+        "subscribers": {
+          "count": 447,
+          "checkedAt": "2026-12-22"
+        }
+      },
+      {
+        "platform": "linktree",
+        "url": "https://linktr.ee/pinji8166"
+      },
+      {
+        "platform": "carrd",
+        "url": "https://pinji8166.carrd.co/"
+      },
+      {
+        "platform": "website",
+        "url": "https://www.twitch.tv/pinji8166"
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/pinji8166",
+        "subscribers": {
+          "count": 13726,
+          "checkedAt": "2026-12-22"
+        },
+        "lastPost": {
+          "date": "2026-12-22",
+          "checkedAt": "2026-12-22"
+        }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@pinji8166"
+      },
+      {
+        "platform": "tiktok",
+        "url": "https://www.tiktok.com/@pinji.8166",
+        "subscribers": {
+          "count": 22200,
+          "checkedAt": "2026-12-22"
+        },
+        "lastPost": {
+          "date": "2026-12-19",
+          "checkedAt": "2026-12-19"
+        }
+      },
+      {
+        "platform": "patreon",
+        "url": "https://www.patreon.com/pinji8166",
+        "subscribers": {
+          "count": 117,
+          "checkedAt": "2026-12-22"
+        },
+        "lastPost": {
+          "date": "2026-02-24",
+          "checkedAt": "2026-02-24"
+        }
+      }
+    ],
+    "categories": [
+      "Арт"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": null,
+    "paywall": "full",
+    "level": null,
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/pinji8166",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "малюю штучки для вітюберів\n\nусі соцсєточки та прайслист: https://linktr.ee/pinji8166"
+      }
+    ],
+    "cover": "/covers/pinji8166-3ac60dd46a.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T17:00:54+02:00",
+    "updatedAt": "2026-12-22T17:00:54+02:00"
+  },
+  {
+    "id": "ch-09957d1a",
+    "slug": "toxic-girls",
+    "name": "Toxic girls🇺🇦",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/girls_toxic",
+        "subscribers": {
+          "count": 7317,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Добірки"
+    ],
+    "kinds": [
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": "without",
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "explicit",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [],
+    "cover": null,
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T17:06:09+02:00",
+    "updatedAt": "2026-12-22T17:06:09+02:00"
+  },
+  {
+    "id": "ch-bda77f89",
+    "slug": "toxic-boys",
+    "name": "Toxic Boys",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/toxic_dick",
+        "subscribers": {
+          "count": 554,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Добірки"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": "without",
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "erotic",
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/toxic_dick",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "«Toxic Boys» або іншими словами «Чоловіче сховище»\nДля нюдсів писати @DeatLonely, а для зв'язку @DeatLonely\n\n‼️Усі особи на фотографіях є повнолітніми ‼️\n\nT/W: 🔞Цей канал містить матеріали порнографічного характеру🔞"
+      }
+    ],
+    "cover": null,
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T17:12:47+02:00",
+    "updatedAt": "2026-12-22T17:12:47+02:00"
   }
 ]
