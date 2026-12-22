@@ -6,7 +6,7 @@ import tagGroups from '../../data/tags.json';
 import {
   channelFacets, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, paywallLabels, publishedChannels, subscribersValue, type Channel,
 } from '../../lib/channels';
-import { compareItems, defaultSort, facetNames, sortOptions, type FacetName } from '../../lib/catalog-filter';
+import { compareItems, defaultSort, facetNames, sortName, sortOptions, type FacetName } from '../../lib/catalog-filter';
 import { silentStateLabels } from '../../lib/activity';
 import { platformName, sortLinks } from '../../lib/platforms';
 import { sortCategories } from '../../lib/categories';
@@ -17,7 +17,7 @@ const cards = channels.map(channel => ({ channel, facets: channelFacets(channel)
 // The default order is the one the page is built in, so the list looks right before the script runs.
 const sorted = cards
   .map(card => ({ card, item: {
-    facets: card.facets, search: '', name: card.channel.name.toLocaleLowerCase('uk-UA'),
+    facets: card.facets, search: '', name: sortName(card.channel.name),
     updated: card.channel.updatedAt ?? '', subscribers: subscribersValue(card.channel),
   } }))
   .sort((a, b) => compareItems(defaultSort)(a.item, b.item))

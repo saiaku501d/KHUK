@@ -56,7 +56,7 @@ export async function syncLinks(channels, { platform, target, read, today, descr
   for (const channel of channels) {
     let next = channel;
     if (!only || only.has(channel.slug)) {
-      for (const link of channel.links.filter(item => item.platform === platform)) {
+      for (const link of channel.links.filter(item => item.platform === platform && !item.inactive)) {
         const where = target(link.url);
         if (!where) { report.skipped.push({ channel: channel.name, url: link.url }); continue; }
         if (!first && delay) await sleep(delay);
@@ -120,6 +120,8 @@ export async function runSyncCli({ sync, delay = 0, noCountNote = '' }) {
   for (const item of silent) console.log(`Активність · ${item.channel}: ${activityStateLabels[item.before]} → ${activityStateLabels[item.after]}${item.since ? `, останній допис ${item.since}` : ''}`);
   const marks = next.filter(channel => projectActivity(channel).outdatedMark).map(channel => channel.name);
   if (marks.length) console.log(`Позначка «неактивний» застаріла, є новіші дописи: ${marks.join(', ')}.`);
+  const gone = report.noCount.filter(item => !item.title);
+  if (gone.length) console.log(`Каналу за адресою немає (знайдіть нову або позначте в панелі «не працює»): ${gone.map(item => `${item.channel} · ${item.url}`).join('; ')}.`);
   if (report.noCount.length) console.log(`Без кількості підписників${noCountNote}: ${report.noCount.length}.`);
   if (report.skipped.length) console.log(`Пропущено посилань, які не ведуть на канал: ${report.skipped.length}.`);
   if (report.failed.length) console.log(`Не вдалося прочитати: ${report.failed.length}.`);

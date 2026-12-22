@@ -56,6 +56,10 @@ function checkLinks(links, problem, { level }) {
         problem(`${at}.subscribers: below і/або count — додатні цілі`);
       if (subs?.checkedAt !== undefined && !isDate(subs.checkedAt)) problem(`${at}.subscribers.checkedAt: дата ISO`);
     }
+    if (link.inactive !== undefined) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(link.inactive?.since ?? '') || !isDate(link.inactive.since)) problem(`${at}.inactive.since: дата YYYY-MM-DD`);
+      if (link.inactive?.note !== undefined && (link.inactive.note === null || !isText(link.inactive.note))) problem(`${at}.inactive.note: непорожній рядок`);
+    }
     if (link.lastPost !== undefined) {
       const { date, checkedAt } = link.lastPost ?? {};
       if (![date, checkedAt].every(day => /^\d{4}-\d{2}-\d{2}$/.test(day ?? '') && isDate(day))) problem(`${at}.lastPost: date і checkedAt — дати YYYY-MM-DD`);
@@ -138,6 +142,8 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       seen[key].set(channel[key], index);
     }
     if (typeof channel.name !== 'string' || !channel.name.trim()) problem('немає назви');
+    if (channel.aliases !== undefined && (!strings(channel.aliases) || !channel.aliases.length || new Set(channel.aliases).size !== channel.aliases.length))
+      problem('aliases: непорожній список назв без повторів або без поля');
     if (Array.isArray(channel.links) && channel.links.length === 0) problem('links: хоча б одне посилання');
     checkLinks(channel.links, problem, { level: channel.level });
     if (!strings(channel.authorIds) || new Set(channel.authorIds).size !== channel.authorIds.length) problem('authorIds: список id авторів без повторів');

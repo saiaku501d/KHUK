@@ -21,6 +21,7 @@ const salesPlatforms = new Set(['redbubble']);
  */
 export function kkhuiLink(link) {
   if (link?.public === false) return { skip: 'непублічне в KKHUI' };
+  if (link?.inactive) return { skip: 'у KKHUI позначено неробочим' };
   const url = String(link?.url ?? '').trim().replace(/^http:\/\//i, 'https://');
   const address = URL.parse(url);
   if (!address || address.protocol !== 'https:') return { skip: 'не адреса https' };

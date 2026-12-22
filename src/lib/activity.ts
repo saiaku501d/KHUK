@@ -31,6 +31,9 @@ export type ProjectActivity = {
   outdatedMark: boolean;
 };
 
+/** A link marked «не працює» stays in the data as history: nothing that needs a living resource uses it. */
+export const isWorking = (link: Pick<ChannelLink, 'inactive'>) => !link.inactive;
+
 /** Whole months between two days (YYYY-MM-DD). */
 export function monthsBetween(from: string, to: string) {
   const [[y1, m1, d1], [y2, m2, d2]] = [from, to].map(day => day.slice(0, 10).split('-').map(Number));
@@ -46,15 +49,18 @@ const publishes = (link: ChannelLink) => !link.role && !['hub', 'site', 'support
  * (`inactive`) stands until a post later than its date shows the project active.
  */
 export function projectActivity(channel: Pick<Channel, 'links' | 'inactive'>): ProjectActivity {
-  const known = channel.links.flatMap(link => (link.lastPost ? [link.lastPost] : []));
+  const links = channel.links.filter(isWorking);
+  const known = links.flatMap(link => (link.lastPost ? [link.lastPost] : []));
   const last = known.map(post => post.date).sort().at(-1) ?? null;
   const checkedAt = known.map(post => post.checkedAt).sort()[0] ?? null;
   const active = known.some(post => monthsBetween(post.date, post.checkedAt) < quietMonths);
   const mark = channel.inactive;
   const outdatedMark = Boolean(mark && active && last! > mark.since.slice(0, 10));
   if (mark && !outdatedMark) return { state: 'inactive', since: mark.since, checkedAt: null, ...(mark.note ? { note: mark.note } : {}), outdatedMark };
+  if (channel.links.length && !links.length)
+    return { state: 'inactive', since: channel.links.map(link => link.inactive!.since).sort().at(-1)!, checkedAt: null, note: 'Жодне посилання не працює.', outdatedMark };
   if (active) return { state: 'active', since: last, checkedAt, outdatedMark };
-  if (!last || channel.links.some(link => publishes(link) && !link.lastPost)) return { state: 'unknown', since: last, checkedAt, outdatedMark };
+  if (!last || links.some(link => publishes(link) && !link.lastPost)) return { state: 'unknown', since: last, checkedAt, outdatedMark };
   return { state: monthsBetween(last, checkedAt!) >= inactiveMonths ? 'inactive' : 'quiet', since: last, checkedAt, outdatedMark };
 }
 

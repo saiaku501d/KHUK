@@ -23,6 +23,7 @@ import {
   candidatesFile as defaultCandidatesFile, createCandidate, deleteCandidate, readCandidates, reviewCandidate, updateCandidate, warnOfCandidate,
   withCandidateLinks, withoutPromoted, writeCandidates,
 } from './lib/candidates.mjs';
+import { linkReportFile as defaultLinkReportFile, readLinkReport, suspectLinks } from './lib/link-check.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -92,6 +93,9 @@ export function createPanelServer(options = {}) {
   const historyFile = options.historyFile ?? join(dirname(dataFile), 'edit-history.jsonl');
   // Candidates are outside the repository's data: data/candidates.json, not in git.
   const candidatesFile = options.candidatesFile ?? (options.dataFile ? join(dirname(dataFile), 'candidates.json') : defaultCandidatesFile);
+  // What npm run check:links found: links to look at.
+  const linkReportFile = options.linkReportFile ?? (options.dataFile ? join(dirname(dataFile), 'link-check.json') : defaultLinkReportFile);
+  const suspects = async () => suspectLinks(await readLinkReport(linkReportFile));
   const token = randomBytes(32).toString('hex');
   const serial = queue();
   const tagGroups = async () => JSON.parse(await readFile(tagsFile, 'utf8'));
@@ -191,7 +195,7 @@ export function createPanelServer(options = {}) {
       if (req.method === 'GET' && url.pathname === '/') {
         const channels = await readChannels(dataFile);
         return send(res, 200, listPage(channels, {
-          query: url.searchParams.get('q') ?? '', view: url.searchParams.get('show') ?? 'all', notice: url.searchParams.get('notice') ?? '',
+          query: url.searchParams.get('q') ?? '', view: url.searchParams.get('show') ?? 'all', notice: url.searchParams.get('notice') ?? '', suspects: await suspects(),
         }));
       }
       if (req.method === 'GET' && (url.pathname === '/channel' || url.pathname === '/new')) {
@@ -204,7 +208,7 @@ export function createPanelServer(options = {}) {
         const draft = candidate ? withCandidateLinks(channelFromForm(new URLSearchParams({ verified: '1' }), { id: '', slug: '' }, { tagGroups: [] }), candidate) : channel;
         return send(res, 200, editorPage(draft, {
           candidates: candidate ? [candidate.id] : [], token, tagGroups: await tagGroups(), known: knownValues(channels), authors: await readAuthors(authorsFile),
-          notice: url.searchParams.get('notice') ?? '', archive: await archiveOf(channel),
+          notice: url.searchParams.get('notice') ?? '', archive: await archiveOf(channel), suspects: await suspects(),
         }));
       }
       if (req.method === 'GET' && url.pathname === '/authors') {
@@ -215,7 +219,7 @@ export function createPanelServer(options = {}) {
         const author = url.pathname === '/authors/new' ? null : authors.find(item => item.id === url.searchParams.get('id'));
         if (url.pathname === '/author' && !author) return send(res, 404, authorListPage(authors, channels, { notice: 'Такого автора немає.' }));
         const from = url.searchParams.get('from') ? channels.find(item => item.id === url.searchParams.get('from')) ?? null : null;
-        return send(res, 200, authorPage(author, { token, channels, from, notice: url.searchParams.get('notice') ?? '' }));
+        return send(res, 200, authorPage(author, { token, channels, from, notice: url.searchParams.get('notice') ?? '', suspects: await suspects() }));
       }
       if (req.method === 'GET' && url.pathname === '/candidates') {
         return send(res, 200, await candidatesView({ query: url.searchParams.get('q') ?? '', notice: url.searchParams.get('notice') ?? '' }));
@@ -349,7 +353,7 @@ export function createPanelServer(options = {}) {
         const from = form.get('from') ? channels.find(item => item.id === form.get('from')) ?? null : null;
         const entered = url.pathname === '/author/delete' ? original : authorFromForm(form, original);
         return send(res, error.status, authorPage(isNewAuthor ? { ...entered, id: '' } : entered, {
-          token, version: form.get('version') ?? '', channels, from, error,
+          token, version: form.get('version') ?? '', channels, from, error, suspects: await suspects(),
         }));
       }
       const groups = await tagGroups();
@@ -366,7 +370,7 @@ export function createPanelServer(options = {}) {
       const entered = channelFromForm(form, original, { tagGroups: groups });
       return send(res, error.status, editorPage(entered, {
         token, version: form.get('version') ?? '', tagGroups: groups, known: knownValues(channels), authors, error, candidates: isNew ? warned : [],
-        archive: await archiveOf(original),
+        archive: await archiveOf(original), suspects: await suspects(),
       }));
     }
   });

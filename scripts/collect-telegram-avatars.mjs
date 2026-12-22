@@ -47,7 +47,7 @@ export async function collectAvatars(channels, { archive = {}, dir, fetchPage, f
   const report = { read: 0, added: [], changed: [], unchanged: 0, noAvatar: [], failed: [], skipped: [] };
   let first = true;
   for (const channel of selectProjects(channels, { all, only })) {
-    for (const link of channel.links.filter(item => item.platform === 'telegram')) {
+    for (const link of channel.links.filter(item => item.platform === 'telegram' && !item.inactive)) {
       const target = telegramTarget(link.url);
       if (!target) { report.skipped.push({ channel: channel.name, url: link.url }); continue; }
       if (!first && delay) await sleep(delay);

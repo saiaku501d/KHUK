@@ -44,7 +44,7 @@ const flags: Record<string, { country: string; name: string }> = {
           </div>
           {tab.link && (
             <p class="description-source">
-              <a href={tab.link.url} target="_blank" rel="noopener noreferrer nofollow">Джерело</a>
+              {tab.link.inactive ? 'Джерело вже не працює' : <a href={tab.link.url} target="_blank" rel="noopener noreferrer nofollow">Джерело</a>}
               {tab.observedOn && <> · текст узято <time datetime={tab.observedOn}>{formatDate(tab.observedOn)}</time></>}
             </p>
           )}

@@ -48,6 +48,8 @@
 - `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`
   the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`
   (counts and texts carry their own dates).
+- A link that no longer works keeps its place with `inactive: { since, note? }`; use `isWorking()` (`src/lib/activity.ts`) wherever a living
+  resource is needed. `npm run check:links` only reports, the moderator marks.
 - Candidates (channels looked at and not in the catalog) live in `data/candidates.json`, local and never committed: the repository is
   public. Only the panel uses them (`scripts/lib/candidates.mjs`); never put their names or addresses into git, docs or tests.
 - Activity («Затишшя», «Неактивний») is worked out from `lastPost` by `projectActivity()` (`src/lib/activity.ts`) and never stored;

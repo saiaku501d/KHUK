@@ -12,8 +12,9 @@ import rawChannels from '../../data/channels.json';
 import {
   channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
-  levelDescriptions, levelLabels, levelNote, resourceLevelNote, silenceLabel,
+  formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
+import { isWorking } from '../../lib/activity';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 import { readableQuery } from '../../lib/catalog-filter';
 import { categoryDescriptions, categoryTone } from '../../lib/categories';
@@ -26,7 +27,8 @@ export function getStaticPaths() {
 interface Props { channel: Channel }
 const { channel } = Astro.props;
 
-const links = channelLinks(channel);
+const links = channelLinks(channel).filter(isWorking);
+const deadLinks = channelLinks(channel).filter(link => !isWorking(link));
 // The stored values with those the categories mean (src/lib/classification.ts).
 const full = classification(channel);
 const shortUrl = (url: string) => {
@@ -82,6 +84,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
           <p class="eyebrow">{categoryLinks.map((item, index) => <>{index > 0 && <span aria-hidden="true"> · </span>}<a class={`tone-${item.tone}`} href={item.href} title={[categoryDescriptions[item.label], 'Усі проєкти категорії'].filter(Boolean).join(' ')}>{item.label}</a></>)}</p>
         )}
         <h1>{channel.name}</h1>
+        {channel.aliases && <p class="aliases">Також: {channel.aliases.join(', ')}</p>}
         {chips.length > 0 && (
           <ul class="chips" aria-label="Що це за проєкт">
             {chips.map(chip => <li><a class={`chip chip-${chip.tone}`} href={chip.href} title={`${chip.title}: усі проєкти`}>{chip.label}</a></li>)}
@@ -132,6 +135,20 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
             );
           })}
         </ul>
+        {/* No way there: a freed name in Telegram may belong to anyone by now. */}
+        {deadLinks.length > 0 && (
+          <>
+            <h3 class="dead-title">Не працюють</h3>
+            <ul class="dead-links">
+              {deadLinks.map(link => (
+                <li title={link.inactive!.note}>
+                  <span>{link.name} · {shortUrl(link.url)}</span>
+                  <span class="dead-since">з {formatDate(link.inactive!.since)}{link.inactive!.note && ` · ${link.inactive!.note}`}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </aside>
 
       <div class="channel-main">
@@ -189,6 +206,11 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
     background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none;
   }
   .link:hover, .link:focus-visible { border-color: var(--brand); }
+  .aliases { margin: 4px 0 0; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+  .dead-title { margin: 16px 0 6px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+  .dead-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+  .dead-links li { display: flex; flex-direction: column; }
+  .dead-since { font-size: .76rem; }
   .link-icon {
     width: 18px; height: 18px; flex: none; background: var(--brand);
     mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat;

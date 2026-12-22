@@ -18,7 +18,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
-  'id', 'slug', 'name', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
+  'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
   'explicitness', 'paywall', 'level', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
 ];
 
@@ -57,6 +57,8 @@ const whole = value => {
   if (raw === '') return undefined;
   return /^\d+$/.test(raw) ? Number(raw) : raw;
 };
+/** Names typed with commas between them, each once. */
+export const namesFromText = value => [...new Set(String(value ?? '').split(',').map(name => name.trim()).filter(Boolean))];
 const chosen = (form, name, allowed) => {
   const picked = new Set(form.getAll(name));
   return allowed.filter(value => picked.has(value));
@@ -87,6 +89,10 @@ export function linksFromForm(form) {
     // Looked up on the day of the change unless said otherwise (keepTimes knows what was stored).
     const lastPost = text(field('lastPost'));
     if (lastPost) link.lastPost = { date: lastPost, checkedAt: text(field('lastPostChecked')) ?? '' };
+    if (field('inactive') === '1') {
+      const note = text(field('inactiveNote'));
+      link.inactive = { since: text(field('inactiveSince')) ?? '', ...(note ? { note } : {}) };
+    }
     links.push(link);
   }
   return sortLinks(links);
@@ -110,7 +116,8 @@ export function sourceDescriptionsFromForm(form, now = kyivNow()) {
 
 /**
  * A date field shows only the day: a stored time of the same day stays, so an untouched form changes nothing. A new
- * day of the last post was looked up today, unless the day of the check was changed as well.
+ * day of the last post was looked up today, unless the day of the check was changed as well. A link marked «не працює»
+ * without a day does not work since today.
  */
 export function keepTimes(links, before, now = kyivNow()) {
   return links.map(link => {
@@ -118,7 +125,7 @@ export function keepTimes(links, before, now = kyivNow()) {
     const post = link.lastPost;
     if (!post || (post.checkedAt && (post.date === old?.lastPost?.date || post.checkedAt !== old?.lastPost?.checkedAt))) return link;
     return { ...link, lastPost: { ...post, checkedAt: now.slice(0, 10) } };
-  }).map(link => {
+  }).map(link => (link.inactive && !link.inactive.since ? { ...link, inactive: { ...link.inactive, since: now.slice(0, 10) } } : link)).map(link => {
     const stored = before.find(item => item.url === link.url)?.subscribers?.checkedAt;
     const day = link.subscribers?.checkedAt;
     return day && stored?.startsWith(day) ? { ...link, subscribers: { ...link.subscribers, checkedAt: stored } } : link;
@@ -147,6 +154,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     ...original,
     slug: text(form.get('slug')) ?? original.slug,
     name: text(form.get('name')) ?? '',
+    aliases: namesFromText(form.get('aliases')).filter(name => name !== text(form.get('name'))),
     authorIds,
     links: keepTimes(linksFromForm(form), original.links ?? [], now),
     categories,
@@ -173,6 +181,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
   };
   if (!next.inactive) delete next.inactive;
   if (!next.paywall) delete next.paywall;
+  if (!next.aliases.length) delete next.aliases;
   // A resource level equal to the project's says nothing: «as the project».
   next.links = next.links.map(link => {
     if (link.level !== next.level) return link;
@@ -288,6 +297,8 @@ export function splitChannel(list, form, { tagGroups, authors = [], now = kyivNo
     updatedAt: now,
   });
   delete created.inactive;
+  // Other names are the old project's.
+  delete created.aliases;
   const rest = ordered({
     ...original,
     links: kept,

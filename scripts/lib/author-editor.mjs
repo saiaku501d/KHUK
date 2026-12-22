@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { authorTypes } from '../../src/lib/authors.ts';
 import { platformGroup } from '../../src/lib/platforms.ts';
 import {
-  EditProblem, keepTimes, kyivNow, linksFromForm, newProblems, recordVersion, sourceDescriptionsFromForm, text,
+  EditProblem, keepTimes, kyivNow, linksFromForm, namesFromText, newProblems, recordVersion, sourceDescriptionsFromForm, text,
 } from './channel-editor.mjs';
 import { slugify, urlKey } from './sheet-import.mjs';
 
@@ -39,15 +39,13 @@ export const sharedLinks = links => links.filter(link => ['hub', 'support'].incl
 /** The record the form describes, on top of the original. An author's links have no level of their own. */
 export function authorFromForm(form, original, { now = kyivNow() } = {}) {
   const type = form.get('type');
-  const aliases = String(form.get('aliases') ?? '').split(',').map(value => value.trim()).filter(Boolean)
-    .filter((value, index, list) => list.indexOf(value) === index);
   return ordered({
     ...original,
     slug: text(form.get('slug')) ?? original.slug,
     name: text(form.get('name')) ?? '',
-    aliases,
+    aliases: namesFromText(form.get('aliases')),
     type: Object.hasOwn(authorTypes, type) ? type : 'person',
-    links: keepTimes(linksFromForm(form), original.links ?? []).map(({ level, ...link }) => link),
+    links: keepTimes(linksFromForm(form), original.links ?? [], now).map(({ level, ...link }) => link),
     description: text(form.get('description')),
     sourceDescriptions: sourceDescriptionsFromForm(form, now),
     avatar: text(form.get('avatar')),

@@ -40,7 +40,11 @@ export const sortOptions = {
 export type SortKey = keyof typeof sortOptions;
 export const defaultSort: SortKey = 'updated';
 
-export const normalizeSearch = (text: string) => text.toLocaleLowerCase('uk-UA').replace(/\s+/g, ' ').trim();
+/** «𝕿𝖍𝖊» and other decorative letters are searched as plain ones (NFKC). */
+export const normalizeSearch = (text: string) => text.normalize('NFKC').toLocaleLowerCase('uk-UA').replace(/\s+/g, ' ').trim();
+
+/** A name for sorting: by its first letter or digit, not by an emoji or a quote before it. */
+export const sortName = (name: string) => normalizeSearch(name).replace(/^[^\p{L}\p{N}]+(?=.*[\p{L}\p{N}])/u, '');
 
 /** Whether an item passes the chosen facets and every word of the search. */
 export function matches(item: CatalogItem, selection: Selection, query = '') {

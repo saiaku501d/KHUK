@@ -3,7 +3,7 @@ import { platformFromUrl, platformName, sortLinks } from './platforms.ts';
 import { compareCategories } from './categories.ts';
 import { classification, type Activity, type Kind, type Origin, type Sources, type Style } from './classification.ts';
 import { readableQuery } from './catalog-filter.ts';
-import { activityStateLabels, projectActivity, type LastPost } from './activity.ts';
+import { activityStateLabels, isWorking, projectActivity, type LastPost } from './activity.ts';
 
 /** Share of explicit content in the channel: all of it or a part (memes, aesthetics and the like besides). */
 export type Explicitness = 'full' | 'partial';
@@ -45,6 +45,8 @@ export type ChannelLink = {
   subscribers?: Subscribers;
   /** The project's activity is worked out from it (activity.ts). */
   lastPost?: LastPost;
+  /** «Не працює»: since when and why. The address stays as history, but the page does not lead there. */
+  inactive?: Inactive;
 };
 
 /**
@@ -91,6 +93,8 @@ export type Channel = {
   id: string;
   slug: string;
   name: string;
+  /** Other names it is known or searched by; absent when there are none. */
+  aliases?: string[];
   /** The authors of the project (src/data/authors.json); empty when the project needs no separate author. */
   authorIds: string[];
   /** In the display order: see sortLinks in platforms.ts. */
@@ -179,7 +183,7 @@ export const resourceLevelOrder: ResourceLevel[] = ['none', 'light', 'erotic', '
 
 /** The resources whose level differs from the project's, for the hint of the level badge: «YouTube — без відвертого». */
 export function resourceLevelNote(channel: Pick<Channel, 'links'>) {
-  const differing = channelLinks(channel).filter(link => link.level);
+  const differing = channelLinks(channel).filter(link => link.level && isWorking(link));
   return differing.length
     ? `${differing.map(link => `${link.name} — ${resourceLevelLabels[link.level!].toLocaleLowerCase('uk-UA')}`).join(', ')}.`
     : '';
@@ -211,7 +215,7 @@ export function audienceValue(subscribers: Subscribers | null | undefined) {
  */
 export function primarySubscribers(channel: Pick<Channel, 'links'>) {
   let best: ChannelLink | undefined;
-  for (const link of channel.links) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
+  for (const link of channel.links.filter(isWorking)) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
   return best ? { link: best, ...best.subscribers! } : null;
 }
 
@@ -335,7 +339,7 @@ export function channelFacets(channel: Channel) {
     style: full.styles,
     activity: full.activities,
     trait: full.traits,
-    platform: [...new Set(channel.links.map(link => link.platform))],
+    platform: [...new Set(channel.links.filter(isWorking).map(link => link.platform))],
     subscribers: subscribers ? [subscribers] : [],
     level: channel.level ? [channel.level] : [],
     depicted: channel.depicted,

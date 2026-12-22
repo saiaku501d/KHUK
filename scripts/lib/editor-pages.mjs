@@ -47,6 +47,7 @@ export const listViews = {
   nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.depicted.length === 0 },
   nokind: { label: 'Без виду вмісту', test: channel => classification(channel).kinds.length === 0 },
   noorigin: { label: 'Без походження', test: channel => classification(channel).origin === null },
+  deadlinks: { label: 'З неробочими посиланнями', test: channel => channel.links.some(link => link.inactive) },
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },
   inactive: { label: 'Неактивні', test: channel => projectActivity(channel).state === 'inactive' },
   quiet: { label: 'Затишшя', test: channel => projectActivity(channel).state === 'quiet' },
@@ -95,6 +96,11 @@ const styles = `
   .links { table-layout: fixed; }
   .links td { padding:4px; }
   .links input, .links select { min-width: 0; }
+  .links .dead { display:inline-flex; align-items:center; gap:5px; margin-top:4px; font-size:.78rem; color:var(--muted); }
+  .links .dead input { width:auto; }
+  .links .dead-fields { display:none; gap:4px; margin-top:4px; }
+  .links td:has(.dead input:checked) .dead-fields { display:flex; }
+  .suspects { color: var(--bad); }
   button, .button { display:inline-block; padding:8px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent);
     color:#fff; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
   button.secondary { background: transparent; color: var(--accent-soft); }
@@ -142,16 +148,17 @@ export const errorBlock = error => (error ? `<div class="error" role="alert"><st
     encodeURIComponent(error.candidate.id)}">Відкрити кандидата</a></p>` : ''}</div>` : '');
 
 /** The list of channels with a search and the moderator's views. */
-export function listPage(channels, { query = '', view = 'all', notice = '' } = {}) {
+export function listPage(channels, { query = '', view = 'all', notice = '', suspects = new Map() } = {}) {
+  const views = { ...listViews, suspects: { label: 'Перевірити посилання', test: channel => channel.links.some(link => !link.inactive && suspects.has(link.url)) } };
   const words = query.toLocaleLowerCase('uk').split(/\s+/).filter(Boolean);
-  const current = Object.hasOwn(listViews, view) ? view : 'all';
-  const haystack = channel => [channel.name, channel.slug, ...channel.categories, channel.comment,
+  const current = Object.hasOwn(views, view) ? view : 'all';
+  const haystack = channel => [channel.name, ...(channel.aliases ?? []), channel.slug, ...channel.categories, channel.comment,
     ...channel.tags, ...channel.links.map(link => link.url)].join(' ').toLocaleLowerCase('uk');
   const shown = channels
-    .filter(listViews[current].test)
+    .filter(views[current].test)
     .filter(channel => words.every(word => haystack(channel).includes(word)))
     .toSorted((a, b) => a.name.localeCompare(b.name, 'uk'));
-  const options = Object.entries(listViews).map(([key, { label, test }]) =>
+  const options = Object.entries(views).map(([key, { label, test }]) =>
     `<option value="${key}"${key === current ? ' selected' : ''}>${escapeHtml(label)} (${channels.filter(test).length})</option>`).join('');
   const rows = shown.map(channel => `<tr>
       <td><a href="/channel?id=${encodeURIComponent(channel.id)}">${escapeHtml(channel.name)}</a>${
@@ -192,7 +199,10 @@ function linkRow(link, index, { withLevel = true } = {}) {
   const at = name => `link.${index}.${name}`;
   return `<tr data-link>
     <td><select name="${at('platform')}" aria-label="Платформа">${platforms}</select></td>
-    <td><input type="url" name="${at('url')}" value="${attr(link?.url)}" placeholder="https://…" aria-label="Адреса"></td>
+    <td><input type="url" name="${at('url')}" value="${attr(link?.url)}" placeholder="https://…" aria-label="Адреса">
+      <label class="dead"><input type="checkbox" name="${at('inactive')}" value="1"${checked(link?.inactive)}> не працює</label>
+      <span class="dead-fields"><input type="date" name="${at('inactiveSince')}" value="${attr(link?.inactive?.since)}" aria-label="Не працює з" title="Відколи; порожньо — від сьогодні">
+      <input name="${at('inactiveNote')}" value="${attr(link?.inactive?.note)}" placeholder="Причина" aria-label="Чому не працює"></span></td>
     <td><input name="${at('label')}" value="${attr(link ? link.label ?? platformName(link.platform) : '')}" aria-label="Підпис"></td>
     <td><select name="${at('role')}" aria-label="Роль">${roles}</select></td>
     ${withLevel ? `<td><select name="${at('level')}" aria-label="Рівень ресурсу">${resourceLevels}</select></td>` : ''}
@@ -227,7 +237,8 @@ function sourceRow(source, index, links) {
 
 
 /** The links of a project or an author: a table the panel script fills in from pasted addresses. */
-function linksSection(recordLinks, { whose, withLevel }) {
+function linksSection(recordLinks, { whose, withLevel, suspects = new Map() }) {
+  const failing = recordLinks.filter(link => !link.inactive && suspects.has(link.url));
   const rows = [...recordLinks, null, null];
   const widths = withLevel ? [12, 21, 11, 10, 11, 6, 6, 11, 12] : [14, 30, 14, 13, 8, 8, 13];
   return `<section class="box">
@@ -235,6 +246,7 @@ function linksSection(recordLinks, { whose, withLevel }) {
         <p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв).${withLevel
           ? ' Рівень — лише коли ресурс мʼякший за проєкт (цензурований YouTube поруч із відвертим Telegram); рівень проєкту — найвідвертіший із його ресурсів.'
           : ' Тут — ресурси, спільні для всіх проєктів автора: особисті акаунти, збірки посилань, Patreon і подібні. Посилання, яке вже є в проєкті цього автора, переходить сюди з проєкту.'} Одна адреса — в одному місці. Щоб прибрати посилання, очистьте адресу. Лише власні ресурси ${whose} чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
+        ${failing.length ? `<p class="suspects">Не відкриваються: ${failing.map(link => `${escapeHtml(link.url)} (${escapeHtml(suspects.get(link.url).note)}, з ${escapeHtml(formatDate(suspects.get(link.url).since))})`).join('; ')}. Знайдіть нову адресу або позначте «не працює».</p>` : ''}
         <table class="links" data-rows="link" data-platforms="${attr(JSON.stringify(platformList()))}">
           <colgroup>${widths.map(width => `<col style="width:${width}%">`).join('')}</colgroup>
           <thead><tr><th>Платформа</th><th>Адреса</th><th>Підпис</th><th title="Порожньо — сам вміст">Роль</th>${withLevel
@@ -293,7 +305,7 @@ function axisRadios(name, entries, { stored, meant = new Map(), off = false }) {
  * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
  * `candidates` are the ids of the candidates a new project is made from, or that the moderator was warned about.
  */
-export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [], candidates = [] }) {
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [], candidates = [], suspects }) {
   const isNew = !channel?.id;
   const record = channel ?? {
     id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [],
@@ -319,6 +331,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         <h2>Основне</h2>
         <div class="grid">
           ${field('Назва', 'name', record.name, { extra: ' required' })}
+          ${field('Інші назви (через кому)', 'aliases', (record.aliases ?? []).join(', '), { hint: 'Синоніми для пошуку: стара назва, латинкою, звичайними літерами.' })}
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з назви.' : 'Зміна ламає старі посилання на сторінку.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
         </div>
         <fieldset><legend>Категорії — проєкт показується в кожній; що кожна означає — у підказці</legend><div class="choices">${known.categories.map(category =>
@@ -346,7 +359,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           activityLabels[activity], { stored: record.activities.includes(activity), from: meant.activities.get(activity) })).join('')}</div></fieldset>
       </section>
 
-      ${linksSection(record.links, { whose: 'проєкту', withLevel: true })}
+      ${linksSection(record.links, { whose: 'проєкту', withLevel: true, suspects })}
 
       ${descriptionsSection(record, { whose: 'проєкту' })}
 
@@ -484,7 +497,7 @@ export function authorListPage(authors, channels, { notice = '' } = {}) {
  * The form of one author. `from` is the project an author is being made from: its name and shared links (hubs,
  * support, sales) are offered, and the links kept in the form move from the project to the author.
  */
-export function authorPage(author, { token, version = '', channels, from = null, notice = '', error = null }) {
+export function authorPage(author, { token, version = '', channels, from = null, notice = '', error = null, suspects }) {
   const isNew = !author?.id;
   const record = author ?? {
     ...emptyAuthor(),
@@ -518,7 +531,7 @@ export function authorPage(author, { token, version = '', channels, from = null,
         <fieldset><legend>Хто це</legend><div class="choices">${radioList('type', typeChoices, record.type)}</div></fieldset>
       </section>
 
-      ${linksSection(record.links, { whose: 'автора', withLevel: false })}
+      ${linksSection(record.links, { whose: 'автора', withLevel: false, suspects })}
 
       ${descriptionsSection(record, { whose: 'автора' })}
 
