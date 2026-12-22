@@ -1,8 +1,9 @@
 // Authors from the KKHUI catalog (docs/authors-and-projects.md, stage 4): an author with `kkhuiDeveloper` gets the
-// developer's own resources and names it does not have yet. What the catalog decides stays ours: projects,
+// developer's own resources, the descriptions taken from them and the names it does not have yet. What the catalog decides stays ours: projects,
 // categories, levels, the author's name and type, links already kept (with their roles and labels). A resource one
 // of the author's projects already has stays with the project (one address in one place); one that another project
 // or author has is skipped and named in the report. No network or files here: scripts/sync-kkhui.mjs reads them.
+import { authorTypes } from '../../src/lib/authors.ts';
 import { platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
 import { urlKey } from './sheet-import.mjs';
 
@@ -29,12 +30,39 @@ export function kkhuiLink(link) {
   return { link: { platform, url, ...(label ? { label } : {}), ...(salesPlatforms.has(platform) ? { role: 'sales' } : {}) } };
 }
 
+const descriptionLanguages = new Set(['uk', 'en', 'ru', 'other']);
+const httpsKey = url => urlKey(String(url ?? '').trim().replace(/^http:\/\//i, 'https://'));
+
+/**
+ * The developer's descriptions (texts copied from its resources, as ours) for the author's links: KKHUI ties them to
+ * a link's id, ours to the address. A text the record already has for that address and language stays as it is.
+ * The same goes for the links of the author's projects: their texts are facts with their own dates, as those of
+ * sync:telegram, so the project gets the ones it lacks without a new `updatedAt`.
+ */
+function descriptionsFor(record, links, developer) {
+  const byKey = new Map(links.map(link => [urlKey(link.url), link.url]));
+  const linkUrls = new Map((developer.links ?? []).map(link => [link.id, link.url]));
+  const have = new Set(record.sourceDescriptions.map(item => `${urlKey(item.url)} ${item.language}`));
+  const added = [];
+  for (const source of developer.sourceDescriptions ?? []) {
+    const url = byKey.get(httpsKey(linkUrls.get(source?.linkId)));
+    const text = String(source?.text ?? '').trim();
+    if (!url || !text || !/^\d{4}-\d{2}-\d{2}$/.test(source.observedOn ?? '')) continue;
+    const language = descriptionLanguages.has(source.language) ? source.language : 'other';
+    const key = `${urlKey(url)} ${language}`;
+    if (have.has(key)) continue;
+    have.add(key);
+    added.push({ url, language, observedOn: source.observedOn, text });
+  }
+  return added;
+}
+
 const names = developer => [developer.name, ...(developer.aliases ?? []).map(alias => alias?.name ?? alias)]
   .map(name => String(name ?? '').trim()).filter(Boolean);
 
 /**
  * The authors after the sync and what changed. `report` has an entry per author with `kkhuiDeveloper`: `added`
- * links, `aliases`, `skipped` links with the reason, `avatar` — the developer's avatar when the author has none
+ * links, `aliases`, `descriptions` (and `projectDescriptions`, for the links of its projects), `skipped` links with the reason, `otherType` when KKHUI calls it otherwise, `avatar` — the developer's avatar when the author has none
  * (the script keeps the file), `missing` when KKHUI has no such developer. `candidates` are projects that share an
  * address with a KKHUI developer no author is linked to yet.
  */
@@ -44,6 +72,7 @@ export function syncAuthors(authors, channels, developers, { now }) {
   for (const channel of channels) for (const link of channel.links) owners.set(urlKey(link.url), { project: channel });
   for (const author of authors) for (const link of author.links) owners.set(urlKey(link.url), { author });
   const report = [];
+  let nextChannels = channels;
   const next = authors.map(author => {
     if (!author.kkhuiDeveloper) return author;
     const developer = bySlug.get(author.kkhuiDeveloper);
@@ -51,7 +80,7 @@ export function syncAuthors(authors, channels, developers, { now }) {
       report.push({ author, missing: true, added: [], aliases: [], skipped: [] });
       return author;
     }
-    const entry = { author, developer, added: [], aliases: [], skipped: [], avatar: !author.avatar && developer.avatar ? developer.avatar : null };
+    const entry = { author, developer, added: [], aliases: [], descriptions: [], skipped: [], avatar: !author.avatar && developer.avatar ? developer.avatar : null };
     for (const source of developer.links ?? []) {
       const { link, skip } = kkhuiLink(source);
       if (skip) {
@@ -78,12 +107,25 @@ export function syncAuthors(authors, channels, developers, { now }) {
       known.add(name.toLowerCase());
       entry.aliases.push(name);
     }
+    const links = sortLinks([...author.links, ...entry.added]);
+    entry.descriptions = descriptionsFor(author, links, developer);
+    entry.projectDescriptions = [];
+    nextChannels = nextChannels.map(channel => {
+      if (!channel.authorIds.includes(author.id)) return channel;
+      const added = descriptionsFor(channel, channel.links, developer);
+      if (!added.length) return channel;
+      entry.projectDescriptions.push(...added.map(item => ({ ...item, project: channel })));
+      return { ...channel, sourceDescriptions: [...channel.sourceDescriptions, ...added] };
+    });
+    // The type is ours to decide: a different one in KKHUI is only named in the report.
+    if (Object.hasOwn(authorTypes, developer.type) && developer.type !== author.type) entry.otherType = developer.type;
     report.push(entry);
-    if (!entry.added.length && !entry.aliases.length) return author;
+    if (!entry.added.length && !entry.aliases.length && !entry.descriptions.length) return author;
     return {
       ...author,
       aliases: [...author.aliases, ...entry.aliases],
-      links: sortLinks([...author.links, ...entry.added]),
+      links,
+      sourceDescriptions: [...author.sourceDescriptions, ...entry.descriptions],
       updatedAt: now,
     };
   });
@@ -95,7 +137,7 @@ export function syncAuthors(authors, channels, developers, { now }) {
     for (const channel of channels)
       if (channel.links.some(link => keys.has(urlKey(link.url)))) candidates.push({ project: channel, developer });
   }
-  return { authors: next, report, candidates };
+  return { authors: next, channels: nextChannels, report, candidates };
 }
 
 /** The report as lines for the console. */
@@ -107,9 +149,15 @@ export function reportLines({ report, candidates }) {
       lines.push(`✗ ${who}: такого розробника в KKHUI немає — перевірте slug.`);
       continue;
     }
-    lines.push(entry.added.length || entry.aliases.length ? `✓ ${who}` : `· ${who}: нового немає`);
+    const news = entry.added.length || entry.aliases.length || entry.descriptions.length || entry.projectDescriptions.length;
+    lines.push(news ? `✓ ${who}` : `· ${who}: нового немає`);
     for (const link of entry.added) lines.push(`    + ${platformName(link.platform)}${link.label ? ` (${link.label})` : ''}: ${link.url}`);
     if (entry.aliases.length) lines.push(`    + інші імена: ${entry.aliases.join(', ')}`);
+    for (const item of entry.descriptions) lines.push(`    + опис (${item.language}, ${item.observedOn}): ${item.url}`);
+    for (const item of entry.projectDescriptions)
+      lines.push(`    + опис для проєкту «${item.project.name}» (${item.language}, ${item.observedOn}): ${item.url}`);
+    if (entry.otherType)
+      lines.push(`    ! у KKHUI тип «${authorTypes[entry.otherType]}», у нас «${authorTypes[entry.author.type]}» — змініть у панелі, якщо так і є`);
     for (const item of entry.skipped) lines.push(`    − ${item.url}: ${item.reason}`);
   }
   if (!report.length) lines.push('Жоден автор не має поля kkhuiDeveloper: впишіть його у формі автора в панелі.');

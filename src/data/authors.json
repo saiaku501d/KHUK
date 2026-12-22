@@ -66,11 +66,30 @@
       }
     ],
     "description": null,
-    "sourceDescriptions": [],
+    "sourceDescriptions": [
+      {
+        "url": "https://www.patreon.com/sphenodaile",
+        "language": "en",
+        "observedOn": "2026-12-07",
+        "text": "Hi,dear network traveler!\n\nWho am I ?\nI'm Sphenodaile! But you can call me Sphen, I'm a space merchant so travel with my friend Ludvig (yes, he is a penguin and a cool guy tho).We accidentally crashed on your planet ... I got a full-time job and now I don't have much time to draw, so your support on patreon will be a huge help to us!\nWhat i'm drawing ?\nI am an adult artist\nNow I'm trying to do comics and illustration series with beautiful girls"
+      },
+      {
+        "url": "https://x.com/sphenodaile",
+        "language": "en",
+        "observedOn": "2026-12-07",
+        "text": "I live with a penguin and draw porn."
+      },
+      {
+        "url": "https://www.youtube.com/@Sphenodaile",
+        "language": "en",
+        "observedOn": "2026-12-07",
+        "text": "Hi, I'm Sphenodaile! But you can call me Sphen, I'm a space merchant who crashed here with my friend Ludvig :)\nNow, I'm an adult artist, so beware of my other social media\nI'm trying to do comics and illustration series with beautiful girls."
+      }
+    ],
     "avatar": null,
     "kkhuiDeveloper": "sphenodaile",
     "createdAt": "2026-12-22T04:59:46+02:00",
-    "updatedAt": "2026-12-22T04:59:46+02:00"
+    "updatedAt": "2026-12-22T05:33:05+02:00"
   },
   {
     "id": "au-ac16ceed",
@@ -107,10 +126,29 @@
       }
     ],
     "description": null,
-    "sourceDescriptions": [],
+    "sourceDescriptions": [
+      {
+        "url": "https://www.patreon.com/RoadFoster_Artist3D",
+        "language": "en",
+        "observedOn": "2026-12-07",
+        "text": "Hey there welcome to my creative corner! >W<\n\nI'm a passionate 3D artist from Ukraine which specialize in creating 3D OC models, models for printing, and some NSFW content like animations and nude 3D models 👉👈\n\nIf you would like to purchase a model from me or support me, I would greatly appreciate it^^"
+      },
+      {
+        "url": "https://x.com/Roadfoster_3D",
+        "language": "en",
+        "observedOn": "2026-12-07",
+        "text": "3D artist from Ukraine. Contact me if you'd like to make an order or buy my auctions on ych."
+      },
+      {
+        "url": "https://bsky.app/profile/roadfoster3d.bsky.social",
+        "language": "en",
+        "observedOn": "2026-12-07",
+        "text": "3D artist from Ukraine. If you wanna commission please get in touch with me or make a bet on my YCH auctions."
+      }
+    ],
     "avatar": null,
     "kkhuiDeveloper": "road-foster",
     "createdAt": "2026-12-22T04:59:46+02:00",
-    "updatedAt": "2026-12-22T04:59:46+02:00"
+    "updatedAt": "2026-12-22T05:33:05+02:00"
   }
 ]

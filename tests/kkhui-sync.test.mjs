@@ -9,10 +9,10 @@ const author = (id, name, kkhuiDeveloper, links = []) => ({
   id, slug: id.slice(3), name, aliases: [], type: 'person', links, description: null, sourceDescriptions: [], avatar: null,
   kkhuiDeveloper, createdAt: before, updatedAt: before,
 });
-const project = (id, name, authorIds, urls) => ({ id, name, authorIds, links: urls.map(url => ({ platform: 'telegram', url })) });
+const project = (id, name, authorIds, urls) => ({ id, name, authorIds, links: urls.map(url => ({ platform: 'telegram', url })), sourceDescriptions: [] });
 const dev = (slug, links, extra = {}) => ({
   slug, name: 'Сфен', aliases: [{ name: 'Sphenodaile', platform: 'tg' }],
-  links: links.map(([url, label = 'Link', roles = ['other'], visible = true]) => ({ url, label, roles, public: visible })), ...extra,
+  links: links.map(([url, label = 'Link', roles = ['other'], visible = true], i) => ({ id: `link-${i}`, url, label, roles, public: visible })), ...extra,
 });
 
 test('посилання KKHUI: наша платформа за адресою, https, мітка з дужок, мерч — продаж, заборонене — ні', () => {
@@ -27,7 +27,8 @@ test('посилання KKHUI: наша платформа за адресою,
 
 test('синхронізація: автор отримує нові ресурси й імена, проєктне лишається в проєкті, чуже — пропущено', () => {
   const authors = [
-    author('au-00000001', 'Сфен', 'sphenodaile', [{ platform: 'patreon', url: 'https://www.patreon.com/sphenodaile' }]),
+    { ...author('au-00000001', 'Сфен', 'sphenodaile', [{ platform: 'patreon', url: 'https://www.patreon.com/sphenodaile' }]),
+      sourceDescriptions: [{ url: 'https://www.patreon.com/sphenodaile', language: 'en', observedOn: '2026-12-01', text: 'Наш текст.' }] },
     author('au-00000002', 'Інший', null, [{ platform: 'linktree', url: 'https://linktr.ee/other' }]),
     author('au-00000003', 'Зниклий', 'gone'),
   ];
@@ -46,7 +47,16 @@ test('синхронізація: автор отримує нові ресур�
       ['https://t.me/foreign'],
       ['https://f95zone.to/threads/x.1/'],
       ['https://hidden.example.com/', 'Hidden', ['other'], false],
-    ], { avatar: '/avatars/sphenodaile-1.jpg' }),
+    ], {
+      avatar: '/avatars/sphenodaile-1.jpg', type: 'studio',
+      sourceDescriptions: [
+        { linkId: 'link-1', language: 'en', text: 'Ours already.', observedOn: '2026-12-07' },
+        { linkId: 'link-1', language: 'uk', text: 'Привіт, я Сфен.', observedOn: '2026-12-07' },
+        { linkId: 'link-2', language: 'en', text: 'I live with a penguin.', observedOn: '2026-12-07' },
+        { linkId: 'link-0', language: 'uk', text: 'Опис каналу проєкту.', observedOn: '2026-12-07' },
+        { linkId: 'link-9', language: 'en', text: 'Unknown link.', observedOn: '2026-12-07' },
+      ],
+    }),
     { slug: 'road-foster', name: 'Road Foster', aliases: [], links: [{ url: 'https://t.me/RoadFoster_3dArt' }] },
   ];
   const result = syncAuthors(authors, channels, developers, { now });
@@ -56,9 +66,20 @@ test('синхронізація: автор отримує нові ресур�
     'https://x.com/sphenodaile', 'https://sphenodaile.newgrounds.com/', 'https://www.patreon.com/sphenodaile',
   ]);
   assert.deepEqual(sfen.aliases, ['Sphenodaile']);
+  // Descriptions of the author's links only; ours for an address and language stays, the project's are not taken.
+  assert.deepEqual(sfen.sourceDescriptions, [
+    { url: 'https://www.patreon.com/sphenodaile', language: 'en', observedOn: '2026-12-01', text: 'Наш текст.' },
+    { url: 'https://www.patreon.com/sphenodaile', language: 'uk', observedOn: '2026-12-07', text: 'Привіт, я Сфен.' },
+    { url: 'https://x.com/sphenodaile', language: 'en', observedOn: '2026-12-07', text: 'I live with a penguin.' },
+  ]);
   assert.equal(sfen.updatedAt, now);
   assert.equal(sfen.name, 'Сфен');
   assert.equal(other, authors[1]);
+  // The project's own link keeps its address; its text from KKHUI goes to the project, without a new updatedAt.
+  assert.deepEqual(result.channels[0].sourceDescriptions, [
+    { url: 'https://t.me/sphenodaileNSFW', language: 'uk', observedOn: '2026-12-07', text: 'Опис каналу проєкту.' },
+  ]);
+  assert.equal(result.channels[1], channels[1]);
   assert.equal(gone, authors[2]);
   const [entry, missing] = result.report;
   assert.equal(entry.avatar, '/avatars/sphenodaile-1.jpg');
@@ -70,12 +91,15 @@ test('синхронізація: автор отримує нові ресур�
   assert.deepEqual(result.candidates.map(item => [item.project.name, item.developer.slug]), [['Роад Фостер', 'road-foster']]);
   const lines = reportLines(result).join('\n');
   for (const text of ['✓ «Сфен»', '+ X (Twitter) (NSFW): https://x.com/sphenodaile', '+ інші імена: Sphenodaile',
-    '✗ «Зниклий» (KKHUI: gone): такого розробника', '? Проєкт «Роад Фостер»'])
+    '✗ «Зниклий» (KKHUI: gone): такого розробника', '? Проєкт «Роад Фостер»',
+    '+ опис (uk, 2026-12-07): https://www.patreon.com/sphenodaile', '! у KKHUI тип «Студія», у нас «Людина»',
+    '+ опис для проєкту «Крамничка Сфен» (uk, 2026-12-07): https://t.me/sphenodaileNSFW'])
     assert.ok(lines.includes(text), text);
 
   // A second run adds nothing and leaves the record as it is.
-  const again = syncAuthors(result.authors, channels, developers, { now: '2026-12-23T00:00:00+02:00' });
+  const again = syncAuthors(result.authors, result.channels, developers, { now: '2026-12-23T00:00:00+02:00' });
   assert.equal(again.authors[0], result.authors[0]);
+  assert.equal(again.channels[0], result.channels[0]);
   assert.match(reportLines(again).join('\n'), /· «Сфен» \(KKHUI: sphenodaile\): нового немає/);
 });
 

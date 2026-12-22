@@ -1,5 +1,6 @@
 // Authors from the KKHUI catalog (docs/authors-and-projects.md, stage 4): every author with `kkhuiDeveloper` gets the
-// developer's own resources, other names and avatar that the author does not have yet (scripts/lib/kkhui-sync.mjs).
+// developer's own resources, descriptions, other names and avatar that the author does not have yet
+// (scripts/lib/kkhui-sync.mjs); the author's projects get the descriptions of their own links that they lack.
 // Nothing is removed or rewritten: projects, categories, levels and what the author already has stay ours.
 //
 //   npm run sync:kkhui                               # KKHUI's data from GitHub, writes src/data/authors.json
@@ -63,18 +64,20 @@ async function main() {
   }
 
   const changed = next.some((author, i) => author !== authors[i]);
+  const channelsChanged = result.channels.some((channel, i) => channel !== channels[i]);
   const before = new Set(validateChannels(channels, undefined, authors));
-  const problems = validateChannels(channels, undefined, next).filter(line => !before.has(line));
+  const problems = validateChannels(result.channels, undefined, next).filter(line => !before.has(line));
   if (problems.length) {
     console.error(`Дані не записано — нові помилки перевірки:\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exitCode = 1;
     return;
   }
-  if (!changed) console.log('\nНічого нового: src/data/authors.json не змінено.');
-  else if (values['dry-run']) console.log('\nПробний запуск: src/data/authors.json не змінено.');
+  if (!changed && !channelsChanged) console.log('\nНічого нового: дані не змінено.');
+  else if (values['dry-run']) console.log('\nПробний запуск: дані не змінено.');
   else {
-    await writeChannels(join(dataDir, 'authors.json'), next);
-    console.log('\nЗаписано src/data/authors.json.');
+    if (changed) await writeChannels(join(dataDir, 'authors.json'), next);
+    if (channelsChanged) await writeChannels(join(dataDir, 'channels.json'), result.channels);
+    console.log(`\nЗаписано ${[changed && 'src/data/authors.json', channelsChanged && 'src/data/channels.json'].filter(Boolean).join(' і ')}.`);
   }
 }
 

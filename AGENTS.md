@@ -27,7 +27,8 @@
   `src/lib/classification.ts`); those values are never stored, pages and filters use `classification()`.
 - `src/data/authors.json` holds authors; projects reference them by `authorIds`. One address belongs to one project or one
   author only (`npm run validate:data` checks it). Authors are not shown on the site yet.
-  `npm run sync:kkhui` adds to authors with `kkhuiDeveloper` the KKHUI developer's resources, names and avatar they lack (never removes).
+  `npm run sync:kkhui` adds to authors with `kkhuiDeveloper` the KKHUI developer's resources, descriptions, names and avatar they lack,
+  and their projects the descriptions of their own links (never removes or rewrites).
 - It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,
   so it is run only on purpose; edits are made in the JSON itself or in the local panel (`npm run admin:local`,
   `scripts/editor-panel.mjs`) until a two-way sync exists.
