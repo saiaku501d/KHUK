@@ -81,6 +81,9 @@ export function linksFromForm(form) {
     if (checkedAt) subscribers.checkedAt = checkedAt;
     for (const key of Object.keys(subscribers)) if (subscribers[key] === undefined) delete subscribers[key];
     if (Object.keys(subscribers).length) link.subscribers = subscribers;
+    // Looked up on the day of the change unless said otherwise (keepTimes knows what was stored).
+    const lastPost = text(field('lastPost'));
+    if (lastPost) link.lastPost = { date: lastPost, checkedAt: text(field('lastPostChecked')) ?? '' };
     links.push(link);
   }
   return sortLinks(links);
@@ -102,9 +105,17 @@ export function sourceDescriptionsFromForm(form, now = kyivNow()) {
   });
 }
 
-/** A date field shows only the day: a stored time of the same day stays, so an untouched form changes nothing. */
-export function keepTimes(links, before) {
+/**
+ * A date field shows only the day: a stored time of the same day stays, so an untouched form changes nothing. A new
+ * day of the last post was looked up today, unless the day of the check was changed as well.
+ */
+export function keepTimes(links, before, now = kyivNow()) {
   return links.map(link => {
+    const old = before.find(item => item.url === link.url);
+    const post = link.lastPost;
+    if (!post || (post.checkedAt && (post.date === old?.lastPost?.date || post.checkedAt !== old?.lastPost?.checkedAt))) return link;
+    return { ...link, lastPost: { ...post, checkedAt: now.slice(0, 10) } };
+  }).map(link => {
     const stored = before.find(item => item.url === link.url)?.subscribers?.checkedAt;
     const day = link.subscribers?.checkedAt;
     return day && stored?.startsWith(day) ? { ...link, subscribers: { ...link.subscribers, checkedAt: stored } } : link;
@@ -134,7 +145,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     slug: text(form.get('slug')) ?? original.slug,
     name: text(form.get('name')) ?? '',
     authorIds,
-    links: keepTimes(linksFromForm(form), original.links ?? []),
+    links: keepTimes(linksFromForm(form), original.links ?? [], now),
     categories,
     kinds: chosen(form, 'kinds', kinds),
     origin: one('origin', origins),

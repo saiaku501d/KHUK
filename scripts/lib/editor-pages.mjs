@@ -4,6 +4,7 @@ import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
   levelNote, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
 } from '../../src/lib/channels.ts';
+import { activityStateLabels, inactiveMonths, needsActivityCheck, projectActivity, quietMonths } from '../../src/lib/activity.ts';
 import { platformList, platformName } from '../../src/lib/platforms.ts';
 import { depictedValues, explicitnessValues, interactionValues, levels, recordVersion } from './channel-editor.mjs';
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
@@ -24,6 +25,20 @@ export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch =>
 const attr = escapeHtml;
 const checked = on => (on ? ' checked' : '');
 
+const silentBadge = channel => {
+  const { state } = projectActivity(channel);
+  return state === 'quiet' || state === 'inactive' ? ` <span class="badge">${activityStateLabels[state].toLocaleLowerCase('uk')}</span>` : '';
+};
+
+/** What the site makes of the last posts and the mark, for the section «Активність». */
+function activityHint(record) {
+  const { state, since, checkedAt, outdatedMark } = projectActivity(record);
+  const facts = [since && `остання активність ${formatDate(since)}`, checkedAt && `перевірено ${formatDate(checkedAt)}`].filter(Boolean).join(', ');
+  return `Зараз: <b>${activityStateLabels[state]}</b>${facts ? ` (${facts})` : ''}.${outdatedMark ? ' Позначка нижче застаріла: є новіші дописи, її можна зняти.' : ''}
+    Стан рахується з останніх дописів у посиланнях: ${quietMonths} місяці без дописів — «Затишшя», ${inactiveMonths} — «Неактивний». Дату ставить sync:telegram; де Telegram дописів не показує, впишіть її самі.
+    Позначка нижче — для решти випадків.`;
+}
+
 /** Views of the list: what a moderator is looking for. */
 export const listViews = {
   all: { label: 'Усі', test: () => true },
@@ -33,7 +48,9 @@ export const listViews = {
   nokind: { label: 'Без виду вмісту', test: channel => classification(channel).kinds.length === 0 },
   noorigin: { label: 'Без походження', test: channel => classification(channel).origin === null },
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },
-  inactive: { label: 'Неактивні', test: channel => Boolean(channel.inactive) },
+  inactive: { label: 'Неактивні', test: channel => projectActivity(channel).state === 'inactive' },
+  quiet: { label: 'Затишшя', test: channel => projectActivity(channel).state === 'quiet' },
+  noactivity: { label: 'Активність не перевірено', test: channel => needsActivityCheck(channel) },
 };
 
 const styles = `
@@ -135,7 +152,7 @@ export function listPage(channels, { query = '', view = 'all', notice = '' } = {
     `<option value="${key}"${key === current ? ' selected' : ''}>${escapeHtml(label)} (${channels.filter(test).length})</option>`).join('');
   const rows = shown.map(channel => `<tr>
       <td><a href="/channel?id=${encodeURIComponent(channel.id)}">${escapeHtml(channel.name)}</a>${
-        channel.verified ? '' : ' <span class="badge bad">не перевірено</span>'}${channel.inactive ? ' <span class="badge">неактивний</span>' : ''}</td>
+        channel.verified ? '' : ' <span class="badge bad">не перевірено</span>'}${silentBadge(channel)}</td>
       <td>${escapeHtml(channel.categories.join(', ') || '—')}</td>
       <td>${escapeHtml(channel.level ? levelLabels[channel.level] : '—')}</td>
       <td>${channel.tags.length ? escapeHtml(channel.tags.join(', ')) : '<span class="muted">—</span>'}</td>
@@ -179,6 +196,8 @@ function linkRow(link, index, { withLevel = true } = {}) {
     <td><input name="${at('below')}" value="${attr(link?.subscribers?.below)}" inputmode="numeric" aria-label="Підписників до"></td>
     <td><input name="${at('count')}" value="${attr(link?.subscribers?.count)}" inputmode="numeric" aria-label="Підписників точно"></td>
     <td><input type="date" name="${at('checkedAt')}" value="${attr(link?.subscribers?.checkedAt?.slice(0, 10))}" aria-label="Коли перевірено"></td>
+    ${withLevel ? `<td><input type="date" name="${at('lastPost')}" value="${attr(link?.lastPost?.date)}" aria-label="Останній допис" title="Останній допис">
+      <input type="date" name="${at('lastPostChecked')}" value="${attr(link?.lastPost?.checkedAt)}" aria-label="Коли перевірено останній допис" title="Коли перевірено; порожньо — сьогодні"></td>` : ''}
   </tr>`;
 }
 
@@ -207,7 +226,7 @@ function sourceRow(source, index, links) {
 /** The links of a project or an author: a table the panel script fills in from pasted addresses. */
 function linksSection(recordLinks, { whose, withLevel }) {
   const rows = [...recordLinks, null, null];
-  const widths = withLevel ? [13, 25, 12, 11, 12, 7, 7, 13] : [14, 30, 14, 13, 8, 8, 13];
+  const widths = withLevel ? [12, 21, 11, 10, 11, 6, 6, 11, 12] : [14, 30, 14, 13, 8, 8, 13];
   return `<section class="box">
         <h2>Посилання</h2>
         <p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв).${withLevel
@@ -216,7 +235,8 @@ function linksSection(recordLinks, { whose, withLevel }) {
         <table class="links" data-rows="link" data-platforms="${attr(JSON.stringify(platformList()))}">
           <colgroup>${widths.map(width => `<col style="width:${width}%">`).join('')}</colgroup>
           <thead><tr><th>Платформа</th><th>Адреса</th><th>Підпис</th><th title="Порожньо — сам вміст">Роль</th>${withLevel
-            ? '<th title="Лише коли ресурс мʼякший за проєкт: цензурований YouTube, SFW-акаунт">Рівень</th>' : ''}<th>Підписників до</th><th>Точно</th><th>Перевірено</th></tr></thead>
+            ? '<th title="Лише коли ресурс мʼякший за проєкт: цензурований YouTube, SFW-акаунт">Рівень</th>' : ''}<th>Підписників до</th><th>Точно</th><th>Перевірено</th>${withLevel
+            ? '<th title="Згори — дата останнього допису, знизу — коли її перевірено">Останній допис</th>' : ''}</tr></thead>
           <tbody>${rows.map((link, index) => linkRow(link, index, { withLevel })).join('')}</tbody>
         </table>
         <template data-row="link">${linkRow(null, '__index__', { withLevel })}</template>
@@ -362,6 +382,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
 
       <section class="box">
         <h2>Активність</h2>
+        <p class="hint">${activityHint(record)}</p>
         <p><label><input type="checkbox" name="inactive" value="1"${checked(record.inactive)}> Проєкт неактивний</label></p>
         <div class="grid">
           ${field('Неактивний з', 'inactiveSince', record.inactive?.since?.slice(0, 10), { type: 'date', hint: 'За останньою активністю; порожньо — сьогоднішня дата.' })}

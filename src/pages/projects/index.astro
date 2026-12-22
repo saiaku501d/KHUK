@@ -7,6 +7,7 @@ import {
   channelFacets, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, publishedChannels, subscribersValue, type Channel,
 } from '../../lib/channels';
 import { compareItems, defaultSort, facetNames, sortOptions, type FacetName } from '../../lib/catalog-filter';
+import { silentStateLabels } from '../../lib/activity';
 import { platformName, sortLinks } from '../../lib/platforms';
 import { sortCategories } from '../../lib/categories';
 import { activityLabels, kindLabels, originLabels, sourcesLabels, styleLabels, traitLabels } from '../../lib/classification';
@@ -52,7 +53,7 @@ const fixedLabels: Partial<Record<FacetName, Record<string, string>>> = {
   style: styleLabels,
   activity: activityLabels,
   trait: traitLabels,
-  status: { inactive: 'Неактивні' },
+  status: silentStateLabels,
 };
 
 /** Values of a facet that occur in the catalog, with labels and counts, in a stable order. */

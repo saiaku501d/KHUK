@@ -3,6 +3,7 @@ import { platformFromUrl, platformName, sortLinks } from './platforms.ts';
 import { compareCategories } from './categories.ts';
 import { classification, type Activity, type Kind, type Origin, type Sources, type Style } from './classification.ts';
 import { readableQuery } from './catalog-filter.ts';
+import { activityStateLabels, projectActivity, type LastPost } from './activity.ts';
 
 /** Share of explicit content in the channel: all of it or a part (memes, aesthetics and the like besides). */
 export type Explicitness = 'full' | 'partial';
@@ -40,6 +41,8 @@ export type ChannelLink = {
    */
   level?: ResourceLevel;
   subscribers?: Subscribers;
+  /** The project's activity is worked out from it (activity.ts). */
+  lastPost?: LastPost;
 };
 
 /**
@@ -119,6 +122,7 @@ export type Channel = {
   /** An image address; null with coverNsfw = true means «show the NSFW placeholder». */
   cover: string | null;
   coverNsfw: boolean;
+  /** The moderator's own mark; what pages show is projectActivity() of activity.ts. */
   inactive?: Inactive;
   verified: boolean;
   /** When the channel was added to the catalog. */
@@ -228,6 +232,14 @@ export function subscribersBadge(subscribers: Subscribers | null | undefined) {
   return { text, label, title: checked ? `${label}, перевірено ${checked}` : `${label} (за формою)` };
 }
 
+/** What pages say about a project gone silent («Затишшя з 13 серпня 2026», with the reason); null for the others. */
+export function silenceLabel(channel: Pick<Channel, 'links' | 'inactive'>) {
+  const { state, since, checkedAt, note } = projectActivity(channel);
+  if (state !== 'quiet' && state !== 'inactive') return null;
+  const name = activityStateLabels[state];
+  return { state, name, text: `${name} з ${formatDate(since)}`, detail: note ?? (checkedAt ? `Останній допис; перевірено ${formatDate(checkedAt)}` : undefined) };
+}
+
 /** Links of a channel in the display order, with their names. */
 export function channelLinks(channel: Pick<Channel, 'links'>) {
   return sortLinks(channel.links).map(link => ({ ...link, name: link.label ?? platformName(link.platform) }));
@@ -296,6 +308,7 @@ export function subscribersBucket(subscribers: Subscribers | null | undefined) {
 }
 
 export function channelFacets(channel: Channel) {
+  const { state } = projectActivity(channel);
   const full = classification(channel);
   const subscribers = subscribersBucket(primarySubscribers(channel));
   return {
@@ -313,7 +326,7 @@ export function channelFacets(channel: Channel) {
     interactions: channel.interactions,
     tag: full.tags,
     explicitness: channel.explicitness ? [channel.explicitness] : [],
-    status: channel.inactive ? ['inactive'] : [],
+    status: state === 'quiet' || state === 'inactive' ? [state] : [],
   };
 }
 
@@ -338,7 +351,8 @@ export function categorySummary(channels: readonly Channel[]) {
  * page shows as many of them as fit in a row.
  */
 export function topChannels(channels: readonly Channel[]) {
-  return [...channels].sort((a, b) => Number(Boolean(a.inactive)) - Number(Boolean(b.inactive))
+  const silent = (channel: Channel) => Number(projectActivity(channel).state === 'inactive');
+  return [...channels].sort((a, b) => silent(a) - silent(b)
     || subscribersValue(b) - subscribersValue(a)
     || String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? ''))
     || a.name.localeCompare(b.name, 'uk'));

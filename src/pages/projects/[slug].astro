@@ -12,7 +12,7 @@ import rawChannels from '../../data/channels.json';
 import {
   channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
-  formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote,
+  levelDescriptions, levelLabels, levelNote, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 import { readableQuery } from '../../lib/catalog-filter';
@@ -47,6 +47,7 @@ const chips = [
     .map(tag => ({ label: tag, href: filterHref('tag', tag), title: `Тема · ${group.label}`, tone: 'tag' }))),
   // The theme «Косплей» of the category «Косплей» says nothing new: it is above the name already.
 ].filter(chip => !channel.categories.includes(chip.label));
+const silence = silenceLabel(channel);
 // Everything about the project in one place, beside its resources: the level and the activity, which the catalog's
 // card shows as badges over the cover, come first and last here.
 const facts: { term: string; value: string | null; note?: string; detail?: string; tone?: string }[] = [
@@ -58,8 +59,7 @@ const facts: { term: string; value: string | null; note?: string; detail?: strin
   { term: 'Взаємодії', value: channel.interactions.length ? channel.interactions.map(value => interactionLabels[value]).join(', ') : null },
   { term: 'Походження', value: full.origin ? [originLabels[full.origin], full.sources && sourcesLabels[full.sources].toLocaleLowerCase('uk-UA')].filter(Boolean).join(', ') : null,
     note: full.sources ? sourcesDescriptions[full.sources] : full.origin ? originDescriptions[full.origin] : undefined },
-  { term: 'Активність', value: channel.inactive ? `Неактивний з ${formatDate(channel.inactive.since)}` : null, tone: 'inactive',
-    detail: channel.inactive?.note },
+  { term: 'Активність', value: silence?.text ?? null, tone: 'inactive', detail: silence?.detail },
 ].filter(fact => fact.value);
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
   || 'Канал у Хтивому каталозі.';

@@ -1,8 +1,9 @@
 // What the sync scripts share (npm run sync:telegram, npm run sync:youtube): walking the links of one platform,
 // putting what was read on its link and running the command line. Each platform only says how to find its page and
-// what the page says: { title, count, description }.
+// what the page says: { title, count, description, lastPost? }.
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { activityStateLabels, projectActivity } from '../../src/lib/activity.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
 import { kyivNow, readChannels, writeChannels } from './channel-editor.mjs';
 import { validateChannels } from '../validate-data.mjs';
@@ -13,12 +14,17 @@ export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 /**
  * Applies what was read to a channel: the exact number on the link (with the day it was read; the form's bound
  * stays), and the description of that link among sourceDescriptions — replaced only when its text changed, so the
- * day it was taken stays true. `updatedAt` is not touched: these are the link's own figures with their own dates.
+ * day it was taken stays true. The day of the last post stays as it was when the page shows none: it may have been
+ * typed in the panel. `updatedAt` is not touched: these are the link's own figures with their own dates.
  */
 export function applyLinkReading(channel, url, page, { today, descriptions = true }) {
   const changes = [];
   let touched = false;
   const links = channel.links.map(link => {
+    if (link.url !== url || !page.lastPost) return link;
+    touched = true;
+    return { ...link, lastPost: { date: page.lastPost, checkedAt: today } };
+  }).map(link => {
     if (link.url !== url || page.count === null) return link;
     const before = link.subscribers?.count;
     if (before !== page.count) changes.push({ field: 'subscribers', before: before ?? null, after: page.count });
@@ -44,7 +50,7 @@ export function applyLinkReading(channel, url, page, { today, descriptions = tru
  * a link into what `read` needs (null: the link leads to no channel); `read` is the network (replaced in the tests).
  */
 export async function syncLinks(channels, { platform, target, read, today, descriptions = true, only = null, delay = 0, log = () => {} }) {
-  const report = { read: 0, changed: [], unchanged: 0, noCount: [], failed: [], skipped: [] };
+  const report = { read: 0, changed: [], unchanged: 0, activity: [], noCount: [], failed: [], skipped: [] };
   const result = [];
   let first = true;
   for (const channel of channels) {
@@ -64,6 +70,7 @@ export async function syncLinks(channels, { platform, target, read, today, descr
           continue;
         }
         report.read++;
+        if (page.postsError) report.failed.push({ channel: channel.name, url: link.url, reason: `дописи: ${page.postsError}` });
         if (page.count === null) {
           report.noCount.push({ channel: channel.name, url: link.url, title: page.title });
           log(`? ${channel.name} · ${link.url}: немає кількості підписників`);
@@ -77,6 +84,8 @@ export async function syncLinks(channels, { platform, target, read, today, descr
         } else if (page.count !== null) report.unchanged++;
       }
     }
+    const [was, now] = [projectActivity(channel), projectActivity(next)];
+    if (was.state !== now.state) report.activity.push({ channel: channel.name, before: was.state, after: now.state, since: now.since });
     result.push(next);
   }
   return { channels: result, report };
@@ -105,6 +114,12 @@ export async function runSyncCli({ sync, delay = 0, noCountNote = '' }) {
   });
 
   console.log(`\nПрочитано сторінок: ${report.read}. Змінилося: ${report.changed.length}, без змін: ${report.unchanged}.`);
+  // The first run finds almost every project active: only the count of those.
+  const [awake, silent] = [report.activity.filter(item => item.before === 'unknown' && item.after === 'active'), report.activity.filter(item => item.before !== 'unknown' || item.after !== 'active')];
+  if (awake.length) console.log(`Активність уперше встановлено: ${awake.length} — активні.`);
+  for (const item of silent) console.log(`Активність · ${item.channel}: ${activityStateLabels[item.before]} → ${activityStateLabels[item.after]}${item.since ? `, останній допис ${item.since}` : ''}`);
+  const marks = next.filter(channel => projectActivity(channel).outdatedMark).map(channel => channel.name);
+  if (marks.length) console.log(`Позначка «неактивний» застаріла, є новіші дописи: ${marks.join(', ')}.`);
   if (report.noCount.length) console.log(`Без кількості підписників${noCountNote}: ${report.noCount.length}.`);
   if (report.skipped.length) console.log(`Пропущено посилань, які не ведуть на канал: ${report.skipped.length}.`);
   if (report.failed.length) console.log(`Не вдалося прочитати: ${report.failed.length}.`);

@@ -399,10 +399,10 @@ test('сторінка каналу: ресурси — у правій коло
 
 test('рівень і неактивність: у картці — бейджами на обкладинці, на сторінці — лише у «Відомостях»', () => {
   assert.match(file('src/components/ChannelCard.astro'), /<BadgedCover channel=\{channel\}/);
-  assert.match(file('src/components/BadgedCover.astro'), /title=\{inactiveHint\}/);
+  assert.match(file('src/components/BadgedCover.astro'), /silenceLabel\(channel\)[\s\S]*title=\{\[`\$\{silence\.text\}/);
   const page = file('src/pages/projects/[slug].astro');
   assert.doesNotMatch(page, /<BadgedCover/, 'аватар на сторінці без бейджів');
   assert.match(page, /<ChannelCover channel=\{channel\} size="page"/);
   assert.match(page, /term: 'Рівень відвертості'/);
-  assert.match(page, /Неактивний з \$\{formatDate\(channel\.inactive\.since\)\}/);
+  assert.match(page, /term: 'Активність', value: silence\?\.text/);
 });

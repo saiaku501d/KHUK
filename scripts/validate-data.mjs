@@ -56,6 +56,11 @@ function checkLinks(links, problem, { level }) {
         problem(`${at}.subscribers: below і/або count — додатні цілі`);
       if (subs?.checkedAt !== undefined && !isDate(subs.checkedAt)) problem(`${at}.subscribers.checkedAt: дата ISO`);
     }
+    if (link.lastPost !== undefined) {
+      const { date, checkedAt } = link.lastPost ?? {};
+      if (![date, checkedAt].every(day => /^\d{4}-\d{2}-\d{2}$/.test(day ?? '') && isDate(day))) problem(`${at}.lastPost: date і checkedAt — дати YYYY-MM-DD`);
+      else if (date > checkedAt) problem(`${at}.lastPost: допис пізніший за перевірку`);
+    }
   });
   const urls = links.map(link => link?.url);
   if (new Set(urls).size !== urls.length) problem('links: однакова адреса двічі');
