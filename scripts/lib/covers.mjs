@@ -45,7 +45,9 @@ export async function downloadImage(url, { name, dir, fetcher = fetch, timeout =
   try {
     response = await fetcher(address.href, { signal: AbortSignal.timeout(timeout), redirect: 'follow' });
   } catch (error) {
-    throw new EditProblem(`Зображення не завантажилося: ${error.message}`, { status: 502 });
+    // «fetch failed» alone says little: the cause (ECONNRESET, ENOTFOUND, a timeout) goes with it.
+    const cause = error.cause?.code ?? error.cause?.message;
+    throw new EditProblem(`Зображення не завантажилося: ${error.message}${cause ? ` (${cause})` : ''}`, { status: 502 });
   }
   if (!response.ok) throw new EditProblem(`Зображення не завантажилося: HTTP ${response.status}`, { status: 502 });
   const declared = Number(response.headers?.get?.('content-length'));

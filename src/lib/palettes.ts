@@ -4,7 +4,6 @@ export const palettes = [
   { id: 'rose', label: 'Рожева', swatch: '#e0567a' },
   { id: 'amethyst', label: 'Аметист', swatch: '#8b6cf0' },
   { id: 'amber', label: 'Бурштин', swatch: '#e0a24a' },
-  { id: 'honey', label: 'Насичений бурштин', swatch: '#f5a524' },
   { id: 'tangerine', label: 'Мандарин', swatch: '#ff8c1a' },
   { id: 'teal', label: 'Бірюза', swatch: '#2fb8a6' },
 ] as const;
