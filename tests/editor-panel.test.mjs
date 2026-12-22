@@ -167,13 +167,13 @@ test('панель: те, що означають категорії, вибра
   const saved = channelFromForm(formOf(channel, { kinds: ['photo'], activities: ['blog'], styles: ['anime', 'real'], ai: '1' }), channel, { tagGroups, now });
   assert.deepEqual([saved.kinds, saved.origin, saved.activities, saved.styles, saved.ai], [['photo'], null, ['blog'], ['real', 'anime'], true]);
   // Without the script: another category, and what the old one meant (locked, so not sent) goes with it.
-  const moved = channelFromForm(formOf(channel, { categories: ['Публікація (чужого) контенту'], origin: 'others', sources: 'with' }), channel, { tagGroups, now });
+  const moved = channelFromForm(formOf(channel, { categories: ['Добірки'], origin: 'others', sources: 'with' }), channel, { tagGroups, now });
   assert.deepEqual([moved.kinds, moved.origin, moved.sources], [[], null, 'with']);
   // Conflicting categories lock nothing and say so; the check refuses them.
-  const both = editorPage({ ...channel, categories: ['Арт', 'Публікація (чужого) контенту'] }, { token: 't', tagGroups, known: knownValues([channel]) });
-  assert.match(both, /<p class="conflict" data-conflict="origin">Категорії «Арт» і «Публікація \(чужого\) контенту» означають різне — залиште одну з них\.<\/p>/);
+  const both = editorPage({ ...channel, categories: ['Арт', 'Добірки'] }, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.match(both, /<p class="conflict" data-conflict="origin">Категорії «Арт» і «Добірки» означають різне — залиште одну з них\.<\/p>/);
   assert.match(both, /<input type="radio" name="origin" value="own">/);
-  assert.throws(() => updateChannel([channel], formOf(channel, { categories: ['Арт', 'Публікація (чужого) контенту'] }), { tagGroups, now }),
+  assert.throws(() => updateChannel([channel], formOf(channel, { categories: ['Арт', 'Добірки'] }), { tagGroups, now }),
     error => error.problems.some(line => /означають різне походження/.test(line)));
   assert.throws(() => updateChannel([channel], formOf(channel, { origin: 'others' }), { tagGroups, now }),
     error => error.problems.some(line => /origin: «others» суперечить «Арт»/.test(line)), 'підроблена форма — теж');

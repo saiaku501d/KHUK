@@ -8,7 +8,7 @@
  * fills with dark text, so they stand out over any picture; their colours are the same in every palette.
  */
 import ChannelCover from './ChannelCover.astro';
-import { categoryTone } from '../lib/categories';
+import { categoryDescriptions, categoryTone } from '../lib/categories';
 import { formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote, type Channel } from '../lib/channels';
 
 interface Props {
@@ -33,7 +33,7 @@ const inactiveHint = channel.inactive
   )}
   {channel.inactive && <span class="badge badge-inactive" title={inactiveHint}>Неактивний</span>}
   {categories.length > 0 && (
-    <span class="cover-bottom">{categories.map(category => <span class:list={['badge', 'badge-category', `tone-${categoryTone(category)}`]} title={category}>{category}</span>)}</span>
+    <span class="cover-bottom">{categories.map(category => <span class:list={['badge', 'badge-category', `tone-${categoryTone(category)}`]} title={[category, categoryDescriptions[category]].filter(Boolean).join(': ')}>{category}</span>)}</span>
   )}
 </div>
 

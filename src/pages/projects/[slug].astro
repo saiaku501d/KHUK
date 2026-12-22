@@ -16,7 +16,7 @@ import {
 } from '../../lib/channels';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 import { readableQuery } from '../../lib/catalog-filter';
-import { categoryTone } from '../../lib/categories';
+import { categoryDescriptions, categoryTone } from '../../lib/categories';
 import tagGroups from '../../data/tags.json';
 
 export function getStaticPaths() {
@@ -77,7 +77,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
 
       <div class="channel-head">
         {categoryLinks.length > 0 && (
-          <p class="eyebrow">{categoryLinks.map((item, index) => <>{index > 0 && <span aria-hidden="true"> · </span>}<a class={`tone-${item.tone}`} href={item.href} title="Усі проєкти категорії">{item.label}</a></>)}</p>
+          <p class="eyebrow">{categoryLinks.map((item, index) => <>{index > 0 && <span aria-hidden="true"> · </span>}<a class={`tone-${item.tone}`} href={item.href} title={[categoryDescriptions[item.label], 'Усі проєкти категорії'].filter(Boolean).join(' ')}>{item.label}</a></>)}</p>
         )}
         <h1>{channel.name}</h1>
         {chips.length > 0 && (

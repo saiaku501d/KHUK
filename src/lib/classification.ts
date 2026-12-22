@@ -89,7 +89,7 @@ export type Meaning = {
 export const categoryMeanings: Record<string, Meaning> = {
   'Анімації': { kinds: ['animation'], origin: 'own' },
   '3D моделі та анімації': { kinds: ['3d'], origin: 'own' },
-  // Channels of artists only: others' art is «Публікація (чужого) контенту» with the kind «Мальоване».
+  // Channels of artists only: others' art is «Добірки» with the kind «Мальоване».
   'Арт': { kinds: ['drawn'], origin: 'own' },
   'Проза': { kinds: ['text'], origin: 'own' },
   'Косплей': { kinds: ['photo'], origin: 'own', styles: ['real'], selfDepicted: true, tags: ['Косплей'] },
@@ -99,10 +99,15 @@ export const categoryMeanings: Record<string, Meaning> = {
   'Переклад': { origin: 'others', activities: ['translations'] },
   'Мерч': { activities: ['merch'] },
   'Спільнота': { activities: ['community'] },
-  'Публікація (чужого) контенту': { origin: 'others' },
+  'Добірки': { origin: 'others' },
 };
 
 export const categoryOrder = Object.keys(categoryMeanings);
+
+/** What a category is, where its name alone does not say it: a hint beside it on the site and in the panel. */
+export const categoryDescriptions: Partial<Record<string, string>> = {
+  'Добірки': 'Проєкт збирає й публікує чужі роботи.',
+};
 
 /** The stored classification of a project: what its categories do not already say. */
 export type StoredClassification = {

@@ -9,7 +9,7 @@ import { depictedValues, explicitnessValues, interactionValues, levels, recordVe
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
 import { categoryOrder } from '../../src/lib/categories.ts';
 import {
-  activities, activityLabels, categoryMeanings, classification, implied, kindDescriptions, kindLabels, kinds, originDescriptions, originLabels, origins,
+  activities, activityLabels, categoryDescriptions, categoryMeanings, classification, implied, kindDescriptions, kindLabels, kinds, originDescriptions, originLabels, origins,
   sourcesDescriptions, sourcesLabels, sourcesValues, styleDescriptions, styleLabels, styles as styleValues, traitLabels,
 } from '../../src/lib/classification.ts';
 import { authorProjects, authorTypes } from '../../src/lib/authors.ts';
@@ -580,5 +580,5 @@ export function meaningText(category) {
     ...(meaning.activities ?? []).map(activity => activityLabels[activity].toLocaleLowerCase('uk')),
     ...(meaning.tags ?? []).map(tag => `тема «${tag}»`),
   ].filter(Boolean);
-  return parts.length ? `Означає: ${parts.join(', ')}` : '';
+  return [categoryDescriptions[category], parts.length && `Означає: ${parts.join(', ')}`].filter(Boolean).join(' ');
 }

@@ -1,7 +1,7 @@
 // The categories and their order live with their meanings in classification.ts (a closed list).
-import { categoryOrder } from './classification.ts';
+import { categoryDescriptions, categoryOrder } from './classification.ts';
 
-export { categoryOrder };
+export { categoryDescriptions, categoryOrder };
 
 /**
  * The colour of a category's badge: what the category is about — own work (craft), people in the frame, others' work,
@@ -17,7 +17,7 @@ export const categoryTones: Record<string, CategoryTone> = {
   'Приватне': 'people',
   'Відео': 'people',
   'Переклад': 'others',
-  'Публікація (чужого) контенту': 'others',
+  'Добірки': 'others',
   'Мерч': 'community',
   'Спільнота': 'community',
 };

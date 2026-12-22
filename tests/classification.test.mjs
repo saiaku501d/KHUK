@@ -51,14 +51,14 @@ test('класифікація: те, що означають категорії
   assert.deepEqual(classificationProblems({ ...base, categories: ['Арт'] }), []);
   const lines = [
     ...classificationProblems({ ...base, categories: ['Арт'], kinds: ['drawn'], origin: 'others' }),
-    ...classificationProblems({ ...base, categories: ['Арт', 'Публікація (чужого) контенту'] }),
+    ...classificationProblems({ ...base, categories: ['Арт', 'Добірки'] }),
     ...classificationProblems({ ...base, categories: ['Косплей'], styles: ['real'], selfDepicted: true }),
     ...classificationProblems({ ...base, categories: ['Арт'], sources: 'without' }),
   ].join('\n');
   for (const text of [
     'kinds: «drawn» зайве — випливає з категорії «Арт»',
     'origin: «others» суперечить «Арт»',
-    'categories: «Арт» і «Публікація (чужого) контенту» означають різне походження',
+    'categories: «Арт» і «Добірки» означають різне походження',
     'styles: «real» зайве — випливає з категорії «Косплей»',
     'selfDepicted: «true» зайве',
     'sources: лише для чужого',
@@ -69,7 +69,7 @@ test('класифікація: те, що означають категорії
 
 test('класифікація: фільтри працюють за повним набором — «Власне» знаходить художників', () => {
   const art = { facets: channelFacets({ ...base, categories: ['Арт'] }), search: '', name: '', updated: '', subscribers: 0 };
-  const repost = { facets: channelFacets({ ...base, categories: ['Публікація (чужого) контенту'], kinds: ['drawn'], sources: 'without' }),
+  const repost = { facets: channelFacets({ ...base, categories: ['Добірки'], kinds: ['drawn'], sources: 'without' }),
     search: '', name: '', updated: '', subscribers: 0 };
   const only = (include, exclude = {}) => [art, repost].filter(item => matches(item, { include, exclude })).length;
   assert.equal(only({ origin: ['own'] }), 1);
@@ -79,7 +79,7 @@ test('класифікація: фільтри працюють за повни�
   assert.deepEqual(art.facets.kind, ['drawn']);
 
   // Styles: a mixed project is found by either; «real and not stylized» leaves it out.
-  const item = styles => ({ facets: channelFacets({ ...base, categories: ['Публікація (чужого) контенту'], styles }), search: '', name: '', updated: '', subscribers: 0 });
+  const item = styles => ({ facets: channelFacets({ ...base, categories: ['Добірки'], styles }), search: '', name: '', updated: '', subscribers: 0 });
   const mixed = item(['real', 'anime']);
   const real = item(['real']);
   const styled = (include, exclude = {}) => [mixed, real].filter(entry => matches(entry, { include, exclude })).length;
@@ -104,6 +104,7 @@ test('класифікація: стара відповідність — фор
   assert.deepEqual(style('Суміш'), ['real', 'anime'], '«Суміш» — обидва стилі');
   assert.deepEqual(fromLegacy({ categories: ['Відео'], format: ['Фотографії'] }, dictionary).kinds, ['photo'], 'нова назва виду');
   assert.deepEqual(fromLegacy({ categories: ['Косплей'], subcategory: 'Суміш' }, dictionary).styles, ['anime'], 'реальне вже з «Косплею»');
+  assert.deepEqual(fromLegacy({ categories: ['Публікація (чужого) контенту'] }, dictionary).categories, ['Добірки'], 'форма ще має стару назву');
   const author = fromLegacy({ categories: ['Авторське'], format: ['Відео'], tags: ['Офіційний канал проєкту', 'Огляди аніме'] }, dictionary);
   assert.deepEqual([author.categories, author.kinds, author.origin, author.activities, author.tags], [[], ['video'], 'own', ['reviews', 'official'], ['Аніме']]);
   const games = fromLegacy({ categories: ['Ігрова тематика'], tags: ['Новини', 'Із джерелами'] }, dictionary);

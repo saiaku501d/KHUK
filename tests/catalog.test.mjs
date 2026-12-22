@@ -325,7 +325,7 @@ test('категорії: анімації, 3D, арт, далі решта; к�
   assert.deepEqual(sortCategories(['Переклад', 'Нова', 'Арт', 'Анімації']), ['Анімації', 'Арт', 'Переклад', 'Нова']);
   const tg = count => [{ platform: 'telegram', url: `https://t.me/c${count}`, subscribers: { count } }];
   const list = [
-    { ...base, id: 'ch-1', name: 'Репост', categories: ['Публікація (чужого) контенту'], links: tg(9000) },
+    { ...base, id: 'ch-1', name: 'Репост', categories: ['Добірки'], links: tg(9000) },
     { ...base, id: 'ch-2', name: 'Малий арт', categories: ['Арт'], links: tg(100) },
     { ...base, id: 'ch-3', name: 'Великий арт', categories: ['Анімації', 'Арт'], links: tg(5000) },
     { ...base, id: 'ch-4', name: 'Тихий арт', categories: ['Арт'], links: tg(90000), inactive: { since: '2026-01-01' } },
@@ -334,7 +334,7 @@ test('категорії: анімації, 3D, арт, далі решта; к�
     { ...base, id: 'ch-7', name: 'Без категорії', categories: [], links: tg(1) },
   ];
   assert.deepEqual(categorySummary(list).map(item => [item.category, item.count]),
-    [['Анімації', 1], ['Арт', 3], ['Проза', 1], ['Публікація (чужого) контенту', 1], ['Нова категорія', 1]]);
+    [['Анімації', 1], ['Арт', 3], ['Проза', 1], ['Добірки', 1], ['Нова категорія', 1]]);
   assert.deepEqual(topChannels(list.filter(c => c.categories.includes('Арт'))).map(c => c.name), ['Великий арт', 'Малий арт', 'Тихий арт']);
   assert.deepEqual(channelFacets(list[2]).category, ['Анімації', 'Арт'], 'фільтр знаходить канал за кожною категорією');
   const blocks = categoryBlocks(list, 2);
