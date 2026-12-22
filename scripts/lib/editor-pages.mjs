@@ -387,7 +387,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
 
       ${block('level', 'Відвертість і хто зображений', `<fieldset><legend>Рівень відвертості — що переважає на найвідвертішому ресурсі проєкту</legend><div class="choices" title="${attr(levelNote)}">${radioList('level',
           [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.level)}</div></fieldset>
-        <fieldset><legend>Найвідвертіше — що взагалі трапляється, хай навіть зрідка. Не потрібне, коли вже рівень «Відверто»</legend><div class="choices" title="${attr(maxLevelNote)}">${radioList('maxLevel',
+        <fieldset><legend>Найвідвертіше — що взагалі трапляється, хай навіть зрідка. Не потрібне, коли вже рівень «Порно»</legend><div class="choices" title="${attr(maxLevelNote)}">${radioList('maxLevel',
           [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.maxLevel)}</div></fieldset>
         <fieldset><legend>Частка відвертого</legend><div class="choices">${radioList('explicitness',
           [['', 'Не вказано'], ...explicitnessValues.map(value => [value, explicitnessLabels[value], explicitnessDescriptions[value]])], record.explicitness)}</div></fieldset>

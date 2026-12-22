@@ -3,14 +3,14 @@
 import { createHash } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
-import { linkRoles, resourceLevelOrder } from '../../src/lib/channels.ts';
+import { levelOrder, linkRoles, resourceLevelOrder } from '../../src/lib/channels.ts';
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
 import { sortCategories } from '../../src/lib/categories.ts';
 import { activities, categoryOrder, kinds, origins, sourcesValues, styles, withoutImplied } from '../../src/lib/classification.ts';
 
-export const levels = ['light', 'erotic', 'explicit'];
+export const levels = levelOrder;
 export const explicitnessValues = ['full', 'partial'];
 export const paywallValues = ['partial', 'full'];
 export const depictedValues = ['women', 'men', 'futa'];

@@ -34,11 +34,14 @@ test('словник: тег без пояснення й пояснення б�
   assert.equal(lines.length, 2);
 });
 
-test('«Найвідвертіше»: не мʼякше за рівень, за рівня «Відверто» випливає з нього', () => {
+test('«Найвідвертіше»: не мʼякше за рівень, за рівня «Порно» випливає з нього', () => {
   const problems = changes => validateChannels([{ ...channel, ...changes }], undefined, []).filter(line => line.includes('maxLevel'));
   assert.deepEqual([problems({}), problems({ maxLevel: 'erotic' }), problems({ maxLevel: 'explicit' }), problems({ level: null, maxLevel: 'light' })], [[], [], [], []]);
   for (const changes of [{ maxLevel: 'light' }, { maxLevel: null }, { level: 'explicit', maxLevel: 'explicit' }]) assert.equal(problems(changes).length, 1, JSON.stringify(changes));
   assert.deepEqual([maxLevelOf(channel), maxLevelOf({ level: 'explicit' }), maxLevelOf({ level: 'light', maxLevel: 'erotic' })], [null, 'explicit', 'erotic']);
+  assert.deepEqual([problems({ level: 'nude', maxLevel: 'nude' }), problems({ level: 'nude', maxLevel: 'explicit' })], [[], []]);
+  assert.equal(problems({ level: 'nude', maxLevel: 'erotic' }).length, 1);
+  assert.equal(maxLevelOf({ level: 'nude' }), null, '«Оголеність» не каже, що порно не трапляється');
   assert.deepEqual([bolderLevel(channel), bolderLevel({ level: 'erotic', maxLevel: 'erotic' }), bolderLevel({ level: 'erotic', maxLevel: 'explicit' })], [null, null, 'explicit']);
   assert.deepEqual(channelFacets({ ...channel, maxLevel: 'explicit' }).maxlevel, ['explicit']);
   const form = changes => channelFromForm(new URLSearchParams({ name: 'Котики', 'link.0.url': 'https://t.me/kotyky', level: 'erotic', ...changes }), channel, { tagGroups: [] });

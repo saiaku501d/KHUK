@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
-import { linkRoles, resourceLevelOrder } from '../src/lib/channels.ts';
+import { levelOrder, linkRoles, resourceLevelOrder } from '../src/lib/channels.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
@@ -177,9 +177,9 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     });
     if (![null, 'full', 'partial'].includes(channel.explicitness)) problem(`explicitness «${channel.explicitness}»: full, partial або null`);
     if (channel.paywall !== undefined && !['partial', 'full'].includes(channel.paywall)) problem(`paywall «${channel.paywall}»: partial, full або без поля`);
-    if (![null, 'light', 'erotic', 'explicit'].includes(channel.level)) problem(`level «${channel.level}»: light, erotic, explicit або null`);
+    if (![null, ...levelOrder].includes(channel.level)) problem(`level «${channel.level}»: ${levelOrder.join(', ')} або null`);
     if (channel.maxLevel !== undefined) {
-      if (!['light', 'erotic', 'explicit'].includes(channel.maxLevel)) problem(`maxLevel «${channel.maxLevel}»: light, erotic, explicit або без поля`);
+      if (!levelOrder.includes(channel.maxLevel)) problem(`maxLevel «${channel.maxLevel}»: ${levelOrder.join(', ')} або без поля`);
       else if (channel.level === 'explicit' && channel.maxLevel === 'explicit') problem('maxLevel: зайве — рівень уже найвідвертіший');
       else if (resourceLevelOrder.indexOf(channel.maxLevel) < resourceLevelOrder.indexOf(channel.level))
         problem('maxLevel: «Найвідвертіше» не може бути мʼякшим за рівень відвертості');

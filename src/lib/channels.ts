@@ -13,7 +13,7 @@ export type Paywall = 'partial' | 'full';
  * How explicit the channel's explicit content mostly is. It describes what prevails, not the boldest post: a channel
  * of light erotica stays «light» when one post in twenty is bolder.
  */
-export type Level = 'light' | 'erotic' | 'explicit';
+export type Level = 'light' | 'erotic' | 'nude' | 'explicit';
 /** A resource can also have no explicit content at all: the censored or SFW side of a project. */
 export type ResourceLevel = Level | 'none';
 /** Who is depicted; several values when the channel shows more than one. */
@@ -166,13 +166,15 @@ export const paywallDescriptions: Record<Paywall, string> = {
 export const levelLabels: Record<Level, string> = {
   light: 'Легка еротика',
   erotic: 'Еротика',
-  explicit: 'Відверто',
+  nude: 'Оголеність',
+  explicit: 'Порно',
 };
 
 export const levelDescriptions: Record<Level, string> = {
   light: 'Еротичний одяг і пози, але не більше.',
   erotic: 'Щонайбільше оголені груди.',
-  explicit: 'Геніталії, статеві акти та подібне.',
+  nude: 'Видно геніталії, але без статевих дій: естетичний арт, оголена натура.',
+  explicit: 'Статеві дії — акт, мастурбація, іграшки, зокрема наодинці — або геніталії як головне в кадрі.',
 };
 
 export const resourceLevelLabels: Record<ResourceLevel, string> = { none: 'Без відвертого', ...levelLabels };
@@ -181,7 +183,9 @@ export const resourceLevelDescriptions: Record<ResourceLevel, string> = {
   ...levelDescriptions,
 };
 /** From the mildest to the most explicit: a resource is never more explicit than its project. */
-export const resourceLevelOrder: ResourceLevel[] = ['none', 'light', 'erotic', 'explicit'];
+export const resourceLevelOrder: ResourceLevel[] = ['none', 'light', 'erotic', 'nude', 'explicit'];
+/** The levels of a project, in the same order. */
+export const levelOrder = Object.keys(levelLabels) as Level[];
 
 /** The resources whose level differs from the project's, for the hint of the level badge: «YouTube — без відвертого». */
 export function resourceLevelNote(channel: Pick<Channel, 'links'>) {
