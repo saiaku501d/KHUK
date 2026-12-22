@@ -20,7 +20,8 @@
     "sync:telegram": "node scripts/sync-telegram.mjs",
     "sync:youtube": "node scripts/sync-youtube.mjs",
     "avatars:telegram": "node scripts/collect-telegram-avatars.mjs",
-    "covers:download": "node scripts/download-covers.mjs"
+    "covers:download": "node scripts/download-covers.mjs",
+    "sync:kkhui": "node scripts/sync-kkhui.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

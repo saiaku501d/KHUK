@@ -482,7 +482,7 @@ export function authorPage(author, { token, version = '', channels, from = null,
           ${field('Імʼя', 'name', record.name, { extra: ' required' })}
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з імені.' : 'Для майбутньої сторінки автора.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
           ${field('Інші імена (через кому)', 'aliases', record.aliases.join(', '))}
-          ${field('Сторінка розробника в KKHUI (slug)', 'kkhuiDeveloper', record.kkhuiDeveloper, { hint: 'Напр. sphenodaile — для майбутньої синхронізації.' })}
+          ${field('Сторінка розробника в KKHUI (slug)', 'kkhuiDeveloper', record.kkhuiDeveloper, { hint: 'Напр. sphenodaile: npm run sync:kkhui додасть авторові ресурси, імена й аватар розробника, яких у нас ще немає.' })}
           ${field('Аватар — адреса https або /covers/…', 'avatar', record.avatar, { extra: ' pattern="(https://.+|/covers/.+)"' })}
         </div>
         <fieldset><legend>Хто це</legend><div class="choices">${radioList('type', typeChoices, record.type)}</div></fieldset>
