@@ -32,6 +32,10 @@
 - It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,
   so it is run only on purpose; edits are made in the JSON itself or in the local panel (`npm run admin:local`,
   `scripts/editor-panel.mjs`) until a two-way sync exists.
+- `src/data/edit-history.jsonl` keeps every edit of a project or an author, one per line, only appended
+  (`scripts/lib/edit-history.mjs`). The panel and `sync:kkhui` write it; a script that edits records as an editor would
+  must call `historyEntries` and `appendHistory` too. Counts and texts of `sync:telegram`/`sync:youtube`, moved covers and
+  renames by migrations are not edits. The site does not show it yet.
 - Only channels with `verified: true` are published.
 - Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds
   `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).

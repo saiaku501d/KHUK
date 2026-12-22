@@ -1,6 +1,7 @@
 // The local editing panel: npm run admin:local → http://127.0.0.1:4311. Edits src/data/channels.json (projects) and
-// src/data/authors.json in place with the same checks as the build and sets updatedAt by itself. Listens only on this computer; every form carries a token
-// made at start, and requests from other sites are refused.
+// src/data/authors.json in place with the same checks as the build, sets updatedAt by itself and adds every edit to
+// src/data/edit-history.jsonl. Listens only on this computer; every form carries a token made at start, and requests
+// from other sites are refused.
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -10,6 +11,7 @@ import {
   createChannel, deleteChannel, EditProblem, kyivNow, readChannels, splitChannel, updateChannel, writeChannels, channelFromForm,
 } from './lib/channel-editor.mjs';
 import { archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, readArchive, useArchiveAvatar } from './lib/avatar-archive.mjs';
+import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
 import { coversDir as defaultCoversDir } from './lib/covers.mjs';
 import { lookupTelegram } from './lib/project-lookup.mjs';
 import { fetchTelegramPage } from './sync-telegram.mjs';
@@ -72,6 +74,7 @@ export function createPanelServer(options = {}) {
   const { dataFile, tagsFile, host } = { ...defaults, ...options };
   // The authors live beside the projects (src/data/authors.json); a test's own data folder has its own.
   const authorsFile = options.authorsFile ?? join(dirname(dataFile), 'authors.json');
+  const historyFile = options.historyFile ?? join(dirname(dataFile), 'edit-history.jsonl');
   const token = randomBytes(32).toString('hex');
   const serial = queue();
   const tagGroups = async () => JSON.parse(await readFile(tagsFile, 'utf8'));
@@ -82,6 +85,18 @@ export function createPanelServer(options = {}) {
   const archiveOf = async channel => (channel?.id ? archiveChoices(channel, await readArchive(archiveDir)) : []);
   const fetchPage = options.fetchPage ?? (page => fetchTelegramPage(page, { retries: 1 }));
   const fetcher = options.fetcher ?? fetch;
+
+  /**
+   * Writes what an edit changed, then its history. The history is read first: a file broken by a merge stops the
+   * edit before anything is written, so no edit is saved without its entry.
+   */
+  async function commit(before, after, { now, related } = {}) {
+    await readHistory(historyFile).catch(error => { throw error.broken ? new EditProblem(error.message) : error; });
+    const entries = historyEntries(before, after, { origin: 'editor', appliedAt: now, related });
+    if (after.authors && after.authors !== before.authors) await writeChannels(authorsFile, after.authors);
+    if (after.channels && after.channels !== before.channels) await writeChannels(dataFile, after.channels);
+    await appendHistory(entries, historyFile);
+  }
 
   /** Only the panel's own forms: same origin, the form's content type and the token of this run. */
   function formAllowed(req, form, origin) {
@@ -129,8 +144,9 @@ export function createPanelServer(options = {}) {
           const original = channels.find(item => item.id === form.get('id'));
           if (!original) throw new EditProblem('Проєкт не знайдено: можливо, його вже видалили з файла.', { status: 404 });
           const used = await useArchiveAvatar(form, original, { archive: await readArchive(archiveDir), dir: archiveDir, coversDir });
-          const result = updateChannel(channels, used.form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile) });
-          if (result.changed) await writeChannels(dataFile, result.list);
+          const now = kyivNow();
+          const result = updateChannel(channels, used.form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now });
+          if (result.changed) await commit({ channels }, { channels: result.list }, { now });
           return { ...result, wasNsfw: used.wasNsfw };
         });
         const notice = `Обкладинку взято з архіву Telegram${outcome.wasNsfw ? ', позначку NSFW знято' : ''}. Збережено.`;
@@ -190,8 +206,11 @@ export function createPanelServer(options = {}) {
         form = new URLSearchParams(await bodyText(req));
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
         const outcome = await serial(async () => {
-          const result = deleteChannel(await readChannels(dataFile), form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile) });
-          await writeChannels(dataFile, result.list);
+          const [channels, now] = [await readChannels(dataFile), kyivNow()];
+          const result = deleteChannel(channels, form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now });
+          await commit({ channels }, { channels: result.list }, {
+            now, related: result.target ? { [result.channel.id]: { movedTo: result.target.id } } : {},
+          });
           return result;
         });
         if (outcome.target)
@@ -202,10 +221,10 @@ export function createPanelServer(options = {}) {
         form = new URLSearchParams(await bodyText(req));
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
         const outcome = await serial(async () => {
-          const channels = await readChannels(dataFile);
+          const [channels, now] = [await readChannels(dataFile), kyivNow()];
           const save = url.pathname === '/new' ? createChannel : updateChannel;
-          const result = save(channels, form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile) });
-          if (result.changed) await writeChannels(dataFile, result.list);
+          const result = save(channels, form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now });
+          if (result.changed) await commit({ channels }, { channels: result.list }, { now });
           return result;
         });
         const notice = url.pathname === '/new' ? 'Проєкт додано.' : outcome.changed ? 'Збережено.' : 'Змін немає — нічого не записано.';
@@ -215,8 +234,9 @@ export function createPanelServer(options = {}) {
         form = new URLSearchParams(await bodyText(req));
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
         const outcome = await serial(async () => {
-          const result = splitChannel(await readChannels(dataFile), form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile) });
-          await writeChannels(dataFile, result.list);
+          const [channels, now] = [await readChannels(dataFile), kyivNow()];
+          const result = splitChannel(channels, form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now });
+          await commit({ channels }, { channels: result.list }, { now, related: { [result.channel.id]: { splitFrom: result.original.id } } });
           return result;
         });
         return redirect(res, `/channel?${new URLSearchParams({ id: outcome.channel.id, notice: `Новий проєкт винесено з «${outcome.original.name}». Перевірте його категорії, рівень і теги.` })}`);
@@ -225,16 +245,15 @@ export function createPanelServer(options = {}) {
         form = new URLSearchParams(await bodyText(req));
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
         const outcome = await serial(async () => {
-          const [authors, channels] = [await readAuthors(authorsFile), await readChannels(dataFile)];
+          const [authors, channels, now] = [await readAuthors(authorsFile), await readChannels(dataFile), kyivNow()];
           if (url.pathname === '/author/delete') {
             const result = deleteAuthor(authors, channels, form);
-            await writeChannels(authorsFile, result.authors);
+            await commit({ authors }, { authors: result.authors }, { now });
             return result;
           }
           const save = url.pathname === '/authors/new' ? createAuthor : updateAuthor;
-          const result = save(authors, channels, form, { tagGroups: await tagGroups() });
-          if (result.changed) await writeChannels(authorsFile, result.authors);
-          if (result.channelsChanged) await writeChannels(dataFile, result.channels);
+          const result = save(authors, channels, form, { tagGroups: await tagGroups(), now });
+          if (result.changed) await commit({ authors, channels }, { authors: result.authors, channels: result.channelsChanged ? result.channels : channels }, { now });
           return result;
         });
         if (url.pathname === '/author/delete') return redirect(res, `/authors?${new URLSearchParams({ notice: `Автора «${outcome.author.name}» видалено.` })}`);

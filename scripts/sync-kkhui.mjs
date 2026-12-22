@@ -18,6 +18,7 @@ import { parseArgs } from 'node:util';
 import { readAuthors } from './lib/author-editor.mjs';
 import { kyivNow, readChannels, writeChannels } from './lib/channel-editor.mjs';
 import { keepImage, saveCover } from './lib/covers.mjs';
+import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { kkhuiDevelopersUrl, reportLines, syncAuthors } from './lib/kkhui-sync.mjs';
 import { validateChannels } from './validate-data.mjs';
@@ -75,8 +76,12 @@ async function main() {
   if (!changed && !channelsChanged) console.log('\nНічого нового: дані не змінено.');
   else if (values['dry-run']) console.log('\nПробний запуск: дані не змінено.');
   else {
+    // The history is read first: a file broken by a merge stops the sync before anything is written.
+    await readHistory();
+    const entries = historyEntries({ authors, channels }, { authors: next, channels: result.channels }, { origin: 'kkhui', appliedAt: now });
     if (changed) await writeChannels(join(dataDir, 'authors.json'), next);
     if (channelsChanged) await writeChannels(join(dataDir, 'channels.json'), result.channels);
+    await appendHistory(entries);
     console.log(`\nЗаписано ${[changed && 'src/data/authors.json', channelsChanged && 'src/data/channels.json'].filter(Boolean).join(' і ')}.`);
   }
 }

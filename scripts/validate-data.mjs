@@ -8,6 +8,7 @@ import { linkRoles, resourceLevelOrder } from '../src/lib/channels.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
+import { historyProblems } from './lib/edit-history.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 const file = new URL('../src/data/channels.json', import.meta.url);
@@ -199,7 +200,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
 }
 
 if (isMain(import.meta.url)) {
-  const problems = validateChannels(channels);
+  const problems = [...validateChannels(channels), ...await historyProblems()];
   if (problems.length) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);

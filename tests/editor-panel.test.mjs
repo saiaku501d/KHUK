@@ -7,6 +7,7 @@ import {
   channelFromForm, createChannel, EditProblem, kyivNow, linksFromForm, recordVersion, sourceDescriptionsFromForm, updateChannel,
 } from '../scripts/lib/channel-editor.mjs';
 import { editorPage, knownValues, listPage } from '../scripts/lib/editor-pages.mjs';
+import { readHistory } from '../scripts/lib/edit-history.mjs';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 import { classification, implied } from '../src/lib/classification.ts';
@@ -262,6 +263,9 @@ test('панель: сервер приймає лише власні форми
     const written = JSON.parse(await readFile(dataFile, 'utf8'));
     assert.deepEqual(written[0].tags, ['Фурі']);
     assert.notEqual(written[0].updatedAt, channel.updatedAt);
+    const [edit, ...more] = await readHistory(join(dir, 'edit-history.jsonl'));
+    assert.equal(more.length, 0, 'відхилені запити не потрапили до історії');
+    assert.deepEqual([edit.action, edit.appliedAt, edit.changes], ['updated', written[0].updatedAt, [{ field: 'tags', before: [], after: ['Фурі'] }]]);
     assert.ok((await readFile(dataFile, 'utf8')).endsWith('}\n]\n'), 'формат файла як у репозиторії');
 
     // The same old form again: the record changed since, so nothing is written and the form is shown with the reason.
