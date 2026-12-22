@@ -25,6 +25,8 @@
 - `src/data/channels.json` holds the catalog: one channel per row of the source sheet «Сирі дані».
 - Classification (`docs/classification.md`): a category means values of the other axes (`categoryMeanings` in
   `src/lib/classification.ts`); those values are never stored, pages and filters use `classification()`.
+- Every value a project can have is explained on `/guide/` (`src/lib/guide.ts`): a new value or tag comes with its description
+  (`*Descriptions` beside the labels, `descriptions` in `src/data/tags.json`).
 - `src/data/authors.json` holds authors; projects reference them by `authorIds`. One address belongs to one project or one
   author only (`npm run validate:data` checks it). Authors are not shown on the site yet.
   `npm run sync:kkhui` adds to authors with `kkhuiDeveloper` the KKHUI developer's resources, descriptions, names and avatar they lack,

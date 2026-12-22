@@ -1,0 +1,82 @@
+---
+/**
+ * The guide of marks: every list a project is described with — categories, kinds, levels, tags — with what each value
+ * means (src/lib/guide.ts). A value leads to the catalog filtered by it; the number is how many projects have it.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawChannels from '../../data/channels.json';
+import tagGroups from '../../data/tags.json';
+import { readableQuery, type FacetName } from '../../lib/catalog-filter';
+import { channelFacets, publishedChannels, type Channel } from '../../lib/channels';
+import { guideParts } from '../../lib/guide';
+
+const parts = guideParts(tagGroups);
+const facets = publishedChannels(rawChannels as Channel[]).map(channelFacets);
+const count = (facet: FacetName, value: string) => facets.filter(item => (item[facet] as string[]).includes(value)).length;
+const href = (facet: FacetName, value: string) => `/projects/?${readableQuery(new URLSearchParams({ [facet]: value }))}`;
+---
+
+<BaseLayout title="Довідник" description="Що означають категорії, рівні відвертості, теги й інші позначки Хтивого каталогу.">
+  <main class="guide">
+    <header>
+      <h1>Довідник позначок</h1>
+      <p class="lead">Чим описано проєкти каталогу й що означає кожна позначка. Назва веде до проєктів із нею, число — скільки їх зараз.</p>
+      <nav aria-label="Зміст довідника">
+        <ul class="contents">
+          {parts.map(part => <li><a href={`#${part.id}`}>{part.title}</a></li>)}
+        </ul>
+      </nav>
+    </header>
+
+    {parts.map(part => (
+      <section aria-labelledby={part.id}>
+        <h2 id={part.id}>{part.title}</h2>
+        <p class="note">{part.note}</p>
+        <div class="lists">
+          {part.lists.map(list => (
+            <div class="list">
+              <h3 id={list.id}>{list.title}</h3>
+              {list.note && <p class="note">{list.note}</p>}
+              <dl>
+                {list.values.map(item => {
+                  const total = count(list.facet, item.value);
+                  return (
+                    <div>
+                      <dt>{total ? <a href={href(list.facet, item.value)}>{item.label}</a> : item.label} <span class="count" title="Проєктів у каталозі">{total}</span></dt>
+                      <dd>{item.description}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </main>
+</BaseLayout>
+
+<style>
+  .guide { box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 24px 24px 40px; }
+  h1 { margin: 0; font-size: 2rem; }
+  .lead { margin: 8px 0 0; max-width: 760px; color: var(--text-soft); line-height: 1.55; }
+  .contents { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .contents a { display: block; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--chip-bg); color: var(--text-soft); font-size: .88rem; text-decoration: none; }
+  .contents a:hover { border-color: var(--active-line); }
+  section { margin-top: 34px; }
+  h2 { margin: 0; font-size: 1.4rem; }
+  h3 { margin: 0; font-size: 1.05rem; }
+  .note { margin: 5px 0 0; max-width: 760px; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+  /* Lists of very different length: columns, not a grid, so a short one leaves no hole beside a long one. */
+  .lists { columns: 3 380px; column-gap: 18px; margin-top: 14px; }
+  .list { break-inside: avoid; margin: 0 0 18px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  dl { margin: 10px 0 0; }
+  dl > div { padding: 8px 0; border-top: 1px solid var(--line); }
+  dl > div:last-child { padding-bottom: 0; }
+  dt { font-weight: 650; font-size: .94rem; }
+  dt a { text-decoration: none; }
+  dt a:hover { text-decoration: underline; }
+  dd { margin: 2px 0 0; color: var(--text-soft); font-size: .88rem; line-height: 1.5; }
+  .count { color: var(--muted); font-weight: 400; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { .guide { padding: 18px 14px 28px; } h1 { font-size: 1.6rem; } }
+</style>

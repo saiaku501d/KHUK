@@ -9,10 +9,10 @@
  */
 import ChannelCover from './ChannelCover.astro';
 import { categoryDescriptions, categoryTone } from '../lib/categories';
-import { levelDescriptions, levelLabels, levelNote, paywallBadges, paywallDescriptions, resourceLevelNote, silenceLabel, type Channel } from '../lib/channels';
+import { bolderLevel, levelDescriptions, levelLabels, levelNote, paywallBadges, paywallDescriptions, resourceLevelNote, silenceLabel, type Channel } from '../lib/channels';
 
 interface Props {
-  channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name' | 'level' | 'inactive' | 'paywall' | 'links'>;
+  channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name' | 'level' | 'maxLevel' | 'inactive' | 'paywall' | 'links'>;
   size?: 'card' | 'page';
   eager?: boolean;
   categories?: string[];
@@ -20,13 +20,14 @@ interface Props {
 
 const { channel, size = 'card', eager = false, categories = [] } = Astro.props;
 const silence = silenceLabel(channel);
+const bolder = bolderLevel(channel);
 ---
 
 <div class="cover-wrap">
   <ChannelCover channel={channel} size={size} eager={eager} />
   {channel.level && (
-    <span class:list={['badge', 'badge-level', `level-${channel.level}`]} title={[levelDescriptions[channel.level], levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ')}>
-      {levelLabels[channel.level]}
+    <span class:list={['badge', 'badge-level', `level-${channel.level}`]} title={[levelDescriptions[channel.level], levelNote, bolder && `«+» — трапляється й відвертіше: ${levelLabels[bolder].toLocaleLowerCase('uk')}.`, resourceLevelNote(channel)].filter(Boolean).join(' ')}>
+      {levelLabels[channel.level]}{bolder && '+'}
     </span>
   )}
   {(silence || channel.paywall) && (

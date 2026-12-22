@@ -149,7 +149,7 @@ test('панель: кілька категорій — у порядку classi
   assert.deepEqual(channelFromForm(formOf(channel, { categories: [] }), channel, { tagGroups, now }).categories, []);
   const html = editorPage(channel, { token: 't', tagGroups, known: knownValues([channel]) });
   assert.doesNotMatch(html, /categoriesOther/);
-  assert.match(html, /<label title="Означає: мальоване, власне"><input type="checkbox" name="categories" value="Арт" checked data-means="[^"]+"> Арт<\/label>/);
+  assert.match(html, /<label title="Канал художника з власними малюнками\. Означає: мальоване, власне"><input type="checkbox" name="categories" value="Арт" checked data-means="[^"]+"> Арт<\/label>/);
 });
 
 test('панель: те, що означають категорії, вибрано й заблоковано з назвою категорії; не зберігається; суперечність — помилка', () => {

@@ -21,11 +21,15 @@ for (const form of document.querySelectorAll('form[data-editor]')) {
     add.hidden = false;
     add.addEventListener('click', () => {
       const used = [...form.querySelectorAll(`[name^="${kind}."]`)].map(input => Number(input.name.split('.')[1]));
-      addRow(kind, Math.max(-1, ...used) + 1)?.querySelector('input[type=url], textarea')?.focus();
+      const row = addRow(kind, Math.max(-1, ...used) + 1);
+      if (kind === 'source') sources?.suggest(row);
+      row?.querySelector('input[type=url], textarea')?.focus();
     });
   }
 
   linkAutofill(form);
+  const sources = sourceLinks(form);
+  foldedBlocks(form);
   categoryMeanings(form);
 
   if (form.dataset.draft) {
@@ -107,6 +111,76 @@ function linkAutofill(form) {
       row.dataset.platform = target.value;
     }
   });
+}
+
+/**
+ * The links a description may come from are those of the form as it is now, saved or not: a link just added can be
+ * chosen at once, and a corrected address stays chosen. After linkAutofill: it completes the address first.
+ */
+function sourceLinks(form) {
+  const rows = form.querySelector('[data-rows="source"]');
+  if (!rows) return null;
+  const selects = () => [...rows.querySelectorAll('select[name$=".url"]')];
+  const links = () => [...form.querySelectorAll('[data-link]')].map(row => ({ row, url: row.querySelector('input[name$=".url"]').value.trim(),
+    platform: row.querySelector('select[name$=".platform"]'), label: row.querySelector('input[name$=".label"]').value.trim() })).filter(link => link.url);
+  const refresh = () => {
+    const list = links();
+    for (const select of selects()) {
+      const chosen = select.value;
+      const options = list.map(({ url, label, platform }) => new Option(`${label || platform.selectedOptions[0]?.textContent || ''} · ${url}`, url));
+      if (chosen && !list.some(link => link.url === chosen)) options.push(new Option(`немає серед посилань · ${chosen}`, chosen));
+      if (!options.length) options.push(new Option('Спершу додайте посилання', ''));
+      select.replaceChildren(...options);
+      select.value = chosen || options[0].value;
+    }
+  };
+  const remember = () => { for (const row of form.querySelectorAll('[data-link]')) row.dataset.url = row.querySelector('input[name$=".url"]').value.trim(); };
+  form.addEventListener('change', event => {
+    const row = event.target.closest('[data-link]');
+    if (!row) return;
+    const [before, after] = [row.dataset.url, row.querySelector('input[name$=".url"]').value.trim()];
+    if (before && after && before !== after) for (const select of selects()) if (select.value === before) {
+      select.add(new Option(after, after));
+      select.value = after;
+    }
+    row.dataset.url = after;
+    refresh();
+  });
+  form.addEventListener('draft-restored', () => { remember(); refresh(); });
+  remember();
+  return {
+    /** A new description: from the first link that has none yet. */
+    suggest(row) {
+      const select = row?.querySelector('select[name$=".url"]');
+      if (!select) return;
+      refresh();
+      const taken = new Set(selects().filter(item => item !== select).map(item => item.value));
+      const free = links().find(link => !taken.has(link.url));
+      if (free) select.value = free.url;
+    },
+  };
+}
+
+/**
+ * Blocks of the form. What the person folds or opens by hand stays so in the next forms; a block with a field the
+ * browser will not send opens, so the field can be seen, and all are open while the form shows a mistake.
+ */
+function foldedBlocks(form) {
+  const key = 'khuk-panel:blocks';
+  const read = () => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
+  const failed = document.querySelector('.error') !== null;
+  const chosen = read();
+  for (const block of form.querySelectorAll('details[data-block]')) {
+    const { block: id } = block.dataset;
+    if (!failed && Object.hasOwn(chosen, id)) block.open = chosen[id] === true;
+    block.querySelector('summary').addEventListener('click', () => {
+      try { localStorage.setItem(key, JSON.stringify({ ...read(), [id]: !block.open })); } catch { /* only not remembered */ }
+    });
+    const changed = () => { block.querySelector('[data-state]').textContent = 'змінено'; };
+    block.addEventListener('input', changed);
+    block.addEventListener('change', changed);
+  }
+  form.addEventListener('invalid', event => { event.target.closest('details')?.setAttribute('open', ''); }, true);
 }
 
 /**

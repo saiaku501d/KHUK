@@ -13,11 +13,14 @@ export const kindLabels: Record<Kind, string> = {
   gif: 'Ґіф',
   text: 'Текст',
 };
-/** Hints of the panel where kinds are easy to mix up: «a picture» is not a photograph. */
-export const kindDescriptions: Partial<Record<Kind, string>> = {
+export const kindDescriptions: Record<Kind, string> = {
   drawn: 'Малюнки й арт — від руки чи цифрові.',
+  animation: 'Мальована чи компʼютерна анімація, що рухається. Зняте камерою — «Відео».',
   '3d': '3D-моделі й рендери, зокрема реалістичні.',
   photo: 'Фотознімки справжніх людей і речей. Намальоване — «Мальоване», рендери — «3D».',
+  video: 'Зняті відео. Мальовані ролики — «Анімація».',
+  gif: 'Короткі зациклені ролики без звуку.',
+  text: 'Оповідання й інші тексти, де головне — написане.',
 };
 
 export const origins = ['own', 'others'] as const;
@@ -51,7 +54,7 @@ export function stylesText(values: readonly Style[]) {
   return values.map((style, i) => i ? styleLabels[style].toLocaleLowerCase('uk') : styleLabels[style]).join(' й ');
 }
 
-export const activities = ['community', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'education', 'events', 'official'] as const;
+export const activities = ['community', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
 export type Activity = typeof activities[number];
 export const activityLabels: Record<Activity, string> = {
   community: 'Спільнота',
@@ -61,15 +64,33 @@ export const activityLabels: Record<Activity, string> = {
   news: 'Новини',
   blog: 'Блог',
   streams: 'Стріми',
+  vtubing: 'Вітубінг',
   education: 'Просвітництво',
   events: 'Заходи',
   official: 'Офіційний канал проєкту',
+};
+export const activityDescriptions: Record<Activity, string> = {
+  community: 'Чат чи група, де спілкуються учасники.',
+  merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Замовлення малюнків в автора — не це.',
+  translations: 'Переклад чужих робіт українською.',
+  reviews: 'Огляди й відгуки: ігри, аніме, товари.',
+  news: 'Новини певної теми.',
+  blog: 'Особистий блог: думки, життя, спілкування з читачами.',
+  streams: 'Прямі ефіри.',
+  vtubing: 'Автор сам виступає як вітубер — з віртуальним аватаром. Роботи про вітуберів — тег «Вітубери».',
+  education: 'Просвіта: стосунки, здоровʼя, безпека практик.',
+  events: 'Організація чи анонси подій.',
+  official: 'Канал сайту, студії чи іншого більшого проєкту.',
 };
 
 /** Marks a project may have besides the axes: generated images; the owner in their own photos and videos. */
 export const traits = ['ai', 'self'] as const;
 export type Trait = typeof traits[number];
 export const traitLabels: Record<Trait, string> = { ai: 'ШІ-генерація', self: 'Автор у кадрі' };
+export const traitDescriptions: Record<Trait, string> = {
+  ai: 'Помітна частина вмісту згенерована нейромережами.',
+  self: 'Власник сам на своїх фото й відео.',
+};
 
 /** What a category means. Tags are names of src/data/tags.json. */
 export type Meaning = {
@@ -104,8 +125,18 @@ export const categoryMeanings: Record<string, Meaning> = {
 
 export const categoryOrder = Object.keys(categoryMeanings);
 
-/** What a category is, where its name alone does not say it: a hint beside it on the site and in the panel. */
+/** What a category is: a hint beside it on the site and in the panel, and its line in the guide. */
 export const categoryDescriptions: Partial<Record<string, string>> = {
+  'Анімації': 'Автор чи студія створює власну анімацію.',
+  '3D моделі та анімації': 'Автор створює власні 3D-моделі, рендери чи 3D-анімацію.',
+  'Арт': 'Канал художника з власними малюнками.',
+  'Проза': 'Власні оповідання й інші тексти.',
+  'Косплей': 'Косплеєр чи косплеєрка у власних образах.',
+  'Приватне': 'Власники викладають власні відверті фото чи відео.',
+  'Відео': 'Власні зняті відео.',
+  'Переклад': 'Переклади чужих робіт українською: манґа, комікси, ігри.',
+  'Мерч': 'Продаж товарів: наліпки, друк, костюми.',
+  'Спільнота': 'Місце для спілкування: чат, група, сервер.',
   'Добірки': 'Проєкт збирає й публікує чужі роботи.',
 };
 

@@ -19,7 +19,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
   'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
-  'explicitness', 'paywall', 'level', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
+  'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
 ];
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
@@ -168,6 +168,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,
     paywall: one('paywall', paywallValues) ?? undefined,
     level: levels.includes(level) ? level : null,
+    maxLevel: one('maxLevel', levels) ?? undefined,
     depicted: chosen(form, 'depicted', depictedValues),
     interactions: chosen(form, 'interactions', interactionValues),
     tags: chosen(form, 'tags', dictionary),
@@ -181,6 +182,8 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
   };
   if (!next.inactive) delete next.inactive;
   if (!next.paywall) delete next.paywall;
+  // Nothing goes beyond «explicit»: when it prevails, the boldest is the same (maxLevelOf).
+  if (!next.maxLevel || next.level === 'explicit' && next.maxLevel === 'explicit') delete next.maxLevel;
   if (!next.aliases.length) delete next.aliases;
   // A resource level equal to the project's says nothing: «as the project».
   next.links = next.links.map(link => {

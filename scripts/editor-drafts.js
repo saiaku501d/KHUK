@@ -8,8 +8,15 @@ const same = (a, b) => (a ?? '') === (b ?? '');
 const keysOf = (...states) => [...new Set(states.flatMap(state => Object.keys(state)))];
 const rowOf = key => /^(link|source)\.(\d+)\.(.+)$/.exec(key);
 
-/** Whether the form is as it was: an absent field and an empty one are the same (an added blank row changes nothing). */
-export const unchanged = (base, now) => keysOf(base, now).every(key => same(base[key], now[key]));
+/** The field a row is about: without it the row is blank and is not saved. */
+const mainOf = row => `${row[1]}.${row[2]}.${row[1] === 'link' ? 'url' : 'text'}`;
+
+/** Whether the form is as it was: an absent field and an empty one are the same, and a blank row changes nothing. */
+export const unchanged = (base, now) => keysOf(base, now).every(key => {
+  if (same(base[key], now[key])) return true;
+  const row = rowOf(key);
+  return Boolean(row) && same(base[mainOf(row)], '') && same(now[mainOf(row)], '');
+});
 
 /**
  * What to put into the form to bring a draft back: `set` — field → value, `conflicts` — fields the record has
@@ -29,7 +36,8 @@ export function restorePlan({ base, now }, current, { whole = false } = {}) {
     const row = rowOf(key);
     if (row) {
       const at = `${row[1]}.${row[2]}.`;
-      const main = `${at}${row[1] === 'link' ? 'url' : 'text'}`;
+      const main = mainOf(row);
+      if (same(base[main], '') && same(now[main], '')) continue;
       if (same(base[main], '') && !same(current[main], '') && !same(current[main], now[main])) {
         if (!moved.has(at)) {
           moved.set(at, `${row[1]}.${free++}.`);
@@ -134,6 +142,7 @@ function fill(form, set, addRow) {
     const key = keyOf(control);
     if (!Object.hasOwn(set, key)) continue;
     left.delete(key);
+    control.closest('details')?.setAttribute('open', '');
     if (control.type === 'checkbox') {
       if (control.disabled) control.dataset.explicit = set[key] ? '1' : '0';
       else control.checked = Boolean(set[key]);

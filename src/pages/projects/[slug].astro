@@ -12,7 +12,7 @@ import rawChannels from '../../data/channels.json';
 import {
   channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
-  formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote, silenceLabel,
+  formatDate, levelDescriptions, levelLabels, levelNote, maxLevelNote, maxLevelOf, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
 import { isWorking } from '../../lib/activity';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
@@ -52,9 +52,12 @@ const chips = [
 const silence = silenceLabel(channel);
 // Everything about the project in one place, beside its resources: the level and the activity, which the catalog's
 // card shows as badges over the cover, come first and last here.
+const maxLevel = maxLevelOf(channel);
 const facts: { term: string; value: string | null; note?: string; detail?: string; tone?: string }[] = [
   { term: 'Рівень відвертості', value: channel.level ? levelLabels[channel.level] : null, tone: channel.level ? `level-${channel.level}` : undefined,
     note: channel.level ? [levelDescriptions[channel.level], levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ') : undefined },
+  { term: 'Найвідвертіше', value: maxLevel ? levelLabels[maxLevel] : null, tone: maxLevel ? `level-${maxLevel}` : undefined,
+    note: maxLevel ? `${levelDescriptions[maxLevel]} ${maxLevelNote}` : undefined },
   { term: 'Частка відвертого', value: channel.explicitness ? explicitnessLabels[channel.explicitness] : null,
     note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
   { term: 'Платний доступ', value: channel.paywall ? paywallLabels[channel.paywall] : null,

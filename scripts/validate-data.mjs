@@ -178,6 +178,12 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     if (![null, 'full', 'partial'].includes(channel.explicitness)) problem(`explicitness «${channel.explicitness}»: full, partial або null`);
     if (channel.paywall !== undefined && !['partial', 'full'].includes(channel.paywall)) problem(`paywall «${channel.paywall}»: partial, full або без поля`);
     if (![null, 'light', 'erotic', 'explicit'].includes(channel.level)) problem(`level «${channel.level}»: light, erotic, explicit або null`);
+    if (channel.maxLevel !== undefined) {
+      if (!['light', 'erotic', 'explicit'].includes(channel.maxLevel)) problem(`maxLevel «${channel.maxLevel}»: light, erotic, explicit або без поля`);
+      else if (channel.level === 'explicit' && channel.maxLevel === 'explicit') problem('maxLevel: зайве — рівень уже найвідвертіший');
+      else if (resourceLevelOrder.indexOf(channel.maxLevel) < resourceLevelOrder.indexOf(channel.level))
+        problem('maxLevel: «Найвідвертіше» не може бути мʼякшим за рівень відвертості');
+    }
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
     if (!subset(channel.depicted, ['women', 'men', 'futa'])) problem('depicted: women, men, futa без повторів');
     if (!subset(channel.interactions, ['solo', 'mf', 'mm', 'ff'])) problem('interactions: solo, mf, mm, ff без повторів');
@@ -211,8 +217,16 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
   return problems;
 }
 
+/** The dictionary explains every tag: the guide of the site and the panel's hints show it. */
+export function validateTagGroups(groups) {
+  return groups.flatMap(group => [
+    ...group.tags.filter(tag => !group.descriptions?.[tag]?.trim()).map(tag => `tags.json: «${tag}» без пояснення (descriptions групи «${group.label}»)`),
+    ...Object.keys(group.descriptions ?? {}).filter(tag => !group.tags.includes(tag)).map(tag => `tags.json: пояснення «${tag}» без тега в групі «${group.label}»`),
+  ]);
+}
+
 if (isMain(import.meta.url)) {
-  const problems = [...validateChannels(channels), ...await historyProblems()];
+  const problems = [...validateTagGroups(tagGroups), ...validateChannels(channels), ...await historyProblems()];
   if (problems.length) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);

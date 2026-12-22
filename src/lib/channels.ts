@@ -118,6 +118,8 @@ export type Channel = {
   /** Absent when there is none, or nobody has noted it. */
   paywall?: Paywall;
   level: Level | null;
+  /** The boldest content met at all, however rare; absent when nobody has noted it. See maxLevelOf(). */
+  maxLevel?: Level;
   depicted: Depicted[];
   interactions: Interaction[];
   /** Names from the dictionary src/data/tags.json, in its order. */
@@ -190,9 +192,26 @@ export function resourceLevelNote(channel: Pick<Channel, 'links'>) {
 }
 
 export const levelNote = 'Рівень показує, що переважає на найвідвертішому ресурсі проєкту, а не найвідвертіший окремий допис.';
+export const maxLevelNote = 'Найвідвертіше, що взагалі трапляється в проєкті, хай навіть зрідка.';
+
+/** The boldest content of a project: as noted, or «explicit» when that already prevails (nothing goes further). */
+export const maxLevelOf = (channel: Pick<Channel, 'level' | 'maxLevel'>): Level | null =>
+  channel.maxLevel ?? (channel.level === 'explicit' ? 'explicit' : null);
+
+/** The boldest level when it goes beyond what prevails: the «+» of the card's badge and its hint. */
+export function bolderLevel(channel: Pick<Channel, 'level' | 'maxLevel'>) {
+  const max = maxLevelOf(channel);
+  return max && channel.level && max !== channel.level ? max : null;
+}
 
 export const depictedLabels: Record<Depicted, string> = { women: 'Жінки', men: 'Чоловіки', futa: 'Фута' };
 export const interactionLabels: Record<Interaction, string> = { solo: 'Соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж' };
+export const depictedDescriptions: Record<Depicted, string> = {
+  women: 'Жінки чи жіночі персонажі.', men: 'Чоловіки чи чоловічі персонажі.', futa: 'Персонажі з жіночим тілом і чоловічими геніталіями.',
+};
+export const interactionDescriptions: Record<Interaction, string> = {
+  solo: 'Одна людина чи персонаж у кадрі.', mf: 'Чоловік і жінка.', mm: 'Чоловік і чоловік.', ff: 'Жінка й жінка.',
+};
 
 /** Only channels checked by the editors are published. */
 export function publishedChannels(channels: readonly Channel[]) {
@@ -342,6 +361,7 @@ export function channelFacets(channel: Channel) {
     platform: [...new Set(channel.links.filter(isWorking).map(link => link.platform))],
     subscribers: subscribers ? [subscribers] : [],
     level: channel.level ? [channel.level] : [],
+    maxlevel: [maxLevelOf(channel)].filter(level => level !== null),
     depicted: channel.depicted,
     interactions: channel.interactions,
     tag: full.tags,
