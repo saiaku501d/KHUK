@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { guideHints, guideParts } from '../src/lib/guide.ts';
 import { facetNames } from '../src/lib/catalog-filter.ts';
-import { bolderLevel, channelFacets, maxLevelOf } from '../src/lib/channels.ts';
+import { bolderLevel, channelFacets, maxLevelOf, privacyOf } from '../src/lib/channels.ts';
 import { channelFromForm } from '../scripts/lib/channel-editor.mjs';
 import { editorPage } from '../scripts/lib/editor-pages.mjs';
 import { validateChannels, validateTagGroups } from '../scripts/validate-data.mjs';
@@ -60,4 +60,21 @@ test('форма: порожніх рядків немає, рідкісне з�
   assert.deepEqual(open(html), ['main', 'links', 'content', 'level', 'tags', 'cover']);
   assert.deepEqual(open(page({ ...channel, coverNsfw: true })).includes('cover'), false);
   assert.equal(open(page(channel, { error: new Error('Помилка') })).length, 10);
+});
+
+test('приватність: позначка посилання, проєкт — за всіма посиланнями з вмістом', () => {
+  const [tg, x] = [{ platform: 'telegram', url: 'https://t.me/kotyky' }, { platform: 'x', url: 'https://x.com/kotyky' }];
+  const of = (...links) => privacyOf({ links });
+  const closed = { ...tg, private: true };
+  assert.deepEqual([of(tg), of(closed), of(closed, x)], [null, 'full', 'partial']);
+  assert.equal(of(closed, { ...x, role: 'announcements' }, { platform: 'linktree', url: 'https://linktr.ee/kotyky' }), 'full', 'анонси й збірка посилань — не вміст');
+  assert.equal(of(closed, { ...x, inactive: { since: '2026-01-01' } }), 'full');
+  assert.equal(of({ ...closed, inactive: { since: '2026-01-01' } }, x), null);
+  assert.deepEqual(channelFacets({ ...channel, links: [closed] }).privacy, ['full']);
+  const problems = value => validateChannels([{ ...channel, links: [{ ...tg, private: value }] }], undefined, []).filter(line => line.includes('private'));
+  assert.deepEqual([problems(true).length, problems(false).length], [0, 1]);
+  const form = changes => channelFromForm(new URLSearchParams({ name: 'Котики', 'link.0.url': tg.url, ...changes }), channel, { tagGroups: [] }).links[0];
+  assert.equal(form({ 'link.0.private': '1' }).private, true);
+  assert.equal('private' in form({}), false);
+  assert.match(editorPage({ ...channel, links: [closed] }, { token: 't', tagGroups: [], known: { categories: [] } }), /name="link\.0\.private" value="1" checked/);
 });

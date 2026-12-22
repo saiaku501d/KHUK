@@ -5,7 +5,7 @@ import { facetTitles, type FacetName } from './catalog-filter.ts';
 import { categoryDescriptions, categoryOrder } from './categories.ts';
 import {
   depictedDescriptions, depictedLabels, explicitnessDescriptions, explicitnessLabels, interactionDescriptions, interactionLabels, levelDescriptions,
-  levelLabels, levelNote, maxLevelNote, paywallDescriptions, paywallLabels,
+  levelLabels, levelNote, maxLevelNote, paywallDescriptions, paywallLabels, privacyDescriptions, privacyLabels,
 } from './channels.ts';
 import {
   activityDescriptions, activityLabels, kindDescriptions, kindLabels, originDescriptions, originLabels, sourcesDescriptions, sourcesLabels, styleDescriptions,
@@ -39,6 +39,7 @@ export function guideParts(tagGroups: readonly TagGroup[]): GuidePart[] {
       list('maxlevel', `${maxLevelNote} Не нижче за рівень відвертості.`, levelLabels, levelDescriptions),
       list('explicitness', 'Скільки відвертого поміж усього вмісту.', explicitnessLabels, explicitnessDescriptions),
       list('paywall', 'Донати, замовлення й мерч платним доступом не вважаються.', paywallLabels, paywallDescriptions),
+      list('privacy', 'Рахується з позначок окремих посилань.', privacyLabels, privacyDescriptions),
       list('depicted', 'Можна кілька.', depictedLabels, depictedDescriptions),
       list('interactions', 'Можна кілька. Ч — чоловік, Ж — жінка.', interactionLabels, interactionDescriptions),
     ] },

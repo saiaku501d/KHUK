@@ -1,5 +1,5 @@
 // A channel of the catalog (one row of the source sheet) and what pages show about it.
-import { platformFromUrl, platformName, sortLinks } from './platforms.ts';
+import { platformFromUrl, platformGroup, platformName, sortLinks } from './platforms.ts';
 import { compareCategories } from './categories.ts';
 import { classification, type Activity, type Kind, type Origin, type Sources, type Style } from './classification.ts';
 import { readableQuery } from './catalog-filter.ts';
@@ -42,6 +42,8 @@ export type ChannelLink = {
    * («none»), a SFW account beside a NSFW one. The project's own level is the most explicit of its resources.
    */
   level?: ResourceLevel;
+  /** Seen only after a request is approved (a private Telegram channel, a closed account). See privacyOf(). */
+  private?: true;
   subscribers?: Subscribers;
   /** The project's activity is worked out from it (activity.ts). */
   lastPost?: LastPost;
@@ -283,6 +285,27 @@ export function silenceLabel(channel: Pick<Channel, 'links' | 'inactive'>) {
   return { state, name, text: `${name} з ${formatDate(since)}`, detail: note ?? (checkedAt ? `Останній допис; перевірено ${formatDate(checkedAt)}` : undefined) };
 }
 
+export type Privacy = 'partial' | 'full';
+export const privateLinkLabel = 'Приватний';
+export const privateLinkNote = 'Вміст видно лише після схвалення заявки: приватний канал чи закритий акаунт.';
+export const privacyLabels: Record<Privacy, string> = { partial: 'Частково приватний', full: 'Приватний' };
+/** The badge on the card: short enough for half of the cover. */
+export const privacyBadges: Record<Privacy, string> = { partial: '🔒 Частково', full: '🔒 Приватний' };
+export const privacyDescriptions: Record<Privacy, string> = {
+  partial: 'Деякі ресурси з вмістом відкриваються лише після схвалення заявки, решта — вільно.',
+  full: 'Увесь вміст видно лише після схвалення заявки: приватний канал чи закритий акаунт.',
+};
+
+/**
+ * Whether the content is behind a request, by the marks of the links: all of the working ones with content or some.
+ * Links with a role and link hubs hold no content, so they do not make a private project an open one.
+ */
+export function privacyOf(channel: Pick<Channel, 'links'>): Privacy | null {
+  const content = channel.links.filter(link => isWorking(link) && !link.role && platformGroup(link.platform) !== 'hub');
+  if (!content.some(link => link.private)) return null;
+  return content.every(link => link.private) ? 'full' : 'partial';
+}
+
 /** Links of a channel in the display order, with their names. */
 export function channelLinks(channel: Pick<Channel, 'links'>) {
   return sortLinks(channel.links).map(link => ({ ...link, name: link.label ?? platformName(link.platform) }));
@@ -371,6 +394,7 @@ export function channelFacets(channel: Channel) {
     tag: full.tags,
     explicitness: channel.explicitness ? [channel.explicitness] : [],
     paywall: channel.paywall ? [channel.paywall] : [],
+    privacy: [privacyOf(channel)].filter(value => value !== null),
     status: state === 'quiet' || state === 'inactive' ? [state] : [],
   };
 }

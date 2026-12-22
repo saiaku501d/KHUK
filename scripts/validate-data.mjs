@@ -49,6 +49,7 @@ function checkLinks(links, problem, { level }) {
       else if (level && resourceLevelOrder.indexOf(link.level) > resourceLevelOrder.indexOf(level))
         problem(`${at}.level: відвертіший за рівень проєкту «${level}» — рівень проєкту має бути найвідвертішим`);
     }
+    if (link.private !== undefined && link.private !== true) problem(`${at}.private: true або без поля`);
     const subs = link.subscribers;
     if (subs !== undefined) {
       const positive = value => value === undefined || (Number.isInteger(value) && value > 0);

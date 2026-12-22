@@ -81,6 +81,7 @@ export function linksFromForm(form) {
     if (role && Object.hasOwn(linkRoles, role)) link.role = role;
     const level = text(field('level'));
     if (level && resourceLevelOrder.includes(level)) link.level = level;
+    if (field('private') === '1') link.private = true;
     const subscribers = { below: whole(field('below')), count: whole(field('count')) };
     const checkedAt = text(field('checkedAt'));
     if (checkedAt) subscribers.checkedAt = checkedAt;

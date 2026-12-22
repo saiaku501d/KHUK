@@ -2,10 +2,11 @@
 // descriptions, offers new links as the source of a description, remembers folded blocks, fills in the platform and caption of a pasted address and keeps drafts (/drafts.js).
 import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
-  levelNote, maxLevelNote, maxLevelOf, depictedDescriptions, interactionDescriptions, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
+  levelNote, maxLevelNote, maxLevelOf, depictedDescriptions, interactionDescriptions, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, privateLinkNote, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
 } from '../../src/lib/channels.ts';
 import { activityStateLabels, inactiveMonths, needsActivityCheck, projectActivity, quietMonths } from '../../src/lib/activity.ts';
 import { platformList, platformName } from '../../src/lib/platforms.ts';
+import { telegramTarget } from './telegram.mjs';
 import { depictedValues, explicitnessValues, interactionValues, levels, paywallValues, recordVersion } from './channel-editor.mjs';
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
 import { categoryOrder } from '../../src/lib/categories.ts';
@@ -53,6 +54,9 @@ export const listViews = {
   inactive: { label: 'Неактивні', test: channel => projectActivity(channel).state === 'inactive' },
   quiet: { label: 'Затишшя', test: channel => projectActivity(channel).state === 'quiet' },
   paywall: { label: 'З платним доступом', test: channel => Boolean(channel.paywall) },
+  private: { label: 'З приватними ресурсами', test: channel => channel.links.some(link => link.private) },
+  invites: { label: 'Telegram за запрошенням, не позначені приватними', test: channel => channel.links.some(link =>
+    !link.private && !link.inactive && telegramTarget(link.url)?.kind === 'invite') },
   noactivity: { label: 'Активність не перевірено', test: channel => needsActivityCheck(channel) },
 };
 
@@ -97,8 +101,8 @@ const styles = `
   .links { table-layout: fixed; }
   .links td { padding:4px; }
   .links input, .links select { min-width: 0; }
-  .links .dead { display:inline-flex; align-items:center; gap:5px; margin-top:4px; font-size:.78rem; color:var(--muted); }
-  .links .dead input { width:auto; }
+  .links .mark { display:inline-flex; margin-right:10px; align-items:center; gap:5px; margin-top:4px; font-size:.78rem; color:var(--muted); }
+  .links .mark input { width:auto; }
   .links .dead-fields { display:none; gap:4px; margin-top:4px; }
   .links td:has(.dead input:checked) .dead-fields { display:flex; }
   .suspects { color: var(--bad); }
@@ -231,7 +235,8 @@ function linkRow(link, index, { withLevel = true } = {}) {
   return `<tr data-link>
     <td><select name="${at('platform')}" aria-label="Платформа">${platforms}</select></td>
     <td><input type="url" name="${at('url')}" value="${attr(link?.url)}" placeholder="https://…" aria-label="Адреса">
-      <label class="dead"><input type="checkbox" name="${at('inactive')}" value="1"${checked(link?.inactive)}> не працює</label>
+      <label class="mark" title="${attr(privateLinkNote)}"><input type="checkbox" name="${at('private')}" value="1"${checked(link?.private)}> приватний</label>
+      <label class="mark dead"><input type="checkbox" name="${at('inactive')}" value="1"${checked(link?.inactive)}> не працює</label>
       <span class="dead-fields"><input type="date" name="${at('inactiveSince')}" value="${attr(link?.inactive?.since)}" aria-label="Не працює з" title="Відколи; порожньо — від сьогодні">
       <input name="${at('inactiveNote')}" value="${attr(link?.inactive?.note)}" placeholder="Причина" aria-label="Чому не працює"></span></td>
     <td><input name="${at('label')}" value="${attr(link ? link.label ?? platformName(link.platform) : '')}" aria-label="Підпис"></td>
@@ -273,7 +278,7 @@ function linksSection(recordLinks, { whose, withLevel, suspects = new Map() }) {
   // Rows are added by the button; only a record without links starts with one.
   const rows = recordLinks.length ? recordLinks : [null];
   const widths = withLevel ? [12, 21, 11, 10, 11, 6, 6, 11, 12] : [14, 30, 14, 13, 8, 8, 13];
-  return block('links', 'Посилання', `<p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв).${withLevel
+  return block('links', 'Посилання', `<p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв). «Приватний» — коли вміст видно лише після схвалення заявки; посилання-запрошення, за яким заходять одразу, приватним не є.${withLevel
           ? ' Рівень — лише коли ресурс мʼякший за проєкт (цензурований YouTube поруч із відвертим Telegram); рівень проєкту — найвідвертіший із його ресурсів.'
           : ' Тут — ресурси, спільні для всіх проєктів автора: особисті акаунти, збірки посилань, Patreon і подібні. Посилання, яке вже є в проєкті цього автора, переходить сюди з проєкту.'} Одна адреса — в одному місці. Щоб прибрати посилання, очистьте адресу. Лише власні ресурси ${whose} чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
         ${failing.length ? `<p class="suspects">Не відкриваються: ${failing.map(link => `${escapeHtml(link.url)} (${escapeHtml(suspects.get(link.url).note)}, з ${escapeHtml(formatDate(suspects.get(link.url).since))})`).join('; ')}. Знайдіть нову адресу або позначте «не працює».</p>` : ''}

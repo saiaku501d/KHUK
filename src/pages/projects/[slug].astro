@@ -10,7 +10,7 @@ import {
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
 import {
-  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
+  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, privacyDescriptions, privacyLabels, privacyOf, privateLinkLabel, privateLinkNote, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
   formatDate, levelDescriptions, levelLabels, levelNote, maxLevelNote, maxLevelOf, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
@@ -53,6 +53,7 @@ const silence = silenceLabel(channel);
 // Everything about the project in one place, beside its resources: the level and the activity, which the catalog's
 // card shows as badges over the cover, come first and last here.
 const maxLevel = maxLevelOf(channel);
+const privacy = privacyOf(channel);
 const facts: { term: string; value: string | null; note?: string; detail?: string; tone?: string }[] = [
   { term: 'Рівень відвертості', value: channel.level ? levelLabels[channel.level] : null, tone: channel.level ? `level-${channel.level}` : undefined,
     note: channel.level ? [levelDescriptions[channel.level], levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ') : undefined },
@@ -62,6 +63,7 @@ const facts: { term: string; value: string | null; note?: string; detail?: strin
     note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
   { term: 'Платний доступ', value: channel.paywall ? paywallLabels[channel.paywall] : null,
     note: channel.paywall ? paywallDescriptions[channel.paywall] : undefined },
+  { term: 'Приватність', value: privacy ? privacyLabels[privacy] : null, note: privacy ? privacyDescriptions[privacy] : undefined },
   { term: 'Хто зображений', value: channel.depicted.length ? channel.depicted.map(value => depictedLabels[value]).join(', ') : null },
   { term: 'Взаємодії', value: channel.interactions.length ? channel.interactions.map(value => interactionLabels[value]).join(', ') : null },
   { term: 'Походження', value: full.origin ? [originLabels[full.origin], full.sources && sourcesLabels[full.sources].toLocaleLowerCase('uk-UA')].filter(Boolean).join(', ') : null,
@@ -124,6 +126,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
                     <span class="link-title">
                       <span class="link-name">{link.name}</span>
                       {link.role && <span class="link-role" title={linkRoleDescriptions[link.role]}>{linkRoles[link.role]}</span>}
+                      {link.private && <span class="link-level" title={privateLinkNote}><span aria-hidden="true">🔒 </span>{privateLinkLabel}</span>}
                       {link.level && <span class={`link-level level-${link.level}`} title={resourceLevelDescriptions[link.level]}>{resourceLevelLabels[link.level]}</span>}
                     </span>
                     <span class="link-host">{shortUrl(link.url)}</span>

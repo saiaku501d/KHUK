@@ -6,7 +6,7 @@
  */
 export const facetNames = [
   'category', 'kind', 'origin', 'sources', 'style', 'activity', 'trait', 'tag', 'platform', 'subscribers', 'level', 'maxlevel', 'depicted', 'interactions',
-  'explicitness', 'paywall', 'status',
+  'explicitness', 'paywall', 'privacy', 'status',
 ] as const;
 export type FacetName = typeof facetNames[number];
 
@@ -27,6 +27,7 @@ export const facetTitles: Record<FacetName, string> = {
   interactions: 'Взаємодії',
   explicitness: 'Частка відвертого',
   paywall: 'Платний доступ',
+  privacy: 'Приватність',
   status: 'Стан',
 };
 
