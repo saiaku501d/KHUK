@@ -184,7 +184,7 @@ export function layout(title, body) {
 <script type="module" src="/panel.js"></script>
 </head>
 <body>
-<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="/maintenance">Обслуговування</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="/maintenance">Обслуговування</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a>${process.env.KHUK_CONTROL ? `<a href="${attr(process.env.KHUK_CONTROL)}">Керування</a>` : ''}</header>
 <main>${body}</main>
 </body>
 </html>`;

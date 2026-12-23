@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { activityStateLabels, projectActivity } from '../../src/lib/activity.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
-import { kyivNow, readChannels, writeChannels } from './channel-editor.mjs';
+import { kyivNow, readChannels, writeRefreshed } from './channel-editor.mjs';
 import { recordRun } from './maintenance.mjs';
 import { validateChannels } from '../validate-data.mjs';
 
@@ -136,8 +136,9 @@ export async function runSyncCli({ task, sync, delay = 0, noCountNote = '' }) {
   }
   if (values['dry-run']) console.log('Пробний запуск: файл не змінено.');
   else if (JSON.stringify(next) !== JSON.stringify(channels)) {
-    await writeChannels(dataFile, next);
+    const kept = await writeRefreshed(dataFile, channels, next);
     console.log('Записано src/data/channels.json.');
+    if (kept.length) console.log(`Тим часом змінено в панелі, тож лишилися без нових чисел: ${kept.join(', ')}.`);
   }
   // Shown on the page of the community; a trial, some projects only or a failure of the network is not a check of the catalog.
   if (!values['dry-run'] && !only && report.read > report.failed.length) await recordRun(task, report.read);

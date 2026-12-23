@@ -381,3 +381,19 @@ export async function writeChannels(file, list) {
   await writeFile(temporary, `${JSON.stringify(list, null, 2)}\n`);
   await rename(temporary, file);
 }
+
+/**
+ * Writes what a long script made of the records (`before` → `next`), keeping what the panel changed in the file
+ * meanwhile: such a record stays as the editor left it. Returns the names of those.
+ */
+export async function writeRefreshed(file, before, next) {
+  const [was, made] = [before, next].map(list => new Map(list.map(record => [record.id, record])));
+  const kept = [];
+  const list = (await readChannels(file)).map(record => {
+    if (JSON.stringify(record) === JSON.stringify(was.get(record.id))) return made.get(record.id) ?? record;
+    kept.push(record.name);
+    return record;
+  });
+  await writeChannels(file, list);
+  return kept;
+}

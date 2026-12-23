@@ -62,6 +62,8 @@
   (counts and texts carry their own dates).
 - A link that no longer works keeps its place with `inactive: { since, note? }`; use `isWorking()` (`src/lib/activity.ts`) wherever a living
   resource is needed. `npm run check:links` only reports, the moderator marks.
+- `npm start` (`scripts/start.mjs`, `start.cmd`) runs the site, the panel and the page «Керування» (`scripts/control.mjs`: git and the scripts by buttons). `control.mjs` and what it imports use
+  only Node: no data, no packages. A script that reads the records, works for long and writes them back uses `writeRefreshed` (`scripts/lib/channel-editor.mjs`): the panel may be in use meanwhile.
 - Candidates (channels looked at and not in the catalog) live in `data/candidates.json`, local and never committed: the repository is
   public. Only the panel uses them (`scripts/lib/candidates.mjs`); never put their names or addresses into git, docs or tests.
 - Activity («Затишшя», «Неактивний») is worked out from `lastPost` by `projectActivity()` (`src/lib/activity.ts`) and never stored;

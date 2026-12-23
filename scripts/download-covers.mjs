@@ -13,7 +13,7 @@
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { coversDir, localCoverPattern, saveCover } from './lib/covers.mjs';
-import { readChannels, writeChannels } from './lib/channel-editor.mjs';
+import { readChannels, writeRefreshed } from './lib/channel-editor.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { sleep } from './lib/link-sync.mjs';
 import { validateChannels } from './validate-data.mjs';
@@ -105,8 +105,9 @@ async function main() {
   }
   if (values['dry-run']) console.log('Пробний запуск: src/data/channels.json не змінено.');
   else if (report.saved.length) {
-    await writeChannels(dataFile, next);
+    const kept = await writeRefreshed(dataFile, channels, next);
     console.log('Записано src/data/channels.json.');
+    if (kept.length) console.log(`Тим часом змінено в панелі, тож лишилися як є (запустіть ще раз): ${kept.join(', ')}.`);
   }
   if (report.failed.length && !report.saved.length) process.exitCode = 1;
 }
