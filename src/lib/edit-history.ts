@@ -1,18 +1,19 @@
-// The history of a project for its side panel (components/EditHistory.astro): entries of src/data/edit-history.jsonl
-// (written by scripts/lib/edit-history.mjs) in words, the newest first.
+// The history of a project: rows of its side panel (components/EditHistory.astro) and the pages of single edits
+// (/edits/<id>/), from src/data/edit-history.jsonl (written by scripts/lib/edit-history.mjs).
 //
 // What is public: values of closed lists (levels, categories, tags…) are shown whole, before and after. Free text —
-// names, addresses, descriptions, comments — is shown only while it is still on the page: what an author asked to
-// remove, or a moderator took away, must not come back through the history. Authors are not shown on the site yet, so
-// edits of them are left out; deleted and unpublished projects have no page and so no history.
+// names, addresses, descriptions, comments — is shown only while it is still on the page of the project: what an author
+// asked to remove, or a moderator took away, must not come back through the history. Authors are not shown on the site
+// yet, so edits of them are left out; deleted and unpublished projects have no page and so no history.
 import {
-  activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originsOf, originsText, origins, sourcesLabels, styleLabels, styles, traitLabels,
+  activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originLabels as ownershipLabels, originsOf, origins, sourcesLabels, styleLabels, styles, traitLabels,
   type StoredOrigin,
 } from './classification.ts';
 import {
-  depictedLabels, explicitnessLabels, formatDate, interactionLabels, levelLabels, linkRoles, paywallLabels, privateLinkLabel, type Channel, type ChannelLink, type Inactive,
-  type SourceDescription,
+  depictedLabels, explicitnessLabels, formatDate, interactionLabels, levelLabels, linkRoles, paywallLabels, privateLinkLabel, subscribersLabel, type Channel,
+  type ChannelLink, type Inactive, type SourceDescription,
 } from './channels.ts';
+import { descriptionLanguages } from './descriptions.ts';
 import { platformFromUrl, platformName } from './platforms.ts';
 
 type Change = { field: string; before?: unknown; after?: unknown };
@@ -25,11 +26,23 @@ export type HistoryEntry = {
   action: 'created' | 'updated' | 'deleted';
   changes?: Change[];
   relation?: { splitFrom?: string; movedTo?: string };
+  /** Restored from git: may join several saves made before that commit. */
+  commit?: string;
 };
 
-/** One changed thing: values added and removed, «from → to», or a few words. */
-export type HistoryLine = { label: string; added?: string[]; removed?: string[]; from?: string; to?: string; text?: string };
-export type HistoryRow = { key: string; at: string; origin: string; title?: string; source?: { name: string; href?: string }; lines: HistoryLine[] };
+/** A changed field: its values in words before and after, a line for each; none is «—». */
+export type HistoryField = { field: string; label: string; before: string[]; after: string[] };
+export type HistoryRow = {
+  key: string; at: string; origin: string;
+  /** What happened, when it is not a change of fields: the project submitted, its page created. */
+  title?: string;
+  /** The project this one was split from. */
+  source?: { name: string; href: string };
+  fields: HistoryField[];
+  restored?: true;
+  /** The page of the edit. */
+  id: string;
+};
 
 const originLabels: Record<string, string> = { editor: 'Редактор', kkhui: 'Дані з KKHUI', import: 'Таблиця каналів' };
 
@@ -44,107 +57,107 @@ export const historyFieldLabels: Record<string, string | null> = {
   inactive: 'Неактивність', verified: 'Перевірено', inRussian: 'Ведеться російською', authorIds: null,
 };
 
+/** The badge of a field in the panel, where its caption is long. */
+const shortLabels: Record<string, string> = {
+  level: 'Рівень', explicitness: 'Частка', sourceDescriptions: 'Описи', description: 'Опис', coverNsfw: 'NSFW', inRussian: 'Російською', slug: 'Адреса',
+};
+export const historyBadge = ({ field, label }: Pick<HistoryField, 'field' | 'label'>) => shortLabels[field] ?? label;
+
+const historyFieldsOrder = Object.keys(historyFieldLabels);
+/** Instead of a text that is not on the page any more. */
+export const goneText = 'на сторінці цього вже немає, тому не показуємо';
+
 const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
-const word = (labels: Record<string, string>, value: unknown) => (value === null || value === undefined ? undefined : labels[String(value)] ?? String(value));
-
-/** Added and removed values of a list; null when nothing differs. */
-function listLine(label: string, before: Iterable<string>, after: Iterable<string>, order: readonly string[] = [], labels: Record<string, string> = {}): HistoryLine | null {
-  const [old, next] = [new Set(before), new Set(after)];
+const words = (labels: Record<string, string>, value: unknown) => (value === null || value === undefined ? [] : [labels[String(value)] ?? String(value)]);
+const mark = (value: unknown) => [value ? 'Так' : 'Ні'];
+const named = (order: readonly string[], labels: Record<string, string>, values: Iterable<string>) => {
   const rank = (value: string) => (order.includes(value) ? order.indexOf(value) : order.length);
-  const only = (values: Set<string>, others: Set<string>) => [...values].filter(value => !others.has(value)).sort((a, b) => rank(a) - rank(b)).map(value => labels[value] ?? value);
-  const [added, removed] = [only(next, old), only(old, next)];
-  return added.length || removed.length ? { label, ...(added.length ? { added } : {}), ...(removed.length ? { removed } : {}) } : null;
-}
-
-const valueLine = (label: string, from: string | undefined, to: string | undefined): HistoryLine | null =>
-  (from === to ? null : to === undefined ? { label, removed: [from!] } : from === undefined ? { label, added: [to] } : { label, from, to });
-const markLine = (label: string, before: unknown, after: unknown): HistoryLine | null =>
-  (Boolean(before) === Boolean(after) ? null : { label, text: after ? 'поставлено' : 'знято' });
-/** A text is never quoted: only that it appeared, changed or went away. */
-const textLine = (label: string, before: unknown, after: unknown): HistoryLine => ({ label, text: !after ? 'прибрано' : before ? 'змінено' : 'додано' });
-
+  return [...new Set(values)].sort((a, b) => rank(a) - rank(b)).map(value => labels[value] ?? value);
+};
 const address = (url: string) => {
   const parsed = URL.parse(url);
   return parsed ? `${parsed.host.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}` : url;
 };
 
-function linkLines(before: ChannelLink[], after: ChannelLink[], channel: Channel): HistoryLine[] {
-  const label = historyFieldLabels.links!;
-  const shown = new Set(channel.links.map(link => link.url));
-  const name = (link: ChannelLink) => (shown.has(link.url) ? `${platformName(link.platform)} — ${address(link.url)}` : platformName(link.platform));
-  const old = new Map(before.map(link => [link.url, link]));
-  const next = new Set(after.map(link => link.url));
-  const added = after.filter(link => !old.has(link.url)).map(name);
-  // Without the address, even one that is back by now: the row says what went away, not where it led.
-  const removed = before.filter(link => !next.has(link.url)).map(link => platformName(link.platform));
-  const lines: HistoryLine[] = added.length || removed.length ? [{ label, ...(added.length ? { added } : {}), ...(removed.length ? { removed } : {}) }] : [];
-  for (const link of after) {
-    const was = old.get(link.url);
-    if (!was) continue;
-    const differs = (key: keyof ChannelLink) => JSON.stringify(was[key]) !== JSON.stringify(link[key]);
-    const words = [
-      differs('inactive') && (link.inactive ? (was.inactive ? 'уточнено, відколи не працює' : 'не працює') : 'знову працює'),
-      differs('private') && (link.private ? privateLinkLabel.toLocaleLowerCase('uk') : 'більше не приватне'),
-      differs('role') && (link.role ? `роль — ${linkRoles[link.role].toLocaleLowerCase('uk')}` : 'без окремої ролі'),
-      differs('level') && (link.level ? `рівень — ${levelLabels[link.level].toLocaleLowerCase('uk')}` : 'рівень — як у проєкту'),
-      differs('label') && 'підпис',
-      differs('subscribers') && 'підписники',
+/** The links that differ, each a line; when only their order does, all of them. */
+function linkValues(before: ChannelLink[], after: ChannelLink[], channel: Channel) {
+  const current = new Map(channel.links.map(link => [link.url, link]));
+  const line = (link: ChannelLink, other?: ChannelLink) => {
+    const now = current.get(link.url);
+    const name = link.label && link.label === now?.label ? link.label : platformName(link.platform);
+    const notes = [
+      link.role && linkRoles[link.role].toLocaleLowerCase('uk'),
+      link.private && privateLinkLabel.toLocaleLowerCase('uk'),
+      link.level && levelLabels[link.level].toLocaleLowerCase('uk'),
+      link.inactive && `не працює з ${formatDate(link.inactive.since)}`,
+      other && JSON.stringify([link.subscribers?.count, link.subscribers?.below]) !== JSON.stringify([other.subscribers?.count, other.subscribers?.below])
+        && (subscribersLabel(link.subscribers) || 'підписників не вказано'),
     ].filter(Boolean);
-    if (words.length) lines.push({ label: `${label}: ${name(link)}`, text: words.join(', ') });
-  }
-  return lines.length ? lines : [{ label, text: 'змінено порядок' }];
+    return `${name} — ${now ? address(link.url) : goneText}${notes.length ? ` (${notes.join(', ')})` : ''}`;
+  };
+  const side = (links: ChannelLink[], others: ChannelLink[]) => links.flatMap(link => {
+    const other = others.find(item => item.url === link.url);
+    return other && line(link, other) === line(other, link) ? [] : [line(link, other)];
+  });
+  const result = { before: side(before, after), after: side(after, before) };
+  return result.before.length || result.after.length ? result : { before: before.map(link => line(link)), after: after.map(link => line(link)) };
 }
 
-function linesOf(changes: Change[], channel: Channel): HistoryLine[] {
+/** The texts that differ, each with its resource; a text is given while the page shows it (never a Russian one). */
+function descriptionValues(before: SourceDescription[], after: SourceDescription[], channel: Channel) {
+  const line = (item: SourceDescription) => {
+    const shown = item.language !== 'ru' && channel.sourceDescriptions.some(now => now.url === item.url && now.text === item.text);
+    return `${platformName(platformFromUrl(item.url))} (${descriptionLanguages[item.language] ?? item.language}): ${shown ? item.text : goneText}`;
+  };
+  const side = (items: SourceDescription[], others: SourceDescription[]) =>
+    items.filter(item => !others.some(other => other.url === item.url && other.text === item.text && other.language === item.language)).map(line);
+  return { before: side(before, after), after: side(after, before) };
+}
+
+function fieldsOf(changes: Change[], channel: Channel): HistoryField[] {
   // What categories mean is not stored: a value that moves between «chosen» and «meant by a category» has not changed.
   const categories = changes.find(change => change.field === 'categories');
   const meant = { before: implied(list(categories?.before)), after: implied(list(categories?.after)) };
-  const axis = (change: Change, key: 'kinds' | 'styles' | 'activities' | 'tags', order: readonly string[], labels: Record<string, string> = {}) =>
-    listLine(historyFieldLabels[key]!, [...list(change.before), ...meant.before[key].keys()], [...list(change.after), ...meant.after[key].keys()], order, labels);
-
-  return changes.flatMap((change): (HistoryLine | null)[] => {
-    const { field, before, after } = change;
-    const label = Object.hasOwn(historyFieldLabels, field) ? historyFieldLabels[field] : null;
-    if (label === null) return [];
+  const visible = (shown: readonly unknown[]) => (value: unknown) => (value ? [shown.includes(value) ? String(value) : goneText] : []);
+  const values = ({ field, before, after }: Change): { before: string[]; after: string[]; always?: boolean } => {
+    const both = (show: (value: unknown, side: 'before' | 'after') => string[]) => ({ before: show(before, 'before'), after: show(after, 'after') });
+    /** A text: hidden on both sides, it still has changed. */
+    const text = (show: (value: unknown) => string[]) => ({ ...both(show), always: true });
+    const axis = (key: 'kinds' | 'styles' | 'activities' | 'tags', order: readonly string[], labels: Record<string, string> = {}) =>
+      both((value, side) => named(order, labels, [...list(value), ...meant[side][key].keys()]));
     switch (field) {
-      case 'categories': return [listLine(label, list(before), list(after), categoryOrder)];
-      case 'kinds': return [axis(change, 'kinds', kinds, kindLabels)];
-      case 'styles': return [axis(change, 'styles', styles, styleLabels)];
-      case 'activities': return [axis(change, 'activities', activities, activityLabels)];
-      case 'tags': return [axis(change, 'tags', [])];
-      case 'depicted': return [listLine(label, list(before), list(after), Object.keys(depictedLabels), depictedLabels)];
-      case 'interactions': return [listLine(label, list(before), list(after), Object.keys(interactionLabels), interactionLabels)];
-      case 'origin': {
-        const full = (stored: unknown, side: 'before' | 'after') => {
-          const values = new Set([...originsOf((stored ?? null) as StoredOrigin | null), ...meant[side].origins.keys()]);
-          return originsText(origins.filter(origin => values.has(origin))) || undefined;
-        };
-        return [valueLine(label, full(before, 'before'), full(after, 'after'))];
-      }
-      case 'selfDepicted': return [markLine(label, before || meant.before.selfDepicted, after || meant.after.selfDepicted)];
-      case 'sources': return [valueLine(label, word(sourcesLabels, before), word(sourcesLabels, after))];
-      case 'level': case 'maxLevel': return [valueLine(label, word(levelLabels, before), word(levelLabels, after))];
-      case 'explicitness': return [valueLine(label, word(explicitnessLabels, before), word(explicitnessLabels, after))];
-      case 'paywall': return [valueLine(label, word(paywallLabels, before), word(paywallLabels, after))];
-      case 'ai': case 'coverNsfw': case 'verified': case 'inRussian': return [markLine(label, before, after)];
-      case 'name': return [{ label, text: after === channel.name ? `змінено на «${after}»` : 'змінено' }];
-      case 'aliases': {
-        const line = listLine(label, list(before), list(after));
-        const added = (line?.added ?? []).filter(name => channel.aliases?.includes(name));
-        return [added.length ? { label, added } : { label, text: 'змінено' }];
-      }
-      case 'links': return linkLines(list(before), list(after), channel);
-      case 'sourceDescriptions': {
-        const [old, next] = [list(before), list(after)].map(texts => new Map((texts as SourceDescription[]).map(item => [item.url, item.text])));
-        const names = (urls: string[]) => [...new Set(urls.map(url => platformName(platformFromUrl(url))))];
-        const [added, removed] = [names([...next.keys()].filter(url => !old.has(url))), names([...old.keys()].filter(url => !next.has(url)))];
-        return [added.length || removed.length
-          ? { label, ...(added.length ? { added } : {}), ...(removed.length ? { removed } : {}) } : { label, text: 'змінено' }];
-      }
-      case 'inactive': return [{ label, text: after ? `з ${formatDate((after as Inactive).since)}` : 'знято' }];
-      default: return [textLine(label, before, after)];
+      case 'categories': return both(value => named(categoryOrder, {}, list(value)));
+      case 'kinds': return axis('kinds', kinds, kindLabels);
+      case 'styles': return axis('styles', styles, styleLabels);
+      case 'activities': return axis('activities', activities, activityLabels);
+      case 'tags': return axis('tags', []);
+      case 'depicted': return both(value => named(Object.keys(depictedLabels), depictedLabels, list(value)));
+      case 'interactions': return both(value => named(Object.keys(interactionLabels), interactionLabels, list(value)));
+      case 'origin': return both((value, side) => named(origins, ownershipLabels, [...originsOf((value ?? null) as StoredOrigin | null), ...meant[side].origins.keys()]));
+      case 'selfDepicted': return both((value, side) => mark(value || meant[side].selfDepicted));
+      case 'sources': return both(value => words(sourcesLabels, value));
+      case 'level': case 'maxLevel': return both(value => words(levelLabels, value));
+      case 'explicitness': return both(value => words(explicitnessLabels, value));
+      case 'paywall': return both(value => words(paywallLabels, value));
+      case 'ai': case 'coverNsfw': case 'verified': case 'inRussian': return both(mark);
+      case 'name': case 'slug': return text(visible([channel.name, channel.slug, ...(channel.aliases ?? [])]));
+      case 'aliases': return text(value => list(value).flatMap(visible([channel.name, ...(channel.aliases ?? [])])));
+      case 'comment': return text(visible([channel.comment]));
+      case 'description': return text(visible([channel.description]));
+      case 'cover': return text(value => (value ? [value === channel.cover ? 'Нинішня обкладинка' : 'Інша обкладинка'] : []));
+      case 'links': return linkValues(list(before), list(after), channel);
+      case 'sourceDescriptions': return descriptionValues(list(before), list(after), channel);
+      case 'inactive': return both(value => (value ? [[`з ${formatDate((value as Inactive).since)}`,
+        (value as Inactive).note === channel.inactive?.note && channel.inactive?.note].filter(Boolean).join(' · ')] : []));
+      default: return text(visible([]));
     }
-  }).filter(line => line !== null);
+  };
+  return changes.flatMap(change => {
+    const label = Object.hasOwn(historyFieldLabels, change.field) ? historyFieldLabels[change.field] : null;
+    if (label === null) return [];
+    const { before, after, always } = values(change);
+    return always || JSON.stringify(before) !== JSON.stringify(after) ? [{ field: change.field, label, before, after }] : [];
+  }).sort((a, b) => historyFieldsOrder.indexOf(a.field) - historyFieldsOrder.indexOf(b.field));
 }
 
 /**
@@ -154,25 +167,28 @@ function linesOf(changes: Change[], channel: Channel): HistoryLine[] {
  */
 export function projectHistory(entries: readonly HistoryEntry[], channel: Channel, projects: readonly Pick<Channel, 'id' | 'name' | 'slug'>[] = []): HistoryRow[] {
   const rows: HistoryRow[] = [];
-  let created = false;
   for (const entry of entries) {
     if (entry.subject.kind !== 'project' || entry.subject.id !== channel.id) continue;
-    const row = { key: entry.id, at: entry.appliedAt, origin: originLabels[entry.origin] ?? entry.origin, lines: [] };
+    const id = entry.id.replace(/^history-/, '');
+    const row: HistoryRow = {
+      key: entry.id, id, at: entry.appliedAt, origin: originLabels[entry.origin] ?? entry.origin, fields: [], ...(entry.commit && entry.action === 'updated' ? { restored: true } : {}),
+    };
     if (entry.action === 'created') {
-      created = true;
-      const from = entry.relation?.splitFrom && projects.find(project => project.id === entry.relation!.splitFrom);
+      const from = projects.find(project => project.id === entry.relation?.splitFrom);
       const same = !channel.submittedAt || Math.abs(Date.parse(channel.submittedAt) - Date.parse(entry.appliedAt)) < 60_000;
-      rows.push({ ...row, title: same ? 'Проєкт додано до каталогу' : 'Створено сторінку',
-        ...(from ? { source: { name: from.name, href: `/projects/${from.slug}/` } } : {}) });
-      if (!same) rows.push({ key: `${channel.id}-submitted`, at: channel.submittedAt!, origin: originLabels.import, title: 'Проєкт запропоновано до каталогу', lines: [] });
+      const source = from ? { source: { name: from.name, href: `/projects/${from.slug}/` } } : {};
+      rows.push({ ...row, title: same ? 'Додано до каталогу' : 'Створено сторінку', ...source });
+      // The same page tells of both.
+      if (!same) rows.push({ ...row, key: `${entry.id}-submitted`, at: channel.submittedAt!, origin: originLabels.import, title: 'Запропоновано до каталогу' });
     } else if (entry.action === 'updated') {
-      const lines = linesOf(entry.changes ?? [], channel);
-      if (lines.length) rows.push({ ...row, lines });
+      const fields = fieldsOf(entry.changes ?? [], channel);
+      if (fields.length) rows.push({ ...row, fields });
     }
   }
-  if (!created && channel.submittedAt) rows.push({ key: `${channel.id}-submitted`, at: channel.submittedAt, origin: originLabels.import, title: 'Проєкт запропоновано до каталогу', lines: [] });
   return rows.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
+
+export const editPath = ({ id }: Pick<HistoryRow, 'id'>) => `/edits/${id}/`;
 
 /** The lines of edit-history.jsonl. */
 export const parseHistory = (text: string): HistoryEntry[] => text.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));

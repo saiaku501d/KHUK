@@ -3,13 +3,15 @@
  * The side panel of a project, after KKHUI's: the one place to change its data, then the history of its edits. Opened
  * by the button of the technical row ([data-history-open]) or by the #history address. For now only the local panel is
  * there to edit with, and only under `npm run dev`; visitors' suggestions are to come into the same block
- * (docs/roadmap.md). Unlike KKHUI, each edit says right here what changed instead of opening a page of its own.
+ * (docs/roadmap.md). A row names the changed fields as badges and leads to the page of the edit (pages/edits/[id].astro).
  */
 import LocalEditLink from './LocalEditLink.astro';
-import { historyTime, type HistoryRow } from '../lib/edit-history';
+import { editPath, historyBadge, historyTime, type HistoryRow } from '../lib/edit-history';
 
 interface Props { id: string; rows: HistoryRow[] }
 const { id, rows } = Astro.props;
+/** More fields than this are a number: the page of the edit lists them all. */
+const shown = 5;
 ---
 <dialog class="history" id="history" aria-labelledby="history-title">
   <header>
@@ -21,24 +23,14 @@ const { id, rows } = Astro.props;
   <ol>
     {rows.map(row => (
       <li>
-        <p class="meta"><time datetime={row.at}>{historyTime(row.at)}</time><span>{row.origin}</span></p>
-        {row.title && <p class="title">{row.title}</p>}
-        {row.source && <p class="line">Виокремлено з проєкту {row.source.href ? <a href={row.source.href}>{row.source.name}</a> : row.source.name}</p>}
-        {row.lines.length > 0 && (
-          <dl>
-            {row.lines.map(line => (
-              <div>
-                <dt>{line.label}</dt>
-                <dd>
-                  {line.from !== undefined && <><span class="old"><span class="visually-hidden">було: </span>{line.from}</span><span aria-hidden="true"> → </span><span class="visually-hidden">, стало: </span>{line.to}</>}
-                  {line.added?.map(value => <span class="value added"><span aria-hidden="true">+ </span><span class="visually-hidden">додано: </span>{value}</span>)}
-                  {line.removed?.map(value => <span class="value removed"><span aria-hidden="true">− </span><span class="visually-hidden">прибрано: </span>{value}</span>)}
-                  {line.text}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <a class="row" href={editPath(row)}>
+          <span class="meta"><time datetime={row.at}>{historyTime(row.at)}</time> · {row.origin}</span>
+          <span class="badges">
+            {row.title && <span class="badge event">{row.title}</span>}
+            {row.fields.slice(0, shown).map(field => <span class="badge" title={field.label}>{historyBadge(field)}</span>)}
+            {row.fields.length > shown && <span class="more" title={row.fields.slice(shown).map(field => field.label).join(', ')}>+{row.fields.length - shown}</span>}
+          </span>
+        </a>
       </li>
     ))}
   </ol>
@@ -78,20 +70,14 @@ const { id, rows } = Astro.props;
   .close:hover { background: var(--panel-2); color: var(--text); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 18px 0; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); }
   .empty { margin: 16px 18px; color: var(--muted); font-size: .88rem; }
-  ol { list-style: none; margin: 0; padding: 4px 18px 24px; }
-  li { padding: 14px 0; }
+  ol { list-style: none; margin: 0; padding: 6px 8px 20px; }
   li + li { border-top: 1px solid var(--line); }
-  p { margin: 0; }
-  .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; color: var(--muted); font-size: .76rem; }
+  .row { display: grid; gap: 6px; padding: 9px 10px; border-radius: 7px; color: inherit; text-decoration: none; }
+  .row:hover, .row:focus-visible { background: var(--panel-2); }
+  .meta { color: var(--muted); font-size: .76rem; }
   time { font-variant-numeric: tabular-nums; }
-  .title { margin-top: 6px; font-size: .9rem; font-weight: 600; }
-  .line { margin-top: 4px; font-size: .84rem; color: var(--text-soft); overflow-wrap: anywhere; }
-  dl { margin: 8px 0 0; display: grid; gap: 8px; }
-  dt { color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
-  dd { margin: 2px 0 0; font-size: .88rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
-  .value { display: block; }
-  .added > span:first-child { color: var(--accent-soft); font-weight: 700; }
-  .removed, .old { color: var(--muted); }
-  .removed { text-decoration: line-through; }
-  .removed > span:first-child { display: inline-block; white-space: pre; }
+  .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .badge { padding: 2px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--chip-bg); color: var(--text-soft); font-size: .76rem; line-height: 1.35; }
+  .event { border-color: var(--active-line); background: var(--active-bg); color: var(--active-text); }
+  .more { color: var(--muted); font-size: .76rem; }
 </style>
