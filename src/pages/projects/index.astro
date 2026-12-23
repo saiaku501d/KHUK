@@ -242,11 +242,12 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
         return link;
       };
       const still = (text: string) => Object.assign(document.createElement('span'), { textContent: text, ariaHidden: 'true' });
+      const step = (item: HTMLElement) => { item.classList.add('step'); return item; };
       pagesNav.hidden = pages === 1;
       pagesNav.replaceChildren(
-        page > 1 ? pageLink(page - 1, '‹', 'Попередня сторінка') : still('‹'),
+        step(page > 1 ? pageLink(page - 1, '‹', 'Попередня сторінка') : still('‹')),
         ...pageNumbers(page, pages).map(number => (number ? pageLink(number, String(number), `Сторінка ${number}`) : still('…'))),
-        page < pages ? pageLink(page + 1, '›', 'Наступна сторінка') : still('›'),
+        step(page < pages ? pageLink(page + 1, '›', 'Наступна сторінка') : still('›')),
       );
 
       if (address === 'push') history.pushState(null, '', addressOf(page));
@@ -334,16 +335,27 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
   .result-count { font-size: .8rem; color: var(--muted); margin: 12px 0 10px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 16px 14px; margin: 0; padding: 0; min-width: 0; }
   .result-count:focus { outline: none; }
-  .pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 26px 0 0; }
+  /* Floats over the list and stops under it, where the list ends. */
+  .pages {
+    position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-sizing: border-box; width: fit-content; max-width: 100%;
+    display: flex; gap: 6px; margin: 24px auto 0; padding: 7px; border: 1px solid var(--line-strong); border-radius: 13px;
+    background: color-mix(in srgb, var(--panel) 80%, transparent); backdrop-filter: blur(10px); box-shadow: 0 6px 22px color-mix(in srgb, var(--shade) 60%, transparent);
+  }
   .pages[hidden] { display: none; }
+  /* What the keyboard reaches is not left under the bar. */
+  :global(:root) { scroll-padding-bottom: 80px; }
   /* The links are made by the script. */
   .pages :global(:is(a, span)) {
-    box-sizing: border-box; min-width: 40px; height: 40px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px;
+    box-sizing: border-box; flex: 0 1 auto; width: 40px; min-width: 0; height: 40px; border: 1px solid transparent; border-radius: 8px;
     color: var(--muted); font-size: .92rem; line-height: 38px; text-align: center; text-decoration: none;
   }
   .pages :global(a) { border-color: var(--line-strong); background: var(--chip-bg); color: var(--text-soft); }
   .pages :global(a:hover) { border-color: var(--active-line); }
   .pages :global(a[aria-current]) { border-color: var(--selected-line); background: var(--selected-bg); color: var(--selected-text); }
+  /* Back and forward are not pages: a bare arrow in the accent colour, pale when there is nowhere to go. */
+  .pages :global(.step) { border-color: transparent; background: none; color: var(--accent-soft); font-size: 1.7rem; line-height: 32px; }
+  .pages :global(a.step:hover) { border-color: transparent; background: var(--active-bg); color: var(--active-text); }
+  .pages :global(span.step) { color: var(--muted); opacity: .45; }
   .empty { color: var(--muted); padding: 25px; border: 1px solid var(--line); border-radius: 10px; }
   .empty[hidden], .selected-bar[hidden] { display: none !important; }
   /* Filters stay on screen under the sticky header; a long list scrolls inside. */
@@ -403,7 +415,6 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
     .search-wrap { flex-basis: 100%; }
     .sort-wrap { flex: 1; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; }
-    .pages { gap: 4px; }
-    .pages :global(:is(a, span)) { min-width: 36px; padding: 0 4px; }
+    .pages { gap: 4px; padding: 6px; }
   }
 </style>
