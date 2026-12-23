@@ -557,6 +557,9 @@ const states: Record<string, string> = {
           method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...input, website: data.get('website'), turnstileToken: token ?? 'local' }),
         });
         const answer = await response.json().catch(() => ({}));
+        // The page has just passed these very rules: a dev server that refuses still has those of before an update.
+        if (import.meta.env.DEV && response.status === 400)
+          throw new Error('Локальний сервер запущено до оновлення коду, і він перевіряє за старими правилами. Зупиніть його (Ctrl+C або «npx astro dev stop») і запустіть «npm run dev» знову: введене лишиться в чернетці.');
         if (!response.ok) throw new Error(answer.error ?? `Не вдалося надіслати (код ${response.status}). Спробуйте пізніше.`);
         stopKeeping();
         draftBox.hidden = true;
