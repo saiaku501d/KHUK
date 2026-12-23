@@ -19,8 +19,8 @@ function checkFree(pages, { channels, authors }) {
 }
 
 /**
- * Reads an address and returns `{ draft, notes }`: the draft of a new project for the form and what could not be
- * filled in. `fetchPage` reads a t.me page, `fetchJson` asks the YouTube API, `fetcher` downloads the avatar (all are
+ * Reads an address and returns `{ draft, notes, noPicture, source }`: the draft of a new project for the form, what could
+ * not be filled in and, apart, why there is no avatar (null when there is one). `fetchPage` reads a t.me page, `fetchJson` asks the YouTube API, `fetcher` downloads the avatar (all are
  * the network, replaced in the tests); `candidates` are warned about unless `confirmed` (their ids); `today` is the day
  * the numbers and the description were read.
  */
@@ -46,14 +46,15 @@ export async function lookupChannel(url, { channels, authors = [], candidates = 
 
   const notes = [];
   const telegram = found.platform === 'telegram';
-  let cover = null;
+  let [cover, noPicture] = [null, null];
   if (page.image) {
     try {
       cover = await saveCover(page.image, { name: found.handle ?? page.title, dir: coversDir, fetcher });
     } catch (error) {
-      notes.push(`Аватар не збережено: ${error.message}`);
+      noPicture = `Аватар не збережено: ${error.message}`;
     }
-  } else notes.push(telegram ? 'Аватара на сторінці t.me немає: його немає або Telegram приховує його (так буває з каналами, позначеними як відверті).' : 'Аватара YouTube не дав.');
+  } else noPicture = telegram ? 'Аватара на сторінці t.me немає: його немає або Telegram приховує його (так буває з каналами, позначеними як відверті).' : 'Аватара YouTube не дав.';
+  if (noPicture) notes.push(noPicture);
   if (page.count === null) notes.push(telegram ? 'Сторінка не показує кількості підписників (особистий профіль, бот чи закрите запрошення).' : 'Канал приховав кількість підписників.');
   if (page.postsError) notes.push(`Дату останнього допису не прочитано: ${page.postsError}.`);
   if (!page.description) notes.push('Опису на сторінці немає.');
@@ -66,5 +67,5 @@ export async function lookupChannel(url, { channels, authors = [], candidates = 
   };
   // The figures on the link and the description beside it, the same way the sync scripts put them.
   const { channel: draft } = applyLinkReading(empty, found.page, page, { today });
-  return { draft, notes, source: platformName(found.platform) };
+  return { draft, notes, noPicture, source: platformName(found.platform) };
 }

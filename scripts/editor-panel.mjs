@@ -303,7 +303,7 @@ export function createPanelServer(options = {}) {
         const confirmed = form.getAll('candidate');
         const { suggestion } = await suggestionFor(form.get('suggestion'), true);
         const today = kyivNow().slice(0, 10);
-        const { draft, notes, source } = await lookupChannel(form.get('url') ?? '', {
+        const { draft, notes, noPicture, source } = await lookupChannel(form.get('url') ?? '', {
           channels, authors, candidates, confirmed, fetchPage, fetchJson, fetcher, coversDir, today,
         });
         const read = candidates.filter(item => confirmed.includes(item.id)).reduce(withCandidateLinks, draft);
@@ -313,7 +313,7 @@ export function createPanelServer(options = {}) {
         return send(res, 200, editorPage(others.channel, {
           token, tagGroups: await tagGroups(), known: knownValues(channels), authors,
           notice: `Заповнено з ${source}. Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.`,
-          lookup: { url: form.get('url'), notes: [...notes, ...others.notes] }, candidates: confirmed, suggestion: besideForm(suggestion),
+          lookup: { url: form.get('url'), notes: [...notes, ...others.notes], noPicture }, candidates: confirmed, suggestion: besideForm(suggestion),
         }));
       }
       if (req.method === 'GET' && url.pathname === '/') {

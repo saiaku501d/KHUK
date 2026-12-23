@@ -70,7 +70,7 @@ test('Telegram → чернетка проєкту: назва, посиланн
     const pages = [];
     const post = '<div class="tgme_widget_message_wrap"><div class="tgme_widget_message text"><a class="tgme_widget_message_date" href="#"><time datetime="2026-12-19T23:30:00+00:00">23:30</time></a></div></div>';
     const fetchPage = async page => { pages.push(page); return page.includes('/s/') ? post : tgPage(); };
-    const { draft, notes } = await lookupChannel('https://t.me/s/nyavky/15', {
+    const { draft, notes, noPicture } = await lookupChannel('https://t.me/s/nyavky/15', {
       channels: [channel], fetchPage, fetcher: async () => reply(jpg), coversDir: dir, today: '2026-12-21',
     });
     assert.deepEqual(pages, ['https://t.me/nyavky', 'https://t.me/s/nyavky']);
@@ -79,7 +79,7 @@ test('Telegram → чернетка проєкту: назва, посиланн
     assert.deepEqual(draft.links, [{ platform: 'telegram', url: 'https://t.me/nyavky', subscribers: { count: 1234, checkedAt: '2026-12-21' }, lastPost: { date: '2026-12-20', checkedAt: '2026-12-21' } }]);
     assert.deepEqual(draft.sourceDescriptions, [{ url: 'https://t.me/nyavky', language: 'uk', observedOn: '2026-12-21', text: 'Тут живуть котики.\nПишіть: @kotyky_bot' }]);
     assert.match(draft.cover, /^\/covers\/nyavky-[0-9a-f]{10}\.jpg$/);
-    assert.deepEqual(notes, []);
+    assert.deepEqual([notes, noPicture], [[], null]);
 
     // What the form will save: the draft as a record passes the same checks as the build.
     const saved = { ...draft, id: 'ch-00000002', slug: 'kotyky', submittedAt: channel.submittedAt, updatedAt: channel.updatedAt };
@@ -99,6 +99,8 @@ test('Telegram → чернетка проєкту: назва, посиланн
     });
     assert.equal(failed.draft.cover, null, 'аватар не завантажився — решта однаково заповнена');
     assert.match(failed.notes[0], /Аватар не збережено: .*HTTP 403/);
+    assert.equal(failed.noPicture, failed.notes[0]);
+    assert.match(bare.noPicture, /Аватара на сторінці t\.me немає/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -142,7 +144,8 @@ test('панель: «Заповнити з Telegram» показує запов
   const data = `${JSON.stringify([channel], null, 2)}\n`;
   await writeFile(dataFile, data);
   await writeFile(tagsFile, JSON.stringify([{ label: 'Тематика', tags: ['Фурі'] }]));
-  const server = createPanelServer({ dataFile, tagsFile, coversDir, fetchPage: async () => tgPage(), fetcher: async () => reply(jpg) });
+  let avatar = () => reply(jpg);
+  const server = createPanelServer({ dataFile, tagsFile, coversDir, fetchPage: async () => tgPage(), fetcher: async () => avatar() });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
@@ -173,6 +176,11 @@ test('панель: «Заповнити з Telegram» показує запов
     assert.deepEqual(Buffer.from(await image.arrayBuffer()), jpg);
     for (const path of ['/covers/..%2Fchannels.json', '/covers/nemaye-0000000000.jpg', '/covers/x.json'])
       assert.equal((await fetch(`${base}${path}`)).status, 404, path);
+
+    assert.doesNotMatch(html, /data-missing/);
+    // The browser's notice (scripts/editor-panel-ui.js) takes its reason from here.
+    avatar = () => new Response('', { status: 403 });
+    assert.match(await (await lookup('https://t.me/nyavky')).text(), /data-picture="cover" data-missing="Аватар не збережено: [^"]*403/);
 
     const twin = await lookup('https://t.me/kotyky');
     assert.equal(twin.status, 409);

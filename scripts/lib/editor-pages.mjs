@@ -126,6 +126,17 @@ const styles = `
   .picture-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0; }
   .picture-tools[hidden], .cover img[hidden] { display:none; }
   [data-picture].drop { outline:2px dashed var(--accent-soft); outline-offset:6px; border-radius:8px; }
+  [data-picture].flash { animation: flash 1.8s ease-out; border-radius:8px; }
+  @keyframes flash { from { outline:3px solid var(--accent-soft); outline-offset:8px; } to { outline:3px solid transparent; outline-offset:8px; } }
+  /* Above the bar with the save button. */
+  .toasts { position:fixed; right:20px; bottom:84px; z-index:20; width:min(380px, calc(100vw - 40px)); }
+  .toast { display:flex; align-items:flex-start; border:1px solid var(--accent-soft); border-radius:10px; background:var(--panel-2); box-shadow:0 8px 26px rgb(0 0 0 / .5); }
+  .toast.bad { border-color:var(--bad); }
+  .toast button { border:0; background:none; color:inherit; font-weight:400; }
+  .toast > :first-child { flex:1; min-width:0; padding:12px 4px 12px 14px; text-align:left; overflow-wrap:anywhere; }
+  .toast button:first-child:hover { text-decoration:underline; }
+  .toast strong { display:block; margin-top:4px; color:var(--accent-soft); }
+  .toast .close { padding:10px 14px; color:var(--muted); font-size:1.1rem; line-height:1.2; }
   .cover img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
   .archive h3 { font-size:1rem; margin:16px 0 4px; }
   .archive-grid { display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
@@ -431,7 +442,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${group.tags.map(tag =>
           axisBox('tags', tag, tag, { stored: record.tags.includes(tag), from: meant.tags.get(tag), title: group.descriptions?.[tag] })).join('')}</div></fieldset>`).join('')}`, { state: record.tags.join(', ') || 'немає' })}
 
-      ${block('cover', 'Обкладинка', `<div class="cover" data-picture="cover">
+      ${block('cover', 'Обкладинка', `<div class="cover" data-picture="cover"${lookup?.noPicture && !record.cover ? ` data-missing="${attr(lookup.noPicture)}"` : ''}>
           <img${record.cover ? ` src="${attr(record.cover)}"` : ' hidden'} alt="" referrerpolicy="no-referrer" data-preview>
           <div style="flex:1">
             ${field('Зображення — адреса https або /covers/… (збережене панеллю)', 'cover', record.cover, { extra: ' pattern="(https://.+|/covers/.+)"' })}
