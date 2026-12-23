@@ -43,7 +43,9 @@
   panel use them). A new field a visitor may change goes there, into a block of `suggestionGroups` and into `withSuggestion` (`scripts/lib/suggestions.mjs`). A suggestion with `isNew` is of a project not in the catalog (`src/pages/[suggest].astro`). Nothing is applied without the moderator;
   the queue (`data/suggestions.json`, `data/local-suggestions.sqlite`) is never committed or quoted in docs and tests.
 - Only channels with `verified: true` and without `inRussian` (run in Russian: marked, not shown for now) are published: `isPublished()`.
-- Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds
+- The panel reads channels (`scripts/lib/channel-readers.mjs`: Telegram, YouTube with `YOUTUBE_API_KEY` from `.env`) to fill in a new project and the new links of an accepted suggestion;
+  what is read is not an edit and does not go into the history.
+- Covers downloaded by the panel («Заповнити з Telegram чи YouTube») live in `public/covers/` (not in git); the data holds
   `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).
   `npm run covers:download` brings the remaining postimg.cc covers there the same way (it does not touch `updatedAt`).
 - `npm run avatars:telegram` keeps Telegram avatars in a local archive (`data/avatars/telegram/`, not in git) for review;

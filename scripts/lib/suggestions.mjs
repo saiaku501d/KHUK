@@ -4,11 +4,12 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { telegramTarget, urlKey } from '../../src/lib/addresses.ts';
+import { urlKey } from '../../src/lib/addresses.ts';
 import { classification, originsOf, origins, storedOrigin } from '../../src/lib/classification.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
 import { platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
 import { checkSuggestion, suggestionFields } from '../../src/lib/suggestions.ts';
+import { channelAt, mainChannelLink } from './channel-readers.mjs';
 import { EditProblem, emptyChannel, kyivNow, settled, writeChannels } from './channel-editor.mjs';
 
 export const suggestionsFile = fileURLToPath(new URL('../../data/suggestions.json', import.meta.url));
@@ -140,19 +141,19 @@ export function withSuggestion(channel, { changes }, { tagGroups, now = kyivNow(
   return settled(next);
 }
 
-/** The Telegram channel of a suggested project: the panel can read the rest from its page. */
-export const suggestedTelegram = ({ changes }) => changes.links.added.find(link => telegramTarget(link.url)) ?? null;
+/** The channel of a suggested project the panel can read the rest from: Telegram or YouTube. */
+export const suggestedChannel = ({ changes }) => mainChannelLink(changes.links.added);
 
 /**
- * The draft of a suggested project for the form. `base` — what is known already: read from its Telegram page
- * (lookupTelegram) or nothing. What the visitor wrote goes over it.
+ * The draft of a suggested project for the form. `base` — what is known already: read from its page
+ * (lookupChannel) or nothing. What the visitor wrote goes over it.
  */
 export function projectFromSuggestion(suggestion, { tagGroups, now, base = emptyChannel() }) {
   const links = { added: [], changed: [], removed: [] };
-  const telegram = suggestedTelegram(suggestion);
+  const main = suggestedChannel(suggestion);
   for (const link of suggestion.changes.links.added) {
-    // t.me/s/<name> and a link to a post are the channel itself.
-    const { url, ...rest } = link === telegram ? { ...link, url: telegramTarget(link.url).page } : link;
+    // t.me/s/<name>, a link to a post, a tab of a YouTube channel are the channel itself.
+    const { url, ...rest } = link === main ? { ...link, url: channelAt(link.url).page } : link;
     if (!base.links.some(item => item.url === url)) links.added.push({ url, ...rest });
     else if (Object.keys(rest).length) links.changed.push({ url, ...rest });
   }

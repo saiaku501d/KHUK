@@ -276,6 +276,7 @@ test('панель: запропонований проєкт — заповни
     assert.match(card('k'), /Серед кандидатів: [\s\S]*мало вмісту/);
     assert.match(card('k'), /\/new\?suggestion=k&amp;candidate=ca-1/);
 
+    assert.match(card('n'), /Заповнити з Telegram/);
     assert.equal((await post('/suggestions', { id: 'n', decision: 'accept' })).status, 422, 'без форми не додається');
     const filled = await post('/lookup', { url: 'https://t.me/nyavky', suggestion: 'n' });
     assert.equal(filled.status, 200);
@@ -306,6 +307,55 @@ test('панель: запропонований проєкт — заповни
     await post('/suggestions', { id: 't', decision: 'done' });
     assert.deepEqual(await statuses(), { n: 'accepted', t: 'accepted', k: 'new', g: 'rejected', e: 'new' });
     assert.match(await (await fetch(`${base}/suggestions`)).text(), /Зниклий \(новий проєкт\)/);
+  } finally {
+    await new Promise(resolve => { server.close(resolve); });
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('панель: дані нових посилань правки підтягуються одразу; в історії — лише те, що запропоновано', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-'));
+  const file = name => join(dir, name);
+  const item = (id, urls) => ({ id, createdAt: now, status: 'new', projectId: channel.id, author: 'Оля', changes: { links: links({ added: urls.map(url => ({ url })) }) } });
+  await writeFile(file('channels.json'), JSON.stringify([channel]));
+  await writeFile(file('authors.json'), '[]');
+  await writeFile(file('tags.json'), JSON.stringify(tagGroups));
+  await writeFile(file('suggestions.json'), JSON.stringify([
+    item('a', ['https://t.me/nyavky', 'https://t.me/kotyky/3019', 'https://www.youtube.com/@nyavky', 'https://www.instagram.com/nyavky']), item('b', ['https://t.me/shche_odyn']),
+  ]));
+  const asked = [];
+  const server = createPanelServer({
+    dataFile: file('channels.json'), tagsFile: file('tags.json'), coversDir: dir, archiveDir: file('archive'), suggestionsSource: { url: 'http://127.0.0.1:9', token: 'x', local: true },
+    fetchPage: async url => {
+      asked.push(url);
+      return url.includes('/s/') ? '<div class="tgme_widget_message_wrap"><div class="tgme_widget_message x"><a class="tgme_widget_message_date"><time datetime="2026-12-20T10:00:00+00:00"></time></a></div></div>' : page;
+    },
+    fetchJson: async () => { throw new Error('HTTP 403: quota'); }, fetcher: async () => { throw new TypeError('fetch failed'); },
+  });
+  await new Promise(resolve => { server.listen(0, '127.0.0.1', resolve); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const records = async () => JSON.parse(await readFile(file('channels.json'), 'utf8'));
+  try {
+    const token = /name="token" value="([0-9a-f]+)"/.exec(await (await fetch(`${base}/suggestions`)).text())[1];
+    assert.deepEqual(asked, [], 'черга сама нічого не читає');
+    const accepted = await fetch(`${base}/suggestions`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ token, id: 'a', decision: 'accept', version: recordVersion(channel) }) });
+    assert.equal(accepted.status, 303);
+    const notice = new URL(accepted.headers.get('location'), base).searchParams.get('notice');
+    assert.match(notice, /підтягнуто: Telegram\./);
+    assert.match(notice, /@nyavky не прочитано: HTTP 403/);
+    assert.deepEqual(asked, ['https://t.me/nyavky', 'https://t.me/s/nyavky'], 'допис наявного каналу — той самий канал');
+    const [saved] = await records();
+    const link = saved.links.find(entry => entry.url === 'https://t.me/nyavky');
+    assert.deepEqual([link.subscribers.count, link.lastPost.date], [1234, '2026-12-20']);
+    assert.equal(saved.links.length, 6, 'непрочитане посилання теж додано');
+    assert.equal(saved.sourceDescriptions.find(entry => entry.url === link.url).text, 'Тут живуть нявки.');
+    const [entry] = await readHistory(file('edit-history.jsonl'));
+    assert.deepEqual(entry.changes.map(change => change.field), ['links']);
+    assert.doesNotMatch(JSON.stringify(entry), /1234|Тут живуть/);
+
+    const editor = await (await fetch(`${base}/channel?id=${channel.id}&suggestion=b`)).text();
+    assert.match(editor, /value="https:\/\/t\.me\/shche_odyn"/);
+    assert.match(editor, /name="link\.\d\.count" value="1234"[\s\S]*name="link\.\d\.count" value="1234"/);
   } finally {
     await new Promise(resolve => { server.close(resolve); });
     await rm(dir, { recursive: true, force: true });

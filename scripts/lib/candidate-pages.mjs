@@ -5,7 +5,7 @@ import { platformName } from '../../src/lib/platforms.ts';
 import { ownerOf } from './candidates.mjs';
 import { recordVersion } from './channel-editor.mjs';
 import { attr, errorBlock, escapeHtml, field, layout, noticeBlock } from './editor-pages.mjs';
-import { telegramTarget } from './telegram.mjs';
+import { channelAt, mainChannelLink } from './channel-readers.mjs';
 
 const urlsField = value => `<label class="field"><span>Адреси — по одній у рядку</span><textarea name="urls" rows="3" required placeholder="https://t.me/назва">${escapeHtml(value)}</textarea></label>`;
 const noteField = value => `<label class="field"><span>Нотатка — чому ще не в каталозі</span><textarea name="note" rows="2">${escapeHtml(value)}</textarea></label>`;
@@ -58,7 +58,7 @@ export function candidateListPage(candidates, { token, channels, authors, query 
 export function candidatePage(candidate, { token, notice = '', error = null, entered = null }) {
   const value = (name, stored) => entered?.get(name) ?? stored;
   const own = `${hidden('token', token)}${hidden('id', candidate.id)}${hidden('version', entered?.get('version') ?? recordVersion(candidate))}`;
-  const telegram = candidate.links.find(link => telegramTarget(link.url));
+  const main = mainChannelLink(candidate.links);
   return layout(candidate.name, `
     <h1>${escapeHtml(candidate.name)}</h1>
     <p class="muted">Кандидат · додано ${escapeHtml(formatDate(candidate.addedAt))} · ${candidate.links.map(link =>
@@ -75,8 +75,8 @@ export function candidatePage(candidate, { token, notice = '', error = null, ent
     </form>
     <section class="box">
       <h2>Додати в каталог</h2>
-      <p class="hint">Відкриє форму нового проєкту з цими посиланнями${telegram ? ' і тим, що каже Telegram' : ''}. Коли проєкт буде додано, кандидат зникне зі списку. Нотатка в проєкт не переноситься.</p>
-      ${telegram ? `<form method="post" action="/lookup">${hidden('token', token)}${hidden('candidate', candidate.id)}${hidden('url', telegram.url)}<button type="submit">Заповнити проєкт</button></form>`
+      <p class="hint">Відкриє форму нового проєкту з цими посиланнями${main ? ` і тим, що каже ${platformName(channelAt(main.url).platform)}` : ''}. Коли проєкт буде додано, кандидат зникне зі списку. Нотатка в проєкт не переноситься.</p>
+      ${main ? `<form method="post" action="/lookup">${hidden('token', token)}${hidden('candidate', candidate.id)}${hidden('url', main.url)}<button type="submit">Заповнити проєкт</button></form>`
         : `<p><a class="button" href="/new?candidate=${encodeURIComponent(candidate.id)}">Заповнити проєкт</a></p>`}
     </section>
     <form method="post" action="/candidate/delete" class="box">

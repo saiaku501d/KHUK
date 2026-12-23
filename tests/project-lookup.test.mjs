@@ -4,7 +4,7 @@ import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { coverStem, imageTypeOf, maxCoverBytes, saveCover } from '../scripts/lib/covers.mjs';
-import { lookupTelegram } from '../scripts/lib/project-lookup.mjs';
+import { lookupChannel } from '../scripts/lib/project-lookup.mjs';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
@@ -68,14 +68,15 @@ test('Telegram → чернетка проєкту: назва, посиланн
   const dir = await mkdtemp(join(tmpdir(), 'khuk-lookup-'));
   try {
     const pages = [];
-    const fetchPage = async page => { pages.push(page); return tgPage(); };
-    const { draft, notes } = await lookupTelegram('https://t.me/s/nyavky/15', {
+    const post = '<div class="tgme_widget_message_wrap"><div class="tgme_widget_message text"><a class="tgme_widget_message_date" href="#"><time datetime="2026-12-19T23:30:00+00:00">23:30</time></a></div></div>';
+    const fetchPage = async page => { pages.push(page); return page.includes('/s/') ? post : tgPage(); };
+    const { draft, notes } = await lookupChannel('https://t.me/s/nyavky/15', {
       channels: [channel], fetchPage, fetcher: async () => reply(jpg), coversDir: dir, today: '2026-12-21',
     });
-    assert.deepEqual(pages, ['https://t.me/nyavky']);
+    assert.deepEqual(pages, ['https://t.me/nyavky', 'https://t.me/s/nyavky']);
     assert.equal(draft.id, '', 'ще не записаний');
     assert.equal(draft.name, 'Котики | 18+');
-    assert.deepEqual(draft.links, [{ platform: 'telegram', url: 'https://t.me/nyavky', subscribers: { count: 1234, checkedAt: '2026-12-21' } }]);
+    assert.deepEqual(draft.links, [{ platform: 'telegram', url: 'https://t.me/nyavky', subscribers: { count: 1234, checkedAt: '2026-12-21' }, lastPost: { date: '2026-12-20', checkedAt: '2026-12-21' } }]);
     assert.deepEqual(draft.sourceDescriptions, [{ url: 'https://t.me/nyavky', language: 'uk', observedOn: '2026-12-21', text: 'Тут живуть котики.\nПишіть: @kotyky_bot' }]);
     assert.match(draft.cover, /^\/covers\/nyavky-[0-9a-f]{10}\.jpg$/);
     assert.deepEqual(notes, []);
@@ -86,14 +87,14 @@ test('Telegram → чернетка проєкту: назва, посиланн
     assert.ok(validateChannels([{ ...saved, cover: '/covers/../x.jpg' }]).some(line => line.includes('cover:')));
     assert.ok(validateChannels([{ ...saved, cover: '/covers/x.svg' }]).some(line => line.includes('cover:')));
 
-    const bare = await lookupTelegram('https://t.me/nyavky', {
+    const bare = await lookupChannel('https://t.me/nyavky', {
       channels: [], fetchPage: async () => tgPage({ photo: false, extra: '@nyavky', description: '' }), fetcher: async () => reply(jpg), coversDir: dir, today: '2026-12-21',
     });
     assert.equal(bare.draft.cover, null);
     assert.deepEqual(bare.draft.links, [{ platform: 'telegram', url: 'https://t.me/nyavky' }]);
     assert.equal(bare.notes.length, 3, 'без аватара, кількості й опису');
 
-    const failed = await lookupTelegram('https://t.me/nyavky', {
+    const failed = await lookupChannel('https://t.me/nyavky', {
       channels: [], fetchPage: async () => tgPage(), fetcher: async () => reply(jpg, 403), coversDir: dir, today: '2026-12-21',
     });
     assert.equal(failed.draft.cover, null, 'аватар не завантажився — решта однаково заповнена');
@@ -105,12 +106,32 @@ test('Telegram → чернетка проєкту: назва, посиланн
 
 test('Telegram → чернетка: той самий канал в іншому записі, не Telegram і порожня сторінка відмовляють', async () => {
   const options = { channels: [channel], fetchPage: async () => tgPage(), fetcher: async () => reply(jpg), coversDir: tmpdir(), today: '2026-12-21' };
-  await assert.rejects(lookupTelegram('https://t.me/kotyky', options), error => error.status === 409 && error.twin === channel);
+  await assert.rejects(lookupChannel('https://t.me/kotyky', options), error => error.status === 409 && error.twin === channel);
   const author = { id: 'au-1', name: 'Авторка', links: [{ platform: 'telegram', url: 'https://telegram.me/Nyavky' }] };
-  await assert.rejects(lookupTelegram('https://t.me/nyavky', { ...options, authors: [author] }), /автора «Авторка»/);
-  await assert.rejects(lookupTelegram('https://x.com/kotyky', options), /не адреса каналу/);
-  await assert.rejects(lookupTelegram('https://t.me/nikhto', { ...options, fetchPage: async () => '<div class="tgme_page"></div>' }), error => error.status === 404);
-  await assert.rejects(lookupTelegram('https://t.me/nikhto', { ...options, fetchPage: async () => { throw new Error('HTTP 500'); } }), error => error.status === 502);
+  await assert.rejects(lookupChannel('https://t.me/nyavky', { ...options, authors: [author] }), /автора «Авторка»/);
+  await assert.rejects(lookupChannel('https://x.com/kotyky', options), /не адреса каналу/);
+  await assert.rejects(lookupChannel('https://t.me/nikhto', { ...options, fetchPage: async () => '<div class="tgme_page"></div>' }), error => error.status === 404);
+  await assert.rejects(lookupChannel('https://t.me/nikhto', { ...options, fetchPage: async () => { throw new Error('HTTP 500'); } }), error => error.status === 502);
+});
+
+const ytAnswer = (snippet = {}) => ({ items: [{ id: 'UC_x5XG1OV2P6uZZ5FSM9Ttw', statistics: { subscriberCount: '1230' },
+  snippet: { title: 'Нявки', customUrl: '@nyavky', description: 'Анімації про нявок.', thumbnails: { default: { url: 'https://yt3.ggpht.com/s.jpg' }, high: { url: avatar } }, ...snippet } }] });
+
+test('YouTube → чернетка проєкту: назва, підписники, опис, аватар; той самий канал за іншою адресою впізнається', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-lookup-'));
+  try {
+    const options = { channels: [channel], fetchPage: async () => { throw new Error('не Telegram'); }, fetchJson: async () => ytAnswer(), fetcher: async () => reply(jpg), coversDir: dir, today: '2026-12-21' };
+    const { draft, notes, source } = await lookupChannel('https://youtube.com/@nyavky/videos', options);
+    assert.deepEqual([source, draft.name, notes], ['YouTube', 'Нявки', []]);
+    assert.deepEqual(draft.links, [{ platform: 'youtube', url: 'https://www.youtube.com/@nyavky', subscribers: { count: 1230, checkedAt: '2026-12-21' } }]);
+    assert.deepEqual(draft.sourceDescriptions, [{ url: 'https://www.youtube.com/@nyavky', language: 'uk', observedOn: '2026-12-21', text: 'Анімації про нявок.' }]);
+    assert.match(draft.cover, /^\/covers\/nyavky-[0-9a-f]{10}\.jpg$/);
+    const twin = { ...channel, name: 'За id', links: [{ platform: 'youtube', url: 'https://www.youtube.com/channel/UC_x5XG1OV2P6uZZ5FSM9Ttw' }] };
+    await assert.rejects(lookupChannel('https://www.youtube.com/@nyavky', { ...options, channels: [twin] }), error => error.status === 409 && error.twin === twin);
+    await assert.rejects(lookupChannel('https://www.youtube.com/@nyavky', { ...options, fetchJson: async () => ({}) }), error => error.status === 404);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test('панель: «Заповнити з Telegram» показує заповнену форму нового проєкту й саму обкладинку, нічого не записуючи', async () => {

@@ -1,5 +1,6 @@
 // Reading YouTube channels through the official YouTube Data API v3 (channels.list, one unit of the daily quota per
-// link): the number of subscribers and the channel's description. Used by scripts/sync-youtube.mjs; no network here.
+// link): the number of subscribers, the channel's description and its avatar. Used by scripts/sync-youtube.mjs and the
+// panel; no network here.
 // The API, not the youtube.com page: the page hides behind a cookie consent and changes its markup often.
 
 // First parts of youtube.com addresses that are not a channel.
@@ -28,6 +29,13 @@ export function youtubeTarget(url) {
   return null;
 }
 
+/** The channel's plain address, without a tab («/videos») and a query; null for what is not a channel. */
+export function youtubePage(url) {
+  if (!youtubeTarget(url)) return null;
+  const parts = URL.parse(String(url).trim()).pathname.split('/').filter(Boolean);
+  return `https://www.youtube.com/${parts.slice(0, ['channel', 'user', 'c'].includes(parts[0]) ? 2 : 1).join('/')}`;
+}
+
 /** The request of channels.list for a target; the key goes in the X-Goog-Api-Key header, not in the address. */
 export function youtubeRequest(target) {
   const query = new URLSearchParams({ part: 'snippet,statistics', [target.by]: target.value });
@@ -48,5 +56,11 @@ export function parseYoutubeResponse(json) {
     count: Number.isInteger(subscribers) && subscribers > 0 ? subscribers : null,
     description: description || null,
     found: true,
+    // The avatar, and the channel's addresses: by its name and by its id.
+    image: ['high', 'medium', 'default'].map(size => item.snippet?.thumbnails?.[size]?.url).find(Boolean) ?? null,
+    pages: [item.snippet?.customUrl, item.id && `channel/${item.id}`].filter(Boolean).map(path => `https://www.youtube.com/${path}`),
   };
 }
+
+/** What a YouTube link says; `fetchJson` is the network. */
+export const readYoutube = async (target, fetchJson) => parseYoutubeResponse(await fetchJson(youtubeRequest(target)));

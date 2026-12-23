@@ -497,10 +497,10 @@ const candidateInputs = ids => ids.map(id => `<input type="hidden" name="candida
 function lookupBox(lookup) {
   return `<form method="post" action="/lookup" class="box">
       <input type="hidden" name="token" value="${attr(lookup?.token)}">${candidateInputs(lookup?.candidates ?? [])}${suggestionInput(lookup?.suggestion)}
-      <h2>Заповнити з Telegram</h2>
-      <p class="hint">Адреса каналу чи групи: назва, посилання з кількістю підписників, опис і аватар (зберігається в <code>public/covers/</code>). Решту — категорії, рівень, теги — вкажіть самі; нічого не записується, доки не натиснете «Додати проєкт».</p>
+      <h2>Заповнити з Telegram чи YouTube</h2>
+      <p class="hint">Адреса каналу чи групи: назва, посилання з кількістю підписників, опис, дата останнього допису (Telegram) і аватар (зберігається в <code>public/covers/</code>). Решту — категорії, рівень, теги — вкажіть самі; нічого не записується, доки не натиснете «Додати проєкт».</p>
       <div style="display:flex; gap:10px; align-items:flex-end">
-        <label class="field" style="flex:1"><span>Адреса Telegram</span><input name="url" value="${attr(lookup?.url)}" placeholder="https://t.me/назва" required></label>
+        <label class="field" style="flex:1"><span>Адреса каналу</span><input name="url" value="${attr(lookup?.url)}" placeholder="https://t.me/назва" required></label>
         <button type="submit">Заповнити</button>
       </div>
       ${lookup?.notes?.length ? `<ul class="hint">${lookup.notes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}

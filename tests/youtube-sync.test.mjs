@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseYoutubeResponse, youtubeRequest, youtubeTarget } from '../scripts/lib/youtube.mjs';
+import { parseYoutubeResponse, youtubePage, youtubeRequest, youtubeTarget } from '../scripts/lib/youtube.mjs';
 import { syncYoutube } from '../scripts/sync-youtube.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
@@ -14,7 +14,9 @@ test('youtube: канал за @назвою, id, старим іменем чи
   assert.deepEqual(youtubeTarget('https://www.youtube.com/Kotyky'), { by: 'forHandle', value: '@Kotyky' });
   for (const url of ['https://www.youtube.com/watch?v=abc', 'https://youtu.be/abc', 'https://www.youtube.com/playlist?list=x',
     'https://www.youtube.com/channel/abc', 'https://www.youtube.com/', 'https://x.com/kotyky', 'не адреса'])
-    assert.equal(youtubeTarget(url), null, url);
+    assert.equal(youtubeTarget(url) ?? youtubePage(url), null, url);
+  assert.equal(youtubePage('https://m.youtube.com/@kotyky/videos?view=0'), 'https://www.youtube.com/@kotyky');
+  assert.equal(youtubePage('https://youtube.com/c/Kotyky/about'), 'https://www.youtube.com/c/Kotyky');
   const request = new URL(youtubeRequest({ by: 'forHandle', value: '@котики' }));
   assert.equal(request.origin + request.pathname, 'https://www.googleapis.com/youtube/v3/channels');
   assert.equal(request.searchParams.get('forHandle'), '@котики');
@@ -29,7 +31,7 @@ const answer = (statistics, description = 'Анімації про котикі�
 
 test('youtube: з відповіді API — назва, підписники, опис; прихована кількість і невідомий канал — без числа', () => {
   assert.deepEqual(parseYoutubeResponse(answer({ subscriberCount: '1230', hiddenSubscriberCount: false })),
-    { title: 'Котики', count: 1230, description: 'Анімації про котиків.\nНові щотижня.', found: true });
+    { title: 'Котики', count: 1230, description: 'Анімації про котиків.\nНові щотижня.', found: true, image: null, pages: ['https://www.youtube.com/channel/UC_x5XG1OV2P6uZZ5FSM9Ttw'] });
   assert.equal(parseYoutubeResponse(answer({ subscriberCount: '0', hiddenSubscriberCount: true })).count, null);
   assert.equal(parseYoutubeResponse(answer({ subscriberCount: '5' }, '  ')).description, null);
   assert.deepEqual(parseYoutubeResponse({ kind: 'youtube#channelListResponse', pageInfo: { totalResults: 0 } }),
