@@ -1,6 +1,6 @@
 // Reading YouTube channels through the official YouTube Data API v3 (channels.list, one unit of the daily quota per
-// link): the number of subscribers, the channel's description and its avatar. Used by scripts/sync-youtube.mjs and the
-// panel; no network here.
+// link): the number of subscribers, the channel's description and its avatar; and the latest videos of a channel. Used by
+// scripts/sync-youtube.mjs, scripts/sync-videos.mjs and the panel; no network here.
 // The API, not the youtube.com page: the page hides behind a cookie consent and changes its markup often.
 
 // First parts of youtube.com addresses that are not a channel.
@@ -64,3 +64,32 @@ export function parseYoutubeResponse(json) {
 
 /** What a YouTube link says; `fetchJson` is the network. */
 export const readYoutube = async (target, fetchJson) => parseYoutubeResponse(await fetchJson(youtubeRequest(target)));
+
+const api = (method, params) => `https://www.googleapis.com/youtube/v3/${method}?${new URLSearchParams(params)}`;
+
+/** «PT1H6M34S» → 3994; 0 for a stream that has not ended. */
+export function videoSeconds(duration) {
+  const parts = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(duration ?? '');
+  if (!parts) return 0;
+  const [days, hours, minutes, seconds] = parts.slice(1).map(part => Number(part ?? 0));
+  return ((days * 24 + hours) * 60 + minutes) * 60 + seconds;
+}
+
+/**
+ * The latest public videos of a channel, the newest first: what is ended and can be watched, from the last 50 uploads.
+ * Three units of the quota (the search method, which finds the same, costs a hundred). null — there is no such channel.
+ */
+export async function readVideos(target, fetchJson) {
+  const channel = (await fetchJson(api('channels', { part: 'contentDetails', [target.by]: target.value })))?.items?.[0];
+  if (!channel) return null;
+  const uploads = channel.contentDetails?.relatedPlaylists?.uploads;
+  // The playlist of a channel without videos is not found (404), like one that is gone.
+  const items = uploads ? (await fetchJson(api('playlistItems', { part: 'contentDetails', playlistId: uploads, maxResults: '50' })))?.items ?? [] : [];
+  const ids = items.map(item => item.contentDetails?.videoId).filter(Boolean);
+  if (!ids.length) return [];
+  const { items: videos = [] } = await fetchJson(api('videos', { part: 'snippet,contentDetails,status', id: ids.join(',') })) ?? {};
+  return videos
+    .filter(video => video.status?.privacyStatus === 'public' && video.snippet?.liveBroadcastContent === 'none' && videoSeconds(video.contentDetails?.duration))
+    .map(video => ({ id: video.id, title: video.snippet.title, publishedAt: video.snippet.publishedAt, seconds: videoSeconds(video.contentDetails.duration) }))
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+}

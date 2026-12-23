@@ -20,6 +20,7 @@
     "admin:local": "node scripts/editor-panel.mjs",
     "sync:telegram": "node scripts/sync-telegram.mjs",
     "sync:youtube": "node scripts/sync-youtube.mjs",
+    "sync:videos": "node scripts/sync-videos.mjs",
     "check:links": "node scripts/check-links.mjs",
     "avatars:telegram": "node scripts/collect-telegram-avatars.mjs",
     "covers:download": "node scripts/download-covers.mjs",

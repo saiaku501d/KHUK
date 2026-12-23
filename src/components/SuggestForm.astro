@@ -150,12 +150,13 @@ const states: Record<string, string> = {
               {!textSources.length && <p class="hint">У проєкту поки немає інших ресурсів.</p>}
             </div>
           );
-          const value = key === 'name' ? channel.name : key === 'aliases' ? (channel.aliases ?? []).join(', ') : channel.description ?? '';
+          const value = key === 'commissionsUrl' ? channel.commissionsUrl ?? '' : key === 'name' ? channel.name : key === 'aliases' ? (channel.aliases ?? []).join(', ') : channel.description ?? '';
           return (
             <div data-field={key} data-kind={field.kind}>
               <label class="line"><span class="caption">{field.label}</span>
                 {field.kind === 'description'
                   ? <textarea rows="7" maxlength={descriptionLimit} data-value data-was={value}>{value}</textarea>
+                  : field.kind === 'address' ? <input type="url" value={value} placeholder="https://…" inputmode="url" maxlength={suggestionLimits.url} data-value data-was={value} />
                   : <input type="text" value={value} maxlength={field.kind === 'text' ? suggestionLimits.name : 1000} data-value data-was={value} />}
               </label>
               {hint}
@@ -289,6 +290,12 @@ const states: Record<string, string> = {
           return chosen && chosen.value !== block.dataset.was ? chosen.value || null : undefined;
         }
         case 'links': return readLinks(block);
+        case 'address': {
+          // Shown, and sent, only while «Замовлення» is ticked.
+          const input = one('[data-value]', block);
+          const url = addressOf(input);
+          return url === input.dataset.was || !boxes('activities').some(box => box.value === 'commissions' && box.checked) ? undefined : url || null;
+        }
         case 'sources': {
           const texts = all('[data-source]', block).flatMap(row => {
             const area = one<HTMLTextAreaElement>('textarea', row);
@@ -328,7 +335,7 @@ const states: Record<string, string> = {
       }
       if (key === 'sourceDescriptions') return (value as { url: string }[]).map(item => ({ sign: '' as const, text: all('[data-source]', block).find(row => row.dataset.source === item.url)!.dataset.name! }));
       if (key === 'description') return [{ sign: '', text: value ? 'новий текст' : 'прибрати' }];
-      if (key === 'name') return [{ sign: '−', text: one('[data-value]', block).dataset.was! }, { sign: '+', text: value as string }];
+      if (key === 'name' || key === 'commissionsUrl') return [{ sign: '−', text: one('[data-value]', block).dataset.was! }, { sign: '+', text: (value as string | null) ?? '' }];
       if (block.dataset.kind === 'choice') return [{ sign: '−', text: optionName(block.dataset.was!) }, { sign: '+', text: optionName((value as string | null) ?? '') }];
       const { added, removed } = value as { added: string[]; removed: string[] };
       return [...removed.map(item => ({ sign: '−' as const, text: optionName(item) })), ...added.map(item => ({ sign: '+' as const, text: optionName(item) }))];
@@ -659,6 +666,7 @@ const states: Record<string, string> = {
   .check input { flex: none; margin: 2px 0 0; accent-color: var(--accent); }
   .dead { display: none; grid-template-columns: 180px 1fr; gap: 10px; }
   .link:has([data-dead]:checked) .dead { display: grid; }
+  .fields:not(:has([data-field=activities] input[value=commissions]:checked)) [data-field=commissionsUrl] { display: none; }
   .issue { margin: 0; color: var(--before-text); }
   .issue:empty { display: none; }
   .review { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }

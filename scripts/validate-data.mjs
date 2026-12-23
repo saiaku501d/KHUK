@@ -5,11 +5,12 @@ import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platform
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
 import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
-import { russianHost } from '../src/lib/link-policy.ts';
+import { linkIssue, russianHost } from '../src/lib/link-policy.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
 import { maintenanceProblems } from '../src/lib/maintenance.ts';
+import { videosProblems } from '../src/lib/videos.ts';
 import { historyProblems } from './lib/edit-history.mjs';
 import { isMain } from './lib/is-main.mjs';
 
@@ -19,6 +20,7 @@ const tagGroups = JSON.parse(await readFile(new URL('../src/data/tags.json', imp
 const authorsData = JSON.parse(await readFile(new URL('../src/data/authors.json', import.meta.url), 'utf8'));
 
 const maintenance = JSON.parse(await readFile(new URL('../src/data/maintenance.json', import.meta.url), 'utf8'));
+const videos = JSON.parse(await readFile(new URL('../src/data/videos.json', import.meta.url), 'utf8'));
 
 const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
 // An image: an https address, or a local cover kept in public/covers/ (scripts/lib/covers.mjs), uploaded to R2 later.
@@ -164,6 +166,11 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       && value.every((item, i) => i === 0 || allowed.indexOf(value[i - 1]) < allowed.indexOf(item));
     if (!ordered(channel.kinds, kinds)) problem(`kinds: ${kinds.join(', ')} без повторів і в цьому порядку`);
     if (!ordered(channel.activities, activities)) problem(`activities: ${activities.join(', ')} без повторів і в цьому порядку`);
+    if (channel.commissionsUrl !== undefined) {
+      const issue = typeof channel.commissionsUrl === 'string' ? linkIssue(channel.commissionsUrl) : 'потрібна адреса або без поля';
+      if (issue) problem(`commissionsUrl: ${issue}`);
+      if (!channel.activities?.includes?.('commissions')) problem('commissionsUrl: лише разом із діяльністю commissions');
+    }
     if (![null, ...origins, 'both'].includes(channel.origin)) problem(`origin «${channel.origin}»: ${origins.join(', ')}, both або null`);
     if (![null, ...sourcesValues].includes(channel.sources)) problem(`sources «${channel.sources}»: ${sourcesValues.join(', ')} або null`);
     if (!ordered(channel.styles, styles)) problem(`styles: ${styles.join(', ')} без повторів і в цьому порядку`);
@@ -230,7 +237,7 @@ export function validateTagGroups(groups) {
 }
 
 if (isMain(import.meta.url)) {
-  const problems = [...validateTagGroups(tagGroups), ...validateChannels(channels), ...await historyProblems(), ...maintenanceProblems(maintenance)];
+  const problems = [...validateTagGroups(tagGroups), ...validateChannels(channels), ...await historyProblems(), ...maintenanceProblems(maintenance), ...videosProblems(videos)];
   if (problems.length) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);

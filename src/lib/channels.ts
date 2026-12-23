@@ -115,6 +115,8 @@ export type Channel = {
   styles: Style[];
   selfDepicted: boolean;
   activities: Activity[];
+  /** Terms, prices or whom to write to: only with the activity `commissions`, and only when known. */
+  commissionsUrl?: string;
   explicitness: Explicitness | null;
   /** Absent when there is none, or nobody has noted it. */
   paywall?: Paywall;
@@ -259,6 +261,12 @@ export function subscribersWord(count: number) {
   if (ten === 1 && hundred !== 11) return 'підписник';
   if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) return 'підписники';
   return 'підписників';
+}
+
+/** «7 проєктів». */
+export function projectsCount(count: number) {
+  const [ten, hundred] = [count % 10, count % 100];
+  return `${count} ${ten === 1 && hundred !== 11 ? 'проєкт' : ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14) ? 'проєкти' : 'проєктів'}`;
 }
 
 /** «3 121 підписник» for an exact number, «до 3 000 підписників» for the form's bound. */
@@ -433,10 +441,3 @@ export function topChannels(channels: readonly Channel[]) {
     || a.name.localeCompare(b.name, 'uk'));
 }
 
-/** The blocks of the categories page: each category with its top channels (at most `size`). */
-export function categoryBlocks(channels: readonly Channel[], size: number) {
-  return categorySummary(channels).map(item => ({
-    ...item,
-    top: topChannels(channels.filter(channel => channel.categories.includes(item.category))).slice(0, size),
-  }));
-}

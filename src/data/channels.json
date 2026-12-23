@@ -1028,7 +1028,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://liyeol.carrd.co/",
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1054,7 +1057,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-11-14T20:07:01+02:00",
-    "updatedAt": "2026-11-14T20:07:01+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-20bb0969",
@@ -1305,7 +1308,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://0yum1.carrd.co/",
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1327,7 +1333,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-30T19:12:22+02:00",
-    "updatedAt": "2026-10-30T19:12:22+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-d7b466b2",
@@ -1453,7 +1459,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://alxk2kcommissioninfoua.carrd.co/",
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1473,7 +1482,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-25T01:45:39+03:00",
-    "updatedAt": "2026-10-25T01:45:39+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-dd48d8fd",
@@ -3374,7 +3383,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/nastadebil",
     "explicitness": "partial",
     "level": null,
     "depicted": [
@@ -3398,7 +3410,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-01T22:36:36+03:00",
-    "updatedAt": "2026-12-22T22:45:50+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-d5243c78",
@@ -5116,7 +5128,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/lulanchik",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -5138,7 +5153,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T23:59:54+03:00",
-    "updatedAt": "2026-09-05T23:59:54+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-6eef7a1b",
@@ -5288,8 +5303,10 @@
     "styles": [],
     "selfDepicted": false,
     "activities": [
+      "commissions",
       "vtubing"
     ],
+    "commissionsUrl": "https://vgen.co/Ari_Des",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -5309,7 +5326,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T23:46:16+03:00",
-    "updatedAt": "2026-09-05T23:46:16+03:00"
+    "updatedAt": "2026-12-23T21:33:54+02:00"
   },
   {
     "id": "ch-f2ac38f0",
@@ -5546,7 +5563,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://roadfoster.carrd.co/",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -5584,7 +5604,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T22:03:25+03:00",
-    "updatedAt": "2026-12-22T04:59:46+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-7ddf8724",
@@ -5785,7 +5805,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://shegumyket.carrd.co/",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -5805,7 +5828,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T20:46:47+03:00",
-    "updatedAt": "2026-09-05T20:46:47+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-abac6539",
@@ -6027,7 +6050,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/dukolux/139",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -6047,7 +6073,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T20:30:00+03:00",
-    "updatedAt": "2026-09-05T20:30:00+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-d0099150",
@@ -6825,8 +6851,10 @@
     "styles": [],
     "selfDepicted": false,
     "activities": [
+      "commissions",
       "vtubing"
     ],
+    "commissionsUrl": "https://t.me/dove_house/3019",
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [
@@ -6856,7 +6884,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T20:26:09+03:00",
-    "updatedAt": "2026-12-21T21:50:12+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-a0a689be",
@@ -6892,7 +6920,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/frafrya/373",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -6912,7 +6943,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T20:02:15+03:00",
-    "updatedAt": "2026-12-22T23:07:36+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-d510b88a",
@@ -7105,7 +7136,9 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -7127,7 +7160,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T19:17:14+03:00",
-    "updatedAt": "2026-12-21T21:11:27+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-891b01d8",
@@ -7418,7 +7451,9 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -7438,7 +7473,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T19:08:43+03:00",
-    "updatedAt": "2026-12-21T21:15:02+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-69865326",
@@ -8025,7 +8060,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/archirai",
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -8045,7 +8083,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:04:44+03:00",
-    "updatedAt": "2026-09-04T18:04:44+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-7b98b1f6",
@@ -8626,7 +8664,10 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://linktr.ee/pinji8166",
     "explicitness": null,
     "paywall": "full",
     "level": null,
@@ -8651,7 +8692,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T17:00:54+02:00",
-    "updatedAt": "2026-12-22T17:00:54+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-09957d1a",
@@ -9172,7 +9213,10 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/churchkhelapon",
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [
@@ -9198,7 +9242,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T18:36:27+02:00",
-    "updatedAt": "2026-12-22T18:36:27+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-de448291",
@@ -9226,7 +9270,10 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://ayanobraun.carrd.co/",
     "explicitness": "full",
     "level": "erotic",
     "depicted": [
@@ -9252,7 +9299,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T18:39:19+02:00",
-    "updatedAt": "2026-12-22T18:39:19+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-5489b9a4",
@@ -9546,5 +9593,46 @@
     "verified": true,
     "submittedAt": "2026-12-23T21:47:34+02:00",
     "updatedAt": "2026-12-23T21:47:34+02:00"
+  },
+  {
+    "id": "ch-1bde80ee",
+    "slug": "ihry-kosmic91",
+    "name": "Ігри Kosmic91",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "website",
+        "url": "https://kosmic91games.miraheze.org/",
+        "label": "Вікі"
+      }
+    ],
+    "categories": [],
+    "kinds": [
+      "animation",
+      "text"
+    ],
+    "origin": "both",
+    "sources": "with",
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Ігри"
+    ],
+    "comment": null,
+    "description": "Українськомовна вікі про ігри розробника Kosmic91: майже пів тисячі статей. Найдокладніше описано Vivid Dead — метроїдванію з відвертим вмістом: локації, вороги, предмети, здібності. Анімації з гри зібрано при статтях про персонажів.",
+    "sourceDescriptions": [],
+    "cover": null,
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-23T22:00:57+02:00",
+    "updatedAt": "2026-12-23T22:00:57+02:00"
   }
 ]

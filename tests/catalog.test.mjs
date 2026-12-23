@@ -6,7 +6,7 @@ import { parseSearch, searchIndex, searchRank } from '../src/lib/catalog-search.
 import { handlesOf, searchTexts } from '../src/lib/search-texts.ts';
 import { slugify } from '../scripts/lib/sheet-import.mjs';
 import {
-  categoryBlocks, categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, shortDate, subscribersLabel,
+  categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, shortDate, subscribersLabel,
   subscribersBadge, subscribersValue, linkRoles, resourceLevelNote,
 } from '../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
@@ -162,9 +162,9 @@ test('екран 18+ на кожній сторінці і підтвердже�
   assert.match(layout, /<AgeGate \/>/);
   assert.match(layout, /<meta name="rating" content="adult" \/>/);
   // Filters as in KKHUI: the column on the right, ✓/✕ chips.
-  const catalog = file('src/pages/projects/index.astro');
+  const catalog = file('src/components/CatalogList.astro');
   assert.match(catalog, /grid-template-columns: minmax\(0, 1fr\) 280px/);
-  assert.ok(catalog.indexOf('class="catalog-main"') < catalog.indexOf('id="catalog-facets"'), 'фільтри — після списку, праворуч');
+  assert.ok(catalog.indexOf('id="catalog-results"') < catalog.indexOf('{!bar && <CatalogFacets'), 'фільтри — після списку, праворуч');
   for (const page of ['src/pages/index.astro', 'src/pages/projects/index.astro', 'src/pages/projects/[slug].astro', 'src/pages/404.astro'])
     assert.match(file(page), /BaseLayout/, page);
 });
@@ -296,6 +296,7 @@ test('усі сторінки, шапка й підвал — однієї ши�
   assert.match(file('src/layouts/BaseLayout.astro'), /--page-width: 1420px;/);
   const containers = {
     'src/pages/index.astro': '.home', 'src/pages/projects/index.astro': '.catalog-page',
+    'src/pages/corners/index.astro': '.corners-page', 'src/pages/corners/[corner].astro': '.corner-page',
     'src/pages/projects/[slug].astro': '.page', 'src/pages/404.astro': '.not-found',
   };
   for (const [path, selector] of Object.entries(containers)) {
@@ -343,16 +344,6 @@ test('категорії: анімації, 3D, арт, далі решта; к�
     [['Анімації', 1], ['Арт', 3], ['Проза', 1], ['Добірки', 1], ['Нова категорія', 1]]);
   assert.deepEqual(topChannels(list.filter(c => c.categories.includes('Арт'))).map(c => c.name), ['Великий арт', 'Малий арт', 'Тихий арт']);
   assert.deepEqual(channelFacets(list[2]).category, ['Анімації', 'Арт'], 'фільтр знаходить канал за кожною категорією');
-  const blocks = categoryBlocks(list, 2);
-  assert.deepEqual(blocks[0].top.map(c => c.name), ['Великий арт']);
-  assert.deepEqual(blocks[1].top.map(c => c.name), ['Великий арт', 'Малий арт']);
-  assert.equal(blocks[1].count, 3);
-  assert.equal(blocks[1].href, '/projects/?category=Арт');
-
-  assert.match(file('src/layouts/BaseLayout.astro'), /<a href="\/categories\/"[^>]*>Категорії<\/a>/);
-  const page = file('src/pages/categories/index.astro');
-  assert.match(page, /categoryBlocks\(channels, perRow\)/);
-  assert.match(page, /container-type: inline-size/);
 });
 
 test('аудиторія каналу — найбільша з його посилань, не обов’язково Telegram; ролі посилань перевіряються', () => {
