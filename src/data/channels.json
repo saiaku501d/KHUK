@@ -9534,5 +9534,46 @@
     "verified": true,
     "submittedAt": "2026-12-23T16:41:19+02:00",
     "updatedAt": "2026-12-23T16:41:19+02:00"
+  },
+  {
+    "id": "ch-1bde80ee",
+    "slug": "ihry-kosmic91",
+    "name": "Ігри Kosmic91",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "website",
+        "url": "https://kosmic91games.miraheze.org/",
+        "label": "Вікі"
+      }
+    ],
+    "categories": [],
+    "kinds": [
+      "animation",
+      "text"
+    ],
+    "origin": "both",
+    "sources": "with",
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Ігри"
+    ],
+    "comment": null,
+    "description": "Українськомовна вікі про ігри розробника Kosmic91: майже пів тисячі статей. Найдокладніше описано Vivid Dead — метроїдванію з відвертим вмістом: локації, вороги, предмети, здібності. Анімації з гри зібрано при статтях про персонажів.",
+    "sourceDescriptions": [],
+    "cover": null,
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-23T22:00:57+02:00",
+    "updatedAt": "2026-12-23T22:00:57+02:00"
   }
 ]
