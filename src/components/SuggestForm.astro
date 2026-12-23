@@ -63,6 +63,11 @@ const states: Record<string, string> = {
   Що означають позначки — у <a href="/guide/" target="_blank">довіднику</a>.
 </p>}
 
+<div class="draft" data-draft role="status" hidden>
+  <p data-draft-text></p>
+  <button type="button" class="secondary" data-draft-drop>Почати спочатку</button>
+</div>
+
 <form data-suggest data-project={project?.id} novalidate autocomplete="off">
   {groups.map(group => (
     <details class="group" data-group={group.id} open={group.open}>
@@ -181,6 +186,7 @@ const states: Record<string, string> = {
   {import.meta.env.DEV && <p class="hint">Локальний перегляд: пропозиція збережеться на цьому компʼютері, її покаже <a href="http://127.0.0.1:4311/suggestions">панель</a>.</p>}
   <button type="submit" class="submit">Надіслати пропозицію</button>
   <p class="status" data-status role="status"></p>
+  <p class="hint" data-draft-state></p>
   <p class="hint">IP-адресу не зберігаємо: лише її незворотний відбиток, щоб обмежити кількість пропозицій поспіль.</p>
   {known && <script is:inline type="application/json" data-known set:html={JSON.stringify(known).replaceAll('<', '\\u003c')} />}
 </form>
@@ -203,7 +209,8 @@ const states: Record<string, string> = {
   import { implied } from '../lib/classification';
   import { linkIssue } from '../lib/link-policy';
   import { platformFromUrl, platformName } from '../lib/platforms';
-  import { checkSuggestion, cleanLine, cleanText, suggestionFields, type LinkChange, type LinksChange, type SuggestionChanges } from '../lib/suggestions';
+  import { suggestionDraft, worthKeeping } from '../lib/suggestion-draft';
+  import { checkSuggestion, cleanLine, cleanText, suggestionFields, type LinkChange, type LinksChange, type SourceText, type SuggestionChanges } from '../lib/suggestions';
 
   const form = document.querySelector<HTMLFormElement>('[data-suggest]');
   if (form) {
@@ -357,6 +364,7 @@ const states: Record<string, string> = {
       }
       review.replaceChildren(...lines);
       one<HTMLElement>('[data-no-changes]').hidden = lines.length > 0;
+      keep();
       for (const about of all('[data-about-chosen]'))
         about.textContent = all<HTMLInputElement>('input', about.parentElement!).find(radio => radio.checked && !radio.disabled)?.dataset.about ?? '';
     };
@@ -372,28 +380,32 @@ const states: Record<string, string> = {
     form.addEventListener('input', event => {
       const input = event.target as HTMLInputElement;
       const row = input.closest<HTMLElement>('.new-link');
-      if (row && input.matches('[data-url]')) {
-        const url = addressOf(input);
-        const issue = url.length > 8 ? linkIssue(url) : null;
-        const note = one<HTMLElement>('[data-issue]', row);
-        note.textContent = issue ? `Так не можна: ${issue}.` : '';
-        const twin = issue ? undefined : knownAt(url);
-        if (twin) {
-          const page = document.createElement('a');
-          page.href = `/projects/${twin[1]}/`;
-          page.textContent = twin[0];
-          note.append('Уже є в каталозі: ', page, '. Там можна запропонувати правку.');
-        }
-        one<HTMLElement>('[data-platform]', row).textContent = url && !linkIssue(url) ? platformName(platformFromUrl(url)) : 'Нове посилання';
-      }
+      if (row && input.matches('[data-url]')) describeLink(row);
       update();
     });
+    /** Under a new address: its platform, why it cannot be a link or where it is already. */
+    function describeLink(row: HTMLElement) {
+      const url = addressOf(one('[data-url]', row));
+      const issue = url.length > 8 ? linkIssue(url) : null;
+      const note = one<HTMLElement>('[data-issue]', row);
+      note.textContent = issue ? `Так не можна: ${issue}.` : '';
+      const twin = issue ? undefined : knownAt(url);
+      if (twin) {
+        const page = document.createElement('a');
+        page.href = `/projects/${twin[1]}/`;
+        page.textContent = twin[0];
+        note.append('Уже є в каталозі: ', page, '. Там можна запропонувати правку.');
+      }
+      one<HTMLElement>('[data-platform]', row).textContent = url && !linkIssue(url) ? platformName(platformFromUrl(url)) : 'Нове посилання';
+    }
     const newLinks = one<HTMLElement>('[data-new-links]');
-    const addLink = () => newLinks.append(one<HTMLTemplateElement>('template[data-new-link]').content.cloneNode(true));
+    const addLink = () => {
+      newLinks.append(one<HTMLTemplateElement>('template[data-new-link]').content.cloneNode(true));
+      return newLinks.lastElementChild as HTMLElement;
+    };
     if (isNew) addLink();
     one('[data-add-link]').addEventListener('click', () => {
-      addLink();
-      one('[data-url]', newLinks.lastElementChild!).focus();
+      one('[data-url]', addLink()).focus();
     });
     newLinks.addEventListener('click', event => {
       const button = (event.target as HTMLElement).closest('[data-drop]');
@@ -402,9 +414,125 @@ const states: Record<string, string> = {
       update();
     });
 
-    let sent = false;
+    // The draft: kept a moment after each change, until the suggestion is sent (lib/suggestion-draft.ts).
+    const draft = suggestionDraft(form.dataset.project || 'new');
+    const draftBox = document.querySelector<HTMLElement>('[data-draft]')!;
+    const [comment, author] = [one<HTMLTextAreaElement>('[name=comment]'), one('[name=author]')];
+    let timer: number | undefined;
+    // Closed: before the form is ready, and once there is nothing more to keep.
+    let [keeping, unsaved] = [false, false];
+    function save() {
+      clearTimeout(timer);
+      timer = undefined;
+      const now = { savedAt: new Date().toISOString(), changes, comment: comment.value, author: author.value };
+      const state = one<HTMLElement>('[data-draft-state]');
+      if (!worthKeeping(now)) {
+        draft.remove();
+        unsaved = false;
+        state.textContent = '';
+        return;
+      }
+      unsaved = !draft.put(now);
+      state.textContent = unsaved ? 'Браузер не зберігає чернетку: не закривайте сторінку, доки не надішлете.'
+        : `Чернетку збережено о ${new Date(now.savedAt).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })} — лише в цьому браузері.`;
+    }
+    function keep() {
+      if (!keeping) return;
+      clearTimeout(timer);
+      timer = window.setTimeout(save, 400);
+    }
+    const flush = () => { if (timer !== undefined) save(); };
+    const stopKeeping = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      [keeping, unsaved] = [false, false];
+      draft.remove();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+    // Asked only when the draft could not be kept.
     window.addEventListener('beforeunload', event => {
-      if (!sent && (Object.keys(changes).length || one<HTMLTextAreaElement>('[name=comment]').value.trim())) event.preventDefault();
+      flush();
+      if (unsaved) event.preventDefault();
+    });
+
+    /** Puts a draft's changes into the form as it is now; returns what has no place in it any more, in words. */
+    function restore(saved: SuggestionChanges): string[] {
+      const lost: string[] = [];
+      for (const [key, value] of Object.entries(saved)) {
+        const block = all('[data-field]').find(item => item.dataset.field === key);
+        const label = Object.hasOwn(suggestionFields, key) ? suggestionFields[key].label : key;
+        if (!block) { lost.push(label); continue; }
+        switch (block.dataset.kind) {
+          case 'list': {
+            const { added, removed } = value as { added: string[]; removed: string[] };
+            for (const [list, on] of [[added, true], [removed, false]] as const) for (const item of list) {
+              const box = boxes(key).find(other => other.value === item);
+              // lock() ticks by data-own what a category may mean; the rest is ticked here.
+              if (box) [box.checked, box.dataset.own] = [on, on ? '1' : '0'];
+              else if (on) lost.push(`${label}: ${item}`);
+            }
+            break;
+          }
+          case 'choice': {
+            const radio = all<HTMLInputElement>('input', block).find(item => item.value === (value ?? ''));
+            if (radio) radio.checked = true; else lost.push(label);
+            break;
+          }
+          case 'names': {
+            const { added, removed } = value as { added: string[]; removed: string[] };
+            const input = one('[data-value]', block);
+            input.value = [...new Set([...names(input.value).filter(name => !removed.includes(name)), ...added])].join(', ');
+            break;
+          }
+          case 'sources':
+            for (const { url, text } of value as SourceText[]) {
+              const row = all<HTMLDetailsElement>('[data-source]', block).find(item => item.dataset.source === url);
+              if (!row) { lost.push(`${label}: ${url}`); continue; }
+              one<HTMLTextAreaElement>('textarea', row).value = text;
+              row.open = true;
+            }
+            break;
+          case 'links': {
+            const { added, changed, removed } = value as LinksChange;
+            const rowOf = (url: string) => all<HTMLDetailsElement>('[data-link]', block).find(item => item.dataset.link === url);
+            for (const url of removed) {
+              const row = rowOf(url);
+              if (row) [one('[data-remove]', row).checked, row.open] = [true, true];
+            }
+            for (const change of changed) {
+              const row = rowOf(change.url);
+              if (!row) { lost.push(`${label}: ${change.url}`); continue; }
+              row.open = true;
+              if (change.label !== undefined) one('[data-label]', row).value = change.label;
+              if (change.private !== undefined) one('[data-private]', row).checked = change.private;
+              if (change.inactive !== undefined) one('[data-dead]', row).checked = change.inactive !== null;
+              if (change.inactive) {
+                one('[data-since]', row).value = change.inactive.since ?? '';
+                one('[data-note]', row).value = change.inactive.note ?? '';
+              }
+            }
+            // The empty row of a new project gives its place.
+            if (added.length) newLinks.replaceChildren();
+            for (const link of added.filter(item => !rowOf(item.url))) {
+              const row = addLink();
+              one('[data-url]', row).value = link.url;
+              one('[data-label]', row).value = link.label ?? '';
+              one('[data-private]', row).checked = link.private === true;
+              describeLink(row);
+            }
+            break;
+          }
+          default: one('[data-value]', block).value = value as string;
+        }
+        block.closest('details')!.open = true;
+      }
+      return lost;
+    }
+    one<HTMLButtonElement>('[data-draft-drop]', draftBox).addEventListener('click', () => {
+      if (!confirm('Прибрати чернетку й повернути форму до того, що є в каталозі?')) return;
+      stopKeeping();
+      location.reload();
     });
 
     form.addEventListener('submit', async event => {
@@ -430,7 +558,8 @@ const states: Record<string, string> = {
         });
         const answer = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(answer.error ?? `Не вдалося надіслати (код ${response.status}). Спробуйте пізніше.`);
-        sent = true;
+        stopKeeping();
+        draftBox.hidden = true;
         form.hidden = true;
         const thanks = document.querySelector<HTMLElement>('[data-thanks]')!;
         thanks.hidden = false;
@@ -444,8 +573,24 @@ const states: Record<string, string> = {
       }
     });
 
+    const left = draft.get();
+    let lost: string[] = [];
+    if (left) {
+      try {
+        lost = restore(left.changes);
+      } catch {
+        // Not a draft of this form (changed by hand or by a later version): what is not in place is not kept.
+        lost = ['частина полів'];
+      }
+      [comment.value, author.value] = [left.comment, left.author];
+      const when = new Date(left.savedAt).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+      one<HTMLElement>('[data-draft-text]', draftBox).textContent = `Відновлено вашу чернетку від ${when}. Усе змінене — у переліку перед кнопкою «Надіслати».${
+        lost.length ? ` Не перенеслося, бо каталог відтоді змінився: ${lost.join('; ')}.` : ''}`;
+      draftBox.hidden = false;
+    }
     lock();
     update();
+    keeping = true;
   }
 </script>
 
@@ -511,6 +656,8 @@ const states: Record<string, string> = {
   .review :global(ins), .review :global(del) { padding: 1px 6px; border-radius: 4px; }
   .review :global(ins) { background: var(--after-bg); color: var(--after-text); text-decoration: none; }
   .review :global(del) { background: var(--before-bg); color: var(--before-text); }
+  .draft { margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--active-line); border-radius: 10px; background: var(--active-bg); color: var(--active-text); font-size: .9rem; line-height: 1.5; }
+  .draft p { margin: 0 0 8px; overflow-wrap: anywhere; }
   .trap { position: absolute; left: -9999px; }
   .cf-turnstile { margin: 14px 0; }
   .submit { margin-top: 6px; padding: 11px 20px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 700; cursor: pointer; }

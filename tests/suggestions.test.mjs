@@ -7,6 +7,7 @@ import { batchSize, handleApi, rateLimits } from '../worker/index.js';
 import { checkSuggestion, newProjectGroups, suggestionFields, suggestionGroups, suggestionLimits } from '../src/lib/suggestions.ts';
 import { historyFieldLabels, projectHistory } from '../src/lib/edit-history.ts';
 import { addressKey } from '../src/lib/addresses.ts';
+import { draftDays, suggestionDraft, worthKeeping } from '../src/lib/suggestion-draft.ts';
 import { linkIssue } from '../src/lib/link-policy.ts';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { recordVersion } from '../scripts/lib/channel-editor.mjs';
@@ -375,4 +376,24 @@ test('dev-сервер: правила беруться щоразу, тож п�
   assert.equal(await ask(), 'старі правила');
   answer = 'нові правила';
   assert.equal(await ask(), 'нові правила');
+});
+
+test('чернетка форми: одна на проєкт, зникає за 30 днів; зіпсована чи вимкнене сховище — не помилка', () => {
+  const items = new Map();
+  const storage = { getItem: key => items.get(key) ?? null, setItem: (key, value) => items.set(key, value), removeItem: key => items.delete(key) };
+  const [own, other] = [suggestionDraft(channel.id, () => storage), suggestionDraft('new', () => storage)];
+  // Half typed: kept as it is, the rules are for sending.
+  const draft = { savedAt: '2026-12-23T10:00:00.000Z', changes: { links: links({ added: [{ url: 't.m' }] }) }, comment: 'Ще', author: '' };
+  assert.ok(own.put(draft));
+  assert.deepEqual(own.get(new Date('2026-12-24T10:00:00Z')), draft);
+  assert.equal(other.get(), null);
+  assert.equal(own.get(new Date(Date.parse(draft.savedAt) + draftDays * 86_400_000)), null);
+  assert.equal(items.size, 0, 'стара прибрана');
+  for (const text of ['{', 'null', '[]', '{"schema":1}', '{"schema":2,"savedAt":"2026-12-23T10:00:00Z","changes":{}}', '{"schema":1,"savedAt":"колись","changes":{}}']) {
+    storage.setItem(`khuk:suggestion:${channel.id}`, text);
+    assert.equal(own.get(), null, text);
+  }
+  const off = suggestionDraft('new', () => { throw new Error('SecurityError'); });
+  assert.deepEqual([off.put(draft), off.get(), off.remove()], [false, null, false]);
+  assert.deepEqual([worthKeeping({ changes: {}, comment: ' ' }), worthKeeping({ changes: {}, comment: 'а' }), worthKeeping(draft)], [false, true, true]);
 });
