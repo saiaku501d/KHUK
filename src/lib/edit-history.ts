@@ -13,7 +13,7 @@ import {
   depictedLabels, explicitnessLabels, formatDate, interactionLabels, levelLabels, linkRoles, paywallLabels, privateLinkLabel, subscribersLabel, type Channel,
   type ChannelLink, type Inactive, type SourceDescription,
 } from './channels.ts';
-import { kyivTime } from './community.ts';
+import { kyivTime, type EditKind } from './community.ts';
 import { descriptionLanguages } from './descriptions.ts';
 import { platformFromUrl, platformName } from './platforms.ts';
 
@@ -41,8 +41,12 @@ export type HistoryRow = {
   key: string; at: string; origin: string;
   /** A visitor's signature. */
   author?: string;
+  /** Suggested by a visitor. */
+  byVisitor?: true;
   /** The number of the visitor's suggestion. */
   ref?: string;
+  /** What kind of record it is, for its sign. */
+  kind: EditKind;
   /** What happened, when it is not a change of fields: the project submitted, its page created. */
   title?: string;
   /** The project this one was split from. */
@@ -170,6 +174,13 @@ export function changedFields(changes: Change[], channel: Channel, { reveal = fa
   }).sort((a, b) => historyFieldsOrder.indexOf(a.field) - historyFieldsOrder.indexOf(b.field));
 }
 
+/** Of an edit: its only subject when it has one worth telling apart — the activity of the project, its cover. */
+function editKind(fields: readonly HistoryField[]): EditKind {
+  const activity = fields.find(({ field }) => field === 'inactive');
+  if (activity) return activity.after.length ? 'inactive' : 'active';
+  return fields.every(({ field }) => field === 'cover' || field === 'coverNsfw') ? 'cover' : 'edit';
+}
+
 /**
  * The rows of a project's panel, the newest first. Two dates of its beginning are told apart: when it was submitted
  * (for the projects of the sheet, the answer of the form) and when its page appeared; the same moment is one row.
@@ -181,18 +192,18 @@ export function projectHistory(entries: readonly HistoryEntry[], channel: Channe
     if (entry.subject.kind !== 'project' || entry.subject.id !== channel.id) continue;
     const id = entry.id.replace(/^history-/, '');
     const row: HistoryRow = {
-      key: entry.id, id, at: entry.appliedAt, origin: originLabels[entry.origin] ?? entry.origin, ...(entry.author ? { author: entry.author } : {}), ...(entry.ref ? { ref: entry.ref } : {}), fields: [], ...(entry.commit && entry.action === 'updated' ? { restored: true } : {}),
+      key: entry.id, id, at: entry.appliedAt, origin: originLabels[entry.origin] ?? entry.origin, ...(entry.author ? { author: entry.author } : {}), ...(entry.origin === 'community' ? { byVisitor: true as const } : {}), ...(entry.ref ? { ref: entry.ref } : {}), kind: 'edit', fields: [], ...(entry.commit && entry.action === 'updated' ? { restored: true } : {}),
     };
     if (entry.action === 'created') {
       const from = projects.find(project => project.id === entry.relation?.splitFrom);
       const same = !channel.submittedAt || Math.abs(Date.parse(channel.submittedAt) - Date.parse(entry.appliedAt)) < 60_000;
       const source = from ? { source: { name: from.name, href: `/projects/${from.slug}/` } } : {};
-      rows.push({ ...row, title: same ? 'Додано до каталогу' : 'Створено сторінку', ...source });
+      rows.push({ ...row, kind: from ? 'split' : 'added', title: same ? 'Додано до каталогу' : 'Створено сторінку', ...source });
       // The same page tells of both.
-      if (!same) rows.push({ ...row, key: `${entry.id}-submitted`, at: channel.submittedAt!, origin: originLabels.import, title: 'Запропоновано до каталогу' });
+      if (!same) rows.push({ ...row, kind: 'submitted', key: `${entry.id}-submitted`, at: channel.submittedAt!, origin: originLabels.import, title: 'Запропоновано до каталогу' });
     } else if (entry.action === 'updated') {
       const fields = changedFields(entry.changes ?? [], channel);
-      if (fields.length) rows.push({ ...row, fields });
+      if (fields.length) rows.push({ ...row, kind: editKind(fields), fields });
     }
   }
   return rows.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));

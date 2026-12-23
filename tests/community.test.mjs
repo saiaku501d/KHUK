@@ -72,9 +72,10 @@ test('стан пропозиції: видно всім від надсилан
 test('рядок пропозиції: назва лише опублікованого проєкту, поля словами', () => {
   const names = { projects: { 'ch-00000001': ['Котики', 'kotyky'] }, fields: { name: 'Назва', level: 'Рівень' }, platforms: { telegram: 'Telegram' } };
   const row = item => suggestionRow({ ref: 'AAAAAAAA', createdAt: '', status: 'taken', fields: [], ...item }, names);
-  assert.deepEqual(row({ projectId: 'ch-00000001', fields: ['name', 'level', 'constructor'] }), { subject: 'Котики', href: '/projects/kotyky/', what: 'Назва, Рівень', label: 'На перевірці', tone: 'waiting' });
-  assert.deepEqual([row({ projectId: 'ch-0000000f' }).subject, row({ projectId: 'ch-0000000f' }).what], ['Проєкт каталогу', 'Коментар модератору']);
-  assert.deepEqual([row({ platform: 'telegram' }).subject, row({ platform: 'telegram' }).what, row({ platform: 'telegram', status: 'accepted' }).label], ['Новий проєкт', 'Telegram', 'Прийнято']);
+  assert.deepEqual(row({ projectId: 'ch-00000001', fields: ['name', 'level', 'constructor'] }), { kind: 'edit', subject: 'Котики', href: '/projects/kotyky/', what: 'Назва, Рівень', label: 'На перевірці', tone: 'waiting' });
+  assert.deepEqual([row({ projectId: 'ch-00000001' }).kind, row({}).kind], ['comment', 'added']);
+  assert.deepEqual([row({ projectId: 'ch-0000000f' }).subject, row({ projectId: 'ch-0000000f' }).what], ['Проєкт каталогу', 'Без змін у полях']);
+  assert.deepEqual([row({ platform: 'telegram' }).subject, row({ platform: 'telegram' }).what, row({ platform: 'telegram', status: 'accepted' }).label], ['Проєкт, якого ще немає в каталозі', 'Telegram', 'Прийнято']);
   assert.equal(row({ projectId: 'ch-00000001', status: 'accepted' }).label, 'Опрацьовано');
 });
 
@@ -88,6 +89,21 @@ test('правки каталогу: лише опубліковані, найн
     ...change(b, '2026-12-03T10:00:00+02:00', { origin: 'community', author: 'Оля', ref: '1A2B3C4D' }),
   ];
   assert.deepEqual(catalogHistory(entries, [a, b]).map(row => [row.project.name, row.origin, row.ref]), [['b', 'Пропозиція відвідувача', '1A2B3C4D'], ['a', 'Редактор', undefined]]);
+});
+
+test('вид запису: додано, виокремлено, лише обкладинка, зміна активності, решта — правка', () => {
+  const channel = { id: 'ch-0000000a', name: 'a', slug: 'a', links: [], sourceDescriptions: [], cover: '/covers/a.png', submittedAt: '2026-11-01T10:00:00+02:00' };
+  const at = '2026-12-02T10:00:00+02:00';
+  const kind = (before, after = {}) => catalogHistory(historyEntries({ channels: [{ ...channel, ...before }] }, { channels: [{ ...channel, ...after }] }, { origin: 'editor', appliedAt: at }), [channel])[0].kind;
+  assert.equal(kind({ cover: null }), 'cover');
+  assert.equal(kind({ cover: null }, { coverNsfw: true }), 'cover');
+  assert.equal(kind({ cover: null }, { level: 'nude' }), 'edit');
+  assert.equal(kind({}, { inactive: { since: '2026-01-01' }, level: 'nude' }), 'inactive');
+  assert.equal(kind({ inactive: { since: '2026-01-01' } }), 'active');
+  const source = { ...channel, id: 'ch-0000000b', name: 'b', slug: 'b' };
+  const added = related => catalogHistory(historyEntries({ channels: [] }, { channels: [channel] }, { origin: 'editor', appliedAt: at, related }), [channel, source]).map(row => row.kind);
+  assert.deepEqual(added(), ['added']);
+  assert.deepEqual(added({ [channel.id]: { splitFrom: source.id } }), ['split']);
 });
 
 test('планові роботи: минулі зникають, час — за Києвом; перевірка файла', () => {

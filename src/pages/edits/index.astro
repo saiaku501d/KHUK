@@ -6,11 +6,13 @@
  * of the visitor (src/lib/community.ts). A build that takes no suggestions has none of that block.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditIcon from '../../components/EditIcon.astro';
 import rawChannels from '../../data/channels.json';
 import rawHistory from '../../data/edit-history.jsonl?raw';
 import rawMaintenance from '../../data/maintenance.json';
 import { publishedChannels, type Channel } from '../../lib/channels';
-import { catalogHistory, editPath, historyTime, parseHistory } from '../../lib/edit-history';
+import { editKinds } from '../../lib/community';
+import { catalogHistory, editPath, historyBadge, historyTime, parseHistory } from '../../lib/edit-history';
 import { maintenanceTasks, plannedUntil, plannedWhen, runWhen, upcoming, type Maintenance, type MaintenanceTask } from '../../lib/maintenance';
 import { platformList } from '../../lib/platforms';
 import { suggestionFields } from '../../lib/suggestions';
@@ -75,7 +77,8 @@ const applied = edits.flatMap(edit => (edit.ref ? [edit.ref] : []));
         <ul class="rows" data-rows></ul>
         <template data-row>
           <li>
-            <span class="meta"><time></time> · № <span data-ref></span></span>
+            {(['added', 'edit', 'comment'] as const).map(kind => <EditIcon kind={kind} />)}
+            <span class="meta"><strong data-kind-name></strong><time></time><span>№ <span data-ref></span></span></span>
             <span class="subject"></span>
             <span class="what"></span>
             <span class="status"></span>
@@ -90,11 +93,18 @@ const applied = edits.flatMap(edit => (edit.ref ? [edit.ref] : []));
       {edits.length > shown && <p class="empty">Показано {shown} найновіших. Усі правки проєкту — на його сторінці, в «Історії змін».</p>}
       <ul class="rows">
         {edits.slice(0, shown).map(edit => (
-          <li data-edit={edit.ref}>
-            <span class="meta"><time datetime={edit.at}>{historyTime(edit.at)}</time> · {edit.origin}{edit.author && `: ${edit.author}`}{edit.ref && ` · № ${edit.ref}`}</span>
+          <li data-edit={edit.ref} data-kind={edit.kind}>
+            <EditIcon kind={edit.kind} />
+            <span class="meta">
+              <strong>{editKinds[edit.kind]}</strong><time datetime={edit.at}>{historyTime(edit.at)}</time>
+              <span class:list={{ visitor: edit.byVisitor }}>{edit.origin}{edit.author && `: ${edit.author}`}{edit.ref && ` · № ${edit.ref}`}</span>
+            </span>
             <a class="subject" href={`/projects/${edit.project.slug}/`}>{edit.project.name}</a>
-            <a class="what" href={editPath(edit)} aria-label={`Правка: ${edit.project.name}, ${historyTime(edit.at)}`}>
-              {edit.title ?? edit.fields.slice(0, fieldsShown).map(field => field.label).join(', ')}{edit.fields.length > fieldsShown && ` і ще ${edit.fields.length - fieldsShown}`}
+            <a class="what" href={editPath(edit)} aria-label={`${editKinds[edit.kind]}: ${edit.project.name}, ${historyTime(edit.at)}`}>
+              {edit.title
+                ? edit.source ? `Окремо від проєкту «${edit.source.name}»` : edit.project.categories.join(', ') || 'Додано до каталогу'
+                : edit.fields.slice(0, fieldsShown).map(field => <span class="chip" title={field.label}>{historyBadge(field)}</span>)}
+              {edit.fields.length > fieldsShown && <span class="more">+{edit.fields.length - fieldsShown}</span>}
             </a>
           </li>
         ))}
@@ -104,7 +114,7 @@ const applied = edits.flatMap(edit => (edit.ref ? [edit.ref] : []));
 </BaseLayout>
 
 <script>
-  import { isRef, kyivTime, suggestionRow, type PublicSuggestion } from '../../lib/community';
+  import { editKinds, isRef, kyivTime, suggestionRow, type PublicSuggestion } from '../../lib/community';
 
   // The page is built once and read for days: works that are over leave it by themselves.
   const works = [...document.querySelectorAll<HTMLElement>('[data-until]')];
@@ -128,6 +138,8 @@ const applied = edits.flatMap(edit => (edit.ref ? [edit.ref] : []));
     const show = (item: PublicSuggestion) => {
       const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
       const words = suggestionRow(item, names);
+      for (const icon of row.querySelectorAll<HTMLElement>('.icon')) if (icon.dataset.kind !== words.kind) icon.remove();
+      row.querySelector('[data-kind-name]')!.textContent = editKinds[words.kind];
       const time = row.querySelector('time')!;
       time.dateTime = item.createdAt;
       time.textContent = kyivTime(item.createdAt);
@@ -185,18 +197,26 @@ const applied = edits.flatMap(edit => (edit.ref ? [edit.ref] : []));
   dt { font-weight: 700; }
   dd { margin: 0; color: var(--text-soft); font-size: .92rem; }
   small { display: block; margin-top: 2px; color: var(--muted); font-size: .8rem; line-height: 1.4; }
-  .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .rows li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 12px; padding: 11px 0; border-top: 1px solid var(--line); }
   .rows li:first-child { border-top: 0; }
-  .meta { grid-column: 1; color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
-  .subject { grid-column: 1; justify-self: start; color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
+  .rows :global(.icon) { grid-column: 1; grid-row: 1 / span 3; margin-top: 2px; }
+  .meta { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+  .meta strong { color: var(--text-soft); }
+  [data-kind='added'] .meta strong, [data-kind='split'] .meta strong { color: var(--accent-soft); }
+  .visitor { padding: 1px 7px; border: 1px solid var(--tag-line); border-radius: 5px; background: var(--tag-bg); color: var(--tag-text); }
+  .subject { grid-column: 2; justify-self: start; color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
   .subject :global(a) { color: inherit; }
   a.subject, .subject :global(a) { text-decoration: none; }
   a.subject:hover, .subject :global(a:hover) { text-decoration: underline; }
-  .what { grid-column: 1; justify-self: start; font-size: .88rem; overflow-wrap: anywhere; }
+  .what { grid-column: 2; justify-self: start; font-size: .88rem; overflow-wrap: anywhere; }
+  a.what:has(.chip) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 2px; }
+  .chip { padding: 2px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--chip-bg); color: var(--text-soft); font-size: .76rem; line-height: 1.35; }
+  a.what:hover .chip { border-color: var(--accent); }
+  .more { color: var(--muted); font-size: .76rem; }
   span.what { color: var(--text-soft); }
   a.what { text-decoration: none; }
   a.what:hover { text-decoration: underline; }
-  .status { grid-column: 2; grid-row: 1 / span 3; align-self: center; padding: 3px 9px; border: 1px solid transparent; border-radius: 5px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+  .status { grid-column: 3; grid-row: 1 / span 3; align-self: center; padding: 3px 9px; border: 1px solid transparent; border-radius: 5px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
   .status[data-tone='waiting'] { border-color: var(--tag-line); background: var(--tag-bg); color: var(--tag-text); }
   .status[data-tone='accepted'] { background: var(--after-bg); color: var(--after-text); }
   .status[data-tone='rejected'] { border-color: var(--neutral-line); background: var(--neutral-bg); color: var(--neutral-text); }

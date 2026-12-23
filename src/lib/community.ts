@@ -6,6 +6,13 @@ export const communityPath = '/edits/';
 /** The page with the visitor's own suggestion found and marked. */
 export const followPath = (ref: string) => `${communityPath}?ref=${ref}`;
 
+/** Kinds of records in the lists of edits and suggestions, in words; the sign of each is in components/EditIcon.astro. */
+export const editKinds = {
+  added: 'Новий проєкт', split: 'Виокремлено', submitted: 'Запропоновано', edit: 'Правка', cover: 'Обкладинка',
+  inactive: 'Неактивний', active: 'Знову активний', comment: 'Коментар',
+} as const;
+export type EditKind = keyof typeof editKinds;
+
 /** How long the site shows a suggestion after the moderator's decision. */
 export const decidedDays = 30;
 /** …and one that waits for the decision: a queue nobody opens must not grow for ever. */
@@ -49,9 +56,10 @@ export function suggestionRow({ projectId, platform, fields, status }: PublicSug
     rejected: { label: 'Відхилено', tone: 'rejected' },
   }[status] as { label: string; tone: string; note?: string };
   return {
-    subject: project ? project[0] : projectId ? 'Проєкт каталогу' : 'Новий проєкт',
+    kind: (!projectId ? 'added' : fields.length ? 'edit' : 'comment') as EditKind,
+    subject: project ? project[0] : projectId ? 'Проєкт каталогу' : 'Проєкт, якого ще немає в каталозі',
     href: project ? `/projects/${project[1]}/` : null,
-    what: projectId ? asked.join(', ') || 'Коментар модератору' : names.platforms[platform ?? ''] ?? 'Сайт',
+    what: projectId ? asked.join(', ') || (fields.length ? 'Зміни в полях' : 'Без змін у полях') : names.platforms[platform ?? ''] ?? 'Сайт',
     ...state,
   };
 }
