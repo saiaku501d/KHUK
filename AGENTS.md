@@ -37,7 +37,8 @@
 - `src/data/edit-history.jsonl` keeps every edit of a project or an author, one per line, only appended
   (`scripts/lib/edit-history.mjs`). The panel and `sync:kkhui` write it; a script that edits records as an editor would
   must call `historyEntries` and `appendHistory` too. Counts and texts of `sync:telegram`/`sync:youtube`, moved covers and
-  renames by migrations are not edits. The site does not show it yet.
+  renames by migrations are not edits.
+  The side panel of a project page shows it (`src/lib/edit-history.ts`): free text only while it is still on the page; a new field of a record needs its caption in `historyFieldLabels`.
 - Only channels with `verified: true` and without `inRussian` (run in Russian: marked, not shown for now) are published: `isPublished()`.
 - Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds
   `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).

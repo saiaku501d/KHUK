@@ -17,7 +17,7 @@ export const depictedValues = ['women', 'men', 'futa'];
 export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
-const fieldOrder = [
+export const channelFields = [
   'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
   'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'inRussian', 'submittedAt', 'updatedAt',
 ];
@@ -198,8 +198,8 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
 }
 
 function ordered(record) {
-  const known = fieldOrder.filter(key => Object.hasOwn(record, key)).map(key => [key, record[key]]);
-  const rest = Object.entries(record).filter(([key]) => !fieldOrder.includes(key));
+  const known = channelFields.filter(key => Object.hasOwn(record, key)).map(key => [key, record[key]]);
+  const rest = Object.entries(record).filter(([key]) => !channelFields.includes(key));
   return Object.fromEntries([...known, ...rest]);
 }
 

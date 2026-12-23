@@ -1,7 +1,7 @@
 // The history of edits: what changed in a project or an author, when and by whom. Kept in src/data/edit-history.jsonl,
 // one entry per line: new ones go to the end, and git joins the lines two people added (merge=union in
 // .gitattributes) where a JSON array would give a conflict. The order of lines is therefore not certain — readHistory
-// sorts by time. Nothing shows the history yet (docs/roadmap.md).
+// sorts by time. The side panel of a project's page shows it (src/lib/edit-history.ts).
 //
 // An entry: `subject` (project or author, its id), `name` at that time, `appliedAt`, `origin`, `action` and
 // - updated: `changes`, each field with `before` and `after` (absent when there was or is no value);

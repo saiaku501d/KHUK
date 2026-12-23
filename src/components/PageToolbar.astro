@@ -2,16 +2,17 @@
 /**
  * The technical row of an entity page (as in the KKHUI catalog), compact: «↻ 21.12.2026 · Додано: 04.09.2026» — when
  * the record was last changed (only if later than added) and when it was added. The dates are of the record in the catalog, not
- * of the channel's own activity; the full dates are in the hints. A history of edits may join it later.
+ * of the channel's own activity; the full dates are in the hints. `history`: the page has a side panel (EditHistory.astro), and the button opens it.
  */
 import { formatDate, recordStamp, shortDate } from '../lib/channels';
 
 interface Props {
   submittedAt?: string | null;
   updatedAt?: string | null;
+  history?: boolean;
 }
 
-const { submittedAt = null, updatedAt = null } = Astro.props;
+const { submittedAt = null, updatedAt = null, history = false } = Astro.props;
 const stamp = recordStamp({ submittedAt, updatedAt });
 ---
 
@@ -34,11 +35,16 @@ const stamp = recordStamp({ submittedAt, updatedAt });
   ) : (
     <span class="record-stamp">Дата запису не зафіксована</span>
   )}
+  {history && (
+    <button type="button" class="history-button" data-history-open aria-controls="history" aria-haspopup="dialog">Історія змін</button>
+  )}
 </div>
 
 <style>
   .page-toolbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px 14px; min-width: 0; min-height: 30px; margin: 0 0 6px; }
   .record-stamp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--muted); font-size: .78rem; line-height: 1.4; }
   time { color: inherit; }
+  .history-button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--accent-soft); font: inherit; font-size: .78rem; cursor: pointer; }
+  .history-button:hover { border-color: var(--accent); }
   @media (max-width: 670px) { .page-toolbar { justify-content: flex-start; } }
 </style>

@@ -35,7 +35,7 @@ export const originDescriptions: Record<Origin, string> = {
 
 /** The stored value: «both» is own and others' work in one project (an artist who translates too), when no category says it. */
 export type StoredOrigin = Origin | 'both';
-const originsOf = (stored: StoredOrigin | null): Origin[] => (stored === 'both' ? [...origins] : stored ? [stored] : []);
+export const originsOf = (stored: StoredOrigin | null): Origin[] => (stored === 'both' ? [...origins] : stored ? [stored] : []);
 export const storedOrigin = (values: readonly Origin[]): StoredOrigin | null => (values.length > 1 ? 'both' : values[0] ?? null);
 
 /** The origins in words: «Власне», «Власне й чуже». */

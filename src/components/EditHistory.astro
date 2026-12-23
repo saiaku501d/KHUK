@@ -1,0 +1,97 @@
+---
+/**
+ * The side panel of a project, after KKHUI's: the one place to change its data, then the history of its edits. Opened
+ * by the button of the technical row ([data-history-open]) or by the #history address. For now only the local panel is
+ * there to edit with, and only under `npm run dev`; visitors' suggestions are to come into the same block
+ * (docs/roadmap.md). Unlike KKHUI, each edit says right here what changed instead of opening a page of its own.
+ */
+import LocalEditLink from './LocalEditLink.astro';
+import { historyTime, type HistoryRow } from '../lib/edit-history';
+
+interface Props { id: string; rows: HistoryRow[] }
+const { id, rows } = Astro.props;
+---
+<dialog class="history" id="history" aria-labelledby="history-title">
+  <header>
+    <h2 id="history-title">{import.meta.env.DEV ? 'Редагування й історія змін' : 'Історія змін'}</h2>
+    <button type="button" class="close" data-history-close aria-label="Закрити">×</button>
+  </header>
+  {import.meta.env.DEV && <section class="actions" aria-label="Редагування"><LocalEditLink id={id} /></section>}
+  {rows.length === 0 && <p class="empty">Змін ще не записано.</p>}
+  <ol>
+    {rows.map(row => (
+      <li>
+        <p class="meta"><time datetime={row.at}>{historyTime(row.at)}</time><span>{row.origin}</span></p>
+        {row.title && <p class="title">{row.title}</p>}
+        {row.source && <p class="line">Виокремлено з проєкту {row.source.href ? <a href={row.source.href}>{row.source.name}</a> : row.source.name}</p>}
+        {row.lines.length > 0 && (
+          <dl>
+            {row.lines.map(line => (
+              <div>
+                <dt>{line.label}</dt>
+                <dd>
+                  {line.from !== undefined && <><span class="old"><span class="visually-hidden">було: </span>{line.from}</span><span aria-hidden="true"> → </span><span class="visually-hidden">, стало: </span>{line.to}</>}
+                  {line.added?.map(value => <span class="value added"><span aria-hidden="true">+ </span><span class="visually-hidden">додано: </span>{value}</span>)}
+                  {line.removed?.map(value => <span class="value removed"><span aria-hidden="true">− </span><span class="visually-hidden">прибрано: </span>{value}</span>)}
+                  {line.text}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </li>
+    ))}
+  </ol>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#history');
+  if (dialog) {
+    const open = () => { if (!dialog.open) dialog.showModal(); };
+    for (const button of document.querySelectorAll('[data-history-open]')) button.addEventListener('click', open);
+    dialog.querySelector('[data-history-close]')?.addEventListener('click', () => dialog.close());
+    // A click on the dimmed page beside the panel closes it.
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+      if (location.hash === '#history') history.replaceState(history.state, '', location.pathname + location.search);
+    });
+    const fromAddress = () => { if (location.hash === '#history') open(); };
+    window.addEventListener('hashchange', fromAddress);
+    // Not over the 18+ screen: a modal panel would leave its button out of reach.
+    if (document.documentElement.hasAttribute('data-age-confirmed')) fromAddress();
+    else document.getElementById('age-ok')?.addEventListener('change', fromAddress, { once: true });
+  }
+</script>
+
+<style>
+  .history {
+    position: fixed; inset: 0 0 0 auto; margin: 0; width: min(420px, 100vw); max-width: none; height: 100dvh; max-height: 100dvh; box-sizing: border-box;
+    padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--panel); color: var(--text); overflow-y: auto; overscroll-behavior: contain;
+  }
+  .history::backdrop { background: color-mix(in srgb, var(--shade) 70%, transparent); }
+  header {
+    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  h2 { margin: 0; font-size: 1.05rem; }
+  .close { min-width: 36px; min-height: 36px; border: 0; border-radius: 7px; background: transparent; color: var(--text-soft); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .close:hover { background: var(--panel-2); color: var(--text); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 18px 0; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); }
+  .empty { margin: 16px 18px; color: var(--muted); font-size: .88rem; }
+  ol { list-style: none; margin: 0; padding: 4px 18px 24px; }
+  li { padding: 14px 0; }
+  li + li { border-top: 1px solid var(--line); }
+  p { margin: 0; }
+  .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; color: var(--muted); font-size: .76rem; }
+  time { font-variant-numeric: tabular-nums; }
+  .title { margin-top: 6px; font-size: .9rem; font-weight: 600; }
+  .line { margin-top: 4px; font-size: .84rem; color: var(--text-soft); overflow-wrap: anywhere; }
+  dl { margin: 8px 0 0; display: grid; gap: 8px; }
+  dt { color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+  dd { margin: 2px 0 0; font-size: .88rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+  .value { display: block; }
+  .added > span:first-child { color: var(--accent-soft); font-weight: 700; }
+  .removed, .old { color: var(--muted); }
+  .removed { text-decoration: line-through; }
+  .removed > span:first-child { display: inline-block; white-space: pre; }
+</style>
