@@ -9,7 +9,7 @@ export function maintenancePage({ planned, runs }, { token, notice = '', error =
   const value = name => attr(entered?.get(name) ?? '');
   return layout('Обслуговування', `
     <h1>Обслуговування</h1>
-    <p class="muted">Заплановані роботи видно на сторінці «Спільнота» після оновлення сайту; коли вони минають, сторінка ховає їх сама.</p>
+    <p class="muted">Заплановані роботи видно на сторінці «Долучитися» після оновлення сайту; коли вони минають, сторінка ховає їх сама.</p>
     ${noticeBlock(notice)}
     ${errorBlock(error)}
     <form method="post" action="/maintenance" class="box">${hidden('token', token)}

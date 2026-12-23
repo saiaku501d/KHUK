@@ -1,0 +1,72 @@
+---
+/**
+ * The visitor's settings: a button in the header opens a small panel over the page (a native popover: Esc, a click
+ * outside or the button again close it). Now it holds the palette; another setting is another fieldset here. The
+ * choice is applied before the page shows by the script in BaseLayout; here it is changed and kept (src/lib/palettes.ts).
+ */
+import { palettes } from '../lib/palettes';
+---
+
+<button type="button" class="open" popovertarget="settings" aria-label="Налаштування" title="Налаштування">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="teeth" d="M12 2v4M12 18v4M2 12h4M18 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M19.07 4.93l-2.83 2.83M7.76 16.24l-2.83 2.83" /><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="2.5" />
+  </svg>
+</button>
+<div class="settings" id="settings" popover role="dialog" aria-labelledby="settings-title">
+  <h2 id="settings-title">Налаштування</h2>
+  <fieldset>
+    <legend>Палітра</legend>
+    {palettes.map(palette => (
+      <label>
+        <input type="radio" name="palette" value={palette.id} autocomplete="off" />
+        <span class="swatch" style={`background:${palette.swatch}`} aria-hidden="true"></span>
+        {palette.label}
+      </label>
+    ))}
+  </fieldset>
+  <p>Зберігається лише в цьому браузері.</p>
+</div>
+
+<script>
+  import { defaultPalette, paletteKey, palettes } from '../lib/palettes';
+
+  const known = new Set<string>(palettes.map(palette => palette.id));
+  const root = document.documentElement;
+  const current = root.dataset.palette && known.has(root.dataset.palette) ? root.dataset.palette : defaultPalette;
+  for (const choice of document.querySelectorAll<HTMLInputElement>('#settings input[name="palette"]')) {
+    choice.checked = choice.value === current;
+    choice.addEventListener('change', () => {
+      // The choice is kept as made: if the default changes later, a visitor who chose keeps their palette.
+      root.dataset.palette = choice.value;
+      try { localStorage.setItem(paletteKey, choice.value); } catch {}
+    });
+  }
+</script>
+
+<style>
+  .open {
+    flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+    border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .open:hover, .open:has(+ :popover-open) { border-color: var(--line); background: var(--panel-2); color: var(--text); }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .teeth { stroke-width: 3.6; }
+  /* In the browser's top layer, so placed by the window: under the button, at the right edge of the header's column. */
+  .settings {
+    position: fixed; inset: 48px max(24px, calc((100% - var(--page-width)) / 2 + 24px)) auto auto; box-sizing: border-box; width: 230px; margin: 0; padding: 14px;
+    max-height: calc(100dvh - 60px); overflow-y: auto;
+    border: 1px solid var(--line-strong); border-radius: 11px; background: var(--panel); color: var(--text); box-shadow: 0 14px 40px color-mix(in srgb, var(--shade) 70%, transparent);
+  }
+  h2 { margin: 0 0 10px; font-size: 1rem; }
+  fieldset { display: grid; gap: 2px; margin: 0 -6px; padding: 0; border: 0; }
+  legend { margin-bottom: 4px; padding: 0 6px; color: var(--muted); font-size: .8rem; }
+  label { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 9px; border: 1px solid transparent; border-radius: 8px; font-size: .92rem; cursor: pointer; }
+  label:hover { background: var(--panel-2); }
+  label:has(:checked) { border-color: var(--selected-line); background: var(--selected-bg); color: var(--selected-text); }
+  label:has(:focus-visible) { outline: 2px solid var(--accent-soft); outline-offset: 1px; }
+  /* Not seen, still reached by the keyboard: the whole row is the choice. */
+  input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+  .swatch { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-strong); }
+  p { margin: 10px 0 0; color: var(--muted); font-size: .76rem; }
+  @media (max-width: 680px) { .settings { right: 14px; } }
+</style>

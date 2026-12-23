@@ -187,7 +187,7 @@ const states: Record<string, string> = {
   <button type="submit" class="submit">Надіслати пропозицію</button>
   <p class="status" data-status role="status"></p>
   <p class="hint" data-draft-state></p>
-  <p class="hint">IP-адресу не зберігаємо: лише її незворотний відбиток, щоб обмежити кількість пропозицій поспіль. На сторінці «Спільнота» всі бачать лише, якого проєкту й полів стосується пропозиція та чи її прийнято.</p>
+  <p class="hint">IP-адресу не зберігаємо: лише її незворотний відбиток, щоб обмежити кількість пропозицій поспіль. На сторінці «Долучитися» всі бачать лише, якого проєкту й полів стосується пропозиція та чи її прийнято.</p>
   {known && <script is:inline type="application/json" data-known set:html={JSON.stringify(known).replaceAll('<', '\\u003c')} />}
 </form>
 
@@ -200,7 +200,7 @@ const states: Record<string, string> = {
     <p>Пропозицію надіслано. Її перегляне модератор; якщо приймуть, вона зʼявиться в історії змін проєкту.</p>
     <p><a href={`/projects/${channel.slug}/`}>Повернутися до проєкту</a></p>
   </>}
-  <p data-follow hidden>Номер пропозиції — <strong data-ref></strong>. <a data-follow-link>Стежити за нею на сторінці «Спільнота»</a></p>
+  <p data-follow hidden>Номер пропозиції — <strong data-ref></strong>. <a data-follow-link>Стежити за нею на сторінці «Долучитися»</a></p>
 </section>
 
 {turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
