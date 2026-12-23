@@ -5,7 +5,8 @@
 //   npm run sync:videos -- --dry-run   # only the report
 //
 // The key is the one of sync:youtube (YOUTUBE_API_KEY, see there). A video that is gone from YouTube is marked so, not
-// deleted; the videos of a channel that could not be read stay as they were.
+// deleted; the videos of a channel that could not be read stay as they were. What was taken out in the panel
+// (src/data/materials-removed.json) is not brought back.
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { isWorking } from '../src/lib/activity.ts';
@@ -13,7 +14,7 @@ import { publishedChannels } from '../src/lib/channels.ts';
 import { kyivNow, readChannels, writeChannels } from './lib/channel-editor.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { recordRun } from './lib/maintenance.mjs';
-import { materialsFile, readMaterials, withVideos } from './lib/materials.mjs';
+import { materialsFile, readMaterials, readRemoved, withVideos } from './lib/materials.mjs';
 import { readVideos, youtubeTarget } from './lib/youtube.mjs';
 import { fetchYoutube } from './sync-youtube.mjs';
 
@@ -48,7 +49,7 @@ async function main() {
   const { found, report } = await readProjectVideos(await readChannels(dataFile), { fetchJson: url => fetchYoutube(url), log: line => console.log(line) });
   // Read after the network: the panel may have saved choices meanwhile.
   const before = await readMaterials();
-  const materials = withVideos(before, found, { today: kyivNow().slice(0, 10) });
+  const materials = withVideos(before, found, { today: kyivNow().slice(0, 10), out: await readRemoved() });
   const gone = materials.filter(item => item.gone && !before.some(old => old.url === item.url && old.gone));
   console.log(`\nПрочитано каналів: ${report.read}, не вдалося: ${report.failed}. Нових відео: ${materials.length - before.length}, зникло: ${gone.length}.`);
   for (const item of gone) console.log(`Немає на YouTube: ${item.title} · ${item.url}`);

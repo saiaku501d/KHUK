@@ -5,10 +5,10 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cornerMaterials, corners } from '../src/lib/corners.ts';
-import { firstRow, isShort, materialBlocks, materialsOf, materialsProblems, materialTitle, videoLength, videoUrl, youtubeId } from '../src/lib/materials.ts';
+import { firstRow, isShort, materialBlocks, materialsOf, materialsProblems, materialTitle, removedProblems, videoLength, videoUrl, youtubeId } from '../src/lib/materials.ts';
 import { searchTexts } from '../src/lib/search-texts.ts';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
-import { addMaterial, choiceOf, materialFromForm, parsePost, saveChoices, withKkhuiNews, withoutProject, withVideos } from '../scripts/lib/materials.mjs';
+import { addMaterial, choiceOf, materialFromForm, outWithoutProject, parsePost, restoreMaterial, saveChoices, takeShorts, withKkhuiNews, withoutProject, withVideos } from '../scripts/lib/materials.mjs';
 import { readVideos, videoSeconds } from '../scripts/lib/youtube.mjs';
 import { readProjectVideos } from '../scripts/sync-videos.mjs';
 
@@ -153,6 +153,34 @@ test('розбір: змінюються лише змінені рядки, ч�
   assert.equal(saveChoices(saved.materials, form([row(list[0]), row(list[2], { show: 'hidden' })]), { tagOrder: tags }).changed, 1, 'незмінений рядок зі старого вікна нічого не повертає назад');
 });
 
+test('видалення: скрипти видаленого не повертають, редактор — може', () => {
+  const list = [video('a', { show: 'corners' }), video('b'), video('c', { game: 'Гра' }), video('d', { seconds: 50 }), video('e', { seconds: 50, show: 'corners' }), video('f', { seconds: 50, project: 'ch-00000002' })];
+  const rows = (items, more = {}) => new URLSearchParams([...items.flatMap((item, i) => [[`m.${i}.url`, item.url], [`m.${i}.was`, choiceOf(item)], [`m.${i}.show`, item.show ?? ''], [`m.${i}.game`, item.game ?? '']]), ...Object.entries(more)]);
+  const one = saveChoices(list, rows(list.slice(0, 2), { 'm.0.delete': '1' }), { tagOrder: tags });
+  assert.deepEqual([one.changed, one.removed, letters(one.materials), one.out.removed], [0, 1, 'bcdef', [list[0]]]);
+  const rest = saveChoices(list, rows(list.slice(0, 3), { rest: 'delete' }), { tagOrder: tags });
+  assert.equal(letters(rest.out.removed), 'b', 'лише рядки, у яких нічого не вибрано');
+  const back = restoreMaterial(one.materials, one.out, list[0].url);
+  assert.deepEqual([back.materials.find(item => item.url === list[0].url), back.out.removed], [list[0], []]);
+  assert.throws(() => restoreMaterial(back.materials, back.out, list[0].url), error => error.status === 409);
+
+  const found = new Map([['ch-00000001', [...'adexyz'].map(letter => ({ id: id(letter), title: letter, publishedAt: '2026-12-01T10:00:00Z', seconds: 'dexy'.includes(letter) ? 50 : 600 }))]]);
+  const off = takeShorts(one.materials, one.out, 'ch-00000001', false);
+  assert.deepEqual([letters(off.materials), off.removed, off.out.withoutShorts], ['bcef', 1, ['ch-00000001']], 'вибране для кутків і чуже лишається');
+  const synced = withVideos(off.materials, found, { today: '2026-12-06', out: off.out });
+  assert.equal([...letters(synced)].sort().join(''), 'bcefz', 'ні видаленого, ні нових коротких');
+  const on = takeShorts(off.materials, off.out, 'ch-00000001', true);
+  assert.equal([...letters(withVideos(on.materials, found, { today: '2026-12-06', out: on.out }))].sort().join(''), 'bcdefxyz');
+  const news = [{ gameId: 'g1', url: post(7).url, title: 'Демо', date: '2026-11-01' }];
+  assert.deepEqual(withKkhuiNews([], news, [{ id: 'g1', slug: 'hra', title: 'Гра' }], [make(1)], { withoutShorts: [], removed: [post(7)] }).added, []);
+
+  assert.deepEqual(outWithoutProject(off.out, 'ch-00000001'), { withoutShorts: [], removed: [] });
+  assert.equal(outWithoutProject(off.out, 'ch-00000001', 'ch-00000002').withoutShorts[0], 'ch-00000002');
+  assert.deepEqual(removedProblems(off.out, off.materials, { projects, tags }), []);
+  assert.equal(removedProblems({ withoutShorts: ['ch-нема'], removed: [list[1]] }, list, { projects, tags }).length, 2);
+  assert.equal(removedProblems([], list, { projects, tags }).length, 1);
+});
+
 test('панель: список матеріалів, розбір, додавання; видалення проєкту забирає його матеріали', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'khuk-materials-'));
   const path = name => join(dir, `${name}.json`);
@@ -185,9 +213,21 @@ test('панель: список матеріалів, розбір, додав�
     const twice = await send('/materials/add', { url: 'https://t.me/kotyky/9' });
     assert.equal(twice.status, 409);
     assert.match(await twice.text(), /value="https:\/\/t\.me\/kotyky\/9"/);
+    const out = async () => JSON.parse(await readFile(path('materials-removed'), 'utf8'));
+    const nine = 'https://t.me/kotyky/9';
+    assert.match(decodeURIComponent((await send('/materials', { 'm.0.url': nine, 'm.0.was': choiceOf({}), 'm.0.delete': '1', back: '/materials' })).headers.get('location')), /Видалено:\+1/);
+    assert.deepEqual([(await saved()).some(item => item.url === nine), (await out()).removed[0].url], [false, nine]);
+    assert.match(await (await fetch(`${origin}/materials?view=removed`)).text(), /Новий огляд[\s\S]*Повернути/);
+    assert.equal((await send('/materials/restore', { url: nine })).status, 303);
+    assert.equal((await send('/materials/restore', { url: nine })).status, 409);
+    assert.deepEqual([(await saved()).some(item => item.url === nine), (await out()).removed], [true, []]);
+    assert.equal((await send('/materials/shorts', { project: channel.id, take: '', token: 'x' })).status, 403);
+    assert.equal((await send('/materials/shorts', { project: channel.id, take: '' })).status, 303);
+    assert.deepEqual((await out()).withoutShorts, [channel.id]);
     const version = /name="version" value="([^"]+)"/.exec(await (await fetch(`${origin}/delete?id=${channel.id}`)).text())[1];
     assert.equal((await send('/delete', { id: channel.id, version, confirm: '1' })).status, 303);
     assert.deepEqual(await saved(), []);
+    assert.deepEqual(await out(), { withoutShorts: [], removed: [] });
   } finally {
     await new Promise(resolve => { server.close(resolve); });
     await rm(dir, { recursive: true });

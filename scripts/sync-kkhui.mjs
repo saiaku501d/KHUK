@@ -23,7 +23,7 @@ import { keepImage, saveCover } from './lib/covers.mjs';
 import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { kkhuiDevelopersUrl, reportLines, syncAuthors } from './lib/kkhui-sync.mjs';
-import { materialsFile, readMaterials, withKkhuiNews } from './lib/materials.mjs';
+import { materialsFile, readMaterials, readRemoved, withKkhuiNews } from './lib/materials.mjs';
 import { validateChannels } from './validate-data.mjs';
 
 const dataDir = fileURLToPath(new URL('../src/data/', import.meta.url));
@@ -49,7 +49,7 @@ async function keepAvatar(avatar, { name, dir }) {
 async function syncDevlogs(dir, dryRun) {
   const [news, games, channels] = [await kkhuiData('game-news-manual', dir), await kkhuiData('games', dir), await readChannels(join(dataDir, 'channels.json'))];
   const before = await readMaterials();
-  const { materials, added } = withKkhuiNews(before, news, games, channels);
+  const { materials, added } = withKkhuiNews(before, news, games, channels, await readRemoved());
   console.log(added.length ? `\nНових девлоґів з KKHUI: ${added.length} — ${added.join('; ')}.` : '\nНових девлоґів у KKHUI немає.');
   if (dryRun || JSON.stringify(materials) === JSON.stringify(before)) return;
   await writeChannels(materialsFile, materials);

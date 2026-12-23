@@ -144,3 +144,15 @@ export function materialsProblems(materials: unknown, { projects, tags }: { proj
     return problems.map(problem => `materials.json[${index}] ${url}: ${problem}`);
   });
 }
+
+/** src/data/materials-removed.json: what the moderator took out, kept so that the scripts do not bring it back. */
+export function removedProblems(out: unknown, materials: readonly Pick<Material, 'url'>[], known: { projects: readonly string[]; tags: readonly string[] }): string[] {
+  const { withoutShorts, removed } = (out ?? {}) as { withoutShorts?: unknown; removed?: unknown };
+  if (!Array.isArray(withoutShorts) || !Array.isArray(removed)) return ['materials-removed.json: потрібні списки withoutShorts і removed'];
+  const here = new Set(materials.map(material => material.url));
+  return [
+    ...withoutShorts.filter(id => !known.projects.includes(id)).map(id => `materials-removed.json: проєкту «${id}» немає`),
+    ...materialsProblems(removed, known).map(problem => problem.replace('materials.json', 'materials-removed.json')),
+    ...removed.filter(item => here.has(item?.url)).map(item => `materials-removed.json: ${item.url} є і серед матеріалів`),
+  ];
+}

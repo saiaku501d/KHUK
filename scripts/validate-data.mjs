@@ -10,7 +10,7 @@ import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
 import { maintenanceProblems } from '../src/lib/maintenance.ts';
-import { materialsProblems } from '../src/lib/materials.ts';
+import { materialsProblems, removedProblems } from '../src/lib/materials.ts';
 import { historyProblems } from './lib/edit-history.mjs';
 import { isMain } from './lib/is-main.mjs';
 
@@ -21,6 +21,7 @@ const authorsData = JSON.parse(await readFile(new URL('../src/data/authors.json'
 
 const maintenance = JSON.parse(await readFile(new URL('../src/data/maintenance.json', import.meta.url), 'utf8'));
 const materials = JSON.parse(await readFile(new URL('../src/data/materials.json', import.meta.url), 'utf8'));
+const removedMaterials = JSON.parse(await readFile(new URL('../src/data/materials-removed.json', import.meta.url), 'utf8'));
 
 const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
 // An image: an https address, or a local cover kept in public/covers/ (scripts/lib/covers.mjs), uploaded to R2 later.
@@ -237,8 +238,9 @@ export function validateTagGroups(groups) {
 }
 
 if (isMain(import.meta.url)) {
+  const known = { projects: channels.map(channel => channel.id), tags: tagGroups.flatMap(group => group.tags) };
   const problems = [...validateTagGroups(tagGroups), ...validateChannels(channels), ...await historyProblems(), ...maintenanceProblems(maintenance), 
-    ...materialsProblems(materials, { projects: channels.map(channel => channel.id), tags: tagGroups.flatMap(group => group.tags) })];
+    ...materialsProblems(materials, known), ...removedProblems(removedMaterials, materials, known)];
   if (problems.length) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);
