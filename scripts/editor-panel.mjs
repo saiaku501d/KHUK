@@ -172,8 +172,8 @@ export function createPanelServer(options = {}) {
       const source = options.suggestionsSource ?? suggestionsSource();
       const from = source.local ? 'Джерело — локальний сайт (npm run dev).' : `Джерело — ${source.url}.`;
       try {
-        await serial(() => pullSuggestions(suggestionsFile, source, { fetcher }));
-        return { source: from };
+        const { unclear } = await serial(() => pullSuggestions(suggestionsFile, source, { fetcher }));
+        return { source: from, ...(unclear ? { notice: `Незрозумілих цій панелі пропозицій: ${unclear}. Вони лишилися на сайті: оновіть код і перезапустіть панель.` } : {}) };
       } catch (error) {
         if (error instanceof EditProblem) throw error;
         return { source: from, notice: source.local ? 'Локальний сайт не запущено, тож нових пропозицій не забрано.' : `Не вдалося забрати нові пропозиції: ${error.message}.` };

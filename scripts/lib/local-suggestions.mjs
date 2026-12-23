@@ -5,7 +5,6 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
-import { handleApi } from '../../worker/index.js';
 
 export const localToken = 'local';
 const localFile = fileURLToPath(new URL('../../data/local-suggestions.sqlite', import.meta.url));
@@ -28,8 +27,11 @@ export function localDatabase(file = ':memory:') {
   };
 }
 
-/** A handler for the dev server: answers /api/…, passes on the rest. */
-export function localSuggestions({ file = localFile } = {}) {
+/**
+ * A handler for the dev server: answers /api/…, passes on the rest. `worker` gives the Worker's module as it is now.
+ * @param {{ file?: string, worker?: () => Promise<any> }} [options]
+ */
+export function localSuggestions({ file = localFile, worker = () => import('../../worker/index.js') } = {}) {
   const env = { SUGGESTIONS: localDatabase(file), TURNSTILE_SECRET: localToken, SUGGESTIONS_TOKEN: localToken };
   const fetcher = async () => Response.json({ success: true });
   return async (req, res, next) => {
@@ -41,6 +43,7 @@ export function localSuggestions({ file = localFile } = {}) {
       const request = new Request(new URL(req.url, 'http://127.0.0.1'), {
         method: req.method, headers, ...(['GET', 'HEAD'].includes(req.method) ? {} : { body: Buffer.concat(parts) }),
       });
+      const { handleApi } = await worker();
       const answer = await handleApi(request, env, { fetcher });
       res.writeHead(answer.status, Object.fromEntries(answer.headers));
       res.end(await answer.text());

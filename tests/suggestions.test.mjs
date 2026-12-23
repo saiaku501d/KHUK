@@ -11,7 +11,7 @@ import { linkIssue } from '../src/lib/link-policy.ts';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { recordVersion } from '../scripts/lib/channel-editor.mjs';
 import { historyProblems, readHistory } from '../scripts/lib/edit-history.mjs';
-import { localDatabase } from '../scripts/lib/local-suggestions.mjs';
+import { localDatabase, localSuggestions } from '../scripts/lib/local-suggestions.mjs';
 import { decided, projectFromSuggestion, pullSuggestions, readSuggestions, suggestionsSource, withSuggestion } from '../scripts/lib/suggestions.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
@@ -42,6 +42,7 @@ test('пропозиція: значення лише зі списків, те�
   for (const input of [null, 'x', { projectId: '../x', changes: {} }, { projectId: channel.id, changes: [] }]) assert.ok(checkSuggestion(input).error);
   for (const changes of [{ verified: true }, { cover: 'https://x.example/a.png' }, { __proto__x: 1 }, { level: 'boldest' }, { maxLevel: 'none' }, { kinds: ['drawn'] }, { kinds: list() }, { kinds: list(['drawn'], ['drawn']) },
     { kinds: list(['щось']) }, { links: links() }, { links: links({ changed: [{ url: 'https://t.me/a' }] }) }, { links: links({ removed: ['javascript:alert(1)'] }) }, { sourceDescriptions: [] }]) assert.ok(errorOf(changes), JSON.stringify(changes));
+  assert.match(errorOf({ depicted: list(['хтось']) }), /^Хто зображений: неправильне значення/, 'видно, яке саме поле');
   assert.match(errorOf({ name: ' ' }), /Назва/);
   assert.match(errorOf({ name: 'Котики https://spam.example' }), /без посилань/);
   assert.match(errorOf({ aliases: list(['www.spam.example']) }), /без посилань/);
@@ -134,8 +135,8 @@ test('панель забирає всі порції по одному разу
     await insert.bind(crypto.randomUUID(), now, JSON.stringify(suggest({ verified: true }))).run();
     const file = join(dir, 'suggestions.json');
     const fetcher = (url, options) => handleApi(new Request(url, { ...options, redirect: 'manual' }), settings);
-    assert.equal(await pullSuggestions(file, { url: 'https://khuk.example', token: 'secret' }, { fetcher }), batchSize + 1, 'незрозуміла — пропущена');
-    assert.equal(await pullSuggestions(file, { url: 'https://khuk.example', token: 'secret' }, { fetcher }), 0);
+    assert.deepEqual(await pullSuggestions(file, { url: 'https://khuk.example', token: 'secret' }, { fetcher }), { added: batchSize + 1, unclear: 1 }, 'незрозуміла — не забрана');
+    assert.deepEqual(await pullSuggestions(file, { url: 'https://khuk.example', token: 'secret' }, { fetcher }), { added: 0, unclear: 1 }, 'і лишається на сайті');
     assert.equal((await readSuggestions(file)).length, batchSize + 1);
     await assert.rejects(pullSuggestions(file, { url: 'https://khuk.example', token: 'wrong' }, { fetcher }), /Немає доступу/);
   } finally {
@@ -360,4 +361,18 @@ test('панель: дані нових посилань правки підтя
     await new Promise(resolve => { server.close(resolve); });
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('dev-сервер: правила беруться щоразу, тож після оновлення коду форма й сервер згодні', async () => {
+  let answer = 'старі правила';
+  const handler = localSuggestions({ file: ':memory:', worker: async () => ({ handleApi: async () => Response.json({ answer }) }) });
+  const ask = async () => {
+    const req = Object.assign((async function* () { yield Buffer.from('{}'); })(), { url: '/api/suggestions', method: 'POST', headers: {} });
+    let body;
+    await handler(req, { writeHead() {}, end: text => { body = text; } }, error => { throw error; });
+    return JSON.parse(body).answer;
+  };
+  assert.equal(await ask(), 'старі правила');
+  answer = 'нові правила';
+  assert.equal(await ask(), 'нові правила');
 });

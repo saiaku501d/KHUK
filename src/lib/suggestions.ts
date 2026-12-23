@@ -102,6 +102,7 @@ export const cleanText = (value: unknown) => (typeof value === 'string'
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toJSON()?.slice(0, 10) === value;
+const wrongValue = 'неправильне значення. Оновіть сторінку й спробуйте ще раз.';
 const wrong = { error: 'Неправильне значення. Оновіть сторінку й спробуйте ще раз.' };
 const hasAddress = (value: string) => /https?:|www\.|[<>]/i.test(value);
 
@@ -221,7 +222,8 @@ export function checkSuggestion(input: unknown): { suggestion: Suggestion; error
   const changes: SuggestionChanges = {};
   for (const [key, raw] of Object.entries(input.changes ?? {})) {
     const checked = checkField(key, raw);
-    if (checked.error !== undefined) return { error: checked.error };
+    // Which field: the visitor may have changed several.
+    if (checked.error !== undefined) return { error: checked === wrong && Object.hasOwn(suggestionFields, key) ? `${suggestionFields[key].label}: ${wrongValue}` : checked.error };
     changes[key] = checked.value;
   }
   if (isNew) {
