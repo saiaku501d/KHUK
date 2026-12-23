@@ -9394,7 +9394,8 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": "explicit",
+    "level": "nude",
+    "maxLevel": "explicit",
     "depicted": [
       "women",
       "men"
@@ -9403,7 +9404,11 @@
       "solo",
       "mf"
     ],
-    "tags": [],
+    "tags": [
+      "Косплей",
+      "Аніме",
+      "Ґача-ігри"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -9418,7 +9423,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T18:50:24+02:00",
-    "updatedAt": "2026-12-22T22:23:33+02:00"
+    "updatedAt": "2026-12-23T21:40:11+02:00"
   },
   {
     "id": "ch-af23e93b",
@@ -9487,5 +9492,59 @@
     "verified": true,
     "submittedAt": "2026-12-23T16:41:19+02:00",
     "updatedAt": "2026-12-23T16:41:19+02:00"
+  },
+  {
+    "id": "ch-657f7d00",
+    "slug": "mistse-bez-nazvy",
+    "name": "Місце без назви",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/name26626",
+        "subscribers": {
+          "count": 11,
+          "checkedAt": "2026-12-23"
+        },
+        "lastPost": {
+          "date": "2026-12-12",
+          "checkedAt": "2026-12-23"
+        }
+      }
+    ],
+    "categories": [
+      "Огляди",
+      "Спільнота"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": "erotic",
+    "maxLevel": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "mf"
+    ],
+    "tags": [
+      "Ігри"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [],
+    "cover": "/covers/name26626-8d57beacf8.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-23T21:47:34+02:00",
+    "updatedAt": "2026-12-23T21:47:34+02:00"
   }
 ]
