@@ -7,8 +7,9 @@
 import BadgedCover from './BadgedCover.astro';
 import { primarySubscribers, subscribersLabel, subscribersValue, type Channel } from '../lib/channels';
 import type { CardFacets } from '../lib/catalog-filter';
-import { normalizeSearch, sortName } from '../lib/catalog-filter';
-import { activityLabels, classification, kindLabels, stylesText } from '../lib/classification';
+import { sortName } from '../lib/catalog-filter';
+import { classification, stylesText } from '../lib/classification';
+import { searchTexts } from '../lib/search-texts';
 
 interface Props {
   channel: Channel;
@@ -17,13 +18,7 @@ interface Props {
 }
 
 const { channel, facets, eager = false } = Astro.props;
-const full = classification(channel);
-const style = stylesText(full.styles);
-const search = normalizeSearch([
-  channel.name, ...(channel.aliases ?? []), ...channel.categories, style, channel.comment ?? '', ...full.kinds.map(kind => kindLabels[kind]),
-  ...full.activities.map(activity => activityLabels[activity]),
-  ...channel.links.map(link => link.url),
-].join(' '));
+const style = stylesText(classification(channel).styles);
 const subscribers = subscribersLabel(primarySubscribers(channel));
 const meta = [subscribers, style].filter(Boolean).join(' · ');
 ---
@@ -32,7 +27,7 @@ const meta = [subscribers, style].filter(Boolean).join(' · ');
   class="card"
   data-card
   data-facets={JSON.stringify(facets)}
-  data-search={search}
+  data-search={JSON.stringify(searchTexts(channel))}
   data-name={sortName(channel.name)}
   data-updated={channel.updatedAt ?? ''}
   data-subscribers={subscribersValue(channel)}
@@ -48,7 +43,6 @@ const meta = [subscribers, style].filter(Boolean).join(' · ');
 
 <style>
   .card { list-style: none; min-width: 0; }
-  .card[hidden] { display: none; }
   .card-link { display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; }
   /* As in KKHUI: the cover is the block, the text lies right on the page. */
   .card-cover {

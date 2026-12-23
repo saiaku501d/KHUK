@@ -52,6 +52,7 @@
   it never changes the data or the NSFW mark. The panel's «Взяти обкладинкою» copies an archived avatar to `public/covers/`
   («Взяти, NSFW» — marked explicit). `coverNsfw` belongs to that very cover; explicit covers are shown, `censorNsfwCovers`
   (`src/lib/channels.ts`) hides them all at once.
+- The catalog's search looks through `searchTexts()` (`src/lib/search-texts.ts`): a new field shown on the project page goes there too. Spelling and transliteration are in `src/lib/catalog-search.ts`.
 - When a record changes, set its `updatedAt` (the page's technical row shows it as «↻ <date>», before «Додано: <date>»). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
 - `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`

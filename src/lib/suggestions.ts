@@ -46,7 +46,7 @@ const options = (labels: Record<string, string>, descriptions: Partial<Record<st
 
 export const suggestionFields: Record<string, SuggestionField> = {
   name: { label: 'Назва', kind: 'text' },
-  aliases: { label: 'Інші назви', kind: 'names', hint: 'Через кому: стара назва, латинкою, звичайними літерами.' },
+  aliases: { label: 'Інші назви', kind: 'names', hint: 'Через кому: стара назва, скорочення. Транслітерація не потрібна: її знає пошук.' },
   categories: { label: 'Категорії', kind: 'list', options: options(Object.fromEntries(categoryOrder.map(name => [name, name])), categoryDescriptions), guide: 'category',
     hint: 'Головне про проєкт; можна кілька.' },
   links: { label: 'Посилання', kind: 'links' },

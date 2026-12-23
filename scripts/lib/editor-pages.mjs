@@ -390,7 +390,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
 
       ${block('main', 'Основне', `<div class="grid">
           ${field('Назва', 'name', record.name, { extra: ' required' })}
-          ${field('Інші назви (через кому)', 'aliases', (record.aliases ?? []).join(', '), { hint: 'Синоніми для пошуку: стара назва, латинкою, звичайними літерами.' })}
+          ${field('Інші назви (через кому)', 'aliases', (record.aliases ?? []).join(', '), { hint: 'Синоніми для пошуку: стара назва, скорочення; транслітерація не потрібна, її знає пошук.' })}
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з назви.' : 'Зміна ламає старі посилання на сторінку.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
         </div>
         <fieldset><legend>Категорії — проєкт показується в кожній; що кожна означає — у підказці</legend><div class="choices">${known.categories.map(category =>
