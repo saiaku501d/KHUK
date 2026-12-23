@@ -7,16 +7,16 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addressKey } from '../../src/lib/addresses.ts';
 import { isPublished } from '../../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
 import { EditProblem, kyivNow, linksFromForm, recordVersion, text, writeChannels } from './channel-editor.mjs';
-import { urlHandle, urlKey } from './sheet-import.mjs';
+import { urlHandle } from './sheet-import.mjs';
 import { parseTelegramPage, telegramTarget } from './telegram.mjs';
 
-export const candidatesFile = fileURLToPath(new URL('../../data/candidates.json', import.meta.url));
+export { addressKey };
 
-/** One address in whatever form it is written: a Telegram channel also by t.me/s/… and by a link to its post. */
-export const addressKey = url => telegramTarget(url)?.page.toLowerCase() ?? urlKey(url);
+export const candidatesFile = fileURLToPath(new URL('../../data/candidates.json', import.meta.url));
 
 export async function readCandidates(file = candidatesFile) {
   let content;

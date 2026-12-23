@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  createChannel, deleteChannel, EditProblem, kyivNow, readChannels, splitChannel, updateChannel, writeChannels, channelFromForm,
+  createChannel, deleteChannel, EditProblem, emptyChannel, kyivNow, readChannels, recordVersion, replaceChannel, splitChannel, updateChannel, writeChannels, channelFromForm,
   linksFromForm,
 } from './lib/channel-editor.mjs';
 import { archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, readArchive, useArchiveAvatar } from './lib/avatar-archive.mjs';
@@ -23,6 +23,10 @@ import {
   candidatesFile as defaultCandidatesFile, createCandidate, deleteCandidate, readCandidates, reviewCandidate, updateCandidate, warnOfCandidate,
   withCandidateLinks, withoutPromoted, writeCandidates,
 } from './lib/candidates.mjs';
+import { suggestionListPage, suggestionWords } from './lib/suggestion-pages.mjs';
+import {
+  decided, projectFromSuggestion, pullSuggestions, readSuggestions, suggestionsFile as defaultSuggestionsFile, suggestionsSource, withSuggestion, writeSuggestions,
+} from './lib/suggestions.mjs';
 import { linkReportFile as defaultLinkReportFile, readLinkReport, suspectLinks } from './lib/link-check.mjs';
 import { isMain } from './lib/is-main.mjs';
 
@@ -99,6 +103,8 @@ export function createPanelServer(options = {}) {
   const historyFile = options.historyFile ?? join(dirname(dataFile), 'edit-history.jsonl');
   // Candidates are outside the repository's data: data/candidates.json, not in git.
   const candidatesFile = options.candidatesFile ?? (options.dataFile ? join(dirname(dataFile), 'candidates.json') : defaultCandidatesFile);
+  // Visitors' suggestions: data/suggestions.json, not in git either.
+  const suggestionsFile = options.suggestionsFile ?? (options.dataFile ? join(dirname(dataFile), 'suggestions.json') : defaultSuggestionsFile);
   // What npm run check:links found: links to look at.
   const linkReportFile = options.linkReportFile ?? (options.dataFile ? join(dirname(dataFile), 'link-check.json') : defaultLinkReportFile);
   const suspects = async () => suspectLinks(await readLinkReport(linkReportFile));
@@ -117,12 +123,80 @@ export function createPanelServer(options = {}) {
    * Writes what an edit changed, then its history. The history is read first: a file broken by a merge stops the
    * edit before anything is written, so no edit is saved without its entry.
    */
-  async function commit(before, after, { now, related } = {}) {
+  async function commit(before, after, { now, related, suggestion } = {}) {
     await readHistory(historyFile).catch(error => { throw error.broken ? new EditProblem(error.message) : error; });
-    const entries = historyEntries(before, after, { origin: 'editor', appliedAt: now, related });
+    const entries = historyEntries(before, after, {
+      ...(suggestion ? { origin: 'community', author: suggestion.author } : { origin: 'editor' }), appliedAt: now, related,
+    });
     if (after.authors && after.authors !== before.authors) await writeChannels(authorsFile, after.authors);
     if (after.channels && after.channels !== before.channels) await writeChannels(dataFile, after.channels);
     await appendHistory(entries, historyFile);
+  }
+
+  /** The suggestion waiting in the queue; decided in another tab, it must not be applied twice. */
+  async function waitingSuggestion(id) {
+    const suggestions = await readSuggestions(suggestionsFile);
+    const suggestion = suggestions.find(item => item.id === id && item.status === 'new');
+    if (!suggestion) throw new EditProblem('Цієї пропозиції вже немає в черзі: її опрацьовано.', { status: 409 });
+    return { suggestions, suggestion };
+  }
+
+  /** A visitor's words beside the form of the project they are about. */
+  const besideForm = suggestion => (suggestion ? { id: suggestion.id, words: suggestionWords(suggestion) } : null);
+
+  /** The suggestion of a form that came back with a mistake. */
+  const enteredSuggestion = async form => (form.get('suggestion') ? (await readSuggestions(suggestionsFile)).find(item => item.id === form.get('suggestion')) ?? null : null);
+
+  /** The one named by `id` when it is of a new project (`isNew`) or of an edit, as the form asks. */
+  async function suggestionFor(id, isNew) {
+    if (!id) return {};
+    const found = await waitingSuggestion(id);
+    if (Boolean(found.suggestion.isNew) !== isNew) throw new EditProblem(isNew ? 'Ця пропозиція — правка наявного проєкту.' : 'Ця пропозиція — про новий проєкт.');
+    return found;
+  }
+
+  const suggestionsView = async view => suggestionListPage(await readSuggestions(suggestionsFile), await readChannels(dataFile), {
+    token, tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), candidates: await readCandidates(candidatesFile), ...view,
+  });
+
+  /** New suggestions from the site; what went wrong is said on the page, the queue works without them. */
+  async function takeSuggestions() {
+    try {
+      const source = options.suggestionsSource ?? suggestionsSource();
+      const from = source.local ? 'Джерело — локальний сайт (npm run dev).' : `Джерело — ${source.url}.`;
+      try {
+        await serial(() => pullSuggestions(suggestionsFile, source, { fetcher }));
+        return { source: from };
+      } catch (error) {
+        if (error instanceof EditProblem) throw error;
+        return { source: from, notice: source.local ? 'Локальний сайт не запущено, тож нових пропозицій не забрано.' : `Не вдалося забрати нові пропозиції: ${error.message}.` };
+      }
+    } catch (error) {
+      if (!(error instanceof EditProblem)) throw error;
+      return { error };
+    }
+  }
+
+  /** «Прийняти», «Опрацьовано», «Відхилити», «Повернути в чергу»; returns what to say. */
+  async function decideSuggestion(form) {
+    const [id, decision, now] = [form.get('id'), form.get('decision'), kyivNow()];
+    if (decision === 'restore') {
+      await writeSuggestions(suggestionsFile, decided(await readSuggestions(suggestionsFile), id, 'new'));
+      return 'Пропозицію повернуто в чергу.';
+    }
+    const { suggestions, suggestion } = await waitingSuggestion(id);
+    if (decision === 'accept') {
+      if (suggestion.isNew) throw new EditProblem('Новий проєкт додається з форми: натисніть «Заповнити…».');
+      const channels = await readChannels(dataFile);
+      const index = channels.findIndex(channel => channel.id === suggestion.projectId);
+      if (index < 0) throw new EditProblem('Цього проєкту в каталозі вже немає.', { status: 404 });
+      if (form.get('version') !== recordVersion(channels[index])) throw new EditProblem('Проєкт тим часом змінився. Перегляньте пропозицію ще раз: нижче — уже з новими даними.', { status: 409 });
+      const rules = { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now };
+      const result = replaceChannel(channels, index, withSuggestion(channels[index], suggestion, rules), rules);
+      if (result.changed) await commit({ channels }, { channels: result.list }, { now, suggestion });
+    } else if (!['reject', 'done'].includes(decision)) throw new EditProblem('Невідома дія.');
+    await writeSuggestions(suggestionsFile, decided(suggestions, id, decision === 'reject' ? 'rejected' : 'accepted', now));
+    return { accept: 'Пропозицію прийнято, проєкт змінено.', done: 'Позначено опрацьованою.', reject: 'Пропозицію відхилено.' }[decision];
   }
 
   const candidatesView = async options => candidateListPage(await readCandidates(candidatesFile), {
@@ -206,14 +280,16 @@ export function createPanelServer(options = {}) {
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
         const [channels, authors, candidates] = [await readChannels(dataFile), await readAuthors(authorsFile), await readCandidates(candidatesFile)];
         const confirmed = form.getAll('candidate');
+        const { suggestion } = await suggestionFor(form.get('suggestion'), true);
         const { draft, notes } = await lookupTelegram(form.get('url') ?? '', {
           channels, authors, candidates, confirmed, fetchPage, fetcher, coversDir, today: kyivNow().slice(0, 10),
         });
-        const filled = candidates.filter(item => confirmed.includes(item.id)).reduce(withCandidateLinks, draft);
+        const read = candidates.filter(item => confirmed.includes(item.id)).reduce(withCandidateLinks, draft);
+        const filled = suggestion ? projectFromSuggestion(suggestion, { tagGroups: await tagGroups(), base: read }) : read;
         return send(res, 200, editorPage(filled, {
           token, tagGroups: await tagGroups(), known: knownValues(channels), authors,
           notice: 'Заповнено з Telegram. Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.',
-          lookup: { url: form.get('url'), notes }, candidates: confirmed,
+          lookup: { url: form.get('url'), notes }, candidates: confirmed, suggestion: besideForm(suggestion),
         }));
       }
       if (req.method === 'GET' && url.pathname === '/') {
@@ -229,10 +305,16 @@ export function createPanelServer(options = {}) {
         // A new project from a candidate without Telegram: its name and links in the form.
         const candidate = url.searchParams.get('candidate') && !channel
           ? (await readCandidates(candidatesFile)).find(item => item.id === url.searchParams.get('candidate')) : null;
-        const draft = candidate ? withCandidateLinks(channelFromForm(new URLSearchParams({ verified: '1' }), { id: '', slug: '' }, { tagGroups: [] }), candidate) : channel;
+        // A visitor's suggestion put into the form of its project, to correct before saving.
+        const { suggestion } = await suggestionFor(url.searchParams.get('suggestion'), !channel);
+        const suggested = !channel || suggestion?.projectId === channel.id ? suggestion : null;
+        const rules = { tagGroups: await tagGroups() };
+        const started = channel ?? (suggested ? projectFromSuggestion(suggested, rules) : candidate ? emptyChannel() : null);
+        const draft = channel && suggested ? withSuggestion(channel, suggested, rules) : candidate ? withCandidateLinks(started, candidate) : started;
         return send(res, 200, editorPage(draft, {
           candidates: candidate ? [candidate.id] : [], token, tagGroups: await tagGroups(), known: knownValues(channels), authors: await readAuthors(authorsFile),
           notice: url.searchParams.get('notice') ?? '', archive: await archiveOf(channel), suspects: await suspects(),
+          version: channel ? recordVersion(channel) : '', suggestion: besideForm(suggested),
         }));
       }
       if (req.method === 'GET' && url.pathname === '/authors') {
@@ -261,11 +343,24 @@ export function createPanelServer(options = {}) {
           const result = await save(await readCandidates(candidatesFile), form, {
             channels: await readChannels(dataFile), authors: await readAuthors(authorsFile), fetchPage, project: url.pathname === '/candidates/keep',
           });
+          const { suggestions, suggestion } = await suggestionFor(url.pathname === '/candidates/keep' ? form.get('suggestion') : null, true);
           await writeCandidates(candidatesFile, result.candidates);
+          // Put aside: the queue has nothing more to ask about it.
+          if (suggestion) await writeSuggestions(suggestionsFile, decided(suggestions, suggestion.id, 'rejected'));
           return result;
         });
         if (url.pathname === '/candidate') return redirect(res, `/candidate?${new URLSearchParams({ id: candidate.id, notice: 'Збережено.' })}`);
         return redirect(res, `/candidates?${new URLSearchParams({ notice: `«${candidate.name}»: ${notice}`, ...savedDraft(form) })}`);
+      }
+      if (req.method === 'GET' && url.pathname === '/suggestions') {
+        const taken = await takeSuggestions();
+        return send(res, 200, await suggestionsView({ ...taken, notice: [url.searchParams.get('notice'), taken.notice].filter(Boolean).join(' ') }));
+      }
+      if (req.method === 'POST' && url.pathname === '/suggestions') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const notice = await serial(() => decideSuggestion(form));
+        return redirect(res, `/suggestions?${new URLSearchParams({ notice })}`);
       }
       if (req.method === 'GET' && url.pathname === '/split') {
         const channels = await readChannels(dataFile);
@@ -302,10 +397,13 @@ export function createPanelServer(options = {}) {
           const isNew = url.pathname === '/new';
           const candidates = isNew ? await readCandidates(candidatesFile) : [];
           const confirmed = form.getAll('candidate');
+          const { suggestions, suggestion } = await suggestionFor(form.get('suggestion'), isNew);
+          if (suggestion && !isNew && suggestion.projectId !== form.get('id')) throw new EditProblem('Ця пропозиція стосується іншого проєкту.');
           if (isNew) warnOfCandidate(linksFromForm(form), candidates, confirmed, 'Додати проєкт');
           const save = isNew ? createChannel : updateChannel;
           const result = save(channels, form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now });
-          if (result.changed) await commit({ channels }, { channels: result.list }, { now });
+          if (result.changed) await commit({ channels }, { channels: result.list }, { now, suggestion });
+          if (result.changed && suggestion) await writeSuggestions(suggestionsFile, decided(suggestions, suggestion.id, 'accepted', now));
           const left = isNew ? withoutPromoted(candidates, result.channel, confirmed) : candidates;
           if (left.length !== candidates.length) await writeCandidates(candidatesFile, left);
           return result;
@@ -351,6 +449,7 @@ export function createPanelServer(options = {}) {
       }
       if (!form || error.status === 413) return send(res, error.status, error.message, 'text/plain; charset=utf-8');
       // The same form again, with what was entered and what is wrong.
+      if (url.pathname === '/suggestions') return send(res, error.status, await suggestionsView({ error, failed: form.get('id') ?? '' }));
       const channels = await readChannels(dataFile);
       const authors = await readAuthors(authorsFile);
       if (url.pathname.startsWith('/candidate') && url.pathname !== '/candidates/keep') {
@@ -384,8 +483,10 @@ export function createPanelServer(options = {}) {
       // Warned once: the same form sent again goes on.
       const warned = [...new Set([...form.getAll('candidate'), ...(error.candidate ? [error.candidate.id] : [])])];
       if (url.pathname === '/lookup') {
-        return send(res, error.status, editorPage(null, {
-          token, tagGroups: groups, known: knownValues(channels), authors, error, lookup: { url: form.get('url') }, candidates: warned,
+        // A channel that did not open leaves what the visitor wrote.
+        const suggestion = await enteredSuggestion(form);
+        return send(res, error.status, editorPage(suggestion?.isNew ? projectFromSuggestion(suggestion, { tagGroups: groups }) : null, {
+          suggestion: besideForm(suggestion), token, tagGroups: groups, known: knownValues(channels), authors, error, lookup: { url: form.get('url') }, candidates: warned,
         }));
       }
       const isNew = ['/new', '/candidates/keep'].includes(url.pathname);
@@ -395,6 +496,7 @@ export function createPanelServer(options = {}) {
       return send(res, error.status, editorPage(entered, {
         token, version: form.get('version') ?? '', tagGroups: groups, known: knownValues(channels), authors, error, candidates: isNew ? warned : [],
         archive: await archiveOf(original), suspects: await suspects(), draft: draftOf(form),
+        suggestion: besideForm(await enteredSuggestion(form)),
       }));
     }
   });
@@ -402,6 +504,8 @@ export function createPanelServer(options = {}) {
 }
 
 if (isMain(import.meta.url)) {
+  // Where the visitors' suggestions are (SUGGESTIONS_URL, SUGGESTIONS_TOKEN); without the file they come from the local site.
+  try { process.loadEnvFile(fileURLToPath(new URL('.env', root))); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   const server = createPanelServer();
   server.on('error', error => {
     console.error(`Панель не запустилася: ${error.message}`);

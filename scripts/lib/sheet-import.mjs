@@ -1,8 +1,11 @@
 // Pure helpers of the one-time import of the spreadsheet «Сирі дані» (scripts/import-sheet.mjs).
 // Kept apart from the script so that tests can run them without the network.
 import { createHash } from 'node:crypto';
+import { urlKey } from '../../src/lib/addresses.ts';
 import { platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
 import { fromLegacy } from './legacy-classification.mjs';
+
+export { urlKey };
 
 /** RFC 4180 CSV: quoted fields may hold commas, doubled quotes and line breaks. Returns rows of strings. */
 export function parseCsv(text) {
@@ -50,18 +53,6 @@ export function splitList(value) {
 /** URLs in one cell, separated by whitespace; only http(s) addresses are kept. */
 export function splitUrls(value) {
   return String(value ?? '').split(/\s+/).map(item => item.trim()).filter(item => /^https?:\/\//i.test(item));
-}
-
-/**
- * One form of an address for comparing two of them: no scheme, no «www.», lowercase host and path (Telegram and
- * most social networks ignore the case of names), no trailing slash, query or fragment.
- */
-export function urlKey(url) {
-  const parsed = URL.parse(String(url ?? '').trim());
-  if (!parsed) return String(url ?? '').trim().toLowerCase();
-  const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
-  const path = parsed.pathname.replace(/\/+$/, '').toLowerCase();
-  return `${host}${path}`;
 }
 
 /** The name of a profile in its address: «https://t.me/kutochoksonc» → «kutochoksonc»; none for invite links. */

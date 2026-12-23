@@ -208,6 +208,11 @@
  * categories are coloured by what they are about (src/lib/categories.ts). Not a palette: not chosen, always here.
  */
 :root {
+  /* A value before and after an edit (pages/edits). */
+  --before-bg: #2c2025;
+  --before-text: #f2d3d6;
+  --after-bg: #1a2c23;
+  --after-text: #d3f2e1;
   --level-none-bg: #8fe0a8;
   --level-none-text: #0c2c18;
   --level-none-line: #2f6a45;

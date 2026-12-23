@@ -8,6 +8,7 @@ import ChannelCard from '../components/ChannelCard.astro';
 import rawChannels from '../data/channels.json';
 import { categorySummary, channelFacets, formatDate, latestChannels, publishedChannels, type Channel } from '../lib/channels';
 import { siteName } from '../lib/site';
+import { suggestionsOpen, suggestProjectPath } from '../lib/suggestions-setup';
 
 const channels = publishedChannels(rawChannels as Channel[]);
 const latest = latestChannels(channels, 12);
@@ -34,6 +35,7 @@ const stats = [
       </p>
       <div class="intro-actions">
         <a class="button" href="/projects/">Переглянути всі проєкти</a>
+        {suggestionsOpen && <a class="button secondary" href={suggestProjectPath}>Запропонувати проєкт</a>}
       </div>
       <dl class="stats">
         {stats.map(stat => <div><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
@@ -74,12 +76,14 @@ const stats = [
   .intro h1 { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.5rem); }
   .lead { margin: 10px 0 0; max-width: 720px; font-size: 1.05rem; line-height: 1.55; color: var(--text-soft); }
   .note { margin: 8px 0 0; max-width: 720px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
-  .intro-actions { margin-top: 18px; }
+  .intro-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .button {
     display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 8px;
     background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none;
   }
   .button:hover { background: var(--accent-hover); }
+  .button.secondary { border: 1px solid var(--line-strong); background: transparent; color: var(--accent-soft); }
+  .button.secondary:hover { border-color: var(--accent); }
   .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
   .stats div { min-width: 120px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--shade) 20%, transparent); border: 1px solid var(--line); }
   .stats dt { font-size: .78rem; color: var(--muted); }

@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChannelCover from '../../components/ChannelCover.astro';
 import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
+import EditHistory from '../../components/EditHistory.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
 import {
   activityLabels, classification, kindLabels, originDescriptions, originsText, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
@@ -19,13 +20,18 @@ import { platformColor, platformHasIcon, platformIcon } from '../../lib/platform
 import { readableQuery } from '../../lib/catalog-filter';
 import { categoryDescriptions, categoryTone } from '../../lib/categories';
 import tagGroups from '../../data/tags.json';
+import rawHistory from '../../data/edit-history.jsonl?raw';
+import { suggestionsOpen, suggestPath } from '../../lib/suggestions-setup';
+import { parseHistory, projectHistory, type HistoryRow } from '../../lib/edit-history';
 
 export function getStaticPaths() {
-  return publishedChannels(rawChannels as Channel[]).map(channel => ({ params: { slug: channel.slug }, props: { channel } }));
+  const published = publishedChannels(rawChannels as Channel[]);
+  const history = parseHistory(rawHistory);
+  return published.map(channel => ({ params: { slug: channel.slug }, props: { channel, history: projectHistory(history, channel, published) } }));
 }
 
-interface Props { channel: Channel }
-const { channel } = Astro.props;
+interface Props { channel: Channel; history: HistoryRow[] }
+const { channel, history } = Astro.props;
 
 const links = channelLinks(channel).filter(isWorking);
 const deadLinks = channelLinks(channel).filter(link => !isWorking(link));
@@ -78,7 +84,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   <main class="page">
     <div class="top-row">
       <nav class="crumbs" aria-label="Навігація"><a href="/projects/">← До каталогу</a></nav>
-      <PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt}><LocalEditLink id={channel.id} /></PageToolbar>
+      <PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt} history><LocalEditLink id={channel.id} /></PageToolbar>
     </div>
 
     <article class="channel">
@@ -168,6 +174,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
         )}
       </div>
     </article>
+    <EditHistory id={channel.id} suggest={suggestionsOpen ? suggestPath(channel) : undefined} rows={history} />
   </main>
 </BaseLayout>
 

@@ -1,0 +1,34 @@
+---
+/** A visitor's suggestion of an edit to a project: opened from the side panel of its page (EditHistory.astro). */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SuggestForm from '../../../components/SuggestForm.astro';
+import rawChannels from '../../../data/channels.json';
+import { publishedChannels, type Channel } from '../../../lib/channels';
+import { suggestionsOpen } from '../../../lib/suggestions-setup';
+
+export function getStaticPaths() {
+  if (!suggestionsOpen) return [];
+  return publishedChannels(rawChannels as Channel[]).map(channel => ({ params: { slug: channel.slug }, props: { channel } }));
+}
+
+interface Props { channel: Channel }
+const { channel } = Astro.props;
+---
+
+<BaseLayout title={`Запропонувати правку: ${channel.name}`} noindex>
+  <main class="suggest">
+    <a class="back" href={`/projects/${channel.slug}/`}>← {channel.name}</a>
+    <h1>Запропонувати правку</h1>
+    <SuggestForm channel={channel} />
+  </main>
+</BaseLayout>
+
+<style>
+  .suggest { box-sizing: border-box; max-width: 860px; margin: 0 auto; padding: 20px 24px 40px; }
+  .back { display: inline-block; margin-bottom: 14px; font-size: .88rem; overflow-wrap: anywhere; }
+  h1 { margin: 0 0 8px; font-size: 1.8rem; }
+  @media (max-width: 600px) {
+    .suggest { padding: 16px 14px 28px; }
+    h1 { font-size: 1.5rem; }
+  }
+</style>
