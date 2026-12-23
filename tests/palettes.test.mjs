@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { defaultPalette, palettes } from '../src/lib/palettes.ts';
 import { categoryOrder, categoryTones } from '../src/lib/categories.ts';
+import { levelOrder } from '../src/lib/channels.ts';
 
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const css = file('src/styles/palettes.css');
@@ -50,7 +51,7 @@ test('палітри: текст читається на своєму тлі', (
 });
 
 test('бейджі: рівні й категорії — свої кольори, однакові в усіх палітрах, текст читається', () => {
-  const badges = ['level-light', 'level-erotic', 'level-explicit', ...new Set(Object.values(categoryTones))].map(name =>
+  const badges = [...levelOrder.map(level => `level-${level}`), ...new Set(Object.values(categoryTones))].map(name =>
     name.startsWith('level-') ? name : `category-${name}`);
   for (const badge of badges) {
     const ratio = contrast(shared[`--${badge}-text`], shared[`--${badge}-bg`]);

@@ -1,7 +1,7 @@
 // A channel of the catalog (one row of the source sheet) and what pages show about it.
-import { platformFromUrl, platformName, sortLinks } from './platforms.ts';
+import { platformFromUrl, platformGroup, platformName, sortLinks } from './platforms.ts';
 import { compareCategories } from './categories.ts';
-import { classification, type Activity, type Kind, type Origin, type Sources, type Style } from './classification.ts';
+import { classification, type Activity, type Kind, type Sources, type StoredOrigin, type Style } from './classification.ts';
 import { readableQuery } from './catalog-filter.ts';
 import { activityStateLabels, isWorking, projectActivity, type LastPost } from './activity.ts';
 
@@ -11,11 +11,10 @@ export type Explicitness = 'full' | 'partial';
 export type Paywall = 'partial' | 'full';
 /**
  * How explicit the channel's explicit content mostly is. It describes what prevails, not the boldest post: a channel
- * of light erotica stays «light» when one post in twenty is bolder.
+ * of light erotica stays «light» when one post in twenty is bolder. «none»: a censored YouTube channel, a SFW account.
  */
-export type Level = 'light' | 'erotic' | 'explicit';
-/** A resource can also have no explicit content at all: the censored or SFW side of a project. */
-export type ResourceLevel = Level | 'none';
+export type Level = 'none' | MaxLevel;
+export type MaxLevel = 'light' | 'erotic' | 'nude' | 'explicit';
 /** Who is depicted; several values when the channel shows more than one. */
 export type Depicted = 'women' | 'men' | 'futa';
 /** Interactions shown: solo, male/female, male/male, female/female. */
@@ -41,7 +40,9 @@ export type ChannelLink = {
    * The level of this resource when it differs from the project's: a censored YouTube beside an explicit Telegram
    * («none»), a SFW account beside a NSFW one. The project's own level is the most explicit of its resources.
    */
-  level?: ResourceLevel;
+  level?: Level;
+  /** Seen only after a request is approved (a private Telegram channel, a closed account). See privacyOf(). */
+  private?: true;
   subscribers?: Subscribers;
   /** The project's activity is worked out from it (activity.ts). */
   lastPost?: LastPost;
@@ -106,7 +107,7 @@ export type Channel = {
    * full set). Lists in the order of their axes.
    */
   kinds: Kind[];
-  origin: Origin | null;
+  origin: StoredOrigin | null;
   /** Only with others' work. */
   sources: Sources | null;
   ai: boolean;
@@ -118,6 +119,8 @@ export type Channel = {
   /** Absent when there is none, or nobody has noted it. */
   paywall?: Paywall;
   level: Level | null;
+  /** The boldest content met at all, however rare; absent when nobody has noted it. See maxLevelOf(). */
+  maxLevel?: MaxLevel;
   depicted: Depicted[];
   interactions: Interaction[];
   /** Names from the dictionary src/data/tags.json, in its order. */
@@ -127,12 +130,15 @@ export type Channel = {
   description: string | null;
   /** Descriptions from the channel's own resources, each a tab beside the catalog's own (DescriptionTabs). */
   sourceDescriptions: SourceDescription[];
-  /** An image address; null with coverNsfw = true means «show the NSFW placeholder». */
+  /** An image address. */
   cover: string | null;
+  /** The picture is explicit. Belongs to this very cover: another one needs its own mark. Without a cover: the avatar is explicit but not collected yet. See coverView(). */
   coverNsfw: boolean;
   /** The moderator's own mark; what pages show is projectActivity() of activity.ts. */
   inactive?: Inactive;
   verified: boolean;
+  /** Run in Russian: kept in the data and marked, not shown on the site for now. */
+  inRussian?: true;
   /** When the channel was added to the catalog. */
   submittedAt: string | null;
   /** When the record last changed. */
@@ -162,41 +168,61 @@ export const paywallDescriptions: Record<Paywall, string> = {
 };
 
 export const levelLabels: Record<Level, string> = {
+  none: 'Без відвертого',
   light: 'Легка еротика',
   erotic: 'Еротика',
-  explicit: 'Відверто',
+  nude: 'Оголеність',
+  explicit: 'Порно',
 };
 
 export const levelDescriptions: Record<Level, string> = {
+  none: 'Відвертого немає: цензурований YouTube чи SFW-акаунт, хай навіть тема хтива.',
   light: 'Еротичний одяг і пози, але не більше.',
   erotic: 'Щонайбільше оголені груди.',
-  explicit: 'Геніталії, статеві акти та подібне.',
+  nude: 'Видно геніталії, але без статевих дій: естетичний арт, оголена натура.',
+  explicit: 'Статеві дії — акт, мастурбація, іграшки, зокрема наодинці — або геніталії як головне в кадрі.',
 };
 
-export const resourceLevelLabels: Record<ResourceLevel, string> = { none: 'Без відвертого', ...levelLabels };
-export const resourceLevelDescriptions: Record<ResourceLevel, string> = {
-  none: 'Без відвертого вмісту: цензурована чи SFW-частина проєкту.',
-  ...levelDescriptions,
-};
 /** From the mildest to the most explicit: a resource is never more explicit than its project. */
-export const resourceLevelOrder: ResourceLevel[] = ['none', 'light', 'erotic', 'explicit'];
+export const levelOrder = Object.keys(levelLabels) as Level[];
+/** What «the boldest» can be: when nothing explicit is met at all, the level itself says so. */
+export const maxLevelOrder = levelOrder.filter((level): level is MaxLevel => level !== 'none');
 
 /** The resources whose level differs from the project's, for the hint of the level badge: «YouTube — без відвертого». */
 export function resourceLevelNote(channel: Pick<Channel, 'links'>) {
   const differing = channelLinks(channel).filter(link => link.level && isWorking(link));
   return differing.length
-    ? `${differing.map(link => `${link.name} — ${resourceLevelLabels[link.level!].toLocaleLowerCase('uk-UA')}`).join(', ')}.`
+    ? `${differing.map(link => `${link.name} — ${levelLabels[link.level!].toLocaleLowerCase('uk-UA')}`).join(', ')}.`
     : '';
 }
 
 export const levelNote = 'Рівень показує, що переважає на найвідвертішому ресурсі проєкту, а не найвідвертіший окремий допис.';
+export const maxLevelNote = 'Найвідвертіше, що взагалі трапляється в проєкті, хай навіть зрідка.';
+
+/** The boldest content of a project: as noted, or «explicit» when that already prevails (nothing goes further). */
+export const maxLevelOf = (channel: Pick<Channel, 'level' | 'maxLevel'>): MaxLevel | null =>
+  channel.maxLevel ?? (channel.level === 'explicit' ? 'explicit' : null);
+
+/** The boldest level when it goes beyond what prevails: the «+» of the card's badge and its hint. */
+export function bolderLevel(channel: Pick<Channel, 'level' | 'maxLevel'>) {
+  const max = maxLevelOf(channel);
+  return max && channel.level && max !== channel.level ? max : null;
+}
 
 export const depictedLabels: Record<Depicted, string> = { women: 'Жінки', men: 'Чоловіки', futa: 'Фута' };
 export const interactionLabels: Record<Interaction, string> = { solo: 'Соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж' };
+export const depictedDescriptions: Record<Depicted, string> = {
+  women: 'Жінки чи жіночі персонажі.', men: 'Чоловіки чи чоловічі персонажі.', futa: 'Персонажі з жіночим тілом і чоловічими геніталіями.',
+};
+export const interactionDescriptions: Record<Interaction, string> = {
+  solo: 'Одна людина чи персонаж у кадрі.', mf: 'Чоловік і жінка.', mm: 'Чоловік і чоловік.', ff: 'Жінка й жінка.',
+};
 
-/** Only channels checked by the editors are published. */
+/** Whether the site shows the project: checked by the editors and not run in Russian. */
+export const isPublished = (channel: Pick<Channel, 'verified' | 'inRussian'>) => channel.verified && !channel.inRussian;
+
 export function publishedChannels(channels: readonly Channel[]) {
-  return channels.filter(channel => channel.verified);
+  return channels.filter(isPublished);
 }
 
 /**
@@ -260,6 +286,27 @@ export function silenceLabel(channel: Pick<Channel, 'links' | 'inactive'>) {
   return { state, name, text: `${name} з ${formatDate(since)}`, detail: note ?? (checkedAt ? `Останній допис; перевірено ${formatDate(checkedAt)}` : undefined) };
 }
 
+export type Privacy = 'partial' | 'full';
+export const privateLinkLabel = 'Приватний';
+export const privateLinkNote = 'Вміст видно лише після схвалення заявки: приватний канал чи закритий акаунт.';
+export const privacyLabels: Record<Privacy, string> = { partial: 'Частково приватний', full: 'Приватний' };
+/** The badge on the card: short enough for half of the cover. */
+export const privacyBadges: Record<Privacy, string> = { partial: '🔒 Частково', full: '🔒 Приватний' };
+export const privacyDescriptions: Record<Privacy, string> = {
+  partial: 'Деякі ресурси з вмістом відкриваються лише після схвалення заявки, решта — вільно.',
+  full: 'Увесь вміст видно лише після схвалення заявки: приватний канал чи закритий акаунт.',
+};
+
+/**
+ * Whether the content is behind a request, by the marks of the links: all of the working ones with content or some.
+ * Links with a role and link hubs hold no content, so they do not make a private project an open one.
+ */
+export function privacyOf(channel: Pick<Channel, 'links'>): Privacy | null {
+  const content = channel.links.filter(link => isWorking(link) && !link.role && platformGroup(link.platform) !== 'hub');
+  if (!content.some(link => link.private)) return null;
+  return content.every(link => link.private) ? 'full' : 'partial';
+}
+
 /** Links of a channel in the display order, with their names. */
 export function channelLinks(channel: Pick<Channel, 'links'>) {
   return sortLinks(channel.links).map(link => ({ ...link, name: link.label ?? platformName(link.platform) }));
@@ -275,9 +322,12 @@ export type CoverView =
   | { kind: 'nsfw' }
   | { kind: 'none'; letter: string };
 
-/** What stands in the cover's place: the image, the NSFW placeholder, or the first letter of the name. */
-export function coverView(channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name'>): CoverView {
-  if (channel.cover) return { kind: 'image', src: channel.cover };
+/** Explicit covers are shown. `true` hides all of them at once behind the placeholder: the pages do not mention the pictures then. */
+export const censorNsfwCovers: boolean = false;
+
+/** What stands in the cover's place: the image, the NSFW placeholder (censored or not collected yet), or the first letter of the name. */
+export function coverView(channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name'>, censor = censorNsfwCovers): CoverView {
+  if (channel.cover && !(censor && channel.coverNsfw)) return { kind: 'image', src: channel.cover };
   if (channel.coverNsfw) return { kind: 'nsfw' };
   const letter = [...channel.name.normalize('NFKC')].find(ch => /\p{L}|\p{N}/u.test(ch)) ?? '•';
   return { kind: 'none', letter: letter.toLocaleUpperCase('uk') };
@@ -334,7 +384,7 @@ export function channelFacets(channel: Channel) {
   return {
     category: channel.categories,
     kind: full.kinds,
-    origin: full.origin ? [full.origin] : [],
+    origin: full.origins,
     sources: full.sources ? [full.sources] : [],
     style: full.styles,
     activity: full.activities,
@@ -342,11 +392,13 @@ export function channelFacets(channel: Channel) {
     platform: [...new Set(channel.links.filter(isWorking).map(link => link.platform))],
     subscribers: subscribers ? [subscribers] : [],
     level: channel.level ? [channel.level] : [],
+    maxlevel: [maxLevelOf(channel)].filter(level => level !== null),
     depicted: channel.depicted,
     interactions: channel.interactions,
     tag: full.tags,
     explicitness: channel.explicitness ? [channel.explicitness] : [],
     paywall: channel.paywall ? [channel.paywall] : [],
+    privacy: [privacyOf(channel)].filter(value => value !== null),
     status: state === 'quiet' || state === 'inactive' ? [state] : [],
   };
 }

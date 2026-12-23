@@ -1,25 +1,43 @@
-// The local panel's only script (served as /panel.js). The forms work without it; it adds rows (links, descriptions
+// The local panel's script (served as /panel.js). The forms work without it; it adds rows (links, descriptions
 // from resources), fills in the platform and the caption of a pasted address, locks what the ticked categories mean
-// and asks before leaving a form with unsaved changes.
+// and keeps a draft of what is typed (/drafts.js); a form without drafts asks before it is left with unsaved changes.
+import { draftStore, dropSaved, keepDraft, listDrafts } from './drafts.js';
+
+const store = draftStore();
+dropSaved(store);
+for (const place of document.querySelectorAll('[data-drafts]')) listDrafts(place, store);
+
 for (const form of document.querySelectorAll('form[data-editor]')) {
-  for (const add of form.querySelectorAll('[data-add]')) {
-    const kind = add.dataset.add;
+  const addRow = (kind, index) => {
     const rows = form.querySelector(`[data-rows="${kind}"]`);
     const template = form.querySelector(`template[data-row="${kind}"]`);
-    if (!rows || !template) continue;
+    if (!rows || !template) return null;
+    const target = rows.querySelector('tbody') ?? rows;
+    target.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__index__', String(index)));
+    return target.lastElementChild;
+  };
+  for (const add of form.querySelectorAll('[data-add]')) {
+    const kind = add.dataset.add;
     add.hidden = false;
     add.addEventListener('click', () => {
       const used = [...form.querySelectorAll(`[name^="${kind}."]`)].map(input => Number(input.name.split('.')[1]));
-      const index = Math.max(-1, ...used) + 1;
-      const target = rows.querySelector('tbody') ?? rows;
-      target.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__index__', String(index)));
-      target.lastElementChild?.querySelector('input[type=url], textarea')?.focus();
+      const row = addRow(kind, Math.max(-1, ...used) + 1);
+      if (kind === 'source') sources?.suggest(row);
+      row?.querySelector('input[type=url], textarea')?.focus();
     });
   }
 
   linkAutofill(form);
+  const sources = sourceLinks(form);
+  foldedBlocks(form);
+  coverMark(form);
+  for (const box of form.querySelectorAll('[data-picture]')) pictureInput(form, box);
   categoryMeanings(form);
 
+  if (form.dataset.draft) {
+    keepDraft(form, { store, addRow });
+    continue;
+  }
   let dirty = false;
   form.addEventListener('input', () => { dirty = true; });
   form.addEventListener('change', () => { dirty = true; });
@@ -57,10 +75,14 @@ function linkAutofill(form) {
     const caption = label.value.trim();
     if (!caption || caption === nameOf(before)) label.value = nameOf(after);
   };
-  for (const row of form.querySelectorAll('[data-link]')) {
-    row.dataset.detected = detect(parts(row).url.value) ?? '';
-    row.dataset.platform = parts(row).platform.value;
-  }
+  const remember = () => {
+    for (const row of form.querySelectorAll('[data-link]')) {
+      row.dataset.detected = detect(parts(row).url.value) ?? '';
+      row.dataset.platform = parts(row).platform.value;
+    }
+  };
+  remember();
+  form.addEventListener('draft-restored', remember);
 
   const update = input => {
     const row = input.closest('[data-link]');
@@ -94,6 +116,167 @@ function linkAutofill(form) {
 }
 
 /**
+ * The links a description may come from are those of the form as it is now, saved or not: a link just added can be
+ * chosen at once, and a corrected address stays chosen. After linkAutofill: it completes the address first.
+ */
+function sourceLinks(form) {
+  const rows = form.querySelector('[data-rows="source"]');
+  if (!rows) return null;
+  const selects = () => [...rows.querySelectorAll('select[name$=".url"]')];
+  const links = () => [...form.querySelectorAll('[data-link]')].map(row => ({ row, url: row.querySelector('input[name$=".url"]').value.trim(),
+    platform: row.querySelector('select[name$=".platform"]'), label: row.querySelector('input[name$=".label"]').value.trim() })).filter(link => link.url);
+  const refresh = () => {
+    const list = links();
+    for (const select of selects()) {
+      const chosen = select.value;
+      const options = list.map(({ url, label, platform }) => new Option(`${label || platform.selectedOptions[0]?.textContent || ''} · ${url}`, url));
+      if (chosen && !list.some(link => link.url === chosen)) options.push(new Option(`немає серед посилань · ${chosen}`, chosen));
+      if (!options.length) options.push(new Option('Спершу додайте посилання', ''));
+      select.replaceChildren(...options);
+      select.value = chosen || options[0].value;
+    }
+  };
+  const remember = () => { for (const row of form.querySelectorAll('[data-link]')) row.dataset.url = row.querySelector('input[name$=".url"]').value.trim(); };
+  form.addEventListener('change', event => {
+    const row = event.target.closest('[data-link]');
+    if (!row) return;
+    const [before, after] = [row.dataset.url, row.querySelector('input[name$=".url"]').value.trim()];
+    if (before && after && before !== after) for (const select of selects()) if (select.value === before) {
+      select.add(new Option(after, after));
+      select.value = after;
+    }
+    row.dataset.url = after;
+    refresh();
+  });
+  form.addEventListener('draft-restored', () => { remember(); refresh(); });
+  remember();
+  return {
+    /** A new description: from the first link that has none yet. */
+    suggest(row) {
+      const select = row?.querySelector('select[name$=".url"]');
+      if (!select) return;
+      refresh();
+      const taken = new Set(selects().filter(item => item !== select).map(item => item.value));
+      const free = links().find(link => !taken.has(link.url));
+      if (free) select.value = free.url;
+    },
+  };
+}
+
+/**
+ * A picture for the cover (or an author's avatar) from a file, the clipboard or dropped on the block. The panel keeps
+ * it in public/covers/ and answers with its address, which goes into the field as if typed: the record changes only
+ * when the form is saved. Telegram hides the avatars of explicit channels, so these are added by hand.
+ */
+function pictureInput(form, box) {
+  const field = box.querySelector(`[name="${box.dataset.picture}"]`);
+  const tools = box.querySelector('[data-picture-tools]');
+  const [file, status, preview] = [tools.querySelector('input[type=file]'), tools.querySelector('[role=status]'), box.querySelector('[data-preview]')];
+  const images = list => [...list ?? []].filter(item => item.type.startsWith('image/'));
+  const nameFor = () => form.querySelector('[name=slug]')?.value.trim()
+    || form.querySelector('[data-link] input[name$=".url"]')?.value.trim().split('/').filter(Boolean).pop() || '';
+  const show = () => {
+    if (!preview) return;
+    const address = field.value.trim();
+    preview.hidden = !address || !field.checkValidity();
+    if (!preview.hidden && preview.getAttribute('src') !== address) preview.src = address;
+  };
+  const take = async picture => {
+    box.closest('details')?.setAttribute('open', '');
+    if (picture.size > 5 * 1024 * 1024) { status.textContent = 'Зображення завелике (понад 5 МБ).'; return; }
+    status.textContent = 'Зберігаю зображення…';
+    try {
+      const response = await fetch(`/covers?name=${encodeURIComponent(nameFor())}`, { method: 'POST', body: picture,
+        headers: { 'content-type': picture.type, 'x-panel-token': form.querySelector('[name=token]').value } });
+      const answer = await response.json();
+      if (!response.ok) throw new Error(answer.error);
+      field.value = answer.cover;
+      for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
+      status.textContent = 'Зображення додано. Не забудьте зберегти форму.';
+    } catch (error) {
+      status.textContent = error instanceof TypeError ? 'Панель не відповідає: чи вона запущена?' : error.message;
+    }
+  };
+
+  tools.hidden = false;
+  tools.querySelector('[data-pick]').addEventListener('click', () => file.click());
+  // The chosen file is sent at once: it is not a field of the form.
+  file.addEventListener('change', event => { event.stopPropagation(); if (file.files[0]) take(file.files[0]); file.value = ''; });
+  file.addEventListener('input', event => event.stopPropagation());
+  tools.querySelector('[data-paste]').addEventListener('click', async () => {
+    try {
+      for (const item of await navigator.clipboard.read()) {
+        const type = item.types.find(name => name.startsWith('image/'));
+        if (type) return await take(await item.getType(type));
+      }
+      status.textContent = 'У буфері немає зображення.';
+    } catch {
+      status.textContent = 'Браузер не дав прочитати буфер: натисніть Ctrl+V.';
+    }
+  });
+  document.addEventListener('paste', event => {
+    const [picture] = images(event.clipboardData?.files);
+    // Text copied together with its picture goes where it is pasted.
+    if (!picture || (event.target.closest?.('input, textarea') && event.clipboardData.types.includes('text/plain'))) return;
+    event.preventDefault();
+    take(picture);
+  });
+  box.addEventListener('dragover', event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    box.classList.add('drop');
+  });
+  box.addEventListener('dragleave', () => box.classList.remove('drop'));
+  box.addEventListener('drop', event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    box.classList.remove('drop');
+    const [picture] = images(event.dataTransfer.files);
+    if (picture) take(picture);
+    else status.textContent = 'Це не зображення.';
+  });
+  field.addEventListener('change', show);
+  form.addEventListener('draft-restored', show);
+}
+
+/** The NSFW mark is about the picture it was put on: another address starts without it, the former one gets it back. */
+function coverMark(form) {
+  const [cover, mark] = [form.querySelector('[name=cover]'), form.querySelector('[name=coverNsfw]')];
+  if (!cover || !mark) return;
+  // No picture yet: the mark is about the avatar to be added, so it stays with it.
+  let marked = { cover: cover.value.trim(), nsfw: mark.checked };
+  mark.addEventListener('change', () => { marked = { cover: cover.value.trim(), nsfw: mark.checked }; });
+  form.addEventListener('draft-restored', () => { marked = { cover: cover.value.trim(), nsfw: mark.checked }; });
+  cover.addEventListener('change', () => {
+    const now = cover.value.trim();
+    if (!marked.cover) marked.cover = now;
+    else mark.checked = now === marked.cover && marked.nsfw;
+  });
+}
+
+/**
+ * Blocks of the form. What the person folds or opens by hand stays so in the next forms; a block with a field the
+ * browser will not send opens, so the field can be seen, and all are open while the form shows a mistake.
+ */
+function foldedBlocks(form) {
+  const key = 'khuk-panel:blocks';
+  const read = () => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
+  const failed = document.querySelector('.error') !== null;
+  const chosen = read();
+  for (const block of form.querySelectorAll('details[data-block]')) {
+    const { block: id } = block.dataset;
+    if (!failed && Object.hasOwn(chosen, id)) block.open = chosen[id] === true;
+    block.querySelector('summary').addEventListener('click', () => {
+      try { localStorage.setItem(key, JSON.stringify({ ...read(), [id]: !block.open })); } catch { /* only not remembered */ }
+    });
+    const changed = () => { block.querySelector('[data-state]').textContent = 'змінено'; };
+    block.addEventListener('input', changed);
+    block.addEventListener('change', changed);
+  }
+  form.addEventListener('invalid', event => { event.target.closest('details')?.setAttribute('open', ''); }, true);
+}
+
+/**
  * What the ticked categories mean (docs/classification.md) is chosen and locked, with the category beside it, as the
  * server draws it: each category's checkbox carries its meaning in data-means. Locked inputs are not sent; unlocked
  * again, an input gets back what the editor had chosen (data-explicit). Sources apply to others' work only.
@@ -117,52 +300,25 @@ function categoryMeanings(form) {
       delete label.dataset.from;
     }
   };
-  // meant: value → categories meaning it; one value locks the axis, several are a conflict to name.
-  const lockAxis = (name, meant) => {
-    const axis = form.querySelector(`[data-axis="${name}"]`);
-    if (!axis) return;
-    const radios = [...axis.querySelectorAll('input[type="radio"]')];
-    const conflict = form.querySelector(`[data-conflict="${name}"]`);
-    const locked = radios.some(radio => radio.disabled);
-    if (!locked) axis.dataset.explicit = radios.find(radio => radio.checked)?.value ?? '';
-    for (const radio of radios) delete radio.closest('label').dataset.from;
-    if (meant.size === 1) {
-      const [[value, from]] = meant;
-      for (const radio of radios) {
-        radio.checked = radio.value === value;
-        radio.disabled = true;
-        if (radio.checked) radio.closest('label').dataset.from = from;
-      }
-    } else if (locked) {
-      for (const radio of radios) {
-        radio.disabled = false;
-        radio.checked = radio.value === axis.dataset.explicit;
-      }
-    }
-    if (conflict) {
-      conflict.hidden = meant.size < 2;
-      conflict.textContent = meant.size < 2 ? '' : `Категорії ${[...meant.values()].map(category => `«${category}»`).join(' і ')} означають різне — залиште одну з них.`;
-    }
-  };
   const apply = () => {
     const meant = { kinds: new Map(), activities: new Map(), tags: new Map(), origin: new Map(), styles: new Map(), selfDepicted: null };
     for (const input of categories.filter(item => item.checked)) {
       const meaning = JSON.parse(input.dataset.means || '{}');
       const category = input.value;
       for (const key of ['kinds', 'styles', 'activities', 'tags']) for (const value of meaning[key] ?? []) if (!meant[key].has(value)) meant[key].set(value, category);
-      for (const key of ['origin']) if (meaning[key] && !meant[key].has(meaning[key])) meant[key].set(meaning[key], category);
+      if (meaning.origin && !meant.origin.has(meaning.origin)) meant.origin.set(meaning.origin, category);
       if (meaning.selfDepicted) meant.selfDepicted ??= category;
     }
-    for (const key of ['kinds', 'styles', 'activities', 'tags'])
+    for (const key of ['kinds', 'origin', 'styles', 'activities', 'tags'])
       for (const input of form.querySelectorAll(`input[type="checkbox"][name="${key}"]`)) lockBox(input, meant[key].get(input.value));
     lockBox(form.querySelector('input[name="selfDepicted"]'), meant.selfDepicted);
-    lockAxis('origin', meant.origin);
-    // Sources: only when the project's origin, chosen or meant, is others' work; the choice waits while it is not.
-    const origin = form.querySelector('[data-axis="origin"] input:checked')?.value ?? '';
-    for (const radio of form.querySelectorAll('[data-axis="sources"] input')) radio.disabled = origin !== 'others';
+    // Sources: only when the project has others' work, chosen or meant; the choice waits while it has not.
+    const others = form.querySelector('input[name="origin"][value="others"]')?.checked;
+    for (const radio of form.querySelectorAll('[data-axis="sources"] input')) radio.disabled = !others;
   };
   form.addEventListener('change', event => {
     if (event.target.name === 'categories' || event.target.name === 'origin') apply();
   });
+  form.addEventListener('draft-restored', apply);
   apply();
 }

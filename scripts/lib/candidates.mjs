@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isPublished } from '../../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
 import { EditProblem, kyivNow, linksFromForm, recordVersion, text, writeChannels } from './channel-editor.mjs';
 import { urlHandle, urlKey } from './sheet-import.mjs';
@@ -69,7 +70,7 @@ function linksFromText(value) {
 function checkFree(links, { channels, authors, candidates }) {
   if (!links.length) throw new EditProblem('Додайте хоча б одну адресу.');
   const project = ownerOf(links, channels);
-  if (project) throw new EditProblem(`Таке посилання вже є в проєкті «${project.name}»${project.verified ? '' : ' (не опубліковано)'}.`, { status: 409, twin: project });
+  if (project) throw new EditProblem(`Таке посилання вже є в проєкті «${project.name}»${isPublished(project) ? '' : ' (не опубліковано)'}.`, { status: 409, twin: project });
   const author = ownerOf(links, authors);
   if (author) throw new EditProblem(`Таке посилання вже є в автора «${author.name}».`, { status: 409 });
   const candidate = ownerOf(links, candidates);

@@ -5,14 +5,14 @@ import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
 import {
-  activityLabels, classification, kindLabels, originDescriptions, originLabels, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
+  activityLabels, classification, kindLabels, originDescriptions, originsText, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
 } from '../../lib/classification';
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
 import {
-  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
+  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, explicitnessDescriptions, explicitnessLabels, interactionLabels, privacyDescriptions, privacyLabels, privacyOf, privateLinkLabel, privateLinkNote, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
-  formatDate, levelDescriptions, levelLabels, levelNote, resourceLevelNote, silenceLabel,
+  formatDate, levelDescriptions, levelLabels, levelNote, maxLevelNote, maxLevelOf, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
 import { isWorking } from '../../lib/activity';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
@@ -52,17 +52,22 @@ const chips = [
 const silence = silenceLabel(channel);
 // Everything about the project in one place, beside its resources: the level and the activity, which the catalog's
 // card shows as badges over the cover, come first and last here.
+const maxLevel = maxLevelOf(channel);
+const privacy = privacyOf(channel);
 const facts: { term: string; value: string | null; note?: string; detail?: string; tone?: string }[] = [
   { term: 'Рівень відвертості', value: channel.level ? levelLabels[channel.level] : null, tone: channel.level ? `level-${channel.level}` : undefined,
     note: channel.level ? [levelDescriptions[channel.level], levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ') : undefined },
+  { term: 'Найвідвертіше', value: maxLevel ? levelLabels[maxLevel] : null, tone: maxLevel ? `level-${maxLevel}` : undefined,
+    note: maxLevel ? `${levelDescriptions[maxLevel]} ${maxLevelNote}` : undefined },
   { term: 'Частка відвертого', value: channel.explicitness ? explicitnessLabels[channel.explicitness] : null,
     note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
   { term: 'Платний доступ', value: channel.paywall ? paywallLabels[channel.paywall] : null,
     note: channel.paywall ? paywallDescriptions[channel.paywall] : undefined },
+  { term: 'Приватність', value: privacy ? privacyLabels[privacy] : null, note: privacy ? privacyDescriptions[privacy] : undefined },
   { term: 'Хто зображений', value: channel.depicted.length ? channel.depicted.map(value => depictedLabels[value]).join(', ') : null },
   { term: 'Взаємодії', value: channel.interactions.length ? channel.interactions.map(value => interactionLabels[value]).join(', ') : null },
-  { term: 'Походження', value: full.origin ? [originLabels[full.origin], full.sources && sourcesLabels[full.sources].toLocaleLowerCase('uk-UA')].filter(Boolean).join(', ') : null,
-    note: full.sources ? sourcesDescriptions[full.sources] : full.origin ? originDescriptions[full.origin] : undefined },
+  { term: 'Походження', value: full.origins.length ? [originsText(full.origins), full.sources && sourcesLabels[full.sources].toLocaleLowerCase('uk-UA')].filter(Boolean).join(', ') : null,
+    note: full.sources ? sourcesDescriptions[full.sources] : full.origins.map(origin => originDescriptions[origin]).join(' ') || undefined },
   { term: 'Активність', value: silence?.text ?? null, tone: 'inactive', detail: silence?.detail },
 ].filter(fact => fact.value);
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
@@ -121,7 +126,8 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
                     <span class="link-title">
                       <span class="link-name">{link.name}</span>
                       {link.role && <span class="link-role" title={linkRoleDescriptions[link.role]}>{linkRoles[link.role]}</span>}
-                      {link.level && <span class={`link-level level-${link.level}`} title={resourceLevelDescriptions[link.level]}>{resourceLevelLabels[link.level]}</span>}
+                      {link.private && <span class="link-level" title={privateLinkNote}><span aria-hidden="true">🔒 </span>{privateLinkLabel}</span>}
+                      {link.level && <span class={`link-level level-${link.level}`} title={levelDescriptions[link.level]}>{levelLabels[link.level]}</span>}
                     </span>
                     <span class="link-host">{shortUrl(link.url)}</span>
                   </span>
@@ -221,7 +227,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .link-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .link-role { flex: none; color: var(--muted); font-size: .74rem; text-transform: lowercase; }
   .link-level { flex: none; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); color: var(--text-soft); font-size: .7rem; line-height: 1.5; }
-  .link-level.level-none { color: var(--level-none-text); border-color: var(--level-none-line); }
+  .link-level.level-none { color: var(--level-none-bg); border-color: var(--level-none-line); }
   .link-host { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .link-subscribers {
     flex: none; padding: 2px 8px; border-radius: 999px; background: var(--active-bg); color: var(--active-text);
@@ -235,8 +241,10 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   dd.detail { color: var(--muted); font-size: .85rem; }
   /* The same colours as the badges over the cover in the catalog's card (BadgedCover.astro). */
   .pill { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: .88rem; font-weight: 700; }
+  .pill.level-none { background: var(--level-none-bg); color: var(--level-none-text); }
   .pill.level-light { background: var(--level-light-bg); color: var(--level-light-text); }
   .pill.level-erotic { background: var(--level-erotic-bg); color: var(--level-erotic-text); }
+  .pill.level-nude { background: var(--level-nude-bg); color: var(--level-nude-text); }
   .pill.level-explicit { background: var(--level-explicit-bg); color: var(--level-explicit-text); }
   .pill.inactive { background: var(--neutral-bg); color: var(--neutral-text); border: 1px solid var(--neutral-line); }
   .comment h2 { font-size: 1rem; margin: 22px 0 6px; }

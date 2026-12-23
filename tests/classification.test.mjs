@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
-  categoryMeanings, categoryOrder, classification, classificationProblems, implied, stylesText, withoutImplied,
+  categoryMeanings, categoryOrder, classification, classificationProblems, implied, originsText, stylesText, withoutImplied,
 } from '../src/lib/classification.ts';
 import { channelFacets } from '../src/lib/channels.ts';
 import { matches } from '../src/lib/catalog-filter.ts';
 import { fromLegacy } from '../scripts/lib/legacy-classification.mjs';
+import { listViews } from '../scripts/lib/editor-pages.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
 const tagGroups = [{ id: 'theme', label: 'Тематика', tags: ['Косплей', 'Аніме-фігурки'] }, { id: 'fandom', label: 'Фандоми', tags: ['Аніме', 'Ігри'] }];
@@ -22,14 +23,14 @@ test('класифікація: категорія означає значенн
   assert.deepEqual(categoryOrder.slice(0, 3), ['Анімації', '3D моделі та анімації', 'Арт']);
   const art = classification({ ...base, categories: ['Арт'], kinds: ['photo'] });
   assert.deepEqual(art.kinds, ['drawn', 'photo'], 'у порядку осі');
-  assert.equal(art.origin, 'own');
+  assert.deepEqual(art.origins, ['own']);
   const cosplay = classification({ ...base, categories: ['Косплей'], activities: ['blog'] });
   assert.deepEqual([cosplay.kinds, cosplay.styles, cosplay.traits, cosplay.activities, cosplay.tags],
     [['photo'], ['real'], ['self'], ['blog'], ['Косплей']]);
   const privat = classification({ ...base, categories: ['Приватне'] });
-  assert.deepEqual([privat.kinds, privat.origin, privat.styles, privat.traits], [[], 'own', ['real'], ['self']], 'фото чи відео — окремо');
+  assert.deepEqual([privat.kinds, privat.origins, privat.styles, privat.traits], [[], ['own'], ['real'], ['self']], 'фото чи відео — окремо');
   const translation = classification({ ...base, categories: ['Переклад'], sources: 'with' });
-  assert.deepEqual([translation.origin, translation.sources, translation.activities], ['others', 'with', ['translations']]);
+  assert.deepEqual([translation.origins, translation.sources, translation.activities], [['others'], 'with', ['translations']]);
   assert.equal(classification({ ...base, sources: 'with' }).sources, null, 'джерела — лише для чужого');
   assert.deepEqual(classification({ ...base, ai: true, selfDepicted: true }).traits, ['ai', 'self']);
   // A style is a list: a category adds its own, the project may have the other one too (no «mixed» value).
@@ -45,20 +46,19 @@ test('класифікація: те, що означають категорії
   assert.deepEqual(withoutImplied(ticked).kinds, ['gif']);
   assert.equal(withoutImplied(ticked).origin, null);
   assert.deepEqual(withoutImplied({ ...base, categories: ['Косплей'], styles: ['real', 'anime'] }).styles, ['anime']);
-  assert.equal(withoutImplied({ ...ticked, origin: 'others' }).origin, 'others', 'суперечність лишається — її називає перевірка');
+  assert.equal(withoutImplied({ ...ticked, origin: 'both' }).origin, 'others', 'друге походження — поруч із категорією');
+  assert.equal(withoutImplied({ ...base, origin: 'both' }).origin, 'both', 'без категорії — обидва');
   assert.deepEqual(withoutImplied({ ...base, categories: ['Косплей'], selfDepicted: true, tags: ['Косплей', 'Аніме'] }).tags, ['Аніме']);
 
   assert.deepEqual(classificationProblems({ ...base, categories: ['Арт'] }), []);
   const lines = [
-    ...classificationProblems({ ...base, categories: ['Арт'], kinds: ['drawn'], origin: 'others' }),
-    ...classificationProblems({ ...base, categories: ['Арт', 'Добірки'] }),
+    ...classificationProblems({ ...base, categories: ['Арт'], kinds: ['drawn'], origin: 'both' }),
     ...classificationProblems({ ...base, categories: ['Косплей'], styles: ['real'], selfDepicted: true }),
     ...classificationProblems({ ...base, categories: ['Арт'], sources: 'without' }),
   ].join('\n');
   for (const text of [
     'kinds: «drawn» зайве — випливає з категорії «Арт»',
-    'origin: «others» суперечить «Арт»',
-    'categories: «Арт» і «Добірки» означають різне походження',
+    'origin: «own» зайве — випливає з категорії «Арт»',
     'styles: «real» зайве — випливає з категорії «Косплей»',
     'selfDepicted: «true» зайве',
     'sources: лише для чужого',
@@ -124,4 +124,36 @@ test('класифікація: дані каталогу — у новій мо
   const terezа = channels.find(channel => channel.name === 'Тереза');
   assert.deepEqual(terezа.categories, ['Арт', 'Косплей']);
   assert.deepEqual(classification(channels.find(channel => channel.name === 'Boberma Games')).activities, ['reviews']);
+});
+
+test('«Комікси й манґа» — вид для перекладачів, художників і добірок; панель показує перекладачів без виду', () => {
+  const comics = { ...base, categories: ['Арт'], kinds: ['comics'] };
+  assert.deepEqual(classification(comics).kinds, ['drawn', 'comics'], 'разом із «Мальоване» від категорії');
+  const missing = changes => listViews.transnokind.test({ ...base, categories: ['Переклад'], kinds: [], tags: [], ...changes });
+  assert.equal(missing({}), true);
+  assert.equal(missing({ kinds: ['comics'] }), false);
+  assert.equal(missing({ tags: ['Ігри'] }), false, 'ігри каже тег');
+  assert.equal(missing({ categories: ['Добірки'] }), false, 'не перекладач');
+});
+
+test('походження: художник, який ще й перекладає, має обидва — і знаходиться за кожним', () => {
+  const both = { ...base, categories: ['Арт', 'Переклад'], sources: 'with' };
+  assert.deepEqual(classificationProblems(both), []);
+  assert.deepEqual(validateChannels([both], tagGroups, []), []);
+  const full = classification(both);
+  assert.deepEqual([full.origins, full.sources, full.activities], [['own', 'others'], 'with', ['translations']]);
+  assert.equal(originsText(full.origins), 'Власне й чуже');
+  assert.deepEqual(channelFacets(both).origin, ['own', 'others']);
+  assert.deepEqual(classification({ ...base, categories: ['Арт'], origin: 'others' }).origins, ['own', 'others'], 'чуже — без другої категорії');
+  assert.deepEqual(classification({ ...base, origin: 'both' }).origins, ['own', 'others']);
+});
+
+test('«Огляди» — власне слово, «Новини» — чуже: ігри й аніме каже тег, а не категорія', () => {
+  const of = changes => classification({ ...base, ...changes });
+  const review = of({ categories: ['Огляди'], kinds: ['video'], tags: ['Аніме'] });
+  assert.deepEqual([review.origins, review.activities, review.kinds, review.tags], [['own'], ['reviews'], ['video'], ['Аніме']]);
+  const news = of({ categories: ['Новини'], sources: 'with' });
+  assert.deepEqual([news.origins, news.activities, news.sources], [['others'], ['news'], 'with'], 'для новин мають сенс джерела');
+  assert.deepEqual(validateChannels([{ ...base, categories: ['Огляди', 'Новини'] }], tagGroups, []), [], 'і огляди, і новини');
+  assert.deepEqual(of({ categories: ['Новини'], origin: 'own', activities: ['streams'] }).origins, ['own', 'others'], 'новини й власні стріми');
 });

@@ -5,10 +5,31 @@
  * facet the ✓ values widen (any of them) and every ✕ value is left out; the facets apply together.
  */
 export const facetNames = [
-  'category', 'kind', 'origin', 'sources', 'style', 'activity', 'trait', 'tag', 'platform', 'subscribers', 'level', 'depicted', 'interactions',
-  'explicitness', 'paywall', 'status',
+  'category', 'kind', 'origin', 'sources', 'style', 'activity', 'trait', 'tag', 'platform', 'subscribers', 'level', 'maxlevel', 'depicted', 'interactions',
+  'explicitness', 'paywall', 'privacy', 'status',
 ] as const;
 export type FacetName = typeof facetNames[number];
+
+export const facetTitles: Record<FacetName, string> = {
+  category: 'Категорія',
+  kind: 'Вид вмісту',
+  origin: 'Походження',
+  sources: 'Джерела чужого',
+  style: 'Стиль',
+  activity: 'Діяльність',
+  trait: 'Особливості',
+  tag: 'Теги',
+  platform: 'Платформа',
+  subscribers: 'Підписників',
+  level: 'Рівень відвертості',
+  maxlevel: 'Найвідвертіше',
+  depicted: 'Хто зображений',
+  interactions: 'Взаємодії',
+  explicitness: 'Частка відвертого',
+  paywall: 'Платний доступ',
+  privacy: 'Приватність',
+  status: 'Стан',
+};
 
 export type CardFacets = Record<FacetName, string[]>;
 export type FilterState = '' | 'include' | 'exclude';

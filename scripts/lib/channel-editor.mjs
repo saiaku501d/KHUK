@@ -3,14 +3,14 @@
 import { createHash } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
-import { linkRoles, resourceLevelOrder } from '../../src/lib/channels.ts';
+import { levelOrder, linkRoles, maxLevelOrder } from '../../src/lib/channels.ts';
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
 import { sortCategories } from '../../src/lib/categories.ts';
-import { activities, categoryOrder, kinds, origins, sourcesValues, styles, withoutImplied } from '../../src/lib/classification.ts';
+import { activities, categoryOrder, kinds, origins, sourcesValues, styles, storedOrigin, withoutImplied } from '../../src/lib/classification.ts';
 
-export const levels = ['light', 'erotic', 'explicit'];
+export const levels = levelOrder;
 export const explicitnessValues = ['full', 'partial'];
 export const paywallValues = ['partial', 'full'];
 export const depictedValues = ['women', 'men', 'futa'];
@@ -19,7 +19,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 const fieldOrder = [
   'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
-  'explicitness', 'paywall', 'level', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'submittedAt', 'updatedAt',
+  'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'inRussian', 'submittedAt', 'updatedAt',
 ];
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
@@ -80,7 +80,8 @@ export function linksFromForm(form) {
     const role = text(field('role'));
     if (role && Object.hasOwn(linkRoles, role)) link.role = role;
     const level = text(field('level'));
-    if (level && resourceLevelOrder.includes(level)) link.level = level;
+    if (level && levelOrder.includes(level)) link.level = level;
+    if (field('private') === '1') link.private = true;
     const subscribers = { below: whole(field('below')), count: whole(field('count')) };
     const checkedAt = text(field('checkedAt'));
     if (checkedAt) subscribers.checkedAt = checkedAt;
@@ -159,7 +160,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     links: keepTimes(linksFromForm(form), original.links ?? [], now),
     categories,
     kinds: chosen(form, 'kinds', kinds),
-    origin: one('origin', origins),
+    origin: storedOrigin(chosen(form, 'origin', origins)),
     sources: one('sources', sourcesValues),
     ai: form.get('ai') === '1',
     styles: chosen(form, 'styles', styles),
@@ -168,6 +169,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,
     paywall: one('paywall', paywallValues) ?? undefined,
     level: levels.includes(level) ? level : null,
+    maxLevel: one('maxLevel', maxLevelOrder) ?? undefined,
     depicted: chosen(form, 'depicted', depictedValues),
     interactions: chosen(form, 'interactions', interactionValues),
     tags: chosen(form, 'tags', dictionary),
@@ -178,9 +180,12 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     coverNsfw: form.get('coverNsfw') === '1',
     inactive,
     verified: form.get('verified') === '1',
+    ...(form.get('inRussian') === '1' ? { inRussian: true } : {}),
   };
   if (!next.inactive) delete next.inactive;
   if (!next.paywall) delete next.paywall;
+  // Nothing goes beyond «explicit»: when it prevails, the boldest is the same (maxLevelOf).
+  if (!next.maxLevel || next.level === 'explicit' && next.maxLevel === 'explicit') delete next.maxLevel;
   if (!next.aliases.length) delete next.aliases;
   // A resource level equal to the project's says nothing: «as the project».
   next.links = next.links.map(link => {
@@ -331,7 +336,7 @@ export function deleteChannel(list, form, { tagGroups, authors = [], now = kyivN
     if (targetIndex < 0) throw new EditProblem('Проєкт, до якого переносяться посилання, не знайдено.');
     const receiver = next[targetIndex];
     const has = new Set(receiver.links.map(link => urlKey(link.url)));
-    const rank = level => resourceLevelOrder.indexOf(level);
+    const rank = level => levelOrder.indexOf(level);
     const moved = original.links.filter(link => !has.has(urlKey(link.url))).map(link => {
       if (link.level === undefined || (receiver.level && rank(link.level) < rank(receiver.level))) return link;
       const { level, ...rest } = link;

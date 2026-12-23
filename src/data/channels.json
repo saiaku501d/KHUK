@@ -461,7 +461,8 @@
       "Добірки"
     ],
     "kinds": [
-      "photo"
+      "photo",
+      "video"
     ],
     "origin": null,
     "sources": null,
@@ -472,18 +473,19 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
+    "paywall": "partial",
+    "level": "explicit",
     "depicted": [],
     "interactions": [],
     "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
-    "cover": null,
+    "cover": "/covers/territory-of-naked-people-1a3624068e.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-12-07T11:54:16+02:00",
-    "updatedAt": "2026-12-07T11:54:16+02:00"
+    "updatedAt": "2026-12-23T00:30:33+02:00"
   },
   {
     "id": "ch-406656a6",
@@ -566,7 +568,8 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
+    "level": "nude",
+    "maxLevel": "explicit",
     "depicted": [],
     "interactions": [],
     "tags": [],
@@ -580,11 +583,11 @@
         "text": "@Karisha0029\nЗ приводу реклами пишіть у приватне повідомлення."
       }
     ],
-    "cover": null,
+    "cover": "/covers/ua-foto-and-video-gallery-swing-9b2581db43.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-12-07T11:50:47+02:00",
-    "updatedAt": "2026-12-07T11:50:47+02:00"
+    "updatedAt": "2026-12-23T00:35:24+02:00"
   },
   {
     "id": "ch-11b1004b",
@@ -633,11 +636,11 @@
         "text": "Пропоную рекламу у каналі ,\nписати у приват\n@Karisha0029"
       }
     ],
-    "cover": null,
+    "cover": "/covers/cholovichi-bazhannia-21675c5a82.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-12-07T11:48:26+02:00",
-    "updatedAt": "2026-12-07T11:48:26+02:00"
+    "updatedAt": "2026-12-22T23:10:18+02:00"
   },
   {
     "id": "ch-14c6aeb8",
@@ -666,7 +669,9 @@
     "categories": [
       "Переклад"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -685,7 +690,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-05T20:49:46+02:00",
-    "updatedAt": "2026-12-05T20:49:46+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-4524d8ec",
@@ -701,12 +706,43 @@
           "count": 11627,
           "checkedAt": "2026-12-22"
         }
+      },
+      {
+        "platform": "linktree",
+        "url": "https://linktr.ee/kimekoma"
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/kimekomimi",
+        "subscribers": {
+          "count": 73846,
+          "checkedAt": "2026-12-22"
+        }
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/kimekomi_?igsh=MWRiMGFhYjd4ejgxOQ%3D%3D&utm_source=qr",
+        "subscribers": {
+          "count": 83200,
+          "checkedAt": "2026-12-22"
+        }
+      },
+      {
+        "platform": "tiktok",
+        "url": "https://www.tiktok.com/@kimekomimi",
+        "subscribers": {
+          "count": 249400,
+          "checkedAt": "2026-12-22"
+        }
       }
     ],
     "categories": [
-      "Косплей"
+      "Косплей",
+      "Приватне"
     ],
-    "kinds": [],
+    "kinds": [
+      "video"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -716,9 +752,13 @@
       "blog"
     ],
     "explicitness": "partial",
-    "level": "erotic",
-    "depicted": [],
-    "interactions": [],
+    "level": "light",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
@@ -734,7 +774,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-11-24T19:51:20+02:00",
-    "updatedAt": "2026-11-24T19:51:20+02:00"
+    "updatedAt": "2026-12-22T19:01:28+02:00"
   },
   {
     "id": "ch-de668171",
@@ -744,11 +784,11 @@
     "links": [
       {
         "platform": "telegram",
-        "url": "https://t.me/rubenesquestasya",
+        "url": "https://t.me/rubenesque_stasya",
         "subscribers": {
           "below": 1000,
-          "count": 7,
-          "checkedAt": "2026-12-22"
+          "count": 864,
+          "checkedAt": "2026-12-23"
         }
       }
     ],
@@ -762,19 +802,28 @@
     "styles": [],
     "selfDepicted": false,
     "activities": [],
-    "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "explicitness": "partial",
+    "level": "nude",
+    "maxLevel": "nude",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
     "cover": null,
     "coverNsfw": true,
+    "inactive": {
+      "since": "2026-12-23",
+      "note": "На момент повторної перевірки канал порожній"
+    },
     "verified": true,
     "submittedAt": "2026-11-24T19:48:48+02:00",
-    "updatedAt": "2026-11-24T19:48:48+02:00"
+    "updatedAt": "2026-12-23T11:06:36+02:00"
   },
   {
     "id": "ch-03998f5d",
@@ -785,6 +834,7 @@
       {
         "platform": "telegram",
         "url": "https://t.me/+s31ZXv2OfVNkYjky",
+        "private": true,
         "subscribers": {
           "below": 200,
           "count": 118,
@@ -795,7 +845,9 @@
     "categories": [
       "Арт"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -823,7 +875,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-11-24T19:45:47+02:00",
-    "updatedAt": "2026-11-24T19:45:47+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-ec765e2d",
@@ -1068,6 +1120,7 @@
       {
         "platform": "telegram",
         "url": "https://t.me/+YTJwwLsfhOJjM2Ey",
+        "private": true,
         "subscribers": {
           "below": 3000,
           "count": 1232,
@@ -1089,10 +1142,13 @@
     "activities": [],
     "explicitness": "partial",
     "level": "erotic",
+    "maxLevel": "erotic",
     "depicted": [
       "women"
     ],
-    "interactions": [],
+    "interactions": [
+      "solo"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
@@ -1108,7 +1164,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-11-14T19:58:18+02:00",
-    "updatedAt": "2026-11-14T19:58:18+02:00"
+    "updatedAt": "2026-12-22T22:02:32+02:00"
   },
   {
     "id": "ch-a925e299",
@@ -1871,12 +1927,17 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "blog"
+    ],
     "explicitness": "full",
-    "level": null,
+    "level": "erotic",
+    "maxLevel": "nude",
     "depicted": [],
     "interactions": [],
-    "tags": [],
+    "tags": [
+      "Кінбаку/шибарі"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -1887,11 +1948,11 @@
         "text": "АДМІНІСТРАЦІЯ НЕ НЕСЕ ВІДПОВІДАЛЬНОСТІ ЗА ВСТУП ОСІБ МОЛОДШЕ 18 РОКІВ\n\n@teawineropebot для зворотнього звʼязку чи реклами💟\nВ особисті не пишу і не спілкуюсь. Хто напише сам - в чс!\nПовторний доступ тільки за донат"
       }
     ],
-    "cover": null,
+    "cover": "/covers/tea-wine-and-rope-7d5dd1583e.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-25T00:01:09+03:00",
-    "updatedAt": "2026-10-25T00:01:09+03:00"
+    "updatedAt": "2026-12-23T00:28:44+02:00"
   },
   {
     "id": "ch-100a9a48",
@@ -1976,14 +2037,14 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "vtubing"
+    ],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Вітубери"
-    ],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2240,7 +2301,7 @@
       "video"
     ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "real"
@@ -2248,9 +2309,15 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
@@ -2262,11 +2329,11 @@
         "text": "https://t.me/osuzhdayu69\n\n🔞 OSUZHDAYU\n\nКанал з відвертими зображеннями.\nТут публікуються найгарячіші, провокаційні та максимально відверті кадри без цензури.\n\n18+ | Тільки для тих, хто не боїться спокуси\n\nПідписуйся та насолоджуйся."
       }
     ],
-    "cover": null,
+    "cover": "/covers/osuzhdayu-7ecb532820.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-18T03:09:47+03:00",
-    "updatedAt": "2026-10-18T03:09:47+03:00"
+    "updatedAt": "2026-12-23T00:24:03+02:00"
   },
   {
     "id": "ch-9b9bbb8b",
@@ -2309,11 +2376,11 @@
     "comment": "Короткі відео",
     "description": null,
     "sourceDescriptions": [],
-    "cover": null,
+    "cover": "/covers/otse-tsytsky-b12e801c28.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-18T02:55:19+03:00",
-    "updatedAt": "2026-10-18T02:55:19+03:00"
+    "updatedAt": "2026-12-22T22:27:27+02:00"
   },
   {
     "id": "ch-e63a251c",
@@ -2382,6 +2449,8 @@
       "Добірки"
     ],
     "kinds": [
+      "photo",
+      "video",
       "gif"
     ],
     "origin": null,
@@ -2393,18 +2462,24 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
-    "cover": null,
+    "cover": "/covers/fappy-content-2ff61783c7.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-18T02:51:55+03:00",
-    "updatedAt": "2026-10-18T02:51:55+03:00"
+    "updatedAt": "2026-12-22T23:28:29+02:00"
   },
   {
     "id": "ch-d837487c",
@@ -2507,11 +2582,11 @@
         "text": "Тільки для 18+\n\nРеклама/зв'язок — @Shanovanii\nAdvertising/communication — @Shanovanii\n\n#PublicNudity\nPublic Nudity"
       }
     ],
-    "cover": null,
+    "cover": "/covers/publichno-oholeni-78ebf17e20.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-18T02:48:57+03:00",
-    "updatedAt": "2026-10-18T02:48:57+03:00"
+    "updatedAt": "2026-12-22T22:27:45+02:00"
   },
   {
     "id": "ch-a838a653",
@@ -2534,7 +2609,7 @@
     ],
     "kinds": [],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "anime"
@@ -2542,9 +2617,15 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
@@ -2556,11 +2637,11 @@
         "text": "Канал з картинками та з фотками адмінши:3 не забувайте що маю приватку!"
       }
     ],
-    "cover": null,
+    "cover": "/covers/torbach-lena-3fb2c97cfd.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-18T02:47:18+03:00",
-    "updatedAt": "2026-10-18T02:47:18+03:00"
+    "updatedAt": "2026-12-22T22:36:47+02:00"
   },
   {
     "id": "ch-da869b65",
@@ -2657,11 +2738,11 @@
         "text": "Зв'язок: @Deatlonely\nРезерв: https://t.me/worldwithoutcolors\nПравило: за неповнолітніх бан назавжди\n\nКонтент +18\n⛔️Усім людям на фото та відео більше 18-ти років⛔️\n\n🔞 Приєднуючись ви підтверджуєте те що вам більше 18-ти років🔞"
       }
     ],
-    "cover": null,
+    "cover": "/covers/radist-z-bolem-59cd786a29.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-02T16:12:07+03:00",
-    "updatedAt": "2026-10-02T16:12:07+03:00"
+    "updatedAt": "2026-12-22T22:28:18+02:00"
   },
   {
     "id": "ch-b7cbc13f",
@@ -2682,9 +2763,13 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "drawn",
+      "animation",
+      "3d"
+    ],
     "origin": null,
-    "sources": null,
+    "sources": "with",
     "ai": false,
     "styles": [
       "anime"
@@ -2692,10 +2777,20 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [
+      "Аніме",
+      "Ґача-ігри",
+      "HoYoverse"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -2706,11 +2801,11 @@
         "text": "Класика й стандарт хтивості як вони є~\n\nАвтор: @Sagrano"
       }
     ],
-    "cover": null,
+    "cover": "/covers/peach-club-ccd9b87d22.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-10-02T16:10:36+03:00",
-    "updatedAt": "2026-10-02T16:10:36+03:00"
+    "updatedAt": "2026-12-23T00:25:10+02:00"
   },
   {
     "id": "ch-eb65e4c1",
@@ -2938,6 +3033,7 @@
       {
         "platform": "telegram",
         "url": "https://t.me/+mmXeTM_jBy9lMTYy",
+        "private": true,
         "subscribers": {
           "below": 3000,
           "count": 2956,
@@ -2977,7 +3073,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-02T14:42:47+03:00",
-    "updatedAt": "2026-12-21T21:08:17+02:00"
+    "updatedAt": "2026-12-22T22:01:43+02:00"
   },
   {
     "id": "ch-1af3939e",
@@ -3274,7 +3370,9 @@
     "categories": [
       "Арт"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -3304,7 +3402,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-01T22:36:36+03:00",
-    "updatedAt": "2026-10-01T22:36:36+03:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-d5243c78",
@@ -3374,9 +3472,11 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "drawn"
+    ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "anime"
@@ -3384,10 +3484,13 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
+    "level": "erotic",
+    "maxLevel": "erotic",
     "depicted": [],
     "interactions": [],
-    "tags": [],
+    "tags": [
+      "Аніме"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -3398,11 +3501,11 @@
         "text": "Тут часто можна знайти хтивих дівчат.\n\nContact: @Echofier_Bot\nMain: @Echofier"
       }
     ],
-    "cover": null,
+    "cover": "/covers/lewd-echofier-1ec647d74e.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-09-30T01:29:47+03:00",
-    "updatedAt": "2026-09-30T01:29:47+03:00"
+    "updatedAt": "2026-12-23T00:06:56+02:00"
   },
   {
     "id": "ch-b3672633",
@@ -3673,11 +3776,11 @@
         "text": "Мій колекція артів, можливо еротишного характеру :3\n\n‼️Середа не хтивий день‼️\n\nросіська мова в коментах - бан ☠️\n\nP.s. увесь кіньтент чесно спізжений))0)0\n©J4ck50n\n\nПосилання на к4нал: @KorT9n04ki\nЗв‘язок: @Moriki_J4ck50n"
       }
     ],
-    "cover": null,
-    "coverNsfw": false,
+    "cover": "/covers/kortian0chky-e0333122f5.png",
+    "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-09-30T00:57:04+03:00",
-    "updatedAt": "2026-09-30T00:57:04+03:00"
+    "updatedAt": "2026-12-22T22:27:09+02:00"
   },
   {
     "id": "ch-b7e3fc1c",
@@ -3753,7 +3856,8 @@
       }
     ],
     "categories": [
-      "Мерч"
+      "Мерч",
+      "Новини"
     ],
     "kinds": [],
     "origin": null,
@@ -3763,9 +3867,7 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [
-      "news"
-    ],
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -3787,7 +3889,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-21T02:06:12+03:00",
-    "updatedAt": "2026-09-21T02:06:12+03:00"
+    "updatedAt": "2026-12-23T11:30:59+02:00"
   },
   {
     "id": "ch-00e96f64",
@@ -3969,6 +4071,13 @@
     "authorIds": [],
     "links": [
       {
+        "platform": "telegram",
+        "url": "https://t.me/ariru_cosplay",
+        "inactive": {
+          "since": "2026-12-22"
+        }
+      },
+      {
         "platform": "linktree",
         "url": "https://linktr.ee/Ariru.cosplay"
       },
@@ -3999,14 +4108,14 @@
     "depicted": [],
     "interactions": [],
     "tags": [],
-    "comment": null,
+    "comment": "Чинний Tg-акк не вдалося знайти",
     "description": null,
     "sourceDescriptions": [],
-    "cover": null,
+    "cover": "/covers/ariru-65f75da02f.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-08T14:00:53+03:00",
-    "updatedAt": "2026-09-08T14:00:53+03:00"
+    "updatedAt": "2026-12-22T23:26:00+02:00"
   },
   {
     "id": "ch-b07455a0",
@@ -4027,7 +4136,9 @@
     "categories": [
       "Переклад"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -4035,9 +4146,15 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
@@ -4049,7 +4166,7 @@
         "text": "перекладаю, всіх на хую маю\n\n🔞NSFW"
       }
     ],
-    "cover": null,
+    "cover": "/covers/khentainyi-krok-7510ee79dc.png",
     "coverNsfw": false,
     "inactive": {
       "since": "2026-09-07",
@@ -4057,7 +4174,7 @@
     },
     "verified": true,
     "submittedAt": "2026-09-07T21:26:46+03:00",
-    "updatedAt": "2026-09-07T21:26:46+03:00"
+    "updatedAt": "2026-12-22T22:47:42+02:00"
   },
   {
     "id": "ch-b5ae4fdd",
@@ -4294,9 +4411,13 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "drawn",
+      "animation",
+      "gif"
+    ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "anime"
@@ -4304,10 +4425,17 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "level": "explicit",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [
+      "Аніме"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4318,11 +4446,11 @@
         "text": "Той самий Стів Хенд-Джобс"
       }
     ],
-    "cover": null,
+    "cover": "/covers/stiv-khend-dzhobs-28317254fb.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-09-06T21:02:34+03:00",
-    "updatedAt": "2026-09-06T21:02:34+03:00"
+    "updatedAt": "2026-12-22T22:32:20+02:00"
   },
   {
     "id": "ch-38037bef",
@@ -4620,7 +4748,9 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "vtubing"
+    ],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [
@@ -4629,9 +4759,7 @@
     "interactions": [
       "solo"
     ],
-    "tags": [
-      "Вітубери"
-    ],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -4664,7 +4792,9 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -4692,7 +4822,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-06T03:37:38+03:00",
-    "updatedAt": "2026-12-21T21:09:16+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-638f2e1a",
@@ -4860,19 +4990,26 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "drawn"
+    ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "anime"
     ],
     "selfDepicted": false,
     "activities": [],
-    "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "explicitness": "partial",
+    "level": "nude",
+    "maxLevel": "explicit",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
@@ -4884,11 +5021,11 @@
         "text": "Українська Хорні Імперія\nUkrainian Horny Empire\n\nНАШІ СТІКУРИ : https://t.me/+vtrBBEU2GcE4Mzgy\n\nМОЇ БІПОЛЯРОЧКИ :\nhunters_pidval.t.me\nhntr_log.t.me\n\nНЯ😽"
       }
     ],
-    "cover": null,
+    "cover": "/covers/ukhi-65f532588e.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-06T02:35:52+03:00",
-    "updatedAt": "2026-09-06T02:35:52+03:00"
+    "updatedAt": "2026-12-22T22:39:51+02:00"
   },
   {
     "id": "ch-d721d0e5",
@@ -5145,14 +5282,14 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "vtubing"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Вітубери"
-    ],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5535,7 +5672,8 @@
       "merch"
     ],
     "explicitness": "partial",
-    "level": "explicit",
+    "level": "nude",
+    "maxLevel": "explicit",
     "depicted": [
       "women"
     ],
@@ -5558,7 +5696,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T20:52:34+03:00",
-    "updatedAt": "2026-12-21T21:40:11+02:00"
+    "updatedAt": "2026-12-22T21:11:54+02:00"
   },
   {
     "id": "ch-3e06831d",
@@ -5963,14 +6101,14 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "vtubing"
+    ],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Вітубери"
-    ],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -6017,14 +6155,14 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "vtubing"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Вітубери"
-    ],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -6063,14 +6201,14 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "vtubing"
+    ],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
     "interactions": [],
-    "tags": [
-      "Вітубери"
-    ],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6146,7 +6284,9 @@
       }
     ],
     "categories": [],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": "own",
     "sources": null,
     "ai": false,
@@ -6174,7 +6314,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:55:43+03:00",
-    "updatedAt": "2026-12-21T21:09:48+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-cc42821f",
@@ -6197,7 +6337,9 @@
       }
     ],
     "categories": [],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": "own",
     "sources": null,
     "ai": false,
@@ -6225,7 +6367,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:54:20+03:00",
-    "updatedAt": "2026-12-21T21:11:58+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-05772df7",
@@ -6302,10 +6444,11 @@
       "Добірки"
     ],
     "kinds": [
-      "drawn"
+      "drawn",
+      "comics"
     ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "anime"
@@ -6313,10 +6456,18 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [
+      "Аніме"
+    ],
     "comment": "Фрейми манґи",
     "description": null,
     "sourceDescriptions": [
@@ -6327,11 +6478,11 @@
         "text": "Зв'язок: @DeatLonely\n\nВідправляйте посилання друзям https://t.me/white_pics\n\nЗа кацапську в коментарях - мут/бан\nВсім персонажам в каналі більше 18 років"
       }
     ],
-    "cover": null,
+    "cover": "/covers/skhovyshche-bandery-e40c357c55.png",
     "coverNsfw": true,
     "verified": true,
     "submittedAt": "2026-09-05T13:47:31+03:00",
-    "updatedAt": "2026-09-05T13:47:31+03:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-a2715874",
@@ -6412,10 +6563,18 @@
       "translations"
     ],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "level": "erotic",
+    "maxLevel": "nude",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [
+      "Різні фетиші"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6426,16 +6585,19 @@
         "text": "Канал з різним по vore фетишу. Детальніше про це можна почитати тут: daichi777.com/what-is-vore\n\nЗв'язок: @VoreFile_Bot"
       }
     ],
-    "cover": null,
+    "cover": "/covers/vorefiles-fbf5d104cc.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T00:36:37+03:00",
-    "updatedAt": "2026-09-05T00:36:37+03:00"
+    "updatedAt": "2026-12-23T00:45:23+02:00"
   },
   {
     "id": "ch-18b1ed6f",
     "slug": "vlad-k-r-u",
     "name": "VLAD K.R.U.",
+    "aliases": [
+      "Bonzi Buddy"
+    ],
     "authorIds": [],
     "links": [
       {
@@ -6448,19 +6610,22 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      "Новини"
+    ],
     "kinds": [],
-    "origin": null,
+    "origin": "own",
     "sources": null,
     "ai": false,
     "styles": [],
     "selfDepicted": false,
     "activities": [
-      "news",
+      "community",
       "streams"
     ],
-    "explicitness": "full",
-    "level": null,
+    "explicitness": "partial",
+    "level": "nude",
+    "maxLevel": "explicit",
     "depicted": [],
     "interactions": [],
     "tags": [
@@ -6476,11 +6641,11 @@
         "text": "Виключно 18+\nНовини та стріми хтивих ігор :)\n\nПосилання для друзів: t.me/+jI6JdHlP7yExYTg6\nАдмін: @nickname_forever"
       }
     ],
-    "cover": null,
-    "coverNsfw": true,
+    "cover": "/covers/vlad-k-r-u-fde236e25e.jpg",
+    "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T23:17:49+03:00",
-    "updatedAt": "2026-09-04T23:17:49+03:00"
+    "updatedAt": "2026-12-23T11:30:59+02:00"
   },
   {
     "id": "ch-1963c9da",
@@ -6647,7 +6812,9 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "vtubing"
+    ],
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [
@@ -6656,9 +6823,7 @@
     "interactions": [
       "solo"
     ],
-    "tags": [
-      "Вітубери"
-    ],
+    "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6699,6 +6864,11 @@
           "date": "2026-12-21",
           "checkedAt": "2026-12-22"
         }
+      },
+      {
+        "platform": "telegram",
+        "url": "https://t.me/rainbowfairy118",
+        "label": "Telegram (старий)"
       }
     ],
     "categories": [
@@ -6730,7 +6900,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T20:02:15+03:00",
-    "updatedAt": "2026-12-21T21:11:39+02:00"
+    "updatedAt": "2026-12-22T23:07:36+02:00"
   },
   {
     "id": "ch-d510b88a",
@@ -7071,6 +7241,9 @@
         "url": "https://t.me/mr_shtormyk",
         "subscribers": {
           "below": 200
+        },
+        "inactive": {
+          "since": "2026-12-22"
         }
       }
     ],
@@ -7094,9 +7267,13 @@
     "sourceDescriptions": [],
     "cover": null,
     "coverNsfw": false,
+    "inactive": {
+      "since": "2026-12-22",
+      "note": "Посилання не працює"
+    },
     "verified": true,
     "submittedAt": "2026-09-04T19:12:12+03:00",
-    "updatedAt": "2026-09-04T19:12:12+03:00"
+    "updatedAt": "2026-12-22T22:26:39+02:00"
   },
   {
     "id": "ch-8bfb5d75",
@@ -7872,12 +8049,18 @@
           "count": 486,
           "checkedAt": "2026-12-22"
         }
+      },
+      {
+        "platform": "website",
+        "url": "https://nb-hentai.com/author/dzio"
       }
     ],
     "categories": [
       "Переклад"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -7885,7 +8068,7 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
+    "level": "explicit",
     "depicted": [],
     "interactions": [],
     "tags": [],
@@ -7899,11 +8082,11 @@
         "text": "Якщо вам подобаються мої переклади, ви можете підтримати мене, надіславши донат на банку: https://send.monobank.ua/jar/9GHYxFA2Lz.\n\nТакож можна замовити переклад, написавши мені в особисті повідомлення @Dzi1o."
       }
     ],
-    "cover": null,
+    "cover": "/covers/dzio-51e8b9bb38.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:03:57+03:00",
-    "updatedAt": "2026-09-04T18:03:57+03:00"
+    "updatedAt": "2026-12-22T23:27:37+02:00"
   },
   {
     "id": "ch-0c586f39",
@@ -7919,6 +8102,21 @@
           "count": 4002,
           "checkedAt": "2026-12-22"
         }
+      },
+      {
+        "platform": "website",
+        "url": "https://nb-hentai.com/author/madsu",
+        "label": "NN Hentai"
+      },
+      {
+        "platform": "website",
+        "url": "https://mangashelter.com/account/translator/12/",
+        "label": "MangaShelter"
+      },
+      {
+        "platform": "website",
+        "url": "https://honey-manga.com.ua/team/27b00904-4b95-4dd0-af56-b3edf761c148",
+        "label": "Honey Manga"
       }
     ],
     "categories": [
@@ -7932,11 +8130,18 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf",
+      "mm"
+    ],
     "tags": [],
-    "comment": null,
+    "comment": "Фембої",
     "description": null,
     "sourceDescriptions": [
       {
@@ -7946,11 +8151,11 @@
         "text": "Переклади хентаю\nБуду вдячний за підтримку:\nМоноБанк: https://send.monobank.ua/jar/APskGPbkTw\nчи номер 4441 1111 3699 5358\nМожу розглянути варіант із замовленням перекладу."
       }
     ],
-    "cover": null,
+    "cover": "/covers/madsu-9ab1b28900.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:03:27+03:00",
-    "updatedAt": "2026-09-04T18:03:27+03:00"
+    "updatedAt": "2026-12-23T00:19:29+02:00"
   },
   {
     "id": "ch-507fb459",
@@ -8020,28 +8225,38 @@
       }
     ],
     "categories": [
+      "Арт",
       "Переклад"
     ],
     "kinds": [],
     "origin": null,
-    "sources": null,
+    "sources": "with",
     "ai": false,
-    "styles": [],
+    "styles": [
+      "anime"
+    ],
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "nude",
+    "maxLevel": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
     "tags": [],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
-    "cover": null,
+    "cover": "/covers/khentainyi-pereklad-terry-afec65176f.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:01:58+03:00",
-    "updatedAt": "2026-09-04T18:01:58+03:00"
+    "updatedAt": "2026-12-22T23:09:42+02:00"
   },
   {
     "id": "ch-669d8177",
@@ -8066,7 +8281,9 @@
     "categories": [
       "Переклад"
     ],
-    "kinds": [],
+    "kinds": [
+      "comics"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
@@ -8092,7 +8309,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:01:07+03:00",
-    "updatedAt": "2026-12-21T21:11:33+02:00"
+    "updatedAt": "2026-12-22T22:45:50+02:00"
   },
   {
     "id": "ch-2f612fb8",
@@ -8155,17 +8372,17 @@
       }
     ],
     "categories": [
-      "Відео"
+      "Огляди"
     ],
-    "kinds": [],
+    "kinds": [
+      "video"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [
-      "reviews"
-    ],
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -8187,7 +8404,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T17:54:00+03:00",
-    "updatedAt": "2026-09-04T17:54:00+03:00"
+    "updatedAt": "2026-12-23T11:30:59+02:00"
   },
   {
     "id": "ch-17cb25ce",
@@ -8434,7 +8651,8 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": "explicit",
+    "level": "nude",
+    "maxLevel": "nude",
     "depicted": [
       "women"
     ],
@@ -8446,11 +8664,12 @@
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
-    "cover": null,
-    "coverNsfw": false,
+    "cover": "/covers/toxic-girls-06e736340c.png",
+    "coverNsfw": true,
     "verified": true,
+    "inRussian": true,
     "submittedAt": "2026-12-22T17:06:09+02:00",
-    "updatedAt": "2026-12-22T17:06:09+02:00"
+    "updatedAt": "2026-12-22T22:22:50+02:00"
   },
   {
     "id": "ch-bda77f89",
@@ -8503,5 +8722,669 @@
     "verified": true,
     "submittedAt": "2026-12-22T17:12:47+02:00",
     "updatedAt": "2026-12-22T17:12:47+02:00"
+  },
+  {
+    "id": "ch-4fb16d33",
+    "slug": "pavuky-zhyvut-u-mizkakh",
+    "name": "павуки живуть у мізках",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/rx773n_pxvxk",
+        "subscribers": {
+          "count": 1130,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Добірки"
+    ],
+    "kinds": [
+      "photo"
+    ],
+    "origin": null,
+    "sources": "without",
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [
+      "Дрібні рани",
+      "Естетика"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/rx773n_pxvxk",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "Смерть втомлює голод,\nХоваючись від людини\nВ шкірі людини.\n\nхештеґи: #вірш #оповідь\n\n@rx773n"
+      }
+    ],
+    "cover": "/covers/rx773n-pxvxk-b72304bb1d.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T17:58:07+02:00",
+    "updatedAt": "2026-12-22T17:58:07+02:00"
+  },
+  {
+    "id": "ch-7668ed00",
+    "slug": "khtyvyi-mriinyk",
+    "name": "Хтивий Мрійник",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/+qH5Ym76sZIpkOTli",
+        "subscribers": {
+          "count": 1048,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Добірки"
+    ],
+    "kinds": [
+      "drawn",
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": "without",
+    "ai": false,
+    "styles": [
+      "real",
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "explicit",
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mm"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/+qH5Ym76sZIpkOTli",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "Пісюни"
+      }
+    ],
+    "cover": "/covers/cover-29f5f46a12.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:00:28+02:00",
+    "updatedAt": "2026-12-22T18:00:28+02:00"
+  },
+  {
+    "id": "ch-78733f91",
+    "slug": "khtyv",
+    "name": "Хтив",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/khtyve",
+        "subscribers": {
+          "count": 184,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Добірки"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": "without",
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "erotic",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/khtyve",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "Хтивки – це мистецтво."
+      }
+    ],
+    "cover": "/covers/khtyve-4a6787a0f6.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:01:53+02:00",
+    "updatedAt": "2026-12-22T18:01:53+02:00"
+  },
+  {
+    "id": "ch-78f666e2",
+    "slug": "vedmeddick",
+    "name": "ВедМедDick",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/vedmed1ck",
+        "subscribers": {
+          "count": 58,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Приватне"
+    ],
+    "kinds": [
+      "photo",
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "erotic",
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/vedmed1ck",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "Посилання за яким ви побачите всі сайти на яких я маю акаунт:\nhttps://linktr.ee/Vedmed1ck\nНомер моєї карточки:\n4441114469228835"
+      }
+    ],
+    "cover": "/covers/vedmed1ck-2d3abf6e90.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:04:14+02:00",
+    "updatedAt": "2026-12-22T18:04:14+02:00"
+  },
+  {
+    "id": "ch-12b8d757",
+    "slug": "hentai-masters-ua-18",
+    "name": "Hentai Masters UA (18+)",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/HentaiMastersUA",
+        "subscribers": {
+          "count": 250,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "3D моделі та анімації"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "futa"
+    ],
+    "interactions": [
+      "solo",
+      "ff"
+    ],
+    "tags": [
+      "Монстри",
+      "Різні фетиші"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/HentaiMastersUA",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "Всім привіт!\nМи — невеличка група людей, які створюють 3D та 2D хтивки. Від няшного юрі, до хардкорних андерграунд жанрів.\nНіякого гуро, копро, куколдингу, а лише квінтесенція всіх наших екзотичних ідей і гарні модельки.\nБажаємо весело провести час!"
+      }
+    ],
+    "cover": "/covers/hentai-masters-ua-18-667a708e78.png",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:10:06+02:00",
+    "updatedAt": "2026-12-22T23:28:54+02:00"
+  },
+  {
+    "id": "ch-289f7905",
+    "slug": "horny-vibe",
+    "name": "Horny Vibe🇺🇦",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/h0rny_vibe",
+        "subscribers": {
+          "count": 104,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Добірки"
+    ],
+    "kinds": [
+      "drawn"
+    ],
+    "origin": null,
+    "sources": "without",
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [
+      "Аніме"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/h0rny_vibe",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "Сіські, піські інколи й члени\nСтараємося постити лише справжніх авторів, без ніяких ШІ 🤌🏿"
+      }
+    ],
+    "cover": "/covers/h0rny-vibe-879adeb5b2.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:15:17+02:00",
+    "updatedAt": "2026-12-22T18:15:17+02:00"
+  },
+  {
+    "id": "ch-457392dc",
+    "slug": "vangaa-png",
+    "name": "vangaa.png",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/vangaa_png",
+        "subscribers": {
+          "count": 8,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Анімації",
+      "Арт"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [
+      "Фурі"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/vangaa_png",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "Малюю картінки NSFW i SFW :D\nUA/ENG"
+      }
+    ],
+    "cover": "/covers/vangaa-png-1ebd6bf007.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:22:58+02:00",
+    "updatedAt": "2026-12-22T18:22:58+02:00"
+  },
+  {
+    "id": "ch-44dffccb",
+    "slug": "trsska",
+    "name": "trsska",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/tressuka",
+        "subscribers": {
+          "count": 267,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Арт"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mm"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/tressuka",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "DNI rus\n.\n@churchkhelapon для комішок і тп\n\n.\nмотивація для малювання сісєк пісєк:\n\n4441114409219316\n.\nмови чату- укр, англ, білоруська( можливо)"
+      }
+    ],
+    "cover": "/covers/tressuka-855f3b314b.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:36:27+02:00",
+    "updatedAt": "2026-12-22T18:36:27+02:00"
+  },
+  {
+    "id": "ch-de448291",
+    "slug": "ayanobraun",
+    "name": "Ayanobraun_🥟",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/morgueayanobraun",
+        "subscribers": {
+          "count": 346,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Арт"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [
+      "Пишні форми"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/morgueayanobraun",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "18+ під спойлером\nКомішки та інші посилання: ayanobraun.carrd.co\nанонка: https://t.me/anonaskbot?start=user_afmigphnrr"
+      }
+    ],
+    "cover": "/covers/morgueayanobraun-ebd2dbac72.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:39:19+02:00",
+    "updatedAt": "2026-12-22T18:39:19+02:00"
+  },
+  {
+    "id": "ch-5489b9a4",
+    "slug": "blesty-v-tube",
+    "name": "♡ Blesty [V-tube] ♡",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/blessed_blest",
+        "subscribers": {
+          "count": 237,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Арт"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [
+      "vtubing"
+    ],
+    "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/blessed_blest",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "ฅ⁠^⁠•⁠ﻌ⁠•⁠^⁠ฅ Вітаю в моєму храмі^^\n\nТвіч: https://www.twitch.tv/blessed_blest\nЧат: https://t.me/+Fd_l9UHpuFU4ZGIy\n\n♡ Писати українською <3\n♡ Поважати адмінів <3\n♡ Без конфліктів <3\n♡ Не деанонити нікого <3"
+      }
+    ],
+    "cover": "/covers/blessed-blest-ee58e7400e.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:40:52+02:00",
+    "updatedAt": "2026-12-22T18:41:00+02:00"
+  },
+  {
+    "id": "ch-6d9d06b7",
+    "slug": "monmusu-nemuri-anime-arts",
+    "name": "Monmusu Nemuri | Anime Arts",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/MonmusuNemuri",
+        "subscribers": {
+          "count": 114,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Добірки"
+    ],
+    "kinds": [
+      "drawn"
+    ],
+    "origin": null,
+    "sources": "with",
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/MonmusuNemuri",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "Канал присвячений артам прекрасних дівчаток♡\n\nThis channel is dedicated to majestic arts of girls♡\n\nPfp by @simushaaaaa"
+      }
+    ],
+    "cover": "/covers/monmusunemuri-b50524b2b0.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:46:17+02:00",
+    "updatedAt": "2026-12-22T18:46:17+02:00"
+  },
+  {
+    "id": "ch-e7153a76",
+    "slug": "bezsoromna-krasa",
+    "name": "Безсоромна Краса",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/ShamelessBeauty",
+        "subscribers": {
+          "count": 2048,
+          "checkedAt": "2026-12-22"
+        }
+      }
+    ],
+    "categories": [
+      "Добірки"
+    ],
+    "kinds": [
+      "drawn",
+      "photo"
+    ],
+    "origin": null,
+    "sources": "without",
+    "ai": false,
+    "styles": [
+      "real",
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/ShamelessBeauty",
+        "language": "uk",
+        "observedOn": "2026-12-22",
+        "text": "Фокусом цього каналу слугує краса - естетика, стиль, форма, колір, почуття, емоції.\n\nХтивість лиш прикрашає усю композицією, і не має бути єдиною рисою арту чи фотографії."
+      }
+    ],
+    "cover": "/covers/bezsoromna-krasa-8a82320863.png",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-22T18:50:24+02:00",
+    "updatedAt": "2026-12-22T22:23:33+02:00"
   }
 ]

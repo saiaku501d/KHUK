@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
-import { linkRoles, resourceLevelOrder } from '../src/lib/channels.ts';
+import { levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
@@ -44,11 +44,12 @@ function checkLinks(links, problem, { level }) {
     // A resource's own level is milder than the project's: the project's level is its most explicit resource.
     if (link.level !== undefined) {
       if (level === false) problem(`${at}.level: рівень мають лише ресурси проєкту`);
-      else if (!resourceLevelOrder.includes(link.level)) problem(`${at}.level: ${resourceLevelOrder.join(', ')} або як у проєкту`);
+      else if (!levelOrder.includes(link.level)) problem(`${at}.level: ${levelOrder.join(', ')} або як у проєкту`);
       else if (link.level === level) problem(`${at}.level: збігається з рівнем проєкту — не потрібен`);
-      else if (level && resourceLevelOrder.indexOf(link.level) > resourceLevelOrder.indexOf(level))
+      else if (level && levelOrder.indexOf(link.level) > levelOrder.indexOf(level))
         problem(`${at}.level: відвертіший за рівень проєкту «${level}» — рівень проєкту має бути найвідвертішим`);
     }
+    if (link.private !== undefined && link.private !== true) problem(`${at}.private: true або без поля`);
     const subs = link.subscribers;
     if (subs !== undefined) {
       const positive = value => value === undefined || (Number.isInteger(value) && value > 0);
@@ -162,7 +163,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       && value.every((item, i) => i === 0 || allowed.indexOf(value[i - 1]) < allowed.indexOf(item));
     if (!ordered(channel.kinds, kinds)) problem(`kinds: ${kinds.join(', ')} без повторів і в цьому порядку`);
     if (!ordered(channel.activities, activities)) problem(`activities: ${activities.join(', ')} без повторів і в цьому порядку`);
-    if (![null, ...origins].includes(channel.origin)) problem(`origin «${channel.origin}»: ${origins.join(', ')} або null`);
+    if (![null, ...origins, 'both'].includes(channel.origin)) problem(`origin «${channel.origin}»: ${origins.join(', ')}, both або null`);
     if (![null, ...sourcesValues].includes(channel.sources)) problem(`sources «${channel.sources}»: ${sourcesValues.join(', ')} або null`);
     if (!ordered(channel.styles, styles)) problem(`styles: ${styles.join(', ')} без повторів і в цьому порядку`);
     if (channel.style !== undefined) problem('style: замінено списком styles («Суміш» — обидва стилі)');
@@ -177,13 +178,20 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     });
     if (![null, 'full', 'partial'].includes(channel.explicitness)) problem(`explicitness «${channel.explicitness}»: full, partial або null`);
     if (channel.paywall !== undefined && !['partial', 'full'].includes(channel.paywall)) problem(`paywall «${channel.paywall}»: partial, full або без поля`);
-    if (![null, 'light', 'erotic', 'explicit'].includes(channel.level)) problem(`level «${channel.level}»: light, erotic, explicit або null`);
+    if (![null, ...levelOrder].includes(channel.level)) problem(`level «${channel.level}»: ${levelOrder.join(', ')} або null`);
+    if (channel.level === 'none' && (channel.explicitness === 'full' || channel.explicitness && channel.maxLevel === undefined))
+      problem('explicitness: за рівня «Без відвертого» частки немає; якщо відверте зрідка трапляється — «Частина вмісту» разом із «Найвідвертіше»');
+    if (channel.maxLevel !== undefined) {
+      if (!maxLevelOrder.includes(channel.maxLevel)) problem(`maxLevel «${channel.maxLevel}»: ${maxLevelOrder.join(', ')} або без поля`);
+      else if (channel.level === 'explicit' && channel.maxLevel === 'explicit') problem('maxLevel: зайве — рівень уже найвідвертіший');
+      else if (levelOrder.indexOf(channel.maxLevel) < levelOrder.indexOf(channel.level))
+        problem('maxLevel: «Найвідвертіше» не може бути мʼякшим за рівень відвертості');
+    }
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
     if (!subset(channel.depicted, ['women', 'men', 'futa'])) problem('depicted: women, men, futa без повторів');
     if (!subset(channel.interactions, ['solo', 'mf', 'mm', 'ff'])) problem('interactions: solo, mf, mm, ff без повторів');
     if (channel.cover !== null && !isImage(channel.cover)) problem('cover: адреса https, /covers/… або null');
     if (typeof channel.coverNsfw !== 'boolean') problem('coverNsfw: true або false');
-    if (channel.cover && channel.coverNsfw) problem('cover і coverNsfw разом: оберіть одне');
     if (channel.inactive !== undefined) {
       // The date is required: since the last activity, or since the record was changed when that is unknown.
       if (typeof channel.inactive !== 'object' || channel.inactive === null || !/^\d{4}-\d{2}-\d{2}/.test(channel.inactive.since ?? '') || Number.isNaN(Date.parse(channel.inactive.since)))
@@ -191,6 +199,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       if (channel.inactive?.note !== undefined && !isText(channel.inactive.note)) problem('inactive.note: непорожній рядок');
     }
     if (typeof channel.verified !== 'boolean') problem('verified: true або false');
+    if (channel.inRussian !== undefined && channel.inRussian !== true) problem('inRussian: true або без поля');
     for (const key of ['submittedAt', 'updatedAt']) if (!isDate(channel[key])) problem(`${key}: дата ISO або null`);
   });
 
@@ -211,8 +220,16 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
   return problems;
 }
 
+/** The dictionary explains every tag: the guide of the site and the panel's hints show it. */
+export function validateTagGroups(groups) {
+  return groups.flatMap(group => [
+    ...group.tags.filter(tag => !group.descriptions?.[tag]?.trim()).map(tag => `tags.json: «${tag}» без пояснення (descriptions групи «${group.label}»)`),
+    ...Object.keys(group.descriptions ?? {}).filter(tag => !group.tags.includes(tag)).map(tag => `tags.json: пояснення «${tag}» без тега в групі «${group.label}»`),
+  ]);
+}
+
 if (isMain(import.meta.url)) {
-  const problems = [...validateChannels(channels), ...await historyProblems()];
+  const problems = [...validateTagGroups(tagGroups), ...validateChannels(channels), ...await historyProblems()];
   if (problems.length) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);

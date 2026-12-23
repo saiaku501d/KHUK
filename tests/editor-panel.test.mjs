@@ -10,7 +10,7 @@ import { editorPage, knownValues, listPage } from '../scripts/lib/editor-pages.m
 import { readHistory } from '../scripts/lib/edit-history.mjs';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
-import { classification, implied } from '../src/lib/classification.ts';
+import { classification } from '../src/lib/classification.ts';
 
 const tagGroups = [
   { id: 'theme', label: 'Тематика', tags: ['Фурі', 'Неко'] },
@@ -29,15 +29,14 @@ const other = { ...channel, id: 'ch-00000002', slug: 'inshyi', name: 'Інший
  * there and locked inputs are not sent: only the stored values go.
  */
 function formOf(record, changes = {}) {
-  const meant = implied(record.categories);
   const full = classification(record);
   const form = new URLSearchParams({
     id: record.id, version: recordVersion(record), name: record.name, slug: record.slug,
     level: record.level ?? '', explicitness: record.explicitness ?? '', comment: record.comment ?? '',
     cover: record.cover ?? '', description: record.description ?? '',
   });
-  if (meant.origins.size !== 1) form.set('origin', record.origin ?? '');
-  if (full.origin === 'others') form.set('sources', record.sources ?? '');
+  for (const origin of ['own', 'others']) if ([origin, 'both'].includes(record.origin)) form.append('origin', origin);
+  if (full.origins.includes('others')) form.set('sources', record.sources ?? '');
   if (record.ai) form.set('ai', '1');
   if (record.selfDepicted) form.set('selfDepicted', '1');
   for (const name of ['kinds', 'styles', 'activities', 'tags']) for (const value of record[name]) form.append(name, value);
@@ -149,15 +148,15 @@ test('панель: кілька категорій — у порядку classi
   assert.deepEqual(channelFromForm(formOf(channel, { categories: [] }), channel, { tagGroups, now }).categories, []);
   const html = editorPage(channel, { token: 't', tagGroups, known: knownValues([channel]) });
   assert.doesNotMatch(html, /categoriesOther/);
-  assert.match(html, /<label title="Означає: мальоване, власне"><input type="checkbox" name="categories" value="Арт" checked data-means="[^"]+"> Арт<\/label>/);
+  assert.match(html, /<label title="Канал художника з власними малюнками\. Означає: мальоване, власне"><input type="checkbox" name="categories" value="Арт" checked data-means="[^"]+"> Арт<\/label>/);
 });
 
 test('панель: те, що означають категорії, вибрано й заблоковано з назвою категорії; не зберігається; суперечність — помилка', () => {
   const html = editorPage({ ...channel, kinds: ['photo'] }, { token: 't', tagGroups, known: knownValues([channel]) });
   assert.match(html, /<label title="[^"]+" data-from="Арт"><input type="checkbox" name="kinds" value="drawn" checked disabled data-explicit="0"> Мальоване<\/label>/);
   assert.match(html, /<label title="Фотознімки[^"]+"><input type="checkbox" name="kinds" value="photo" checked data-explicit="1"> Фотографії<\/label>/, 'збережене — не заблоковане');
-  assert.match(html, /<label title="[^"]+" data-from="Арт"><input type="radio" name="origin" value="own" checked disabled> Власне<\/label>/);
-  assert.match(html, /<input type="radio" name="origin" value="" disabled>/, 'уся вісь заблокована');
+  assert.match(html, /<label title="[^"]+" data-from="Арт"><input type="checkbox" name="origin" value="own" checked disabled data-explicit="0"> Власне<\/label>/);
+  assert.match(html, /<input type="checkbox" name="origin" value="others" data-explicit="0"> Чуже/, 'друге походження можна додати');
   assert.match(html, /name="sources" value="with" disabled/, 'джерела — лише для чужого');
   assert.match(html, /<label title="[^"]+"><input type="checkbox" name="styles" value="anime" data-explicit="0"> Стилізоване<\/label>/, 'стиль «Арт» не означає');
   const cosplay = editorPage({ ...channel, categories: ['Косплей'], kinds: [], styles: ['anime'] }, { token: 't', tagGroups, known: knownValues([channel]) });
@@ -170,14 +169,15 @@ test('панель: те, що означають категорії, вибра
   // Without the script: another category, and what the old one meant (locked, so not sent) goes with it.
   const moved = channelFromForm(formOf(channel, { categories: ['Добірки'], origin: 'others', sources: 'with' }), channel, { tagGroups, now });
   assert.deepEqual([moved.kinds, moved.origin, moved.sources], [[], null, 'with']);
-  // Conflicting categories lock nothing and say so; the check refuses them.
-  const both = editorPage({ ...channel, categories: ['Арт', 'Добірки'] }, { token: 't', tagGroups, known: knownValues([channel]) });
-  assert.match(both, /<p class="conflict" data-conflict="origin">Категорії «Арт» і «Добірки» означають різне — залиште одну з них\.<\/p>/);
-  assert.match(both, /<input type="radio" name="origin" value="own">/);
-  assert.throws(() => updateChannel([channel], formOf(channel, { categories: ['Арт', 'Добірки'] }), { tagGroups, now }),
-    error => error.problems.some(line => /означають різне походження/.test(line)));
-  assert.throws(() => updateChannel([channel], formOf(channel, { origin: 'others' }), { tagGroups, now }),
-    error => error.problems.some(line => /origin: «others» суперечить «Арт»/.test(line)), 'підроблена форма — теж');
+  // An artist who also translates: both categories, both origins, nothing to choose between.
+  const both = editorPage({ ...channel, categories: ['Арт', 'Переклад'] }, { token: 't', tagGroups, known: knownValues([channel]) });
+  assert.match(both, /data-from="Арт"><input type="checkbox" name="origin" value="own" checked disabled/);
+  assert.match(both, /data-from="Переклад"><input type="checkbox" name="origin" value="others" checked disabled/);
+  assert.doesNotMatch(both, /name="sources" value="with" disabled/, 'є чуже — є й джерела');
+  const save = changes => channelFromForm(formOf(channel, changes), channel, { tagGroups, now });
+  assert.deepEqual([save({ categories: ['Арт', 'Переклад'], sources: 'with' })].map(({ origin, sources }) => [origin, sources]), [[null, 'with']]);
+  assert.equal(save({ origin: ['others'] }).origin, 'others', 'поруч із «Артом»');
+  assert.equal(save({ categories: [], origin: ['own', 'others'] }).origin, 'both');
 });
 
 test('панель: помилки даних і чужа версія запису не записуються', () => {
@@ -187,7 +187,6 @@ test('панель: помилки даних і чужа версія запи�
   fails(formOf(channel, { slug: 'inshyi' }), 422, 'slug «inshyi» уже є');
   fails(formOf(channel, { 'link.0.url': 'https://vk.com/kotyky' }), 422, 'російський ресурс');
   fails(formOf(channel, { 'link.0.below': 'сотня' }), 422, 'subscribers');
-  fails(formOf(channel, { cover: 'https://i.postimg.cc/a.png', coverNsfw: '1' }), 422, 'cover і coverNsfw');
   fails(formOf(channel, { version: recordVersion(other) }), 409, 'Запис змінився');
   fails(formOf({ ...channel, id: 'ch-0000000f' }), 404, 'не знайдено');
 });
@@ -350,7 +349,7 @@ test('архів аватарів: аватари проєкту за його �
   assert.deepEqual(archiveChoices({ ...channel, links: [{ platform: 'youtube', url: 'https://youtube.com/@k' }] }, archive), []);
 });
 
-test('панель: «Взяти обкладинкою» з архіву копіює файл, зберігає форму з іншими змінами й знімає NSFW', async () => {
+test('панель: «Взяти обкладинкою» з архіву копіює файл, зберігає форму з іншими змінами ; NSFW — за кнопкою', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'khuk-archive-'));
   const dataFile = join(dir, 'channels.json');
   const tagsFile = join(dir, 'tags.json');
@@ -376,7 +375,7 @@ test('панель: «Взяти обкладинкою» з архіву коп
     assert.match(page, /Аватари з архіву Telegram/);
     assert.match(page, /<img src="\/archive\/kotyky-aaaaaaaaaa\.jpg"/);
     assert.match(page, /formaction="\/archive\/use" name="archiveFile" value="kotyky-aaaaaaaaaa\.jpg"/);
-    assert.match(page, /позначку NSFW буде знято/);
+    assert.match(page, /name="archiveNsfwFile" value="kotyky-aaaaaaaaaa\.jpg"/);
     assert.doesNotMatch((await (await fetch(`${base}/channel?id=${other.id}`)).text()), /Аватари з архіву/, 'в іншого проєкту архіву немає');
 
     const image = await fetch(`${base}/archive/kotyky-aaaaaaaaaa.jpg`);
@@ -397,7 +396,6 @@ test('панель: «Взяти обкладинкою» з архіву коп
 
     const used = await use(formOf(nsfw, { token, archiveFile: 'kotyky-aaaaaaaaaa.jpg', tags: ['Неко'] }));
     assert.equal(used.status, 303);
-    assert.match(decodeURIComponent(used.headers.get('location').replace(/\+/g, ' ')), /позначку NSFW знято/);
     const saved = JSON.parse(await readFile(dataFile, 'utf8'))[0];
     assert.equal(saved.cover, '/covers/kotyky-aaaaaaaaaa.jpg');
     assert.equal(saved.coverNsfw, false);
@@ -405,6 +403,13 @@ test('панель: «Взяти обкладинкою» з архіву коп
     assert.notEqual(saved.updatedAt, nsfw.updatedAt);
     assert.deepEqual(await readFile(join(coversDir, 'kotyky-aaaaaaaaaa.jpg')), jpg);
     assert.match(await (await fetch(`${base}/channel?id=${nsfw.id}`)).text(), /<figure class="taken">/);
+
+    const explicit = await use(formOf(saved, { token, archiveNsfwFile: 'kotyky-aaaaaaaaaa.jpg' }));
+    assert.match(decodeURIComponent(explicit.headers.get('location').replace(/\+/g, ' ')), /з позначкою NSFW/);
+    const marked = JSON.parse(await readFile(dataFile, 'utf8'))[0];
+    assert.deepEqual([marked.cover, marked.coverNsfw], ['/covers/kotyky-aaaaaaaaaa.jpg', true], 'відверта обкладинка з позначкою');
+    const font = await fetch(`${base}/fonts/flags.woff2`);
+    assert.deepEqual([font.status, font.headers.get('content-type')], [200, 'font/woff2']);
   } finally {
     await new Promise(resolve => server.close(resolve));
     await rm(dir, { recursive: true, force: true });
@@ -420,4 +425,38 @@ test('панель: платний доступ — перемикач; «Нем
   assert.equal(Object.hasOwn(save(paid, '').channel, 'paywall'), false);
   assert.equal(save(channel, '').changed, false);
   assert.equal(save(channel, 'вигадане').changed, false);
+});
+
+test('панель: зображення з файла чи буфера зберігається в public/covers/, запис не змінюється', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-picture-'));
+  const [dataFile, tagsFile, coversDir] = ['channels.json', 'tags.json', 'covers'].map(name => join(dir, name));
+  const data = `${JSON.stringify([channel], null, 2)}\n`;
+  await writeFile(dataFile, data);
+  await writeFile(tagsFile, JSON.stringify(tagGroups));
+  const server = createPanelServer({ dataFile, tagsFile, coversDir });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await (await fetch(`${base}/channel?id=${channel.id}`)).text();
+    assert.match(page, /data-picture="cover"/);
+    const token = /name="token" value="([0-9a-f]+)"/.exec(page)[1];
+    const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 9]);
+    const post = (body, headers = {}) => fetch(`${base}/covers?name=${encodeURIComponent('../Котики_1')}`, { method: 'POST', body,
+      headers: { 'content-type': 'image/jpeg', 'x-panel-token': token, origin: base, ...headers } });
+    const saved = await post(jpg);
+    assert.equal(saved.status, 200);
+    const { cover } = await saved.json();
+    assert.match(cover, /^\/covers\/1-[0-9a-f]{10}\.jpg$/, 'безпечне імʼя в самій теці обкладинок');
+    assert.deepEqual(Buffer.from(await (await fetch(`${base}${cover}`)).arrayBuffer()), jpg);
+    assert.equal(await readFile(dataFile, 'utf8'), data);
+    assert.equal((await post(jpg, { 'x-panel-token': 'інший'.length.toString() })).status, 403);
+    assert.equal((await post(jpg, { origin: 'https://example.com' })).status, 403);
+    assert.equal((await post(jpg, { 'content-type': 'text/plain' })).status, 403);
+    const fake = await post(Buffer.from('<svg onload="alert(1)"/>'));
+    assert.deepEqual([fake.status, (await fake.json()).error], [422, 'Це не зображення JPEG, PNG, WebP чи GIF.']);
+    assert.equal((await post(Buffer.alloc(5 * 1024 * 1024 + 1, 0xff))).status, 413);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  }
 });

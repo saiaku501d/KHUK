@@ -2,10 +2,11 @@
 // filters by; it means values of the other axes («Арт» → drawn, own work). Those values are not stored: filters and
 // pages use the full set, the stored values with those of the categories.
 
-export const kinds = ['drawn', 'animation', '3d', 'photo', 'video', 'gif', 'text'] as const;
+export const kinds = ['drawn', 'comics', 'animation', '3d', 'photo', 'video', 'gif', 'text'] as const;
 export type Kind = typeof kinds[number];
 export const kindLabels: Record<Kind, string> = {
   drawn: 'Мальоване',
+  comics: 'Комікси й манґа',
   animation: 'Анімація',
   '3d': '3D',
   photo: 'Фотографії',
@@ -13,11 +14,15 @@ export const kindLabels: Record<Kind, string> = {
   gif: 'Ґіф',
   text: 'Текст',
 };
-/** Hints of the panel where kinds are easy to mix up: «a picture» is not a photograph. */
-export const kindDescriptions: Partial<Record<Kind, string>> = {
-  drawn: 'Малюнки й арт — від руки чи цифрові.',
+export const kindDescriptions: Record<Kind, string> = {
+  drawn: 'Малюнки й арт — від руки чи цифрові. Історії в кадрах — «Комікси й манґа».',
+  comics: 'Намальовані історії: комікси, манґа, манхва, додзінсі — власні, чужі чи в перекладі.',
+  animation: 'Мальована чи компʼютерна анімація, що рухається. Зняте камерою — «Відео».',
   '3d': '3D-моделі й рендери, зокрема реалістичні.',
   photo: 'Фотознімки справжніх людей і речей. Намальоване — «Мальоване», рендери — «3D».',
+  video: 'Зняті відео, зокрема відеоогляди й записи гри. Мальовані ролики — «Анімація».',
+  gif: 'Короткі зациклені ролики без звуку.',
+  text: 'Оповідання й інші тексти, де головне — написане.',
 };
 
 export const origins = ['own', 'others'] as const;
@@ -27,6 +32,15 @@ export const originDescriptions: Record<Origin, string> = {
   own: 'Вміст створює сам проєкт.',
   others: 'Проєкт публікує чужі роботи (зокрема в перекладі).',
 };
+
+/** The stored value: «both» is own and others' work in one project (an artist who translates too), when no category says it. */
+export type StoredOrigin = Origin | 'both';
+const originsOf = (stored: StoredOrigin | null): Origin[] => (stored === 'both' ? [...origins] : stored ? [stored] : []);
+export const storedOrigin = (values: readonly Origin[]): StoredOrigin | null => (values.length > 1 ? 'both' : values[0] ?? null);
+
+/** The origins in words: «Власне», «Власне й чуже». */
+export const originsText = (values: readonly Origin[]) =>
+  values.map((origin, i) => i ? originLabels[origin].toLocaleLowerCase('uk') : originLabels[origin]).join(' й ');
 
 /** For others' work only: whether the project names where it comes from. */
 export const sourcesValues = ['with', 'without'] as const;
@@ -51,7 +65,7 @@ export function stylesText(values: readonly Style[]) {
   return values.map((style, i) => i ? styleLabels[style].toLocaleLowerCase('uk') : styleLabels[style]).join(' й ');
 }
 
-export const activities = ['community', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'education', 'events', 'official'] as const;
+export const activities = ['community', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
 export type Activity = typeof activities[number];
 export const activityLabels: Record<Activity, string> = {
   community: 'Спільнота',
@@ -61,15 +75,33 @@ export const activityLabels: Record<Activity, string> = {
   news: 'Новини',
   blog: 'Блог',
   streams: 'Стріми',
+  vtubing: 'Вітубінг',
   education: 'Просвітництво',
   events: 'Заходи',
   official: 'Офіційний канал проєкту',
+};
+export const activityDescriptions: Record<Activity, string> = {
+  community: 'Чат чи група, де спілкуються учасники.',
+  merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Замовлення малюнків в автора — не це.',
+  translations: 'Переклад чужих робіт українською.',
+  reviews: 'Огляди, відгуки й летсплеї: ігри, аніме, товари.',
+  news: 'Новини певної теми: анонси, релізи, оновлення.',
+  blog: 'Особистий блог: думки, життя, спілкування з читачами.',
+  streams: 'Прямі ефіри.',
+  vtubing: 'Автор сам виступає як вітубер — з віртуальним аватаром. Роботи про вітуберів — тег «Вітубери».',
+  education: 'Просвіта: стосунки, здоровʼя, безпека практик.',
+  events: 'Організація чи анонси подій.',
+  official: 'Канал сайту, студії чи іншого більшого проєкту.',
 };
 
 /** Marks a project may have besides the axes: generated images; the owner in their own photos and videos. */
 export const traits = ['ai', 'self'] as const;
 export type Trait = typeof traits[number];
 export const traitLabels: Record<Trait, string> = { ai: 'ШІ-генерація', self: 'Автор у кадрі' };
+export const traitDescriptions: Record<Trait, string> = {
+  ai: 'Помітна частина вмісту згенерована нейромережами.',
+  self: 'Власник сам на своїх фото й відео.',
+};
 
 /** What a category means. Tags are names of src/data/tags.json. */
 export type Meaning = {
@@ -96,16 +128,31 @@ export const categoryMeanings: Record<string, Meaning> = {
   // The owners post their own explicit photos or videos (an OnlyFans of sorts on other platforms); which of the two — apart.
   'Приватне': { origin: 'own', styles: ['real'], selfDepicted: true },
   'Відео': { kinds: ['video'], origin: 'own' },
+  // One's own word about others' games, anime and the like; retelling and reposting — «Новини».
+  'Огляди': { origin: 'own', activities: ['reviews'] },
   'Переклад': { origin: 'others', activities: ['translations'] },
   'Мерч': { activities: ['merch'] },
   'Спільнота': { activities: ['community'] },
+  'Новини': { origin: 'others', activities: ['news'] },
   'Добірки': { origin: 'others' },
 };
 
 export const categoryOrder = Object.keys(categoryMeanings);
 
-/** What a category is, where its name alone does not say it: a hint beside it on the site and in the panel. */
+/** What a category is: a hint beside it on the site and in the panel, and its line in the guide. */
 export const categoryDescriptions: Partial<Record<string, string>> = {
+  'Анімації': 'Автор чи студія створює власну анімацію.',
+  '3D моделі та анімації': 'Автор створює власні 3D-моделі, рендери чи 3D-анімацію.',
+  'Арт': 'Канал художника з власними малюнками.',
+  'Проза': 'Власні оповідання й інші тексти.',
+  'Косплей': 'Косплеєр чи косплеєрка у власних образах.',
+  'Приватне': 'Власники викладають власні відверті фото чи відео.',
+  'Відео': 'Власні зняті відео. Відеоогляди й летсплеї — «Огляди».',
+  'Огляди': 'Автор сам розповідає про ігри, аніме, манґу чи товари: огляди, відгуки, летсплеї.',
+  'Переклад': 'Переклади чужих робіт українською: манґа, комікси, ігри.',
+  'Мерч': 'Продаж товарів: наліпки, друк, костюми.',
+  'Спільнота': 'Місце для спілкування: чат, група, сервер.',
+  'Новини': 'Переказує чи передруковує новини певної теми: анонси, релізи, оновлення. Власна думка автора — «Огляди».',
   'Добірки': 'Проєкт збирає й публікує чужі роботи.',
 };
 
@@ -113,7 +160,7 @@ export const categoryDescriptions: Partial<Record<string, string>> = {
 export type StoredClassification = {
   categories: string[];
   kinds: Kind[];
-  origin: Origin | null;
+  origin: StoredOrigin | null;
   sources: Sources | null;
   ai: boolean;
   styles: Style[];
@@ -153,11 +200,11 @@ export function implied(categories: readonly string[]) {
 /** The full classification of a project: the stored values with those its categories mean. */
 export function classification(project: StoredClassification) {
   const meant = implied(project.categories);
-  const origin = project.origin ?? meant.origins.keys().next().value ?? null;
+  const full = inOrder(origins, [...meant.origins.keys(), ...originsOf(project.origin)]);
   return {
     kinds: inOrder(kinds, [...meant.kinds.keys(), ...project.kinds]),
-    origin,
-    sources: origin === 'others' ? project.sources : null,
+    origins: full,
+    sources: full.includes('others') ? project.sources : null,
     styles: inOrder(styles, [...meant.styles.keys(), ...project.styles]),
     traits: inOrder(traits, [...(project.ai ? ['ai' as const] : []), ...(project.selfDepicted || meant.selfDepicted ? ['self' as const] : [])]),
     activities: inOrder(activities, [...meant.activities.keys(), ...project.activities]),
@@ -166,16 +213,13 @@ export function classification(project: StoredClassification) {
   };
 }
 
-/**
- * The stored values without those the categories already mean: what the panel writes. A value that contradicts a
- * category is kept, for the check to name it.
- */
+/** The stored values without those the categories already mean: what the panel writes. */
 export function withoutImplied<T extends StoredClassification>(project: T): T {
   const meant = implied(project.categories);
   return {
     ...project,
     kinds: project.kinds.filter(kind => !meant.kinds.has(kind)),
-    origin: project.origin && meant.origins.has(project.origin) ? null : project.origin,
+    origin: storedOrigin(originsOf(project.origin).filter(origin => !meant.origins.has(origin))),
     styles: project.styles.filter(style => !meant.styles.has(style)),
     selfDepicted: project.selfDepicted && !meant.selfDepicted,
     activities: project.activities.filter(activity => !meant.activities.has(activity)),
@@ -183,12 +227,10 @@ export function withoutImplied<T extends StoredClassification>(project: T): T {
   };
 }
 
-/** Contradictions and repetitions between the categories and the stored values, each a line for validate-data. */
+/** Repetitions and contradictions between the categories and the stored values, each a line for validate-data. */
 export function classificationProblems(project: StoredClassification) {
   const problems: string[] = [];
   const meant = implied(project.categories);
-  const names = (map: Map<string, string>) => [...map.values()].map(category => `«${category}»`).join(' і ');
-  if (meant.origins.size > 1) problems.push(`categories: ${names(meant.origins)} означають різне походження`);
   const extra = (field: string, value: string, category: string) =>
     problems.push(`${field}: «${value}» зайве — випливає з категорії «${category}»`);
   for (const kind of project.kinds) if (meant.kinds.has(kind)) extra('kinds', kind, meant.kinds.get(kind)!);
@@ -196,11 +238,8 @@ export function classificationProblems(project: StoredClassification) {
   for (const activity of project.activities) if (meant.activities.has(activity)) extra('activities', activity, meant.activities.get(activity)!);
   for (const tag of project.tags) if (meant.tags.has(tag)) extra('tags', tag, meant.tags.get(tag)!);
   if (project.selfDepicted && meant.selfDepicted) extra('selfDepicted', 'true', meant.selfDepicted);
-  if (project.origin && meant.origins.size) {
-    if (meant.origins.has(project.origin)) extra('origin', project.origin, meant.origins.get(project.origin)!);
-    else problems.push(`origin: «${project.origin}» суперечить ${names(meant.origins)}`);
-  }
-  const origin = project.origin ?? meant.origins.keys().next().value ?? null;
-  if (project.sources && origin !== 'others') problems.push('sources: лише для чужого вмісту (походження «Чуже»)');
+  for (const origin of originsOf(project.origin)) if (meant.origins.has(origin)) extra('origin', origin, meant.origins.get(origin)!);
+  if (project.sources && ![...meant.origins.keys(), ...originsOf(project.origin)].includes('others'))
+    problems.push('sources: лише для чужого вмісту (походження «Чуже»)');
   return problems;
 }

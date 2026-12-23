@@ -1,7 +1,7 @@
 ---
 /**
  * A channel's cover with its badges in the catalog's card (as a game's cover in KKHUI): the level of
- * explicitness on the left (its hint names the milder resources), «Неактивний» and the paid access on the right. What a badge says is not repeated elsewhere on the page; the
+ * explicitness on the left (its hint names the milder resources), «Неактивний», the paid access and privacy on the right. What a badge says is not repeated elsewhere on the page; the
  * details (what the level means, since when and why the channel is inactive) are in the badge's hint. The project's
  * page shows the same in its «Відомості» card, beside the other facts, and the small avatar without badges. The
  * categories stand at the bottom of the cover, coloured by what they are about (categoryTone). The badges are bright
@@ -9,10 +9,10 @@
  */
 import ChannelCover from './ChannelCover.astro';
 import { categoryDescriptions, categoryTone } from '../lib/categories';
-import { levelDescriptions, levelLabels, levelNote, paywallBadges, paywallDescriptions, resourceLevelNote, silenceLabel, type Channel } from '../lib/channels';
+import { bolderLevel, levelDescriptions, levelLabels, levelNote, paywallBadges, paywallDescriptions, privacyBadges, privacyDescriptions, privacyOf, resourceLevelNote, silenceLabel, type Channel } from '../lib/channels';
 
 interface Props {
-  channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name' | 'level' | 'inactive' | 'paywall' | 'links'>;
+  channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name' | 'level' | 'maxLevel' | 'inactive' | 'paywall' | 'links'>;
   size?: 'card' | 'page';
   eager?: boolean;
   categories?: string[];
@@ -20,19 +20,22 @@ interface Props {
 
 const { channel, size = 'card', eager = false, categories = [] } = Astro.props;
 const silence = silenceLabel(channel);
+const bolder = bolderLevel(channel);
+const privacy = privacyOf(channel);
 ---
 
 <div class="cover-wrap">
   <ChannelCover channel={channel} size={size} eager={eager} />
   {channel.level && (
-    <span class:list={['badge', 'badge-level', `level-${channel.level}`]} title={[levelDescriptions[channel.level], levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ')}>
-      {levelLabels[channel.level]}
+    <span class:list={['badge', 'badge-level', `level-${channel.level}`]} title={[levelDescriptions[channel.level], levelNote, bolder && `«+» — трапляється й відвертіше: ${levelLabels[bolder].toLocaleLowerCase('uk')}.`, resourceLevelNote(channel)].filter(Boolean).join(' ')}>
+      {levelLabels[channel.level]}{bolder && '+'}
     </span>
   )}
-  {(silence || channel.paywall) && (
+  {(silence || channel.paywall || privacy) && (
     <span class="cover-side">
       {silence && <span class="badge badge-neutral" title={[`${silence.text}.`, silence.detail].filter(Boolean).join(' ')}>{silence.name}</span>}
       {channel.paywall && <span class="badge badge-neutral" title={paywallDescriptions[channel.paywall]}>{paywallBadges[channel.paywall]}</span>}
+      {privacy && <span class="badge badge-neutral" title={privacyDescriptions[privacy]}>{privacyBadges[privacy]}</span>}
     </span>
   )}
   {categories.length > 0 && (
@@ -68,7 +71,9 @@ const silence = silenceLabel(channel);
   }
   .badge-level { left: 7px; }
   .badge-neutral { background: color-mix(in srgb, var(--neutral-bg) 85%, transparent); color: var(--neutral-text); border: 1px solid var(--neutral-line); }
+  .level-none { background: var(--level-none-bg); color: var(--level-none-text); }
   .level-light { background: var(--level-light-bg); color: var(--level-light-text); }
   .level-erotic { background: var(--level-erotic-bg); color: var(--level-erotic-text); }
+  .level-nude { background: var(--level-nude-bg); color: var(--level-nude-text); }
   .level-explicit { background: var(--level-explicit-bg); color: var(--level-explicit-text); }
 </style>

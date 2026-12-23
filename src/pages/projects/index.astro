@@ -4,10 +4,11 @@ import ChannelCard from '../../components/ChannelCard.astro';
 import rawChannels from '../../data/channels.json';
 import tagGroups from '../../data/tags.json';
 import {
-  channelFacets, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, paywallLabels, publishedChannels, subscribersValue, type Channel,
+  channelFacets, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, paywallLabels, privacyLabels, publishedChannels, subscribersValue, type Channel,
 } from '../../lib/channels';
-import { compareItems, defaultSort, facetNames, sortName, sortOptions, type FacetName } from '../../lib/catalog-filter';
+import { compareItems, defaultSort, facetNames, facetTitles, sortName, sortOptions, type FacetName } from '../../lib/catalog-filter';
 import { silentStateLabels } from '../../lib/activity';
+import { guideHints } from '../../lib/guide';
 import { platformName, sortLinks } from '../../lib/platforms';
 import { sortCategories } from '../../lib/categories';
 import { activityLabels, kindLabels, originLabels, sourcesLabels, styleLabels, traitLabels } from '../../lib/classification';
@@ -23,32 +24,15 @@ const sorted = cards
   .sort((a, b) => compareItems(defaultSort)(a.item, b.item))
   .map(({ card }) => card);
 
-const facetTitles: Record<FacetName, string> = {
-  category: 'Категорія',
-  kind: 'Вид вмісту',
-  origin: 'Походження',
-  sources: 'Джерела чужого',
-  style: 'Стиль',
-  activity: 'Діяльність',
-  trait: 'Особливості',
-  tag: 'Теги',
-  platform: 'Платформа',
-  subscribers: 'Підписників',
-  level: 'Рівень відвертості',
-  depicted: 'Хто зображений',
-  interactions: 'Взаємодії',
-  explicitness: 'Частка відвертого',
-  paywall: 'Платний доступ',
-  status: 'Стан',
-};
-
 /** Facets of fixed values: their labels, in this order. */
 const fixedLabels: Partial<Record<FacetName, Record<string, string>>> = {
   level: levelLabels,
+  maxlevel: levelLabels,
   depicted: depictedLabels,
   interactions: interactionLabels,
   explicitness: explicitnessLabels,
   paywall: paywallLabels,
+  privacy: privacyLabels,
   kind: kindLabels,
   origin: originLabels,
   sources: sourcesLabels,
@@ -81,6 +65,8 @@ function facetValues(name: FacetName) {
   const groupOf = (value: string) => name === 'tag' ? tagGroups.find(group => group.tags.includes(value))?.label : undefined;
   return values.map(value => ({ value, label: label(value), count: counts.get(value)!, group: groupOf(value) }));
 }
+
+const hint = guideHints(tagGroups);
 
 // Groups open from the start; the rest are folded until opened or until something in them is chosen.
 const openFacets = new Set<FacetName>(['category', 'level', 'depicted', 'platform', 'status']);
@@ -128,7 +114,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
       <aside id="catalog-facets" class="facets" aria-label="Фільтри каталогу">
         <div class="facets-heading">
           <h2>Фільтри</h2>
-          <span>Клік — ✓ лише це, ще клік — ✕ без цього, третій — скинути. У групі — будь-яке з ✓.</span>
+          <span>Клік — ✓ лише це, ще клік — ✕ без цього, третій — скинути. У групі — будь-яке з ✓. <a href="/guide/">Що означають позначки</a></span>
         </div>
         {facets.map(facet => (
           <details open={facet.open}>
@@ -138,7 +124,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
               {facet.values.map((item, index) => (
                 <>
                   {item.group && item.group !== facet.values[index - 1]?.group && <p class="subgroup">{item.group}</p>}
-                  <label class="option" title={`${item.label}: ${item.count}`}>
+                  <label class="option" title={[`${item.label}: ${item.count}`, hint(facet.name, item.value)].filter(Boolean).join('. ')}>
                     <input type="checkbox" name={facet.name} value={item.value} />
                     <span>{item.label}</span>
                   </label>

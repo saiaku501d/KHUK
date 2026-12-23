@@ -203,18 +203,22 @@
 
 /*
  * Badges: the same in every palette — bright fills with dark text, so they stand out over any cover. Levels of
- * explicitness are three hues from blue to magenta (a scale, not a warning: explicitness is the catalog's subject);
+ * explicitness are hues from green (none) and blue through magenta to coral red (a scale, not a warning: explicitness is the
+ * catalog's subject);
  * categories are coloured by what they are about (src/lib/categories.ts). Not a palette: not chosen, always here.
  */
 :root {
-  --level-none-text: #8fe0a8;
+  --level-none-bg: #8fe0a8;
+  --level-none-text: #0c2c18;
   --level-none-line: #2f6a45;
   --level-light-bg: #8ccbff;
   --level-light-text: #0a2236;
   --level-erotic-bg: #c3a6ff;
   --level-erotic-text: #1d1238;
-  --level-explicit-bg: #ff8fcf;
-  --level-explicit-text: #3a0a27;
+  --level-nude-bg: #ff9fdc;
+  --level-nude-text: #3a0a2c;
+  --level-explicit-bg: #ff6b81;
+  --level-explicit-text: #36020c;
   /* Own work: drawn, animated, modelled, written. */
   --category-craft-bg: #ffd27a;
   --category-craft-text: #2e1f00;
