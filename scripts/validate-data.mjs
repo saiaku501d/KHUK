@@ -5,7 +5,7 @@ import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platform
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
 import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
-import { russianHost } from '../src/lib/link-policy.ts';
+import { linkIssue, russianHost } from '../src/lib/link-policy.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
@@ -164,6 +164,11 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       && value.every((item, i) => i === 0 || allowed.indexOf(value[i - 1]) < allowed.indexOf(item));
     if (!ordered(channel.kinds, kinds)) problem(`kinds: ${kinds.join(', ')} без повторів і в цьому порядку`);
     if (!ordered(channel.activities, activities)) problem(`activities: ${activities.join(', ')} без повторів і в цьому порядку`);
+    if (channel.commissionsUrl !== undefined) {
+      const issue = typeof channel.commissionsUrl === 'string' ? linkIssue(channel.commissionsUrl) : 'потрібна адреса або без поля';
+      if (issue) problem(`commissionsUrl: ${issue}`);
+      if (!channel.activities?.includes?.('commissions')) problem('commissionsUrl: лише разом із діяльністю commissions');
+    }
     if (![null, ...origins, 'both'].includes(channel.origin)) problem(`origin «${channel.origin}»: ${origins.join(', ')}, both або null`);
     if (![null, ...sourcesValues].includes(channel.sources)) problem(`sources «${channel.sources}»: ${sourcesValues.join(', ')} або null`);
     if (!ordered(channel.styles, styles)) problem(`styles: ${styles.join(', ')} без повторів і в цьому порядку`);

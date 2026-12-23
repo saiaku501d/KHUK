@@ -75,7 +75,8 @@ npm run dev
 | `sources` | Для чужого: `with` — із джерелами, `without` — без джерел, або `null` |
 | `ai`, `selfDepicted` | ШІ-генерація; автор сам у кадрі (якщо не випливає з категорій) |
 | `styles` | Стилі, список: `real` — реальне (справжні люди на фото й відео), `anime` — стилізоване (намальоване чи змодельоване: аніме, мультики, комікси, 3D); обидва — якщо є і те, і те; порожній — не вказано |
-| `activities` | Діяльність: `community`, `merch`, `translations`, `reviews`, `news`, `blog`, `streams`, `vtubing`, `education`, `events`, `official` |
+| `activities` | Діяльність: `community`, `commissions` (бере замовлення), `merch`, `translations`, `reviews`, `news`, `blog`, `streams`, `vtubing`, `education`, `events`, `official` |
+| `commissionsUrl` | Умови, ціни або контакт для замовлень, лише разом із `commissions` і лише коли відомо. Чи відкриті замовлення зараз, не зберігаємо |
 | `level` | Рівень відвертості — що переважає: `none` — без відвертого (цензурований YouTube), `light` — легка еротика, `erotic` — еротика, `nude` — оголеність (геніталії без статевих дій), `explicit` — порно; `null` — не визначено |
 | `maxLevel` | Найвідвертіше, що взагалі трапляється: ті самі значення, крім `none`, не мʼякше за `level`; без поля — не визначено. За рівня `explicit` не потрібне |
 | `explicitness` | Частка відвертого: `full` — увесь вміст, `partial` — частина |

@@ -65,10 +65,11 @@ export function stylesText(values: readonly Style[]) {
   return values.map((style, i) => i ? styleLabels[style].toLocaleLowerCase('uk') : styleLabels[style]).join(' й ');
 }
 
-export const activities = ['community', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
+export const activities = ['community', 'commissions', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
 export type Activity = typeof activities[number];
 export const activityLabels: Record<Activity, string> = {
   community: 'Спільнота',
+  commissions: 'Замовлення',
   merch: 'Мерч і продаж',
   translations: 'Переклади',
   reviews: 'Огляди',
@@ -80,9 +81,12 @@ export const activityLabels: Record<Activity, string> = {
   events: 'Заходи',
   official: 'Офіційний канал проєкту',
 };
+/** The catalog knows only that an author takes commissions at all: nothing can tell it when they open or close. */
+export const commissionsNote = 'Чи відкриті замовлення зараз, каталог не відстежує: уточнюйте в ресурсах автора.';
 export const activityDescriptions: Record<Activity, string> = {
   community: 'Чат чи група, де спілкуються учасники.',
-  merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Замовлення малюнків в автора — не це.',
+  commissions: `Автор створює роботи на замовлення («комішки»). ${commissionsNote}`,
+  merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Малюнок на замовлення — це «Замовлення».',
   translations: 'Переклад чужих робіт українською.',
   reviews: 'Огляди, відгуки й летсплеї: ігри, аніме, товари.',
   news: 'Новини певної теми: анонси, релізи, оновлення.',

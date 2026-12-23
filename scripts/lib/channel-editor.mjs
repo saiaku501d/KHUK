@@ -18,7 +18,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 export const channelFields = [
-  'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
+  'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities', 'commissionsUrl',
   'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'inRussian', 'submittedAt', 'updatedAt',
 ];
 
@@ -166,6 +166,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     styles: chosen(form, 'styles', styles),
     selfDepicted: form.get('selfDepicted') === '1',
     activities: chosen(form, 'activities', activities),
+    commissionsUrl: text(form.get('commissionsUrl')) ?? undefined,
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,
     paywall: one('paywall', paywallValues) ?? undefined,
     level: levels.includes(level) ? level : null,
@@ -190,6 +191,7 @@ export function settled(record) {
   const next = { ...record };
   if (!next.inactive) delete next.inactive;
   if (!next.paywall) delete next.paywall;
+  if (!next.commissionsUrl || !next.activities.includes('commissions')) delete next.commissionsUrl;
   // Nothing goes beyond «explicit»: when it prevails, the boldest is the same (maxLevelOf).
   if (!next.maxLevel || next.level === 'explicit' && next.maxLevel === 'explicit') delete next.maxLevel;
   if (!next.aliases?.length) delete next.aliases;

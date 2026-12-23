@@ -12,7 +12,7 @@ import { guideHints } from '../../lib/guide';
 import { suggestionsOpen, suggestProjectPath } from '../../lib/suggestions-setup';
 import { platformName, sortLinks } from '../../lib/platforms';
 import { sortCategories } from '../../lib/categories';
-import { activityLabels, kindLabels, originLabels, sourcesLabels, styleLabels, traitLabels } from '../../lib/classification';
+import { activityLabels, commissionsNote, kindLabels, originLabels, sourcesLabels, styleLabels, traitLabels } from '../../lib/classification';
 
 const channels = publishedChannels(rawChannels as Channel[]);
 const cards = channels.map(channel => ({ channel, facets: channelFacets(channel) }));
@@ -107,6 +107,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
           </div>
         </div>
         <p class="result-count" id="catalog-result-count" aria-live="polite" tabindex="-1">Знайдено: {channels.length}</p>
+        <p class="note" id="catalog-note" hidden>{commissionsNote}</p>
         <ul class="grid" id="catalog-results">
           {sorted.map((card, index) => <ChannelCard channel={card.channel} facets={card.facets} eager={index < 8} hidden={index >= pageSize} />)}
         </ul>
@@ -157,6 +158,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
     const sort = root.querySelector<HTMLSelectElement>('#catalog-sort')!;
     const list = root.querySelector<HTMLElement>('#catalog-results')!;
     const empty = root.querySelector<HTMLElement>('#catalog-empty')!;
+    const note = root.querySelector<HTMLElement>('#catalog-note')!;
     const counter = root.querySelector<HTMLElement>('#catalog-result-count')!;
     const titleCounter = root.querySelector<HTMLElement>('#catalog-title-count')!;
     const pagesNav = root.querySelector<HTMLElement>('#catalog-pages')!;
@@ -208,6 +210,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
       for (const card of shown) card.element.hidden = false;
       list.replaceChildren(...shown.map(card => card.element));
       defaultOption.textContent = search.value.trim() ? foundSortLabel : defaultLabel;
+      note.hidden = !inputs.some(input => input.name === 'activity' && input.value === 'commissions' && stateOf(input) === 'include');
       counter.textContent = `Знайдено: ${count} із ${cards.length}${pages > 1 ? ` · сторінка ${page} з ${pages}` : ''}`;
       titleCounter.textContent = `(${count})`;
       empty.hidden = count !== 0;
@@ -334,6 +337,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
   .mobile-filters { display: none; }
   .result-count { font-size: .8rem; color: var(--muted); margin: 12px 0 10px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 16px 14px; margin: 0; padding: 0; min-width: 0; }
+  .note { margin: -4px 0 10px; font-size: .85rem; color: var(--text-soft); }
   .result-count:focus { outline: none; }
   /* Floats over the list and stops under it, where the list ends. */
   .pages {

@@ -40,6 +40,12 @@ function activityHint(record) {
     Позначка нижче — для решти випадків.`;
 }
 
+/** The project's own texts or links speak of commissions, and the record does not: for the moderator to look at. */
+const commissionWords = /(?<!\p{L})(замовл|коміш|комиш|прайс|commission)/iu;
+export const mentionsCommissions = channel => !channel.activities.includes('commissions')
+  && (channel.links.some(link => link.platform === 'vgen' && !link.inactive) || [channel.comment, channel.description, ...channel.links.map(link => link.label),
+    ...channel.sourceDescriptions.map(item => item.text)].some(text => commissionWords.test(text ?? '')));
+
 /** Views of the list: what a moderator is looking for. */
 export const listViews = {
   all: { label: 'Усі', test: () => true },
@@ -52,6 +58,7 @@ export const listViews = {
     const full = classification(channel);
     return full.activities.includes('translations') && full.kinds.length === 0 && !full.tags.includes('Ігри');
   } },
+  commissions: { label: 'Згадано замовлення, не позначено', test: channel => mentionsCommissions(channel) },
   noorigin: { label: 'Без походження', test: channel => classification(channel).origins.length === 0 },
   deadlinks: { label: 'З неробочими посиланнями', test: channel => channel.links.some(link => link.inactive) },
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },
@@ -110,6 +117,8 @@ const styles = `
   .links input, .links select { min-width: 0; }
   .links .mark { display:inline-flex; margin-right:10px; align-items:center; gap:5px; margin-top:4px; font-size:.78rem; color:var(--muted); }
   .links .mark input { width:auto; }
+  .commissions { display:none; margin-top:10px; max-width:640px; }
+  fieldset:has(input[value=commissions]:checked) .commissions { display:block; }
   .links .dead-fields { display:none; gap:4px; margin-top:4px; }
   .links td:has(.dead input:checked) .dead-fields { display:flex; }
   .suspects { color: var(--bad); }
@@ -224,7 +233,7 @@ const block = (id, title, body, { open = true, state = '' } = {}) => `<details c
 
 /** The list of channels with a search and the moderator's views. */
 export function listPage(channels, { query = '', view = 'all', notice = '', suspects = new Map() } = {}) {
-  const views = { ...listViews, suspects: { label: 'Перевірити посилання', test: channel => channel.links.some(link => !link.inactive && suspects.has(link.url)) } };
+  const views = { ...listViews, suspects: { label: 'Перевірити посилання', test: channel => channel.links.some(link => !link.inactive && suspects.has(link.url)) || suspects.has(channel.commissionsUrl) } };
   const words = query.toLocaleLowerCase('uk').split(/\s+/).filter(Boolean);
   const current = Object.hasOwn(views, view) ? view : 'all';
   const haystack = channel => [channel.name, ...(channel.aliases ?? []), channel.slug, ...channel.categories, channel.comment,
@@ -373,7 +382,7 @@ function axisRadios(name, entries, { stored, off = false }) {
  * `suggestion` is a visitor's one already put into `channel`: `{ id, words }`.
  * `candidates` are the ids of the candidates a new project is made from, or that the moderator was warned about.
  */
-export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [], candidates = [], suspects, draft = '', suggestion = null }) {
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [], candidates = [], suspects = new Map(), draft = '', suggestion = null }) {
   const isNew = !channel?.id;
   const record = channel ?? {
     id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [],
@@ -425,7 +434,9 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           ${axisBox('selfDepicted', '1', traitLabels.self, { stored: record.selfDepicted, from: meant.selfDepicted, title: traitDescriptions.self })}
         </div></fieldset>
         <fieldset><legend>Діяльність — що ще робить проєкт</legend><div class="choices">${activities.map(activity => axisBox('activities', activity,
-          activityLabels[activity], { stored: record.activities.includes(activity), from: meant.activities.get(activity), title: activityDescriptions[activity] })).join('')}</div></fieldset>`)}
+          activityLabels[activity], { stored: record.activities.includes(activity), from: meant.activities.get(activity), title: activityDescriptions[activity] })).join('')}</div>
+          <div class="commissions">${field('Умови замовлення — необовʼязково', 'commissionsUrl', record.commissionsUrl, { extra: ' inputmode="url" placeholder="https://…"',
+            hint: `Сторінка з умовами й цінами, допис або контакт автора. Чи відкриті замовлення зараз, не відстежуємо: сайт радить уточнити в автора.${suspects.has(record.commissionsUrl) ? ' Не відкривається: знайдіть нову адресу або приберіть.' : ''}` })}</div></fieldset>`)}
 
       ${block('level', 'Відвертість і хто зображений', `<fieldset><legend>Рівень відвертості — що переважає на найвідвертішому ресурсі проєкту</legend><div class="choices" title="${attr(levelNote)}">${radioList('level',
           [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.level)}</div></fieldset>

@@ -115,6 +115,8 @@ export type Channel = {
   styles: Style[];
   selfDepicted: boolean;
   activities: Activity[];
+  /** Terms, prices or whom to write to: only with the activity `commissions`, and only when known. */
+  commissionsUrl?: string;
   explicitness: Explicitness | null;
   /** Absent when there is none, or nobody has noted it. */
   paywall?: Paywall;

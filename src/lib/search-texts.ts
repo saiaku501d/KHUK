@@ -25,7 +25,7 @@ export function searchTexts(channel: Channel): SearchTexts {
     names: [channel.name, ...(channel.aliases ?? []), ...new Set(channel.links.flatMap(link => handlesOf(link.url)))].join(' '),
     about: [
       ...channel.categories, ...full.kinds.map(kind => kindLabels[kind]), ...full.origins.map(origin => originLabels[origin]),
-      ...full.styles.map(style => styleLabels[style]), ...full.activities.map(activity => activityLabels[activity]),
+      ...full.styles.map(style => styleLabels[style]), ...full.activities.map(activity => activityLabels[activity]), ...(full.activities.includes('commissions') ? ['комішки commissions'] : []),
       ...full.traits.map(trait => traitLabels[trait]), ...full.tags,
       // «Без відвертого» would answer to «відверте».
       ...(channel.level && channel.level !== 'none' ? [levelLabels[channel.level]] : []), ...(boldest ? [levelLabels[boldest]] : []),
@@ -33,6 +33,6 @@ export function searchTexts(channel: Channel): SearchTexts {
       ...channel.links.flatMap(link => [platformName(link.platform), spoken[link.platform] ?? '', link.label ?? '']),
       channel.comment ?? '', channel.description ?? '', ...channel.sourceDescriptions.map(item => item.text),
     ].filter(Boolean).join(' ').replace(/\s+/g, ' '),
-    links: [...new Set(channel.links.map(link => link.url.replace(/^https?:\/\/(www\.)?/, '').replace(/[/#]+$/, '')))].join(' '),
+    links: [...new Set([...channel.links.map(link => link.url), channel.commissionsUrl ?? ''].filter(Boolean).map(url => url.replace(/^https?:\/\/(www\.)?/, '').replace(/[/#]+$/, '')))].join(' '),
   };
 }

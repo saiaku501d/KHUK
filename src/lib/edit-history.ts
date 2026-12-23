@@ -63,7 +63,7 @@ const originLabels: Record<string, string> = { editor: 'Редактор', kkhui
 export const historyFieldLabels: Record<string, string | null> = {
   name: 'Назва', aliases: 'Інші назви', slug: 'Адреса сторінки', links: 'Посилання',
   categories: 'Категорії', kinds: 'Вид вмісту', origin: 'Походження', sources: 'Джерела', ai: traitLabels.ai, styles: 'Стиль',
-  selfDepicted: traitLabels.self, activities: 'Діяльність', tags: 'Теги',
+  selfDepicted: traitLabels.self, activities: 'Діяльність', commissionsUrl: 'Умови замовлення', tags: 'Теги',
   explicitness: 'Частка відвертого', paywall: 'Платний доступ', level: 'Рівень відвертості', maxLevel: 'Найвідвертіше',
   depicted: 'Хто зображений', interactions: 'Взаємодії',
   comment: 'Коментар', description: 'Опис каталогу', sourceDescriptions: 'Описи з ресурсів', cover: 'Обкладинка', coverNsfw: 'Позначка NSFW на обкладинці',
@@ -156,6 +156,7 @@ export function changedFields(changes: Change[], channel: Channel, { reveal = fa
       case 'ai': case 'coverNsfw': case 'verified': case 'inRussian': return both(mark);
       case 'name': case 'slug': return text(visible([channel.name, channel.slug, ...(channel.aliases ?? [])]));
       case 'aliases': return text(value => list(value).flatMap(visible([channel.name, ...(channel.aliases ?? [])])));
+      case 'commissionsUrl': return text(visible([channel.commissionsUrl]));
       case 'comment': return text(visible([channel.comment]));
       case 'description': return text(visible([channel.description]));
       case 'cover': return text(value => (value ? [value === channel.cover ? 'Нинішня обкладинка' : 'Інша обкладинка'] : []));
