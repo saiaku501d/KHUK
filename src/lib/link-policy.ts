@@ -1,0 +1,23 @@
+// Where links of the catalog may not lead (AGENTS.md, «Link policy»). The same check runs in the data validation, in the
+// visitors' form, in the site's Worker and in the local panel.
+
+/** Russian resources: their domains and services. */
+export const russianHost = (url: string) =>
+  /(^|\.)(ru|su|xn--p1ai|vk\.com|vk\.me|ok\.ru|dzen\.ru|yandex\.[a-z]+|mail\.ru)$/i.test(URL.parse(url)?.hostname ?? '');
+
+/** File hosts, piracy and forums with downloads (as in KKHUI). */
+const blockedHosts = [
+  'mega.nz', 'mega.io', 'mediafire.com', 'drive.google.com', 'docs.google.com', 'dropbox.com', '1fichier.com', 'gofile.io', 'pixeldrain.com', 'workupload.com',
+  'uploadhaven.com', 'anonfiles.com', 'krakenfiles.com', 'nopy.to', 'lewdzone.com', 'rutracker.org', 'thepiratebay.org', '1337x.to', 'nyaa.si', 'f95zone.to',
+];
+
+/** Why a visitor's address cannot be a link of the catalog; null when it can. */
+export function linkIssue(value: string): string | null {
+  const url = URL.parse(value);
+  if (!url || url.protocol !== 'https:' || url.username || url.password || !url.hostname.includes('.')) return 'потрібна адреса, що починається з https://';
+  if (russianHost(value)) return 'російські ресурси не додаємо';
+  const host = url.hostname.toLowerCase();
+  if (/torrent|crack|leak/.test(host) || blockedHosts.some(item => host === item || host.endsWith(`.${item}`)))
+    return 'файлообмінники, зливи й сторінки із завантаженнями не додаємо';
+  return null;
+}

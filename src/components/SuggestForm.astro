@@ -1,0 +1,485 @@
+---
+/**
+ * The form of a visitor's suggestion (src/lib/suggestions.ts): filled in with what the catalog has, in the same blocks
+ * as the local panel; the rarely corrected ones are folded and say in their heading what they hold. It sends only the
+ * difference, shown above the button, to the site's Worker (/api/suggestions). What a category means is ticked and locked, as in the panel.
+ */
+import tagGroups from '../data/tags.json';
+import { isWorking } from '../lib/activity';
+import { channelLinks, type Channel } from '../lib/channels';
+import { originsOf } from '../lib/classification';
+import { descriptionLimit } from '../lib/descriptions';
+import { suggestionFields, suggestionGroups, suggestionLimits, type SuggestionOption } from '../lib/suggestions';
+import { turnstileSiteKey } from '../lib/suggestions-setup';
+
+interface Props { channel: Channel }
+const { channel } = Astro.props;
+
+// What the record itself holds, without what its categories mean: the suggestion is a difference from it.
+const stored: Record<string, string[]> = {
+  categories: channel.categories, kinds: channel.kinds, origin: originsOf(channel.origin), styles: channel.styles, activities: channel.activities,
+  depicted: channel.depicted, interactions: channel.interactions, tags: channel.tags, traits: [...(channel.ai ? ['ai'] : []), ...(channel.selfDepicted ? ['self'] : [])],
+};
+const choices: Record<string, string> = {
+  level: channel.level ?? '', maxLevel: channel.maxLevel ?? '', explicitness: channel.explicitness ?? '', paywall: channel.paywall ?? '', sources: channel.sources ?? '',
+};
+const lists = (key: string): { title?: string; options: SuggestionOption[] }[] => (key === 'tags'
+  ? tagGroups.map(group => ({ title: group.label, options: group.tags.map(tag => ({ value: tag, label: tag, description: (group.descriptions as Partial<Record<string, string>>)[tag] })) }))
+  : [{ options: suggestionFields[key].options! }]);
+
+const shortUrl = (url: string) => {
+  const parsed = URL.parse(url);
+  return parsed ? `${parsed.host.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}` : url;
+};
+const links = channelLinks(channel).map(link => ({ ...link, short: shortUrl(link.url), working: isWorking(link) }));
+// Telegram and YouTube texts are refreshed from the channels themselves (sync:telegram, sync:youtube); a Russian text is not shown here either.
+const textSources = links.filter(link => link.working && !['telegram', 'youtube'].includes(link.platform)).map(link => ({
+  ...link, text: channel.sourceDescriptions.find(item => item.url === link.url && item.language !== 'ru')?.text ?? '',
+}));
+/** What a folded block holds, for its heading; the lists are filled in by the script, which knows what the categories mean. */
+const states: Record<string, string> = {
+  links: String(links.length),
+  descriptions: [channel.description && 'опис каталогу', textSources.some(source => source.text) && `з ресурсів: ${textSources.filter(source => source.text).length}`].filter(Boolean).join(', ') || 'немає',
+};
+---
+
+<p class="lead">
+  Поля вже заповнені тим, що є в каталозі: виправте потрібне. Пропозицію перегляне модератор; прийнята зʼявиться в історії змін проєкту.
+  Що означають позначки — у <a href="/guide/" target="_blank">довіднику</a>.
+</p>
+
+<form data-suggest data-project={channel.id} novalidate autocomplete="off">
+  {suggestionGroups.map(group => (
+    <details class="group" data-group={group.id} open={group.open}>
+      <summary><h2>{group.title}</h2><span data-state>{states[group.id] ?? ''}</span><span class="count" data-count hidden></span></summary>
+      <div class="fields">
+        {group.fields.map(key => {
+          const field = suggestionFields[key];
+          const guide = field.guide && <a href={`/guide/#${field.guide}`} target="_blank" class="guide" title={`${field.label}: що означають значення`} aria-label={`${field.label}: що означають значення`}>?</a>;
+          const hint = field.hint && <p class="hint">{field.hint}</p>;
+          if (field.kind === 'list' || field.kind === 'choice') return (
+            <fieldset data-field={key} data-kind={field.kind} data-was={field.kind === 'choice' ? choices[key] : undefined}>
+              <legend>{field.label} {guide}</legend>
+              {hint}
+              {field.kind === 'list' ? lists(key).map(({ title, options }) => (
+                <div class="choices" role={title ? 'group' : undefined} aria-label={title}>
+                  {title && <span class="choices-title">{title}</span>}
+                  {options.map(({ value, label, description }) => {
+                    const own = stored[key].includes(value);
+                    return <label title={description}><input type="checkbox" value={value} checked={own} data-own={own ? '1' : '0'} data-was={own ? '1' : '0'} /><span>{label}</span><small data-from></small></label>;
+                  })}
+                </div>
+              )) : (
+                <>
+                  <div class="choices">
+                    {[{ value: '', label: field.none!, description: '' }, ...field.options!].map(({ value, label, description }) => (
+                      <label title={description}><input type="radio" name={key} value={value} checked={choices[key] === value} data-about={description} /><span>{label}</span></label>
+                    ))}
+                  </div>
+                  <p class="about" data-about-chosen></p>
+                </>
+              )}
+            </fieldset>
+          );
+          if (key === 'links') return (
+            <div data-field="links" data-kind="links">
+              <p class="hint">Лише власні ресурси проєкту: канали, соцмережі, сторінки підтримки. Без файлообмінників, зливів і російських ресурсів.</p>
+              <ul class="links">
+                {links.map(link => (
+                  <li>
+                    <details class="link" data-link={link.url} data-name={link.name}>
+                      <summary><strong>{link.name}</strong> <span class="address">{link.short}</span>{!link.working && <em>не працює</em>}<span class="edit" aria-hidden="true">змінити</span></summary>
+                      <div class="link-fields">
+                        <p><a href={link.url} target="_blank" rel="noopener noreferrer nofollow">Відкрити {link.short}</a></p>
+                        <label class="line"><span>Підпис</span><input type="text" value={link.label ?? ''} placeholder={link.name} maxlength={suggestionLimits.label} data-label data-was={link.label ?? ''} /></label>
+                        <label class="check"><input type="checkbox" checked={Boolean(link.private)} data-private data-was={link.private ? '1' : '0'} /> Приватний: вміст видно лише після схвалення заявки</label>
+                        <label class="check"><input type="checkbox" checked={!link.working} data-dead data-was={link.working ? '0' : '1'} /> Не працює: канал видалено, сторінки немає</label>
+                        <div class="dead">
+                          <label class="line"><span>Відколи, якщо відомо</span><input type="date" value={link.inactive?.since.slice(0, 10) ?? ''} data-since data-was={link.inactive?.since.slice(0, 10) ?? ''} /></label>
+                          <label class="line"><span>Що сталося</span><input type="text" value={link.inactive?.note ?? ''} maxlength={suggestionLimits.note} data-note data-was={link.inactive?.note ?? ''} /></label>
+                        </div>
+                        <label class="check"><input type="checkbox" data-remove /> Прибрати: помилкове або чуже</label>
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+              <div data-new-links></div>
+              <template data-new-link>
+                <div class="new-link">
+                  <label class="line"><span data-platform>Нове посилання</span><input type="url" placeholder="https://…" inputmode="url" maxlength={suggestionLimits.url} data-url /></label>
+                  <label class="line"><span>Підпис, якщо потрібен</span><input type="text" maxlength={suggestionLimits.label} data-label /></label>
+                  <label class="check"><input type="checkbox" data-private /> Приватний</label>
+                  <button type="button" class="quiet" data-drop>Прибрати рядок</button>
+                  <p class="issue" data-issue role="status"></p>
+                </div>
+              </template>
+              <button type="button" class="secondary" data-add-link>Додати посилання</button>
+            </div>
+          );
+          if (field.kind === 'sources') return (
+            <div data-field={key} data-kind="sources">
+              <h3>{field.label}</h3>
+              <p class="hint">Текст із самого ресурсу, як-от «About» на Patreon. Описи з Telegram і YouTube каталог оновлює сам.</p>
+              {textSources.map(source => (
+                <details class="link" data-source={source.url} data-name={source.name}>
+                  <summary><strong>{source.name}</strong> <span class="address">{source.short}</span><span class="edit" aria-hidden="true">{source.text ? 'змінити' : 'додати'}</span></summary>
+                  <div class="link-fields"><textarea rows="6" maxlength={descriptionLimit} aria-label={`Опис: ${source.name}`} data-was={source.text}>{source.text}</textarea></div>
+                </details>
+              ))}
+              {!textSources.length && <p class="hint">У проєкту поки немає інших ресурсів.</p>}
+            </div>
+          );
+          const value = key === 'name' ? channel.name : key === 'aliases' ? (channel.aliases ?? []).join(', ') : channel.description ?? '';
+          return (
+            <div data-field={key} data-kind={field.kind}>
+              <label class="line"><span class="caption">{field.label}</span>
+                {field.kind === 'description'
+                  ? <textarea rows="7" maxlength={descriptionLimit} data-value data-was={value}>{value}</textarea>
+                  : <input type="text" value={value} maxlength={field.kind === 'text' ? suggestionLimits.name : 1000} data-value data-was={value} />}
+              </label>
+              {hint}
+            </div>
+          );
+        })}
+      </div>
+    </details>
+  ))}
+
+  <section class="group last">
+    <label class="line"><span class="caption">Коментар і джерела</span>
+      <textarea name="comment" rows="4" maxlength={suggestionLimits.comment} placeholder="Звідки це відомо, чого немає в полях, прохання щодо сторінки."></textarea></label>
+    <p class="hint">Бачить лише модератор. Можна надіслати й сам коментар, без змін у полях.</p>
+    <label class="line"><span class="caption">Підпис (необовʼязково)</span><input name="author" type="text" maxlength={suggestionLimits.author} /></label>
+    <p class="hint">Нік чи імʼя. Якщо правку приймуть, підпис буде видно всім в історії змін.</p>
+    {/* Only bots fill this in: people do not see it. */}
+    <div class="trap" aria-hidden="true"><label>Сайт <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+  </section>
+
+  <section class="group last" aria-live="polite">
+    <h2>Ваші зміни</h2>
+    <p class="hint" data-no-changes>Поки нічого не змінено.</p>
+    <ul class="review" data-review></ul>
+  </section>
+
+  {turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-language="uk" data-theme="dark"></div>}
+  {import.meta.env.DEV && <p class="hint">Локальний перегляд: пропозиція збережеться на цьому компʼютері, її покаже <a href="http://127.0.0.1:4311/suggestions">панель</a>.</p>}
+  <button type="submit" class="submit">Надіслати пропозицію</button>
+  <p class="status" data-status role="status"></p>
+  <p class="hint">IP-адресу не зберігаємо: лише її незворотний відбиток, щоб обмежити кількість пропозицій поспіль.</p>
+</form>
+
+<section class="thanks" data-thanks tabindex="-1" hidden>
+  <h2>Дякуємо!</h2>
+  <p>Пропозицію надіслано. Її перегляне модератор; якщо приймуть, вона зʼявиться в історії змін проєкту.</p>
+  <p><a href={`/projects/${channel.slug}/`}>Повернутися до проєкту</a></p>
+</section>
+
+{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  import { implied } from '../lib/classification';
+  import { linkIssue } from '../lib/link-policy';
+  import { platformFromUrl, platformName } from '../lib/platforms';
+  import { checkSuggestion, cleanLine, cleanText, suggestionFields, type LinkChange, type LinksChange, type SuggestionChanges } from '../lib/suggestions';
+
+  const form = document.querySelector<HTMLFormElement>('[data-suggest]');
+  if (form) {
+    const all = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = form) => [...root.querySelectorAll<T>(selector)];
+    const one = <T extends HTMLElement = HTMLInputElement>(selector: string, root: ParentNode = form) => root.querySelector<T>(selector)!;
+    const status = one<HTMLElement>('[data-status]');
+    const boxes = (key: string) => all<HTMLInputElement>(`[data-field="${key}"] input[type=checkbox]`);
+    const captionOf = (input: HTMLElement) => input.closest('label')!.querySelector('span')!.textContent!;
+
+    /** Ticks and locks what the chosen categories mean; the visitor's own choice waits in data-own. */
+    const lock = () => {
+      const meant = implied(boxes('categories').filter(box => box.checked).map(box => box.value));
+      const self = new Map(meant.selfDepicted ? [['self', meant.selfDepicted]] : []);
+      const byField: Record<string, Map<string, string>> = { kinds: meant.kinds, origin: meant.origins, styles: meant.styles, activities: meant.activities, tags: meant.tags, traits: self };
+      for (const [key, values] of Object.entries(byField)) for (const box of boxes(key)) {
+        const from = values.get(box.value);
+        box.disabled = from !== undefined;
+        box.checked = from !== undefined || box.dataset.own === '1';
+        const note = one<HTMLElement>('[data-from]', box.closest('label')!);
+        note.textContent = from ? `🔒 ${from}` : '';
+      }
+      const others = boxes('origin').some(box => box.value === 'others' && box.checked);
+      for (const radio of all<HTMLInputElement>('[data-field="sources"] input')) radio.disabled = !others;
+    };
+
+    const names = (value: string) => [...new Set(value.split(',').map(cleanLine).filter(Boolean))];
+    const difference = (was: string[], now: string[]) => {
+      const change = { added: now.filter(value => !was.includes(value)), removed: was.filter(value => !now.includes(value)) };
+      return change.added.length || change.removed.length ? change : undefined;
+    };
+
+    function readLinks(block: HTMLElement): LinksChange | undefined {
+      const result: LinksChange = { added: [], changed: [], removed: [] };
+      for (const row of all('[data-link]', block)) {
+        const url = row.dataset.link!;
+        if (one('[data-remove]', row).checked) { result.removed.push(url); continue; }
+        const change: LinkChange = { url };
+        const [label, hidden, dead, since, note] = ['label', 'private', 'dead', 'since', 'note'].map(name => one(`[data-${name}]`, row));
+        if (cleanLine(label.value) !== label.dataset.was) change.label = cleanLine(label.value);
+        if (hidden.checked !== (hidden.dataset.was === '1')) change.private = hidden.checked;
+        const wasDead = dead.dataset.was === '1';
+        if (wasDead && !dead.checked) change.inactive = null;
+        if (dead.checked && (!wasDead || since.value !== since.dataset.was || cleanLine(note.value) !== note.dataset.was))
+          change.inactive = { ...(since.value ? { since: since.value } : {}), ...(cleanLine(note.value) ? { note: cleanLine(note.value) } : {}) };
+        if (Object.keys(change).length > 1) result.changed.push(change);
+      }
+      for (const row of all('.new-link', block)) {
+        const url = one('[data-url]', row).value.trim();
+        const label = cleanLine(one('[data-label]', row).value);
+        if (url) result.added.push({ url, ...(label ? { label } : {}), ...(one('[data-private]', row).checked ? { private: true } : {}) });
+      }
+      return result.added.length || result.changed.length || result.removed.length ? result : undefined;
+    }
+
+    /** The suggested change of a field; undefined when it is as in the catalog. */
+    function read(block: HTMLElement): SuggestionChanges[string] | undefined {
+      switch (block.dataset.kind) {
+        case 'list': {
+          // A locked value comes from a category: the record itself stays as it was.
+          const free = all<HTMLInputElement>('input', block).filter(box => !box.disabled);
+          return difference(free.filter(box => box.dataset.was === '1').map(box => box.value), free.filter(box => box.checked).map(box => box.value));
+        }
+        case 'choice': {
+          const chosen = all<HTMLInputElement>('input', block).find(radio => radio.checked && !radio.disabled);
+          return chosen && chosen.value !== block.dataset.was ? chosen.value || null : undefined;
+        }
+        case 'links': return readLinks(block);
+        case 'sources': {
+          const texts = all('[data-source]', block).flatMap(row => {
+            const area = one<HTMLTextAreaElement>('textarea', row);
+            const text = cleanText(area.value);
+            return text === cleanText(area.dataset.was) ? [] : [{ url: row.dataset.source!, text }];
+          });
+          return texts.length ? texts : undefined;
+        }
+        default: {
+          const input = one('[data-value]', block);
+          const was = input.dataset.was ?? '';
+          if (block.dataset.kind === 'names') return difference(names(was), names(input.value));
+          const clean = block.dataset.kind === 'text' ? cleanLine : cleanText;
+          return clean(input.value) === clean(was) ? undefined : clean(input.value);
+        }
+      }
+    }
+
+    /** What a change does, in words: pieces taken away and put in. */
+    function words(key: string, block: HTMLElement, value: SuggestionChanges[string]): { sign: '−' | '+' | ''; text: string }[] {
+      const optionName = (option: string) => {
+        const input = all<HTMLInputElement>('input', block).find(item => item.value === option);
+        return input ? captionOf(input) : option;
+      };
+      if (key === 'links') {
+        const { added, changed, removed } = value as LinksChange;
+        const nameOf = (url: string) => all('[data-link]', block).find(row => row.dataset.link === url)!.dataset.name!;
+        return [
+          ...removed.map(url => ({ sign: '−' as const, text: nameOf(url) })),
+          ...added.map(link => ({ sign: '+' as const, text: link.url })),
+          ...changed.map(change => ({ sign: '' as const, text: `${nameOf(change.url)}: ${[
+            change.label !== undefined && (change.label ? `підпис «${change.label}»` : 'без підпису'),
+            change.private !== undefined && (change.private ? 'приватний' : 'не приватний'),
+            change.inactive !== undefined && (change.inactive ? 'не працює' : 'знову працює'),
+          ].filter(Boolean).join(', ')}` })),
+        ];
+      }
+      if (key === 'sourceDescriptions') return (value as { url: string }[]).map(item => ({ sign: '' as const, text: all('[data-source]', block).find(row => row.dataset.source === item.url)!.dataset.name! }));
+      if (key === 'description') return [{ sign: '', text: value ? 'новий текст' : 'прибрати' }];
+      if (key === 'name') return [{ sign: '−', text: one('[data-value]', block).dataset.was! }, { sign: '+', text: value as string }];
+      if (block.dataset.kind === 'choice') return [{ sign: '−', text: optionName(block.dataset.was!) }, { sign: '+', text: optionName((value as string | null) ?? '') }];
+      const { added, removed } = value as { added: string[]; removed: string[] };
+      return [...removed.map(item => ({ sign: '−' as const, text: optionName(item) })), ...added.map(item => ({ sign: '+' as const, text: optionName(item) }))];
+    }
+
+    const review = one<HTMLElement>('[data-review]');
+    let changes: SuggestionChanges = {};
+    const update = () => {
+      changes = {};
+      const lines: HTMLElement[] = [];
+      for (const group of all('[data-group]')) {
+        let count = 0;
+        for (const block of all('[data-field]', group)) {
+          const key = block.dataset.field!;
+          const value = read(block);
+          block.toggleAttribute('data-changed', value !== undefined);
+          if (value === undefined) continue;
+          changes[key] = value;
+          count += 1;
+          const line = document.createElement('li');
+          line.append(`${suggestionFields[key].label}: `);
+          words(key, block, value).forEach(({ sign, text }, i) => {
+            if (i) line.append(', ');
+            const piece = document.createElement(sign === '−' ? 'del' : sign === '+' ? 'ins' : 'span');
+            piece.textContent = text;
+            line.append(piece);
+          });
+          lines.push(line);
+        }
+        const badge = one<HTMLElement>('[data-count]', group);
+        badge.hidden = !count;
+        badge.textContent = `змінено: ${count}`;
+        const ticked = all<HTMLInputElement>('input:is([type=checkbox], [type=radio]):checked', group).filter(input => input.value && input.closest('[data-kind=list], [data-kind=choice]'));
+        if (all('[data-kind=list], [data-kind=choice]', group).length) one<HTMLElement>('[data-state]', group).textContent = ticked.map(captionOf).join(', ') || 'не вказано';
+      }
+      review.replaceChildren(...lines);
+      one<HTMLElement>('[data-no-changes]').hidden = lines.length > 0;
+      for (const about of all('[data-about-chosen]'))
+        about.textContent = all<HTMLInputElement>('input', about.parentElement!).find(radio => radio.checked && !radio.disabled)?.dataset.about ?? '';
+    };
+
+    // What was wrong with the last attempt is no longer said once something is changed.
+    form.addEventListener('input', () => { status.textContent = ''; });
+    form.addEventListener('change', event => {
+      const input = event.target as HTMLInputElement;
+      if (input.dataset.own) input.dataset.own = input.checked ? '1' : '0';
+      lock();
+      update();
+    });
+    form.addEventListener('input', event => {
+      const input = event.target as HTMLInputElement;
+      const row = input.closest<HTMLElement>('.new-link');
+      if (row && input.matches('[data-url]')) {
+        const url = input.value.trim();
+        const issue = url.length > 8 ? linkIssue(url) : null;
+        one<HTMLElement>('[data-issue]', row).textContent = issue ? `Так не можна: ${issue}.` : '';
+        one<HTMLElement>('[data-platform]', row).textContent = url && !linkIssue(url) ? platformName(platformFromUrl(url)) : 'Нове посилання';
+      }
+      update();
+    });
+    const newLinks = one<HTMLElement>('[data-new-links]');
+    one('[data-add-link]').addEventListener('click', () => {
+      newLinks.append(one<HTMLTemplateElement>('template[data-new-link]').content.cloneNode(true));
+      one('[data-url]', newLinks.lastElementChild!).focus();
+    });
+    newLinks.addEventListener('click', event => {
+      const button = (event.target as HTMLElement).closest('[data-drop]');
+      if (!button) return;
+      button.closest('.new-link')!.remove();
+      update();
+    });
+
+    let sent = false;
+    window.addEventListener('beforeunload', event => {
+      if (!sent && (Object.keys(changes).length || one<HTMLTextAreaElement>('[name=comment]').value.trim())) event.preventDefault();
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      update();
+      const say = (text: string) => { status.textContent = text; };
+      const data = new FormData(form);
+      const input = { projectId: form.dataset.project, changes, comment: data.get('comment'), author: data.get('author') };
+      // The Worker's own rules first: what to correct is said at once.
+      const checked = checkSuggestion(input);
+      if (checked.error !== undefined) return say(checked.error);
+      const token = data.get('cf-turnstile-response');
+      if (form.querySelector('.cf-turnstile') && !token) return say('Зачекайте, доки завершиться перевірка, що ви людина.');
+      const button = one<HTMLButtonElement>('.submit');
+      button.disabled = true;
+      say('Надсилаємо…');
+      try {
+        const response = await fetch('/api/suggestions', {
+          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...input, website: data.get('website'), turnstileToken: token ?? 'local' }),
+        });
+        const answer = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(answer.error ?? `Не вдалося надіслати (код ${response.status}). Спробуйте пізніше.`);
+        sent = true;
+        form.hidden = true;
+        const thanks = document.querySelector<HTMLElement>('[data-thanks]')!;
+        thanks.hidden = false;
+        thanks.focus();
+      } catch (error) {
+        say(error instanceof TypeError ? 'Немає звʼязку із сервером. Введене лишилося у формі: спробуйте ще раз.' : (error as Error).message);
+        // A token is good once.
+        (window as { turnstile?: { reset(): void } }).turnstile?.reset();
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    lock();
+    update();
+  }
+</script>
+
+<style>
+  .lead { margin: 0 0 20px; color: var(--text-soft); line-height: 1.55; }
+  h2 { margin: 0; font-size: 1.05rem; }
+  h3 { margin: 0 0 4px; font-size: .92rem; }
+  .group { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .group.last { display: grid; gap: 6px; padding: 14px 16px; }
+  .group > summary { display: flex; align-items: baseline; gap: 10px; padding: 13px 16px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .group > summary::before { content: '▸'; color: var(--muted); }
+  .group[open] > summary::before { content: '▾'; }
+  .group > summary h2 { flex: none; }
+  .group > summary:hover h2 { color: var(--accent-soft); }
+  [data-state] { min-width: 0; overflow: hidden; color: var(--muted); font-size: .84rem; text-overflow: ellipsis; white-space: nowrap; }
+  .group[open] > summary [data-state] { visibility: hidden; }
+  .count { flex: none; margin-left: auto; padding: 1px 8px; border: 1px solid var(--active-line); border-radius: 5px; background: var(--active-bg); color: var(--active-text); font-size: .76rem; }
+  .fields { display: grid; gap: 18px; padding: 4px 16px 18px; }
+  .fields > * { min-width: 0; margin: 0; padding: 0 0 0 12px; border: 0; border-left: 2px solid transparent; }
+  .fields > [data-changed] { border-left-color: var(--accent); }
+  legend, .caption { padding: 0; font-size: .92rem; font-weight: 700; color: var(--text); }
+  .hint, .about { margin: 3px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+  .about { margin-top: 6px; color: var(--text-soft); }
+  .about:empty { display: none; }
+  .guide { display: inline-block; width: 1.35em; margin-left: 3px; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--accent-soft); font-size: .74rem; font-weight: 600; line-height: 1.35em; text-align: center; text-decoration: none; vertical-align: 1px; }
+  .guide:hover { border-color: var(--accent); }
+  .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .choices-title { flex-basis: 100%; color: var(--muted); font-size: .8rem; }
+  .choices label { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--chip-bg); color: var(--text-soft); font-size: .88rem; cursor: pointer; }
+  .choices label:hover { border-color: var(--line-strong); }
+  .choices input { position: absolute; opacity: 0; pointer-events: none; }
+  .choices label:has(:checked) { border-color: var(--selected-line); background: var(--selected-bg); color: var(--selected-text); }
+  .choices label:has(:focus-visible) { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+  .choices label:has(:disabled) { cursor: default; opacity: .5; }
+  .choices label:has(:disabled:checked) { opacity: 1; border-color: var(--active-line); background: var(--active-bg); color: var(--active-text); }
+  .choices small { font-size: .74rem; }
+  .choices small:empty { display: none; }
+  .line { display: grid; gap: 5px; }
+  .line > span:not(.caption) { color: var(--muted); font-size: .8rem; }
+  input:is([type=text], [type=url], [type=date]), textarea { box-sizing: border-box; width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--input-bg); color: var(--text); font: inherit; font-size: .94rem; }
+  input[type=date] { color-scheme: dark; }
+  textarea { resize: vertical; line-height: 1.5; }
+  input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+  .links { display: grid; gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
+  .link { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+  [data-source] { margin-top: 6px; }
+  .link > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; padding: 9px 12px; cursor: pointer; list-style: none; font-size: .9rem; }
+  .address { min-width: 0; color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
+  .link em { color: var(--muted); font-size: .8rem; }
+  .edit { margin-left: auto; color: var(--accent-soft); font-size: .8rem; }
+  .link-fields, .new-link { display: grid; gap: 10px; padding: 4px 12px 12px; font-size: .88rem; }
+  .link-fields p { margin: 0; overflow-wrap: anywhere; }
+  .new-link { margin-bottom: 8px; padding-top: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+  .check { display: flex; align-items: flex-start; gap: 8px; color: var(--text-soft); line-height: 1.4; }
+  .check input { flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+  .dead { display: none; grid-template-columns: 180px 1fr; gap: 10px; }
+  .link:has([data-dead]:checked) .dead { display: grid; }
+  .issue { margin: 0; color: var(--before-text); }
+  .issue:empty { display: none; }
+  .review { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }
+  /* The lines of the review are made by the script. */
+  .review :global(ins), .review :global(del) { padding: 1px 6px; border-radius: 4px; }
+  .review :global(ins) { background: var(--after-bg); color: var(--after-text); text-decoration: none; }
+  .review :global(del) { background: var(--before-bg); color: var(--before-text); }
+  .trap { position: absolute; left: -9999px; }
+  .cf-turnstile { margin: 14px 0; }
+  .submit { margin-top: 6px; padding: 11px 20px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 700; cursor: pointer; }
+  .submit:hover { background: var(--accent-hover); }
+  .submit:disabled { opacity: .6; cursor: default; }
+  .secondary, .quiet { justify-self: start; padding: 7px 13px; border: 1px solid var(--line-strong); border-radius: 7px; background: transparent; color: var(--accent-soft); font: inherit; font-size: .86rem; cursor: pointer; }
+  .quiet { padding: 4px 9px; border-color: var(--line); color: var(--muted); }
+  .status { min-height: 1.5em; margin: 10px 0; }
+  .thanks { padding: 20px; border: 1px solid var(--active-line); border-radius: 10px; background: var(--active-bg); color: var(--active-text); }
+  .thanks:focus { outline: none; }
+  @media (max-width: 600px) {
+    .fields { padding: 2px 12px 16px; }
+    .fields > * { padding-left: 8px; }
+    .dead { grid-template-columns: 1fr; }
+  }
+</style>

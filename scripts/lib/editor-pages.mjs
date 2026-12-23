@@ -146,6 +146,15 @@ const styles = `
   details.box[open] > summary [data-state] { visibility:hidden; }
   .badge { display:inline-block; font-size:.75rem; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
   .badge.bad { border-color: var(--bad); color: var(--bad); }
+  .suggestion h2 .muted { margin-left:8px; font-weight:400; }
+  .words { white-space:pre-line; overflow-wrap:anywhere; padding:8px 12px; border-left:3px solid var(--accent); background:var(--panel-2); }
+  .values { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .values div { min-width:0; padding:6px 10px; border-radius:8px; background:#2c2025; }
+  .values .after { background:#1a2c23; }
+  .values span { font-size:.72rem; color:var(--muted); }
+  .values p { margin:0; white-space:pre-line; overflow-wrap:anywhere; }
+  .decisions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .button.secondary { background:transparent; color:var(--accent-soft); }
 `;
 
 export function layout(title, body) {
@@ -160,7 +169,7 @@ export function layout(title, body) {
 <script type="module" src="/panel.js"></script>
 </head>
 <body>
-<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
 <main>${body}</main>
 </body>
 </html>`;
@@ -346,9 +355,10 @@ function axisRadios(name, entries, { stored, off = false }) {
 /**
  * The form of one project. `channel` is the record or, after a mistake, what was entered; `version` is the fingerprint
  * of the record as it was opened. For a new project `channel` is null. `authors` are all the authors, to choose from.
+ * `suggestion` is a visitor's one already put into `channel`: `{ id, words }`.
  * `candidates` are the ids of the candidates a new project is made from, or that the moderator was warned about.
  */
-export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [], candidates = [], suspects, draft = '' }) {
+export function editorPage(channel, { token, version = '', tagGroups, known, authors = [], notice = '', error = null, lookup = null, archive = [], candidates = [], suspects, draft = '', suggestion = null }) {
   const isNew = !channel?.id;
   const record = channel ?? {
     id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [],
@@ -367,9 +377,10 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
       : `<a href="${siteBase}/projects/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${isPublished(record) ? 'опубліковано' : `не опубліковано${record.inRussian ? ': ведеться російською' : ''}`}`}</p>
     ${noticeBlock(notice)}
     ${errorBlock(error)}
+    ${suggestion ? `<section class="box"><h2>Пропозиція відвідувача</h2><p class="hint">Її зміни вже у формі: перевірте, підправте й збережіть. <a href="/suggestions">До пропозицій</a></p>${suggestion.words}</section>` : ''}
     ${isNew ? lookupBox({ ...lookup, token, candidates }) : ''}
     <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor${isNew
-      ? draftForm('channel:new', '/new', 'Новий проєкт') : draftForm(`channel:${record.id}`, `/channel?id=${encodeURIComponent(record.id)}`, record.name)}>${draftInput(draft)}${isNew ? candidateInputs(candidates) : ''}
+      ? draftForm('channel:new', '/new', 'Новий проєкт') : draftForm(`channel:${record.id}`, `/channel?id=${encodeURIComponent(record.id)}`, record.name)}>${draftInput(draft)}${isNew ? candidateInputs(candidates) : ''}${suggestion ? `<input type="hidden" name="suggestion" value="${attr(suggestion.id)}">` : ''}
       <input type="hidden" name="token" value="${attr(token)}">
       ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}
 

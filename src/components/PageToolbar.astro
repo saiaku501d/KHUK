@@ -5,6 +5,7 @@
  * of the channel's own activity; the full dates are in the hints. `history`: the page has a side panel (EditHistory.astro), and the button opens it.
  */
 import { formatDate, recordStamp, shortDate } from '../lib/channels';
+import { suggestionsOpen } from '../lib/suggestions-setup';
 
 interface Props {
   submittedAt?: string | null;
@@ -36,7 +37,7 @@ const stamp = recordStamp({ submittedAt, updatedAt });
     <span class="record-stamp">Дата запису не зафіксована</span>
   )}
   {history && (
-    <button type="button" class="history-button" data-history-open aria-controls="history" aria-haspopup="dialog">Історія змін</button>
+    <button type="button" class="history-button" data-history-open aria-controls="history" aria-haspopup="dialog">{suggestionsOpen ? 'Редагувати · Історія змін' : 'Історія змін'}</button>
   )}
 </div>
 

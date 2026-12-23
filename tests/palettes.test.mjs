@@ -67,7 +67,7 @@ test('бейджі: рівні й категорії — свої кольори
 
 test('палітри: кожна змінна, яку беруть компоненти, визначена', () => {
   const defined = new Set([...Object.keys(blocks.find(block => block.id === defaultPalette).vars), ...Object.keys(shared)]);
-  const sources = ['src/components', 'src/pages', 'src/pages/projects', 'src/pages/categories', 'src/pages/edits', 'src/pages/guide', 'src/layouts']
+  const sources = ['src/components', 'src/pages', 'src/pages/projects', 'src/pages/categories', 'src/pages/edits', 'src/pages/projects/[slug]', 'src/pages/guide', 'src/layouts']
     .flatMap(dir => readdirSync(new URL(`../${dir}`, import.meta.url)).filter(name => name.endsWith('.astro')).map(name => `${dir}/${name}`));
   // Layout variables and those a component sets itself.
   const own = ['--brand', '--icon', '--platform-icon', '--header-height', '--page-width', '--cols'];
@@ -80,7 +80,7 @@ test('палітри: кожна змінна, яку беруть компон�
 test('палітри: компоненти й сторінки не пишуть кольорів, лише змінні', () => {
   // Allowed: a platform's own colour with dark text on it, masks and the faint stripes of the NSFW placeholder.
   const allowed = new Set(['#111318', '#000', '#fff']);
-  const sources = ['src/components', 'src/pages', 'src/pages/projects', 'src/pages/categories', 'src/pages/edits', 'src/pages/guide', 'src/layouts']
+  const sources = ['src/components', 'src/pages', 'src/pages/projects', 'src/pages/categories', 'src/pages/edits', 'src/pages/projects/[slug]', 'src/pages/guide', 'src/layouts']
     .flatMap(dir => readdirSync(new URL(`../${dir}`, import.meta.url)).filter(name => name.endsWith('.astro')).map(name => `${dir}/${name}`));
   for (const source of sources) {
     const colours = [...file(source).matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map(([hex]) => hex).filter(hex => !allowed.has(hex));

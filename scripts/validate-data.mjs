@@ -5,6 +5,7 @@ import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platform
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
 import { levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
+import { russianHost } from '../src/lib/link-policy.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
@@ -15,9 +16,6 @@ const file = new URL('../src/data/channels.json', import.meta.url);
 const channels = JSON.parse(await readFile(file, 'utf8'));
 const tagGroups = JSON.parse(await readFile(new URL('../src/data/tags.json', import.meta.url), 'utf8'));
 const authorsData = JSON.parse(await readFile(new URL('../src/data/authors.json', import.meta.url), 'utf8'));
-
-/** Russian resources, which the catalog never links to (AGENTS.md, «Link policy»): their domains and services. */
-const russianHost = url => /(^|\.)(ru|su|xn--p1ai|vk\.com|vk\.me|ok\.ru|dzen\.ru|yandex\.[a-z]+|mail\.ru)$/i.test(URL.parse(url)?.hostname ?? '');
 
 const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
 // An image: an https address, or a local cover kept in public/covers/ (scripts/lib/covers.mjs), uploaded to R2 later.

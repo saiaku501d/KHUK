@@ -182,11 +182,17 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     verified: form.get('verified') === '1',
     ...(form.get('inRussian') === '1' ? { inRussian: true } : {}),
   };
+  return settled(next);
+}
+
+/** A record as the data keeps it: no empty fields, nothing said twice, the fields in their order. */
+export function settled(record) {
+  const next = { ...record };
   if (!next.inactive) delete next.inactive;
   if (!next.paywall) delete next.paywall;
   // Nothing goes beyond «explicit»: when it prevails, the boldest is the same (maxLevelOf).
   if (!next.maxLevel || next.level === 'explicit' && next.maxLevel === 'explicit') delete next.maxLevel;
-  if (!next.aliases.length) delete next.aliases;
+  if (!next.aliases?.length) delete next.aliases;
   // A resource level equal to the project's says nothing: «as the project».
   next.links = next.links.map(link => {
     if (link.level !== next.level) return link;
@@ -226,7 +232,13 @@ export function updateChannel(list, form, { tagGroups, authors = [], now = kyivN
   const original = list[index];
   if (form.get('version') !== recordVersion(original))
     throw new EditProblem('Запис змінився після того, як ви відкрили форму (в іншій вкладці чи у файлі). Відкрийте його знову й повторіть зміни.', { status: 409 });
-  let channel = channelFromForm(form, original, { tagGroups, now });
+  return replaceChannel(list, index, channelFromForm(form, original, { tagGroups, now }), { tagGroups, authors, now });
+}
+
+/** Puts the changed record in the place of the one at `index`: checked with the whole catalog, `updatedAt` set. */
+export function replaceChannel(list, index, record, { tagGroups, authors = [], now = kyivNow() }) {
+  const original = list[index];
+  let channel = record;
   if (withoutStamp(channel) === withoutStamp(original)) return { list, channel: original, changed: false };
   channel = { ...channel, updatedAt: now };
   const next = list.with(index, channel);

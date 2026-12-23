@@ -17,9 +17,9 @@ export const historyFile = fileURLToPath(new URL('../../src/data/edit-history.js
 
 /**
  * Who made the edit: the panel, a script that changes what an editor would (counts and texts of sync:telegram are not
- * edits), or the first import of the sheet.
+ * edits), the first import of the sheet, or a visitor whose suggestion the moderator accepted (`author` — their signature).
  */
-export const historyOrigins = ['editor', 'kkhui', 'import'];
+export const historyOrigins = ['editor', 'kkhui', 'import', 'community'];
 const actions = ['created', 'updated', 'deleted'];
 const relations = ['splitFrom', 'movedTo'];
 const kinds = { project: /^ch-[0-9a-f]{8}$/, author: /^au-[0-9a-f]{8}$/ };
@@ -42,7 +42,7 @@ function changesOf(before, after) {
  * The entries for one edit: the difference between the records before and after it, by id. `related` gives the
  * relation of an entry by its record's id: `{ splitFrom: id }` or `{ movedTo: id }`.
  */
-export function historyEntries(before, after, { origin, appliedAt, related = {} }) {
+export function historyEntries(before, after, { origin, author, appliedAt, related = {} }) {
   const entries = [];
   for (const [kind, list] of [['project', 'channels'], ['author', 'authors']]) {
     const [old, next] = [before[list] ?? [], after[list] ?? []];
@@ -50,7 +50,7 @@ export function historyEntries(before, after, { origin, appliedAt, related = {} 
     const was = new Map(old.map(record => [record.id, record]));
     const is = new Map(next.map(record => [record.id, record]));
     const add = (record, action, rest = {}) => entries.push({
-      id: `history-${randomUUID()}`, subject: { kind, id: record.id }, name: record.name, appliedAt, origin, action,
+      id: `history-${randomUUID()}`, subject: { kind, id: record.id }, name: record.name, appliedAt, origin, ...(author ? { author } : {}), action,
       ...(related[record.id] ? { relation: related[record.id] } : {}), ...rest,
     });
     for (const record of next) {
@@ -114,6 +114,7 @@ export async function historyProblems(file = historyFile) {
     if (typeof entry.name !== 'string') problem('name: рядок');
     if (Number.isNaN(Date.parse(entry.appliedAt))) problem('appliedAt: дата ISO');
     if (!historyOrigins.includes(entry.origin)) problem(`origin: ${historyOrigins.join(', ')}`);
+    if (entry.author !== undefined && (typeof entry.author !== 'string' || !entry.author.trim() || entry.author.length > 60)) problem('author: підпис до 60 символів');
     if (!actions.includes(entry.action)) problem(`action: ${actions.join(', ')}`);
     if (entry.action === 'updated' && !(Array.isArray(entry.changes) && entry.changes.length && entry.changes.every(change => typeof change?.field === 'string')))
       problem('changes: хоча б одне поле');
