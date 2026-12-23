@@ -10,7 +10,7 @@ import {
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
 import {
-  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, resourceLevelDescriptions, resourceLevelLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, privacyDescriptions, privacyLabels, privacyOf, privateLinkLabel, privateLinkNote, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
+  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, explicitnessDescriptions, explicitnessLabels, interactionLabels, privacyDescriptions, privacyLabels, privacyOf, privateLinkLabel, privateLinkNote, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
   formatDate, levelDescriptions, levelLabels, levelNote, maxLevelNote, maxLevelOf, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
@@ -127,7 +127,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
                       <span class="link-name">{link.name}</span>
                       {link.role && <span class="link-role" title={linkRoleDescriptions[link.role]}>{linkRoles[link.role]}</span>}
                       {link.private && <span class="link-level" title={privateLinkNote}><span aria-hidden="true">🔒 </span>{privateLinkLabel}</span>}
-                      {link.level && <span class={`link-level level-${link.level}`} title={resourceLevelDescriptions[link.level]}>{resourceLevelLabels[link.level]}</span>}
+                      {link.level && <span class={`link-level level-${link.level}`} title={levelDescriptions[link.level]}>{levelLabels[link.level]}</span>}
                     </span>
                     <span class="link-host">{shortUrl(link.url)}</span>
                   </span>
@@ -227,7 +227,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .link-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .link-role { flex: none; color: var(--muted); font-size: .74rem; text-transform: lowercase; }
   .link-level { flex: none; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); color: var(--text-soft); font-size: .7rem; line-height: 1.5; }
-  .link-level.level-none { color: var(--level-none-text); border-color: var(--level-none-line); }
+  .link-level.level-none { color: var(--level-none-bg); border-color: var(--level-none-line); }
   .link-host { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .link-subscribers {
     flex: none; padding: 2px 8px; border-radius: 999px; background: var(--active-bg); color: var(--active-text);
@@ -241,6 +241,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   dd.detail { color: var(--muted); font-size: .85rem; }
   /* The same colours as the badges over the cover in the catalog's card (BadgedCover.astro). */
   .pill { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: .88rem; font-weight: 700; }
+  .pill.level-none { background: var(--level-none-bg); color: var(--level-none-text); }
   .pill.level-light { background: var(--level-light-bg); color: var(--level-light-text); }
   .pill.level-erotic { background: var(--level-erotic-bg); color: var(--level-erotic-text); }
   .pill.level-nude { background: var(--level-nude-bg); color: var(--level-nude-text); }

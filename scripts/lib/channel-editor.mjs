@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
-import { levelOrder, linkRoles, resourceLevelOrder } from '../../src/lib/channels.ts';
+import { levelOrder, linkRoles, maxLevelOrder } from '../../src/lib/channels.ts';
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
@@ -80,7 +80,7 @@ export function linksFromForm(form) {
     const role = text(field('role'));
     if (role && Object.hasOwn(linkRoles, role)) link.role = role;
     const level = text(field('level'));
-    if (level && resourceLevelOrder.includes(level)) link.level = level;
+    if (level && levelOrder.includes(level)) link.level = level;
     if (field('private') === '1') link.private = true;
     const subscribers = { below: whole(field('below')), count: whole(field('count')) };
     const checkedAt = text(field('checkedAt'));
@@ -169,7 +169,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,
     paywall: one('paywall', paywallValues) ?? undefined,
     level: levels.includes(level) ? level : null,
-    maxLevel: one('maxLevel', levels) ?? undefined,
+    maxLevel: one('maxLevel', maxLevelOrder) ?? undefined,
     depicted: chosen(form, 'depicted', depictedValues),
     interactions: chosen(form, 'interactions', interactionValues),
     tags: chosen(form, 'tags', dictionary),
@@ -336,7 +336,7 @@ export function deleteChannel(list, form, { tagGroups, authors = [], now = kyivN
     if (targetIndex < 0) throw new EditProblem('Проєкт, до якого переносяться посилання, не знайдено.');
     const receiver = next[targetIndex];
     const has = new Set(receiver.links.map(link => urlKey(link.url)));
-    const rank = level => resourceLevelOrder.indexOf(level);
+    const rank = level => levelOrder.indexOf(level);
     const moved = original.links.filter(link => !has.has(urlKey(link.url))).map(link => {
       if (link.level === undefined || (receiver.level && rank(link.level) < rank(receiver.level))) return link;
       const { level, ...rest } = link;

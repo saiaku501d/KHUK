@@ -2,7 +2,7 @@
 // descriptions, offers new links as the source of a description, remembers folded blocks, fills in the platform and caption of a pasted address and keeps drafts (/drafts.js).
 import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
-  isPublished, levelNote, maxLevelNote, maxLevelOf, depictedDescriptions, interactionDescriptions, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, privateLinkNote, resourceLevelDescriptions, resourceLevelLabels, resourceLevelOrder,
+  isPublished, levelNote, maxLevelNote, maxLevelOf, depictedDescriptions, interactionDescriptions, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, privateLinkNote, levelOrder, maxLevelOrder,
 } from '../../src/lib/channels.ts';
 import { activityStateLabels, inactiveMonths, needsActivityCheck, projectActivity, quietMonths } from '../../src/lib/activity.ts';
 import { platformList, platformName } from '../../src/lib/platforms.ts';
@@ -45,7 +45,7 @@ export const listViews = {
   all: { label: 'Усі', test: () => true },
   untagged: { label: 'Без тегів', test: channel => channel.tags.length === 0 },
   nolevel: { label: 'Без рівня відвертості', test: channel => channel.level === null },
-  nomaxlevel: { label: 'Без «Найвідвертіше»', test: channel => maxLevelOf(channel) === null },
+  nomaxlevel: { label: 'Без «Найвідвертіше»', test: channel => channel.level !== 'none' && maxLevelOf(channel) === null },
   nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.depicted.length === 0 },
   nokind: { label: 'Без виду вмісту', test: channel => classification(channel).kinds.length === 0 },
   transnokind: { label: 'Перекладачі без виду вмісту', test: channel => {
@@ -246,8 +246,8 @@ function linkRow(link, index, { withLevel = true } = {}) {
     ...platformList().map(({ key, name }) => `<option value="${key}"${key === link?.platform ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
   const roles = ['<option value="">Вміст</option>', ...Object.entries(linkRoles).map(([key, name]) =>
     `<option value="${key}" title="${attr(linkRoleDescriptions[key])}"${key === link?.role ? ' selected' : ''}>${escapeHtml(name)}</option>`)].join('');
-  const resourceLevels = ['<option value="">Як у проєкту</option>', ...resourceLevelOrder.map(key =>
-    `<option value="${key}" title="${attr(resourceLevelDescriptions[key])}"${key === link?.level ? ' selected' : ''}>${escapeHtml(resourceLevelLabels[key])}</option>`)].join('');
+  const resourceLevels = ['<option value="">Як у проєкту</option>', ...levelOrder.map(key =>
+    `<option value="${key}" title="${attr(levelDescriptions[key])}"${key === link?.level ? ' selected' : ''}>${escapeHtml(levelLabels[key])}</option>`)].join('');
   const at = name => `link.${index}.${name}`;
   return `<tr data-link>
     <td><select name="${at('platform')}" aria-label="Платформа">${platforms}</select></td>
@@ -403,8 +403,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
 
       ${block('level', 'Відвертість і хто зображений', `<fieldset><legend>Рівень відвертості — що переважає на найвідвертішому ресурсі проєкту</legend><div class="choices" title="${attr(levelNote)}">${radioList('level',
           [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.level)}</div></fieldset>
-        <fieldset><legend>Найвідвертіше — що взагалі трапляється, хай навіть зрідка. Не потрібне, коли вже рівень «Порно»</legend><div class="choices" title="${attr(maxLevelNote)}">${radioList('maxLevel',
-          [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.maxLevel)}</div></fieldset>
+        <fieldset><legend>Найвідвертіше — що взагалі трапляється, хай навіть зрідка. Не потрібне за рівнів «Без відвертого» й «Порно»</legend><div class="choices" title="${attr(maxLevelNote)}">${radioList('maxLevel',
+          [['', 'Не визначено'], ...maxLevelOrder.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.maxLevel)}</div></fieldset>
         <fieldset><legend>Частка відвертого</legend><div class="choices">${radioList('explicitness',
           [['', 'Не вказано'], ...explicitnessValues.map(value => [value, explicitnessLabels[value], explicitnessDescriptions[value]])], record.explicitness)}</div></fieldset>
         <fieldset><legend>Платний доступ — вміст закрито оплатою; донати, замовлення й мерч не рахуються</legend><div class="choices">${radioList('paywall',

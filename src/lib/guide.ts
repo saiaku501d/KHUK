@@ -5,7 +5,7 @@ import { facetTitles, type FacetName } from './catalog-filter.ts';
 import { categoryDescriptions, categoryOrder } from './categories.ts';
 import {
   depictedDescriptions, depictedLabels, explicitnessDescriptions, explicitnessLabels, interactionDescriptions, interactionLabels, levelDescriptions,
-  levelLabels, levelNote, maxLevelNote, paywallDescriptions, paywallLabels, privacyDescriptions, privacyLabels,
+  levelLabels, levelNote, maxLevelNote, maxLevelOrder, paywallDescriptions, paywallLabels, privacyDescriptions, privacyLabels,
 } from './channels.ts';
 import {
   activityDescriptions, activityLabels, kindDescriptions, kindLabels, originDescriptions, originLabels, sourcesDescriptions, sourcesLabels, styleDescriptions,
@@ -36,7 +36,7 @@ export function guideParts(tagGroups: readonly TagGroup[]): GuidePart[] {
     ] },
     { id: 'explicit', title: 'Наскільки відверто й хто зображений', note: 'Рівень каже, чого чекати зазвичай, «Найвідвертіше» — на що можна натрапити.', lists: [
       list('level', levelNote, levelLabels, levelDescriptions),
-      list('maxlevel', `${maxLevelNote} Не нижче за рівень відвертості.`, levelLabels, levelDescriptions),
+      list('maxlevel', `${maxLevelNote} Не нижче за рівень відвертості.`, Object.fromEntries(maxLevelOrder.map(level => [level, levelLabels[level]])), levelDescriptions),
       list('explicitness', 'Скільки відвертого поміж усього вмісту.', explicitnessLabels, explicitnessDescriptions),
       list('paywall', 'Донати, замовлення й мерч платним доступом не вважаються.', paywallLabels, paywallDescriptions),
       list('privacy', 'Рахується з позначок окремих посилань.', privacyLabels, privacyDescriptions),

@@ -147,3 +147,13 @@ test('походження: художник, який ще й переклад�
   assert.deepEqual(classification({ ...base, categories: ['Арт'], origin: 'others' }).origins, ['own', 'others'], 'чуже — без другої категорії');
   assert.deepEqual(classification({ ...base, origin: 'both' }).origins, ['own', 'others']);
 });
+
+test('«Огляди» — власне слово, «Новини» — чуже: ігри й аніме каже тег, а не категорія', () => {
+  const of = changes => classification({ ...base, ...changes });
+  const review = of({ categories: ['Огляди'], kinds: ['video'], tags: ['Аніме'] });
+  assert.deepEqual([review.origins, review.activities, review.kinds, review.tags], [['own'], ['reviews'], ['video'], ['Аніме']]);
+  const news = of({ categories: ['Новини'], sources: 'with' });
+  assert.deepEqual([news.origins, news.activities, news.sources], [['others'], ['news'], 'with'], 'для новин мають сенс джерела');
+  assert.deepEqual(validateChannels([{ ...base, categories: ['Огляди', 'Новини'] }], tagGroups, []), [], 'і огляди, і новини');
+  assert.deepEqual(of({ categories: ['Новини'], origin: 'own', activities: ['streams'] }).origins, ['own', 'others'], 'новини й власні стріми');
+});

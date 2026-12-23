@@ -3856,7 +3856,8 @@
       }
     ],
     "categories": [
-      "Мерч"
+      "Мерч",
+      "Новини"
     ],
     "kinds": [],
     "origin": null,
@@ -3866,9 +3867,7 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [
-      "news"
-    ],
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -3890,7 +3889,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-21T02:06:12+03:00",
-    "updatedAt": "2026-09-21T02:06:12+03:00"
+    "updatedAt": "2026-12-23T11:30:59+02:00"
   },
   {
     "id": "ch-00e96f64",
@@ -6611,16 +6610,17 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      "Новини"
+    ],
     "kinds": [],
-    "origin": null,
+    "origin": "own",
     "sources": null,
     "ai": false,
     "styles": [],
     "selfDepicted": false,
     "activities": [
       "community",
-      "news",
       "streams"
     ],
     "explicitness": "partial",
@@ -6645,7 +6645,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T23:17:49+03:00",
-    "updatedAt": "2026-12-23T00:41:28+02:00"
+    "updatedAt": "2026-12-23T11:30:59+02:00"
   },
   {
     "id": "ch-1963c9da",
@@ -8372,17 +8372,17 @@
       }
     ],
     "categories": [
-      "Відео"
+      "Огляди"
     ],
-    "kinds": [],
+    "kinds": [
+      "video"
+    ],
     "origin": null,
     "sources": null,
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [
-      "reviews"
-    ],
+    "activities": [],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -8404,7 +8404,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T17:54:00+03:00",
-    "updatedAt": "2026-09-04T17:54:00+03:00"
+    "updatedAt": "2026-12-23T11:30:59+02:00"
   },
   {
     "id": "ch-17cb25ce",

@@ -11,11 +11,10 @@ export type Explicitness = 'full' | 'partial';
 export type Paywall = 'partial' | 'full';
 /**
  * How explicit the channel's explicit content mostly is. It describes what prevails, not the boldest post: a channel
- * of light erotica stays «light» when one post in twenty is bolder.
+ * of light erotica stays «light» when one post in twenty is bolder. «none»: a censored YouTube channel, a SFW account.
  */
-export type Level = 'light' | 'erotic' | 'nude' | 'explicit';
-/** A resource can also have no explicit content at all: the censored or SFW side of a project. */
-export type ResourceLevel = Level | 'none';
+export type Level = 'none' | MaxLevel;
+export type MaxLevel = 'light' | 'erotic' | 'nude' | 'explicit';
 /** Who is depicted; several values when the channel shows more than one. */
 export type Depicted = 'women' | 'men' | 'futa';
 /** Interactions shown: solo, male/female, male/male, female/female. */
@@ -41,7 +40,7 @@ export type ChannelLink = {
    * The level of this resource when it differs from the project's: a censored YouTube beside an explicit Telegram
    * («none»), a SFW account beside a NSFW one. The project's own level is the most explicit of its resources.
    */
-  level?: ResourceLevel;
+  level?: Level;
   /** Seen only after a request is approved (a private Telegram channel, a closed account). See privacyOf(). */
   private?: true;
   subscribers?: Subscribers;
@@ -121,7 +120,7 @@ export type Channel = {
   paywall?: Paywall;
   level: Level | null;
   /** The boldest content met at all, however rare; absent when nobody has noted it. See maxLevelOf(). */
-  maxLevel?: Level;
+  maxLevel?: MaxLevel;
   depicted: Depicted[];
   interactions: Interaction[];
   /** Names from the dictionary src/data/tags.json, in its order. */
@@ -169,6 +168,7 @@ export const paywallDescriptions: Record<Paywall, string> = {
 };
 
 export const levelLabels: Record<Level, string> = {
+  none: 'Без відвертого',
   light: 'Легка еротика',
   erotic: 'Еротика',
   nude: 'Оголеність',
@@ -176,27 +176,23 @@ export const levelLabels: Record<Level, string> = {
 };
 
 export const levelDescriptions: Record<Level, string> = {
+  none: 'Відвертого немає: цензурований YouTube чи SFW-акаунт, хай навіть тема хтива.',
   light: 'Еротичний одяг і пози, але не більше.',
   erotic: 'Щонайбільше оголені груди.',
   nude: 'Видно геніталії, але без статевих дій: естетичний арт, оголена натура.',
   explicit: 'Статеві дії — акт, мастурбація, іграшки, зокрема наодинці — або геніталії як головне в кадрі.',
 };
 
-export const resourceLevelLabels: Record<ResourceLevel, string> = { none: 'Без відвертого', ...levelLabels };
-export const resourceLevelDescriptions: Record<ResourceLevel, string> = {
-  none: 'Без відвертого вмісту: цензурована чи SFW-частина проєкту.',
-  ...levelDescriptions,
-};
 /** From the mildest to the most explicit: a resource is never more explicit than its project. */
-export const resourceLevelOrder: ResourceLevel[] = ['none', 'light', 'erotic', 'nude', 'explicit'];
-/** The levels of a project, in the same order. */
 export const levelOrder = Object.keys(levelLabels) as Level[];
+/** What «the boldest» can be: when nothing explicit is met at all, the level itself says so. */
+export const maxLevelOrder = levelOrder.filter((level): level is MaxLevel => level !== 'none');
 
 /** The resources whose level differs from the project's, for the hint of the level badge: «YouTube — без відвертого». */
 export function resourceLevelNote(channel: Pick<Channel, 'links'>) {
   const differing = channelLinks(channel).filter(link => link.level && isWorking(link));
   return differing.length
-    ? `${differing.map(link => `${link.name} — ${resourceLevelLabels[link.level!].toLocaleLowerCase('uk-UA')}`).join(', ')}.`
+    ? `${differing.map(link => `${link.name} — ${levelLabels[link.level!].toLocaleLowerCase('uk-UA')}`).join(', ')}.`
     : '';
 }
 
@@ -204,7 +200,7 @@ export const levelNote = 'Рівень показує, що переважає �
 export const maxLevelNote = 'Найвідвертіше, що взагалі трапляється в проєкті, хай навіть зрідка.';
 
 /** The boldest content of a project: as noted, or «explicit» when that already prevails (nothing goes further). */
-export const maxLevelOf = (channel: Pick<Channel, 'level' | 'maxLevel'>): Level | null =>
+export const maxLevelOf = (channel: Pick<Channel, 'level' | 'maxLevel'>): MaxLevel | null =>
   channel.maxLevel ?? (channel.level === 'explicit' ? 'explicit' : null);
 
 /** The boldest level when it goes beyond what prevails: the «+» of the card's badge and its hint. */

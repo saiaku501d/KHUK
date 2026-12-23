@@ -205,11 +205,11 @@ test('«Скопіювати посилання»: українські слов
   assert.equal(readableQuery(new URLSearchParams()), '');
 });
 
-test('чернетка тегів розбирає кожен коментар і називає лише теги з груп', () => {
+// The draft is the record of a decision (17.12.2026): comments written since then are not in it.
+test('чернетка тегів називає лише теги з груп', () => {
   const draft = JSON.parse(file('data/review/tags-draft.json'));
   const known = new Set(draft.groups.flatMap(group => group.tags));
   const slugs = new Set(channels.map(channel => channel.slug));
-  for (const channel of channels) if (channel.comment) assert.ok(draft.channels[channel.slug], `${channel.slug}: коментар не розібрано`);
   for (const [slug, entry] of Object.entries(draft.channels)) {
     assert.ok(slugs.has(slug), `немає каналу ${slug}`);
     for (const tag of entry.tags ?? []) assert.ok(known.has(tag), `${slug}: «${tag}»`);
@@ -387,8 +387,15 @@ test('рівень ресурсу: мʼякший за проєкт, у підк
   assert.match(levelOf('erotic', 'erotic').join(), /збігається з рівнем проєкту/);
   assert.match(levelOf(null, 'hard').join(), /links\[0\]\.level/);
   assert.deepEqual(levelOf(null, 'none'), [], 'рівень проєкту ще не визначено');
+  // A project may have nothing explicit too: a YouTube reviewer of hentai games.
+  assert.deepEqual(validateChannels([{ ...base, level: 'none', maxLevel: 'erotic', explicitness: 'partial' }]), []);
+  assert.match(levelOf('none', 'light').join(), /відвертіший за рівень проєкту/);
+  assert.deepEqual(validateChannels([{ ...base, level: 'none', explicitness: null }]), []);
+  for (const wrong of [{ explicitness: 'full', maxLevel: 'erotic' }, { explicitness: 'partial' }])
+    assert.match(validateChannels([{ ...base, level: 'none', ...wrong }]).join(), /explicitness: .*«Без відвертого»/);
+  assert.match(validateChannels([{ ...base, level: 'none', maxLevel: 'none' }]).join(), /maxLevel «none»/);
   assert.match(file('src/components/BadgedCover.astro'), /resourceLevelNote\(channel\)/);
-  assert.match(file('src/pages/projects/[slug].astro'), /resourceLevelLabels\[link\.level\]/);
+  assert.match(file('src/pages/projects/[slug].astro'), /levelLabels\[link\.level\]/);
 });
 
 test('сторінка каналу: ресурси — у правій колонці, підписники — числом-бейджем', () => {
