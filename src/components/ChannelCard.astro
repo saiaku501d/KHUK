@@ -15,9 +15,11 @@ interface Props {
   channel: Channel;
   facets: CardFacets;
   eager?: boolean;
+  /** Not on the first page of the catalog. */
+  hidden?: boolean;
 }
 
-const { channel, facets, eager = false } = Astro.props;
+const { channel, facets, eager = false, hidden = false } = Astro.props;
 const style = stylesText(classification(channel).styles);
 const subscribers = subscribersLabel(primarySubscribers(channel));
 const meta = [subscribers, style].filter(Boolean).join(' · ');
@@ -26,6 +28,7 @@ const meta = [subscribers, style].filter(Boolean).join(' · ');
 <li
   class="card"
   data-card
+  hidden={hidden}
   data-facets={JSON.stringify(facets)}
   data-search={JSON.stringify(searchTexts(channel))}
   data-name={sortName(channel.name)}

@@ -6,7 +6,7 @@ import tagGroups from '../../data/tags.json';
 import {
   channelFacets, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, paywallLabels, privacyLabels, publishedChannels, subscribersValue, type Channel,
 } from '../../lib/channels';
-import { compareItems, defaultSort, facetNames, facetTitles, sortName, sortOptions, type FacetName } from '../../lib/catalog-filter';
+import { compareItems, defaultSort, facetNames, facetTitles, pageSize, sortName, sortOptions, type FacetName } from '../../lib/catalog-filter';
 import { silentStateLabels } from '../../lib/activity';
 import { guideHints } from '../../lib/guide';
 import { suggestionsOpen, suggestProjectPath } from '../../lib/suggestions-setup';
@@ -106,10 +106,13 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
             <button id="catalog-clear" class="clear-button" type="button">Скинути</button>
           </div>
         </div>
-        <p class="result-count" id="catalog-result-count" aria-live="polite">Знайдено: {channels.length}</p>
+        <p class="result-count" id="catalog-result-count" aria-live="polite" tabindex="-1">Знайдено: {channels.length}</p>
         <ul class="grid" id="catalog-results">
-          {sorted.map((card, index) => <ChannelCard channel={card.channel} facets={card.facets} eager={index < 8} />)}
+          {sorted.map((card, index) => <ChannelCard channel={card.channel} facets={card.facets} eager={index < 8} hidden={index >= pageSize} />)}
         </ul>
+        {/* Pages are turned by the script; without it the whole list is shown. */}
+        <noscript><style is:inline>[data-card][hidden] { display: block !important; }</style></noscript>
+        <nav class="pages" id="catalog-pages" aria-label="Сторінки каталогу" hidden></nav>
         <p class="empty" id="catalog-empty" hidden>За вибраними умовами проєктів не знайдено.{' '}
           {suggestionsOpen && <>Якщо проєкту немає в каталозі, <a href={suggestProjectPath}>запропонуйте його</a>.</>}</p>
       </div>
@@ -143,7 +146,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
 
 <script>
   import {
-    defaultSort, emptySelection, findItems, foundSortLabel, getSort, nextState, readableQuery, readQuery, writeQuery,
+    defaultSort, emptySelection, findItems, foundSortLabel, getSort, nextState, pageCount, pageNumbers, pageSize, readableQuery, readQuery, writeQuery,
     type CatalogItem, type FacetName, type FilterState, type Selection,
   } from '../../lib/catalog-filter';
   import { searchIndex, type SearchIndex } from '../../lib/catalog-search';
@@ -156,6 +159,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
     const empty = root.querySelector<HTMLElement>('#catalog-empty')!;
     const counter = root.querySelector<HTMLElement>('#catalog-result-count')!;
     const titleCounter = root.querySelector<HTMLElement>('#catalog-title-count')!;
+    const pagesNav = root.querySelector<HTMLElement>('#catalog-pages')!;
     const selectedBar = root.querySelector<HTMLElement>('#catalog-selected-bar')!;
     const selectedChips = root.querySelector<HTMLElement>('#catalog-selected-chips')!;
     const mobileButton = root.querySelector<HTMLButtonElement>('#catalog-mobile-filters')!;
@@ -192,14 +196,19 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
       return chosen;
     }
 
-    function draw(updateUrl = true) {
+    /** Any change of what is looked for starts from the first page; `address` — how the page address takes it. */
+    function draw({ page: wanted = 1, address = 'replace' as 'replace' | 'push' | 'keep' } = {}) {
       const chosen = selection();
       const order = getSort(sort.value);
       const found = findItems(cards, chosen, search.value, order);
-      list.replaceChildren(...found.map(card => card.element));
       const count = found.length;
+      const pages = pageCount(count);
+      const page = Math.min(wanted, pages);
+      const shown = found.slice((page - 1) * pageSize, page * pageSize);
+      for (const card of shown) card.element.hidden = false;
+      list.replaceChildren(...shown.map(card => card.element));
       defaultOption.textContent = search.value.trim() ? foundSortLabel : defaultLabel;
-      counter.textContent = `Знайдено: ${count} із ${cards.length}`;
+      counter.textContent = `Знайдено: ${count} із ${cards.length}${pages > 1 ? ` · сторінка ${page} з ${pages}` : ''}`;
       titleCounter.textContent = `(${count})`;
       empty.hidden = count !== 0;
 
@@ -218,15 +227,35 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
         return chip;
       }));
 
-      if (updateUrl) {
-        const params = writeQuery(chosen, search.value, order).toString();
-        history.replaceState(null, '', params ? `?${params}` : location.pathname);
-      }
+      const addressOf = (number: number) => {
+        const params = writeQuery(chosen, search.value, order, number);
+        return params.size ? `?${readableQuery(params)}` : location.pathname;
+      };
+      // Links, so a page opens in a new tab too.
+      const pageLink = (number: number, text: string, label: string) => {
+        const link = document.createElement('a');
+        link.href = addressOf(number);
+        link.textContent = text;
+        link.setAttribute('aria-label', label);
+        link.dataset.page = String(number);
+        if (number === page) link.setAttribute('aria-current', 'page');
+        return link;
+      };
+      const still = (text: string) => Object.assign(document.createElement('span'), { textContent: text, ariaHidden: 'true' });
+      pagesNav.hidden = pages === 1;
+      pagesNav.replaceChildren(
+        page > 1 ? pageLink(page - 1, '‹', 'Попередня сторінка') : still('‹'),
+        ...pageNumbers(page, pages).map(number => (number ? pageLink(number, String(number), `Сторінка ${number}`) : still('…'))),
+        page < pages ? pageLink(page + 1, '›', 'Наступна сторінка') : still('›'),
+      );
+
+      if (address === 'push') history.pushState(null, '', addressOf(page));
+      else if (address === 'replace') history.replaceState(null, '', addressOf(page));
     }
 
     // The address keeps the choice, so a filtered list can be shared or reopened.
     function readUrl() {
-      const { selection: chosen, query, sort: order } = readQuery(new URLSearchParams(location.search));
+      const { selection: chosen, query, sort: order, page } = readQuery(new URLSearchParams(location.search));
       for (const input of inputs) {
         const name = input.name as FacetName;
         setState(input, chosen.include[name]?.includes(input.value) ? 'include'
@@ -237,7 +266,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
         if ([...group.querySelectorAll<HTMLInputElement>('input')].some(input => stateOf(input))) group.open = true;
       search.value = query;
       sort.value = order;
-      draw(false);
+      draw({ page, address: 'keep' });
     }
 
     for (const input of inputs) input.addEventListener('click', () => {
@@ -271,6 +300,15 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
       mobileButton.setAttribute('aria-expanded', String(open));
       facets.classList.toggle('mobile-open', open);
     });
+    pagesNav.addEventListener('click', event => {
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[data-page]');
+      if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      draw({ page: Number(link.dataset.page), address: 'push' });
+      // To the start of the new page, for the eyes and for the keyboard.
+      counter.scrollIntoView();
+      counter.focus({ preventScroll: true });
+    });
     window.addEventListener('popstate', readUrl);
     readUrl();
   }
@@ -295,6 +333,17 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
   .mobile-filters { display: none; }
   .result-count { font-size: .8rem; color: var(--muted); margin: 12px 0 10px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 16px 14px; margin: 0; padding: 0; min-width: 0; }
+  .result-count:focus { outline: none; }
+  .pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 26px 0 0; }
+  .pages[hidden] { display: none; }
+  /* The links are made by the script. */
+  .pages :global(:is(a, span)) {
+    box-sizing: border-box; min-width: 40px; height: 40px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px;
+    color: var(--muted); font-size: .92rem; line-height: 38px; text-align: center; text-decoration: none;
+  }
+  .pages :global(a) { border-color: var(--line-strong); background: var(--chip-bg); color: var(--text-soft); }
+  .pages :global(a:hover) { border-color: var(--active-line); }
+  .pages :global(a[aria-current]) { border-color: var(--selected-line); background: var(--selected-bg); color: var(--selected-text); }
   .empty { color: var(--muted); padding: 25px; border: 1px solid var(--line); border-radius: 10px; }
   .empty[hidden], .selected-bar[hidden] { display: none !important; }
   /* Filters stay on screen under the sticky header; a long list scrolls inside. */
@@ -354,5 +403,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
     .search-wrap { flex-basis: 100%; }
     .sort-wrap { flex: 1; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+    .pages { gap: 4px; }
+    .pages :global(:is(a, span)) { min-width: 36px; padding: 0 4px; }
   }
 </style>

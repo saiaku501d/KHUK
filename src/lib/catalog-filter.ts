@@ -111,9 +111,21 @@ export function compareItems(sort: SortKey) {
   };
 }
 
+/** Cards on one page: whole rows on a desktop (5 in a row at full width) and on a phone (2). */
+export const pageSize = 30;
+export const pageCount = (found: number) => Math.max(1, Math.ceil(found / pageSize));
+
+/** The page numbers to show, always in as many places, so the buttons stay under the pointer; null — «…» for the skipped ones. */
+export function pageNumbers(page: number, pages: number): (number | null)[] {
+  if (pages <= 7) return Array.from({ length: pages }, (_, index) => index + 1);
+  if (page <= 4) return [1, 2, 3, 4, 5, null, pages];
+  if (page > pages - 4) return [1, null, pages - 4, pages - 3, pages - 2, pages - 1, pages];
+  return [1, null, page - 1, page, page + 1, null, pages];
+}
+
 /**
  * The selection and search in the page address: «name=value» for ✓, «not-name=value» for ✕, e.g.
- * «?category=Арт&not-platform=instagram&q=фурі&sort=name».
+ * «?category=Арт&not-platform=instagram&q=фурі&sort=name&page=2».
  */
 export function readQuery(params: URLSearchParams) {
   const selection = emptySelection();
@@ -123,10 +135,10 @@ export function readQuery(params: URLSearchParams) {
     if (include.length) selection.include[name] = include;
     if (exclude.length) selection.exclude[name] = exclude;
   }
-  return { selection, query: params.get('q') ?? '', sort: getSort(params.get('sort')) };
+  return { selection, query: params.get('q') ?? '', sort: getSort(params.get('sort')), page: Math.max(1, Math.trunc(Number(params.get('page'))) || 1) };
 }
 
-export function writeQuery(selection: Selection, query: string, sort: SortKey) {
+export function writeQuery(selection: Selection, query: string, sort: SortKey, page = 1) {
   const params = new URLSearchParams();
   if (query.trim()) params.set('q', query.trim());
   for (const name of facetNames) {
@@ -134,6 +146,7 @@ export function writeQuery(selection: Selection, query: string, sort: SortKey) {
     for (const value of selection.exclude[name] ?? []) params.append(`not-${name}`, value);
   }
   if (sort !== defaultSort) params.set('sort', sort);
+  if (page > 1) params.set('page', String(page));
   return params;
 }
 

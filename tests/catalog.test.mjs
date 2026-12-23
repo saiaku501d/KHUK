@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compareItems, emptySelection, findItems, matches, nextState, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
+import { compareItems, emptySelection, findItems, matches, nextState, pageCount, pageNumbers, pageSize, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
 import { parseSearch, searchIndex, searchRank } from '../src/lib/catalog-search.ts';
 import { handlesOf, searchTexts } from '../src/lib/search-texts.ts';
 import { slugify } from '../scripts/lib/sheet-import.mjs';
@@ -105,7 +105,7 @@ test('вибір фільтрів зберігається в адресі: ✓ 
   const selection = { include: { category: ['Арт', 'Косплей'] }, exclude: { platform: ['instagram'] } };
   const params = writeQuery(selection, ' фурі ', 'name');
   assert.deepEqual([...params], [['q', 'фурі'], ['category', 'Арт'], ['category', 'Косплей'], ['not-platform', 'instagram'], ['sort', 'name']]);
-  assert.deepEqual(readQuery(params), { selection, query: 'фурі', sort: 'name' });
+  assert.deepEqual(readQuery(params), { selection, query: 'фурі', sort: 'name', page: 1 });
   assert.equal(readQuery(new URLSearchParams('sort=bogus')).sort, 'updated');
   // One value cannot be both ✓ and ✕: ✓ wins.
   assert.deepEqual(readQuery(new URLSearchParams('category=Арт&not-category=Арт')).selection, { include: { category: ['Арт'] }, exclude: {} });
@@ -481,4 +481,15 @@ test('пошук: поля проєкту, імена з адрес і вста�
   for (const query of ['https://t.me/kotyky', 't.me/+abc123zzz']) assert.equal(rank(query), null, query);
   for (const query of ['арт', 'фурі', 'еротика', 'фембої', 'меми', 'затишне', 'ютуб', 'youtube', 'другий']) assert.ok(rank(query) >= 2, query);
   assert.equal(rank('abcdef'), null, 'код запрошення — не імʼя');
+});
+
+test('сторінки: номер в адресі, скільки їх і які номери видно', () => {
+  assert.equal(writeQuery(emptySelection(), '', 'updated', 1).toString(), '', 'перша — без номера');
+  assert.equal(readQuery(writeQuery(emptySelection(), '', 'updated', 3)).page, 3);
+  for (const value of ['0', '-2', 'два', '']) assert.equal(readQuery(new URLSearchParams({ page: value })).page, 1, value);
+  assert.deepEqual([0, 1, pageSize, pageSize + 1].map(pageCount), [1, 1, 1, 2]);
+  const seen = (page, pages) => pageNumbers(page, pages).map(number => number ?? '…').join(' ');
+  assert.equal(seen(2, 6), '1 2 3 4 5 6');
+  assert.deepEqual([seen(4, 12), seen(5, 12), seen(9, 12), seen(12, 12)], ['1 2 3 4 5 … 12', '1 … 4 5 6 … 12', '1 … 8 9 10 11 12', '1 … 8 9 10 11 12']);
+  for (let page = 1; page <= 9; page++) assert.ok(pageNumbers(page, 9).includes(page) && pageNumbers(page, 9).length === 7);
 });
