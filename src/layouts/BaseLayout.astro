@@ -4,6 +4,7 @@ import PalettePicker from '../components/PalettePicker.astro';
 import { ageGateDays, ageGateKey } from '../lib/age-gate';
 import { paletteKey, palettes } from '../lib/palettes';
 import '../styles/palettes.css';
+import { communityPath } from '../lib/community';
 import { documentTitle, siteDescription, siteName } from '../lib/site';
 
 interface Props {
@@ -67,6 +68,7 @@ const paletteIds = palettes.map(palette => palette.id);
           <a href="/projects/" aria-current={currentPath.startsWith('/projects') ? 'page' : undefined}>Проєкти</a>
           <a href="/categories/" aria-current={currentPath.startsWith('/categories') ? 'page' : undefined}>Категорії</a>
           <a href="/guide/" aria-current={currentPath.startsWith('/guide') ? 'page' : undefined}>Довідник</a>
+          <a href={communityPath} aria-current={currentPath.startsWith(communityPath) ? 'page' : undefined}>Спільнота</a>
         </nav>
         <PalettePicker />
       </div>
@@ -150,9 +152,10 @@ const paletteIds = palettes.map(palette => palette.id);
   .footer-inner p { margin: 4px 0; }
   .footer-inner strong { color: var(--text); }
   @media (max-width: 600px) {
-    /* The sections go under the name: three of them do not fit beside it. */
+    /* The sections go under the name: they do not fit beside it. */
     .header-inner { padding: 8px 14px 6px; gap: 2px 12px; flex-wrap: wrap; }
-    .sections { order: 1; width: 100%; margin-left: -12px; }
+    .sections { order: 1; width: calc(100% + 16px); margin: 0 -8px; gap: 0; overflow-x: auto; scrollbar-width: none; }
+    .sections a { flex: none; padding: 7px 8px; }
     .footer-inner { padding: 16px 14px; }
   }
 </style>

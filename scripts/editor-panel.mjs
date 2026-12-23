@@ -25,9 +25,12 @@ import {
   candidatesFile as defaultCandidatesFile, createCandidate, deleteCandidate, readCandidates, reviewCandidate, updateCandidate, warnOfCandidate,
   withCandidateLinks, withoutPromoted, writeCandidates,
 } from './lib/candidates.mjs';
+import { maintenancePage } from './lib/maintenance-page.mjs';
+import { addPlanned, readMaintenance, removePlanned } from './lib/maintenance.mjs';
+import { suggestionRef } from '../src/lib/community.ts';
 import { suggestionListPage, suggestionWords } from './lib/suggestion-pages.mjs';
 import {
-  decided, projectFromSuggestion, pullSuggestions, readSuggestions, suggestionsFile as defaultSuggestionsFile, suggestionsSource, withSuggestion, writeSuggestions,
+  decided, projectFromSuggestion, pullSuggestions, readSuggestions, suggestionsFile as defaultSuggestionsFile, suggestionsSource, tellDecisions, withSuggestion, writeSuggestions,
 } from './lib/suggestions.mjs';
 import { linkReportFile as defaultLinkReportFile, readLinkReport, suspectLinks } from './lib/link-check.mjs';
 import { isMain } from './lib/is-main.mjs';
@@ -107,6 +110,7 @@ export function createPanelServer(options = {}) {
   const candidatesFile = options.candidatesFile ?? (options.dataFile ? join(dirname(dataFile), 'candidates.json') : defaultCandidatesFile);
   // Visitors' suggestions: data/suggestions.json, not in git either.
   const suggestionsFile = options.suggestionsFile ?? (options.dataFile ? join(dirname(dataFile), 'suggestions.json') : defaultSuggestionsFile);
+  const maintenanceFile = options.maintenanceFile ?? join(dirname(dataFile), 'maintenance.json');
   // What npm run check:links found: links to look at.
   const linkReportFile = options.linkReportFile ?? (options.dataFile ? join(dirname(dataFile), 'link-check.json') : defaultLinkReportFile);
   const suspects = async () => suspectLinks(await readLinkReport(linkReportFile));
@@ -133,7 +137,7 @@ export function createPanelServer(options = {}) {
   async function commit(before, after, { now, related, suggestion, edited = after } = {}) {
     await readHistory(historyFile).catch(error => { throw error.broken ? new EditProblem(error.message) : error; });
     const entries = historyEntries(before, edited, {
-      ...(suggestion ? { origin: 'community', author: suggestion.author } : { origin: 'editor' }), appliedAt: now, related,
+      ...(suggestion ? { origin: 'community', author: suggestion.author, ref: suggestionRef(suggestion.id) } : { origin: 'editor' }), appliedAt: now, related,
     });
     if (after.authors && after.authors !== before.authors) await writeChannels(authorsFile, after.authors);
     if (after.channels && after.channels !== before.channels) await writeChannels(dataFile, after.channels);
@@ -173,7 +177,9 @@ export function createPanelServer(options = {}) {
       const from = source.local ? 'Джерело — локальний сайт (npm run dev).' : `Джерело — ${source.url}.`;
       try {
         const { unclear } = await serial(() => pullSuggestions(suggestionsFile, source, { fetcher }));
-        return { source: from, ...(unclear ? { notice: `Незрозумілих цій панелі пропозицій: ${unclear}. Вони лишилися на сайті: оновіть код і перезапустіть панель.` } : {}) };
+        const notices = unclear ? [`Незрозумілих цій панелі пропозицій: ${unclear}. Вони лишилися на сайті: оновіть код і перезапустіть панель.`] : [];
+        await serial(() => tellDecisions(suggestionsFile, source, { fetcher })).catch(error => notices.push(`Сайт ще не знає останніх рішень: ${error.message}.`));
+        return { source: from, notice: notices.join(' ') };
       } catch (error) {
         if (error instanceof EditProblem) throw error;
         return { source: from, notice: source.local ? 'Локальний сайт не запущено, тож нових пропозицій не забрано.' : `Не вдалося забрати нові пропозиції: ${error.message}.` };
@@ -389,6 +395,19 @@ export function createPanelServer(options = {}) {
         const notice = await serial(() => decideSuggestion(form, readings));
         return redirect(res, `/suggestions?${new URLSearchParams({ notice })}`);
       }
+      if (req.method === 'GET' && url.pathname === '/maintenance') {
+        return send(res, 200, maintenancePage(await readMaintenance(maintenanceFile), { token, notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'POST' && url.pathname === '/maintenance') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const adding = form.get('action') === 'add';
+        await serial(async () => {
+          const data = await readMaintenance(maintenanceFile);
+          await writeChannels(maintenanceFile, adding ? addPlanned(data, form) : removePlanned(data, form.get('id')));
+        });
+        return redirect(res, `/maintenance?${new URLSearchParams({ notice: adding ? 'Заплановано.' : 'Прибрано.' })}`);
+      }
       if (req.method === 'GET' && url.pathname === '/split') {
         const channels = await readChannels(dataFile);
         const channel = channels.find(item => item.id === url.searchParams.get('id'));
@@ -477,6 +496,10 @@ export function createPanelServer(options = {}) {
       if (!form || error.status === 413) return send(res, error.status, error.message, 'text/plain; charset=utf-8');
       // The same form again, with what was entered and what is wrong.
       if (url.pathname === '/suggestions') return send(res, error.status, await suggestionsView({ error, failed: form.get('id') ?? '' }));
+      if (url.pathname === '/maintenance') {
+        const data = await readMaintenance(maintenanceFile).catch(() => null);
+        return data ? send(res, error.status, maintenancePage(data, { token, error, entered: form })) : send(res, error.status, error.message, 'text/plain; charset=utf-8');
+      }
       const channels = await readChannels(dataFile);
       const authors = await readAuthors(authorsFile);
       if (url.pathname.startsWith('/candidate') && url.pathname !== '/candidates/keep') {

@@ -1,5 +1,5 @@
-// Whether the links of the catalog still open: npm run check:links. Changes no data: it names the links to look at,
-// and the panel shows them too («Перевірити посилання»). See scripts/lib/link-check.mjs.
+// Whether the links of the catalog still open: npm run check:links. Changes no project: it names the links to look at,
+// and the day of the check goes to src/data/maintenance.json; the panel shows them too («Перевірити посилання»). See scripts/lib/link-check.mjs.
 //   npm run check:links -- --delay 1500   # pause between pages of one site, ms (default 500)
 // In the cloud environment Node's fetch needs NODE_USE_ENV_PROXY=1; blocked hosts come out as «не вдалося зʼясувати».
 import { fileURLToPath } from 'node:url';
@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 import { readAuthors } from './lib/author-editor.mjs';
 import { kyivNow, readChannels } from './lib/channel-editor.mjs';
 import { checkTargets, deadAfter, linkTargets, nextReport, readLinkReport, suspectLinks, writeLinkReport } from './lib/link-check.mjs';
+import { recordRun } from './lib/maintenance.mjs';
 
 const data = name => fileURLToPath(new URL(`../src/data/${name}.json`, import.meta.url));
 const { values } = parseArgs({ options: { delay: { type: 'string', default: '500' } } });
@@ -21,6 +22,7 @@ if (broken) {
   process.exitCode = 1;
 } else {
   await writeLinkReport(report);
+  await recordRun('links', count('ok') + count('dead'));
   const suspects = suspectLinks(report);
   const list = targets.filter(target => suspects.has(target.url));
   if (list.length) console.log(`\nПереглянути й, якщо нової адреси немає, позначити «не працює»:\n${list.map(target =>

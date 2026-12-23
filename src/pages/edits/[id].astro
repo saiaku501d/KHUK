@@ -36,6 +36,7 @@ const heading = row.title ?? 'Правка запису';
       <div><dt>Час</dt><dd><time datetime={row.at}>{historyTime(row.at)}</time></dd></div>
       <div><dt>Джерело</dt><dd>{row.origin}</dd></div>
       {row.author && <div><dt>Підпис</dt><dd>{row.author}</dd></div>}
+      {row.ref && <div><dt>Пропозиція</dt><dd>№ {row.ref}</dd></div>}
       {submitted && <div><dt>{submitted.title}</dt><dd><time datetime={submitted.at}>{historyTime(submitted.at)}</time></dd></div>}
       {row.source && <div><dt>Виокремлено з проєкту</dt><dd><a href={row.source.href}>{row.source.name}</a></dd></div>}
     </dl>

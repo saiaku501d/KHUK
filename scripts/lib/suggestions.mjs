@@ -6,6 +6,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { urlKey } from '../../src/lib/addresses.ts';
 import { classification, originsOf, origins, storedOrigin } from '../../src/lib/classification.ts';
+import { suggestionRef } from '../../src/lib/community.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
 import { platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
 import { checkSuggestion, suggestionFields } from '../../src/lib/suggestions.ts';
@@ -38,20 +39,22 @@ export async function writeSuggestions(file, list) {
   await writeChannels(file, list);
 }
 
+const siteCall = ({ url, token }, fetcher) => async (path, options = {}) => {
+  const response = await fetcher(`${url}${path}`, {
+    ...options, headers: { authorization: `Bearer ${token}`, ...(options.body ? { 'content-type': 'application/json' } : {}) }, signal: AbortSignal.timeout(10_000), redirect: 'error',
+  });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(answer.error ?? `код ${response.status}`);
+  return answer;
+};
+
 /**
  * Takes new suggestions into the file, then tells the site to forget them: in this order a failure between the two
  * only brings the same ones again, and they are known by their ids. Checked once more: the file must hold only what the panel understands.
  * What it does not (the site is newer than this panel) stays on the site and is counted, not lost. Returns `{ added, unclear }`.
  */
-export async function pullSuggestions(file, { url, token }, { fetcher = fetch } = {}) {
-  const call = async (path, options = {}) => {
-    const response = await fetcher(`${url}${path}`, {
-      ...options, headers: { authorization: `Bearer ${token}`, ...(options.body ? { 'content-type': 'application/json' } : {}) }, signal: AbortSignal.timeout(10_000), redirect: 'error',
-    });
-    const answer = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(answer.error ?? `код ${response.status}`);
-    return answer;
-  };
+export async function pullSuggestions(file, source, { fetcher = fetch } = {}) {
+  const call = siteCall(source, fetcher);
   let added = 0;
   const unclear = new Set();
   // The site gives them in portions; the limit is against a site that never forgets.
@@ -70,6 +73,22 @@ export async function pullSuggestions(file, { url, token }, { fetcher = fetch } 
     await call('/api/suggestions/taken', { method: 'POST', body: JSON.stringify({ ids: taken.map(item => item.id) }) });
   }
   return { added, unclear: unclear.size };
+}
+
+/**
+ * Tells the site the decisions it does not know yet, for the page /edits/ where the visitor follows their suggestion.
+ * `told` — what the site was last told: a decision made without a connection goes with the next ones.
+ */
+export async function tellDecisions(file, source, { fetcher = fetch } = {}) {
+  const call = siteCall(source, fetcher);
+  const news = (await readSuggestions(file)).filter(item => suggestionRef(item.id) && item.status !== (item.told ?? 'new'));
+  for (let start = 0; start < news.length; start += 100) {
+    const part = news.slice(start, start + 100);
+    await call('/api/suggestions/decided', { method: 'POST', body: JSON.stringify({ decisions: part.map(({ id, status }) => ({ id, status: status === 'new' ? 'taken' : status })) }) });
+    const told = new Map(part.map(item => [item.id, item.status]));
+    await writeSuggestions(file, (await readSuggestions(file)).map(item => (told.has(item.id) ? { ...item, told: told.get(item.id) } : item)));
+  }
+  return news.length;
 }
 
 /** The suggestion with the decision made; `accepted`, `rejected` or `new` again. */

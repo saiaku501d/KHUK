@@ -40,6 +40,7 @@ if (isMain(import.meta.url)) {
     process.exitCode = 1;
   } else {
     runSyncCli({
+      task: 'youtube',
       sync: (channels, options) => syncYoutube(channels, { ...options, fetchJson: url => fetchYoutube(url) }),
       noCountNote: ' (кількість прихована або канал не знайдено)',
     }).catch(error => {

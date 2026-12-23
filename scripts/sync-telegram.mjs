@@ -50,6 +50,7 @@ export function syncTelegram(channels, { fetchPage, ...options }) {
 
 if (isMain(import.meta.url)) {
   runSyncCli({
+    task: 'telegram',
     sync: (channels, options) => syncTelegram(channels, { ...options, fetchPage: page => fetchTelegramPage(page) }),
     delay: 1500, noCountNote: ' (людина, бот або назву вже не використовують)',
   }).catch(error => {

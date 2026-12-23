@@ -89,7 +89,7 @@ const styles = `
   label { display:block; }
   .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
   .field > span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:3px; }
-  input[type=text], input[type=url], input[type=search], input[type=date], input:not([type]), select, textarea {
+  input[type=text], input[type=url], input[type=search], input[type=date], input[type=datetime-local], input:not([type]), select, textarea {
     width:100%; padding:7px 9px; border-radius:7px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); font:inherit; }
   textarea { min-height: 90px; resize: vertical; }
   .choices { display:flex; flex-wrap:wrap; gap:4px 6px; }
@@ -184,7 +184,7 @@ export function layout(title, body) {
 <script type="module" src="/panel.js"></script>
 </head>
 <body>
-<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="/maintenance">Обслуговування</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
 <main>${body}</main>
 </body>
 </html>`;

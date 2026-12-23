@@ -13,6 +13,7 @@ import {
   depictedLabels, explicitnessLabels, formatDate, interactionLabels, levelLabels, linkRoles, paywallLabels, privateLinkLabel, subscribersLabel, type Channel,
   type ChannelLink, type Inactive, type SourceDescription,
 } from './channels.ts';
+import { kyivTime } from './community.ts';
 import { descriptionLanguages } from './descriptions.ts';
 import { platformFromUrl, platformName } from './platforms.ts';
 
@@ -25,6 +26,8 @@ export type HistoryEntry = {
   origin: string;
   /** The signature of the visitor whose suggestion it was. */
   author?: string;
+  /** Its number (src/lib/community.ts). */
+  ref?: string;
   action: 'created' | 'updated' | 'deleted';
   changes?: Change[];
   relation?: { splitFrom?: string; movedTo?: string };
@@ -38,6 +41,8 @@ export type HistoryRow = {
   key: string; at: string; origin: string;
   /** A visitor's signature. */
   author?: string;
+  /** The number of the visitor's suggestion. */
+  ref?: string;
   /** What happened, when it is not a change of fields: the project submitted, its page created. */
   title?: string;
   /** The project this one was split from. */
@@ -176,7 +181,7 @@ export function projectHistory(entries: readonly HistoryEntry[], channel: Channe
     if (entry.subject.kind !== 'project' || entry.subject.id !== channel.id) continue;
     const id = entry.id.replace(/^history-/, '');
     const row: HistoryRow = {
-      key: entry.id, id, at: entry.appliedAt, origin: originLabels[entry.origin] ?? entry.origin, ...(entry.author ? { author: entry.author } : {}), fields: [], ...(entry.commit && entry.action === 'updated' ? { restored: true } : {}),
+      key: entry.id, id, at: entry.appliedAt, origin: originLabels[entry.origin] ?? entry.origin, ...(entry.author ? { author: entry.author } : {}), ...(entry.ref ? { ref: entry.ref } : {}), fields: [], ...(entry.commit && entry.action === 'updated' ? { restored: true } : {}),
     };
     if (entry.action === 'created') {
       const from = projects.find(project => project.id === entry.relation?.splitFrom);
@@ -193,12 +198,20 @@ export function projectHistory(entries: readonly HistoryEntry[], channel: Channe
   return rows.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
+/**
+ * The edits of the whole catalog for the page of the community, the newest first. The first import of the sheet is not
+ * here: more than a hundred records of one moment. Only published projects have a history to show.
+ */
+export function catalogHistory(entries: readonly HistoryEntry[], projects: readonly Channel[]) {
+  const own = Map.groupBy(entries, entry => entry.subject.id);
+  return projects.flatMap(channel => projectHistory(own.get(channel.id) ?? [], channel, projects)
+    .filter(row => row.origin !== originLabels.import).map(row => ({ ...row, project: channel })))
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+
 export const editPath = ({ id }: Pick<HistoryRow, 'id'>) => `/edits/${id}/`;
 
 /** The lines of edit-history.jsonl. */
 export const parseHistory = (text: string): HistoryEntry[] => text.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
 
-/** «06.12.2026, 14:05» in Kyiv time. */
-export const historyTime = (iso: string) => new Intl.DateTimeFormat('uk-UA', {
-  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv',
-}).format(new Date(iso));
+export const historyTime = kyivTime;

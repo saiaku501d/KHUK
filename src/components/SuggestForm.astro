@@ -187,7 +187,7 @@ const states: Record<string, string> = {
   <button type="submit" class="submit">Надіслати пропозицію</button>
   <p class="status" data-status role="status"></p>
   <p class="hint" data-draft-state></p>
-  <p class="hint">IP-адресу не зберігаємо: лише її незворотний відбиток, щоб обмежити кількість пропозицій поспіль.</p>
+  <p class="hint">IP-адресу не зберігаємо: лише її незворотний відбиток, щоб обмежити кількість пропозицій поспіль. На сторінці «Спільнота» всі бачать лише, якого проєкту й полів стосується пропозиція та чи її прийнято.</p>
   {known && <script is:inline type="application/json" data-known set:html={JSON.stringify(known).replaceAll('<', '\\u003c')} />}
 </form>
 
@@ -200,12 +200,14 @@ const states: Record<string, string> = {
     <p>Пропозицію надіслано. Її перегляне модератор; якщо приймуть, вона зʼявиться в історії змін проєкту.</p>
     <p><a href={`/projects/${channel.slug}/`}>Повернутися до проєкту</a></p>
   </>}
+  <p data-follow hidden>Номер пропозиції — <strong data-ref></strong>. <a data-follow-link>Стежити за нею на сторінці «Спільнота»</a></p>
 </section>
 
 {turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <script>
   import { addressKey } from '../lib/addresses';
+  import { followPath, isRef } from '../lib/community';
   import { implied } from '../lib/classification';
   import { linkIssue } from '../lib/link-policy';
   import { platformFromUrl, platformName } from '../lib/platforms';
@@ -565,6 +567,11 @@ const states: Record<string, string> = {
         draftBox.hidden = true;
         form.hidden = true;
         const thanks = document.querySelector<HTMLElement>('[data-thanks]')!;
+        if (isRef(answer.ref)) {
+          thanks.querySelector('[data-ref]')!.textContent = answer.ref;
+          thanks.querySelector<HTMLAnchorElement>('[data-follow-link]')!.href = followPath(answer.ref);
+          thanks.querySelector<HTMLElement>('[data-follow]')!.hidden = false;
+        }
         thanks.hidden = false;
         thanks.focus();
       } catch (error) {

@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { activityStateLabels, projectActivity } from '../../src/lib/activity.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
 import { kyivNow, readChannels, writeChannels } from './channel-editor.mjs';
+import { recordRun } from './maintenance.mjs';
 import { validateChannels } from '../validate-data.mjs';
 
 const dataFile = fileURLToPath(new URL('../../src/data/channels.json', import.meta.url));
@@ -92,10 +93,10 @@ export async function syncLinks(channels, { platform, target, read, today, descr
 }
 
 /**
- * The command line of a sync script: --dry-run, --no-descriptions, --only slug,slug, --delay ms. The data is checked
+ * The command line of a sync script (`task` — its name in src/lib/maintenance.ts): --dry-run, --no-descriptions, --only slug,slug, --delay ms. The data is checked
  * like before the build and written only when the check passes; nothing read at all is an error, not a quiet day.
  */
-export async function runSyncCli({ sync, delay = 0, noCountNote = '' }) {
+export async function runSyncCli({ task, sync, delay = 0, noCountNote = '' }) {
   const { values } = parseArgs({
     options: {
       'dry-run': { type: 'boolean', default: false },
@@ -138,5 +139,7 @@ export async function runSyncCli({ sync, delay = 0, noCountNote = '' }) {
     await writeChannels(dataFile, next);
     console.log('Записано src/data/channels.json.');
   }
+  // Shown on the page of the community; a trial, some projects only or a failure of the network is not a check of the catalog.
+  if (!values['dry-run'] && !only && report.read > report.failed.length) await recordRun(task, report.read);
   if (report.read === 0 && report.failed.length) process.exitCode = 1;
 }

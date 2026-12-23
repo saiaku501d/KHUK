@@ -1,0 +1,210 @@
+---
+/**
+ * The community: the ways to help, the upkeep of the catalog (src/lib/maintenance.ts), suggestions of visitors and how
+ * they stand, the latest edits of the whole catalog — after KKHUI's «Долучитися». Suggestions are asked of the site's
+ * Worker in the browser, so a new one is seen at once: only which project, which fields and the state, never the words
+ * of the visitor (src/lib/community.ts). A build that takes no suggestions has none of that block.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawChannels from '../../data/channels.json';
+import rawHistory from '../../data/edit-history.jsonl?raw';
+import rawMaintenance from '../../data/maintenance.json';
+import { publishedChannels, type Channel } from '../../lib/channels';
+import { catalogHistory, editPath, historyTime, parseHistory } from '../../lib/edit-history';
+import { maintenanceTasks, plannedUntil, plannedWhen, runWhen, upcoming, type Maintenance, type MaintenanceTask } from '../../lib/maintenance';
+import { platformList } from '../../lib/platforms';
+import { suggestionFields } from '../../lib/suggestions';
+import { suggestionsOpen, suggestProjectPath } from '../../lib/suggestions-setup';
+
+/** The latest edits listed here; every project keeps its whole history on its own page. */
+const shown = 60;
+/** More fields than this are a number: the page of the edit lists them all. */
+const fieldsShown = 5;
+const published = publishedChannels(rawChannels as Channel[]);
+const edits = catalogHistory(parseHistory(rawHistory), published);
+const { planned, runs } = rawMaintenance as Maintenance;
+const works = upcoming(planned);
+const checks = (Object.keys(maintenanceTasks) as MaintenanceTask[]).flatMap(task => (runs[task] ? [{ ...maintenanceTasks[task], ...runs[task] }] : []));
+
+const names = {
+  projects: Object.fromEntries(published.map(channel => [channel.id, [channel.name, channel.slug]])),
+  fields: Object.fromEntries(Object.entries(suggestionFields).map(([key, field]) => [key, field.label])),
+  platforms: Object.fromEntries(platformList().map(({ key, name }) => [key, name])),
+};
+const applied = edits.flatMap(edit => (edit.ref ? [edit.ref] : []));
+---
+
+<BaseLayout title="Спільнота" description="Як допомогти каталогу, що чекає на перевірку, що змінено останнім часом і які роботи заплановано." noindex>
+  <main class="community">
+    <h1>Спільнота</h1>
+    <p class="lead">
+      Каталог доповнюють і виправляють ті, хто ним користується.{suggestionsOpen && ' Реєстрація не потрібна; кожну пропозицію переглядає модератор.'}
+    </p>
+
+    <nav class="actions" aria-label="Як допомогти">
+      {suggestionsOpen && <a class="primary" href={suggestProjectPath}><strong>Запропонувати проєкт</strong><span>Досить посилання на канал чи сторінку</span></a>}
+      {suggestionsOpen && <a href="/projects/"><strong>Виправити проєкт</strong><span>На його сторінці — «Редагування й історія змін»</span></a>}
+      <a href="/guide/"><strong>Довідник</strong><span>Що означають категорії, рівні й теги</span></a>
+    </nav>
+
+    <section aria-labelledby="maintenance-title">
+      <h2 id="maintenance-title">Планове обслуговування</h2>
+      <ul class="works" data-works>
+        {works.map(work => <li data-until={new Date(plannedUntil(work)).toISOString()}><time datetime={work.from}>{plannedWhen(work)}</time><span>{work.text}</span></li>)}
+      </ul>
+      <p class="empty" data-no-works hidden={works.length > 0}>Робіт на сайті зараз не заплановано.</p>
+      {checks.length > 0 && (
+        <>
+          <h3>Останні перевірки даних</h3>
+          <dl class="checks">
+            {checks.map(check => (
+              <div>
+                <dt>{check.label}</dt>
+                <dd><time datetime={check.at}>{runWhen(check)}</time> · перевірено сторінок: {check.checked}<small>{check.description}</small></dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+    </section>
+
+    {suggestionsOpen && (
+      <section aria-labelledby="waiting-title" data-suggestions>
+        <h2 id="waiting-title">Пропозиції <span data-count></span></h2>
+        <p class="empty" data-state role="status">Завантажуємо…</p>
+        <ul class="rows" data-rows></ul>
+        <template data-row>
+          <li>
+            <span class="meta"><time></time> · № <span data-ref></span></span>
+            <span class="subject"></span>
+            <span class="what"></span>
+            <span class="status"></span>
+          </li>
+        </template>
+        <script is:inline type="application/json" data-names set:html={JSON.stringify({ ...names, applied }).replaceAll('<', '\\u003c')} />
+      </section>
+    )}
+
+    <section aria-labelledby="edits-title">
+      <h2 id="edits-title">Останні правки <span>{edits.length}</span></h2>
+      {edits.length > shown && <p class="empty">Показано {shown} найновіших. Усі правки проєкту — на його сторінці, в «Історії змін».</p>}
+      <ul class="rows">
+        {edits.slice(0, shown).map(edit => (
+          <li data-edit={edit.ref}>
+            <span class="meta"><time datetime={edit.at}>{historyTime(edit.at)}</time> · {edit.origin}{edit.author && `: ${edit.author}`}{edit.ref && ` · № ${edit.ref}`}</span>
+            <a class="subject" href={`/projects/${edit.project.slug}/`}>{edit.project.name}</a>
+            <a class="what" href={editPath(edit)} aria-label={`Правка: ${edit.project.name}, ${historyTime(edit.at)}`}>
+              {edit.title ?? edit.fields.slice(0, fieldsShown).map(field => field.label).join(', ')}{edit.fields.length > fieldsShown && ` і ще ${edit.fields.length - fieldsShown}`}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import { isRef, kyivTime, suggestionRow, type PublicSuggestion } from '../../lib/community';
+
+  // The page is built once and read for days: works that are over leave it by themselves.
+  const works = [...document.querySelectorAll<HTMLElement>('[data-until]')];
+  for (const work of works) work.hidden = Date.parse(work.dataset.until!) <= Date.now();
+  if (works.every(work => work.hidden)) document.querySelector<HTMLElement>('[data-no-works]')!.hidden = false;
+
+  // The suggestion the visitor came for (?ref=…, the link they were given).
+  const wanted = new URLSearchParams(location.search).get('ref')?.trim().toUpperCase();
+  const mark = (row: HTMLElement | null) => {
+    row?.classList.add('wanted');
+    row?.scrollIntoView({ block: 'center' });
+  };
+  const edited = isRef(wanted) ? document.querySelector<HTMLElement>(`[data-edit="${wanted}"]`) : null;
+  mark(edited);
+
+  const section = document.querySelector<HTMLElement>('[data-suggestions]');
+  if (section) {
+    const { applied, ...names } = JSON.parse(section.querySelector('[data-names]')!.textContent!);
+    const state = section.querySelector<HTMLElement>('[data-state]')!;
+    const template = section.querySelector<HTMLTemplateElement>('[data-row]')!;
+    const show = (item: PublicSuggestion) => {
+      const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      const words = suggestionRow(item, names);
+      const time = row.querySelector('time')!;
+      time.dateTime = item.createdAt;
+      time.textContent = kyivTime(item.createdAt);
+      row.querySelector('[data-ref]')!.textContent = item.ref;
+      row.querySelector('.subject')!.append(words.href ? Object.assign(document.createElement('a'), { href: words.href, textContent: words.subject }) : words.subject);
+      row.querySelector('.what')!.textContent = [words.what, words.note].filter(Boolean).join(' · ');
+      const status = row.querySelector<HTMLElement>('.status')!;
+      status.textContent = words.label;
+      status.dataset.tone = words.tone;
+      return row;
+    };
+    fetch('/api/suggestions/public', { headers: { accept: 'application/json' } }).then(async response => {
+      if (!response.ok) throw new Error();
+      const { suggestions } = await response.json() as { suggestions: PublicSuggestion[] };
+      // One already among the edits is not repeated.
+      const list = suggestions.filter(item => isRef(item.ref) && !applied.includes(item.ref));
+      const rows = list.map(show);
+      section.querySelector('[data-rows]')!.append(...rows);
+      const waiting = list.filter(item => item.status === 'new' || item.status === 'taken').length;
+      section.querySelector('[data-count]')!.textContent = waiting ? `${waiting} на перевірці` : '';
+      state.textContent = 'Зараз нічого не чекає на перевірку.';
+      state.hidden = waiting > 0;
+      if (!isRef(wanted) || edited) return;
+      const own = rows[list.findIndex(item => item.ref === wanted)] ?? null;
+      mark(own);
+      if (own) return;
+      state.textContent = applied.includes(wanted) ? `Пропозицію № ${wanted} прийнято: вона в історії змін свого проєкту.` : `Пропозиції № ${wanted} тут немає: перевірте номер. Рішення видно 30 днів.`;
+      state.hidden = false;
+    }).catch(() => { state.textContent = 'Не вдалося завантажити пропозиції. Оновіть сторінку трохи згодом.'; });
+  }
+</script>
+
+<style>
+  .community { box-sizing: border-box; max-width: 900px; margin: 0 auto; padding: 24px 24px 44px; }
+  h1 { margin: 0 0 8px; font-size: 1.8rem; }
+  .lead { margin: 0 0 18px; max-width: 700px; color: var(--text-soft); line-height: 1.55; }
+  .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .actions a { display: grid; align-content: start; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); text-decoration: none; }
+  .actions a:hover { border-color: var(--accent); }
+  .actions .primary { border-color: var(--active-line); background: var(--active-bg); color: var(--active-text); }
+  .actions span { color: var(--muted); font-size: .82rem; line-height: 1.4; }
+  .actions .primary span { color: inherit; opacity: .85; }
+  h2 { margin: 32px 0 8px; font-size: 1.25rem; }
+  h2 span { margin-left: 4px; color: var(--muted); font-size: .9rem; font-weight: 500; }
+  h3 { margin: 16px 0 6px; color: var(--text-soft); font-size: .95rem; }
+  .empty { margin: 0 0 8px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  time { font-variant-numeric: tabular-nums; }
+  .works li { display: grid; gap: 3px; margin-bottom: 8px; padding: 11px 14px; border: 1px solid var(--active-line); border-radius: 10px; background: var(--active-bg); color: var(--active-text); line-height: 1.5; overflow-wrap: anywhere; }
+  .works li[hidden] { display: none; }
+  .works time { font-size: .86rem; font-weight: 700; }
+  .checks { display: grid; gap: 0; margin: 0; padding: 2px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .checks div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; }
+  .checks div + div { border-top: 1px solid var(--line); }
+  dt { font-weight: 700; }
+  dd { margin: 0; color: var(--text-soft); font-size: .92rem; }
+  small { display: block; margin-top: 2px; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+  .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .rows li:first-child { border-top: 0; }
+  .meta { grid-column: 1; color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+  .subject { grid-column: 1; justify-self: start; color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
+  .subject :global(a) { color: inherit; }
+  a.subject, .subject :global(a) { text-decoration: none; }
+  a.subject:hover, .subject :global(a:hover) { text-decoration: underline; }
+  .what { grid-column: 1; justify-self: start; font-size: .88rem; overflow-wrap: anywhere; }
+  span.what { color: var(--text-soft); }
+  a.what { text-decoration: none; }
+  a.what:hover { text-decoration: underline; }
+  .status { grid-column: 2; grid-row: 1 / span 3; align-self: center; padding: 3px 9px; border: 1px solid transparent; border-radius: 5px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+  .status[data-tone='waiting'] { border-color: var(--tag-line); background: var(--tag-bg); color: var(--tag-text); }
+  .status[data-tone='accepted'] { background: var(--after-bg); color: var(--after-text); }
+  .status[data-tone='rejected'] { border-color: var(--neutral-line); background: var(--neutral-bg); color: var(--neutral-text); }
+  .rows li:global(.wanted) { margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 8px; background: var(--selected-bg); outline: 1px solid var(--selected-line); }
+  .rows li:global(.wanted) :is(.meta, .what, .subject) { color: var(--selected-text); }
+  @media (max-width: 600px) {
+    .community { padding: 16px 14px 32px; }
+    h1 { font-size: 1.5rem; }
+    .checks div { grid-template-columns: 1fr; }
+  }
+</style>
