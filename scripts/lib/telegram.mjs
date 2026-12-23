@@ -1,24 +1,6 @@
 // Reading public Telegram pages (t.me/<name>): the number of subscribers and the channel's description. Used by
 // scripts/sync-telegram.mjs; no network here, so the parsing is tested on saved pages.
-// Paths of t.me that are not a channel or a group.
-const servicePaths = new Set(['c', 'addstickers', 'addemoji', 'addlist', 'share', 'proxy', 'socks', 'iv', 'login', 'setlanguage', 'boost']);
-
-/**
- * The page to read for a Telegram link: «https://t.me/<name>» for a public channel or group (also from t.me/s/<name>
- * and links to a post), the link itself for an invite (t.me/+… and t.me/joinchat/…), null for anything else.
- */
-export function telegramTarget(url) {
-  const page = URL.parse(String(url ?? '').trim());
-  if (!page || !/^(www\.)?(t\.me|telegram\.me)$/i.test(page.hostname)) return null;
-  const parts = page.pathname.split('/').filter(Boolean);
-  if (parts[0] === 's') parts.shift();
-  const [first = '', second = ''] = parts;
-  if (first.startsWith('+')) return { kind: 'invite', page: `https://t.me/${first}` };
-  if (first === 'joinchat' && second) return { kind: 'invite', page: `https://t.me/joinchat/${second}` };
-  const name = first.replace(/^@/, '');
-  if (servicePaths.has(name.toLowerCase()) || !/^[A-Za-z0-9_]{4,32}$/.test(name)) return null;
-  return { kind: 'public', name, page: `https://t.me/${name}` };
-}
+export { telegramTarget } from '../../src/lib/addresses.ts';
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 

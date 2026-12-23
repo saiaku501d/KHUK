@@ -153,6 +153,10 @@ const styles = `
   .values .after { background:#1a2c23; }
   .values span { font-size:.72rem; color:var(--muted); }
   .values p { margin:0; white-space:pre-line; overflow-wrap:anywhere; }
+  .suggested-links { margin:10px 0; padding-left:20px; overflow-wrap:anywhere; }
+  .suggested { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:10px 0 0; }
+  .suggested dt { color:var(--muted); }
+  .suggested dd { min-width:0; margin:0; white-space:pre-line; overflow-wrap:anywhere; }
   .decisions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
   .button.secondary { background:transparent; color:var(--accent-soft); }
 `;
@@ -377,10 +381,10 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
       : `<a href="${siteBase}/projects/${encodeURIComponent(record.slug)}/" target="_blank" rel="noopener">Сторінка на сайті</a> · ${isPublished(record) ? 'опубліковано' : `не опубліковано${record.inRussian ? ': ведеться російською' : ''}`}`}</p>
     ${noticeBlock(notice)}
     ${errorBlock(error)}
-    ${suggestion ? `<section class="box"><h2>Пропозиція відвідувача</h2><p class="hint">Її зміни вже у формі: перевірте, підправте й збережіть. <a href="/suggestions">До пропозицій</a></p>${suggestion.words}</section>` : ''}
-    ${isNew ? lookupBox({ ...lookup, token, candidates }) : ''}
+    ${suggestion ? `<section class="box"><h2>Пропозиція відвідувача</h2><p class="hint">${isNew ? 'Те, що в ній є, вже у формі: перевірте, доповніть і додайте проєкт.' : 'Її зміни вже у формі: перевірте, підправте й збережіть.'} <a href="/suggestions">До пропозицій</a></p>${suggestion.words}</section>` : ''}
+    ${isNew ? lookupBox({ ...lookup, token, candidates, suggestion }) : ''}
     <form method="post" action="${isNew ? '/new' : '/channel'}" data-editor${isNew
-      ? draftForm('channel:new', '/new', 'Новий проєкт') : draftForm(`channel:${record.id}`, `/channel?id=${encodeURIComponent(record.id)}`, record.name)}>${draftInput(draft)}${isNew ? candidateInputs(candidates) : ''}${suggestion ? `<input type="hidden" name="suggestion" value="${attr(suggestion.id)}">` : ''}
+      ? suggestion ? draftForm(`channel:new-${suggestion.id}`, `/new?suggestion=${encodeURIComponent(suggestion.id)}`, record.name || 'Запропонований проєкт') : draftForm('channel:new', '/new', 'Новий проєкт') : draftForm(`channel:${record.id}`, `/channel?id=${encodeURIComponent(record.id)}`, record.name)}>${draftInput(draft)}${isNew ? candidateInputs(candidates) : ''}${suggestionInput(suggestion)}
       <input type="hidden" name="token" value="${attr(token)}">
       ${isNew ? '' : `<input type="hidden" name="id" value="${attr(record.id)}"><input type="hidden" name="version" value="${attr(version || recordVersion(record))}">`}
 
@@ -483,6 +487,7 @@ function archiveBlock(record, archive) {
         </div>`;
 }
 
+const suggestionInput = suggestion => (suggestion ? `<input type="hidden" name="suggestion" value="${attr(suggestion.id)}">` : '');
 const candidateInputs = ids => ids.map(id => `<input type="hidden" name="candidate" value="${attr(id)}">`).join('');
 
 /**
@@ -491,7 +496,7 @@ const candidateInputs = ids => ids.map(id => `<input type="hidden" name="candida
  */
 function lookupBox(lookup) {
   return `<form method="post" action="/lookup" class="box">
-      <input type="hidden" name="token" value="${attr(lookup?.token)}">${candidateInputs(lookup?.candidates ?? [])}
+      <input type="hidden" name="token" value="${attr(lookup?.token)}">${candidateInputs(lookup?.candidates ?? [])}${suggestionInput(lookup?.suggestion)}
       <h2>Заповнити з Telegram</h2>
       <p class="hint">Адреса каналу чи групи: назва, посилання з кількістю підписників, опис і аватар (зберігається в <code>public/covers/</code>). Решту — категорії, рівень, теги — вкажіть самі; нічого не записується, доки не натиснете «Додати проєкт».</p>
       <div style="display:flex; gap:10px; align-items:flex-end">

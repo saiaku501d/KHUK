@@ -256,6 +256,9 @@ export function freeSlug(list, name, url) {
   return slug;
 }
 
+/** A new project before anything is known of it. */
+export const emptyChannel = () => channelFromForm(new URLSearchParams({ verified: '1' }), { id: '', slug: '' }, { tagGroups: [] });
+
 /** Adds a channel from the form of a new one. The same address in another channel is refused. */
 export function createChannel(list, form, { tagGroups, authors = [], now = kyivNow() }) {
   const links = linksFromForm(form);

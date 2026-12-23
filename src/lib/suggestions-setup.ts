@@ -5,4 +5,6 @@
 export const turnstileSiteKey: string = import.meta.env.DEV ? '' : import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 export const suggestionsOpen: boolean = import.meta.env.DEV || turnstileSiteKey !== '';
 
+/** The form of a new project: src/pages/[suggest].astro. */
+export const suggestProjectPath = '/suggest/';
 export const suggestPath = ({ slug }: { slug: string }) => `/projects/${slug}/suggest/`;

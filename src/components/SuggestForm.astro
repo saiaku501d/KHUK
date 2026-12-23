@@ -1,6 +1,7 @@
 ---
 /**
- * The form of a visitor's suggestion (src/lib/suggestions.ts): filled in with what the catalog has, in the same blocks
+ * The form of a visitor's suggestion (src/lib/suggestions.ts): an edit of `channel`, or a new project when there is none
+ * (an empty form, the links first; `known` tells what is in the catalog already). Filled in with what the catalog has, in the same blocks
  * as the local panel; the rarely corrected ones are folded and say in their heading what they hold. It sends only the
  * difference, shown above the button, to the site's Worker (/api/suggestions). What a category means is ticked and locked, as in the panel.
  */
@@ -9,11 +10,22 @@ import { isWorking } from '../lib/activity';
 import { channelLinks, type Channel } from '../lib/channels';
 import { originsOf } from '../lib/classification';
 import { descriptionLimit } from '../lib/descriptions';
-import { suggestionFields, suggestionGroups, suggestionLimits, type SuggestionOption } from '../lib/suggestions';
-import { turnstileSiteKey } from '../lib/suggestions-setup';
+import { newProjectGroups, suggestionFields, suggestionGroups, suggestionLimits, type SuggestionOption } from '../lib/suggestions';
+import { suggestProjectPath, turnstileSiteKey } from '../lib/suggestions-setup';
 
-interface Props { channel: Channel }
-const { channel } = Astro.props;
+interface Props {
+  channel?: Channel;
+  /** Addresses of the published projects (addressKey) with the project's name and slug. */
+  known?: Record<string, [name: string, slug: string]>;
+}
+const { channel: project, known } = Astro.props;
+const isNew = !project;
+const groups = isNew ? newProjectGroups : suggestionGroups;
+const channel: Channel = project ?? {
+  id: '', slug: '', name: '', authorIds: [], links: [], categories: [], kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [],
+  explicitness: null, level: null, depicted: [], interactions: [], tags: [], comment: null, description: null, sourceDescriptions: [], cover: null, coverNsfw: false,
+  verified: true, submittedAt: null, updatedAt: null,
+};
 
 // What the record itself holds, without what its categories mean: the suggestion is a difference from it.
 const stored: Record<string, string[]> = {
@@ -38,18 +50,21 @@ const textSources = links.filter(link => link.working && !['telegram', 'youtube'
 }));
 /** What a folded block holds, for its heading; the lists are filled in by the script, which knows what the categories mean. */
 const states: Record<string, string> = {
-  links: String(links.length),
+  links: isNew ? '' : String(links.length),
   descriptions: [channel.description && 'опис каталогу', textSources.some(source => source.text) && `з ресурсів: ${textSources.filter(source => source.text).length}`].filter(Boolean).join(', ') || 'немає',
 };
 ---
 
-<p class="lead">
+{isNew ? <p class="lead">
+  Знаєте український проєкт із відвертим вмістом, якого тут немає? Досить посилання: решту модератор перевірить і доповнить, а назву, опис і аватар каналу
+  Telegram каталог візьме сам. Проєктів, що ведуться російською, зараз не показуємо. Що означають позначки — у <a href="/guide/" target="_blank">довіднику</a>.
+</p> : <p class="lead">
   Поля вже заповнені тим, що є в каталозі: виправте потрібне. Пропозицію перегляне модератор; прийнята зʼявиться в історії змін проєкту.
   Що означають позначки — у <a href="/guide/" target="_blank">довіднику</a>.
-</p>
+</p>}
 
-<form data-suggest data-project={channel.id} novalidate autocomplete="off">
-  {suggestionGroups.map(group => (
+<form data-suggest data-project={project?.id} novalidate autocomplete="off">
+  {groups.map(group => (
     <details class="group" data-group={group.id} open={group.open}>
       <summary><h2>{group.title}</h2><span data-state>{states[group.id] ?? ''}</span><span class="count" data-count hidden></span></summary>
       <div class="fields">
@@ -148,17 +163,17 @@ const states: Record<string, string> = {
 
   <section class="group last">
     <label class="line"><span class="caption">Коментар і джерела</span>
-      <textarea name="comment" rows="4" maxlength={suggestionLimits.comment} placeholder="Звідки це відомо, чого немає в полях, прохання щодо сторінки."></textarea></label>
-    <p class="hint">Бачить лише модератор. Можна надіслати й сам коментар, без змін у полях.</p>
+      <textarea name="comment" rows="4" maxlength={suggestionLimits.comment} placeholder={isNew ? 'Чим проєкт цікавий, чого немає в полях, звідки це відомо.' : 'Звідки це відомо, чого немає в полях, прохання щодо сторінки.'}></textarea></label>
+    <p class="hint">Бачить лише модератор.{!isNew && ' Можна надіслати й сам коментар, без змін у полях.'}</p>
     <label class="line"><span class="caption">Підпис (необовʼязково)</span><input name="author" type="text" maxlength={suggestionLimits.author} /></label>
-    <p class="hint">Нік чи імʼя. Якщо правку приймуть, підпис буде видно всім в історії змін.</p>
+    <p class="hint">Нік чи імʼя. Якщо {isNew ? 'проєкт додадуть' : 'правку приймуть'}, підпис буде видно всім в історії змін.</p>
     {/* Only bots fill this in: people do not see it. */}
     <div class="trap" aria-hidden="true"><label>Сайт <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
   </section>
 
   <section class="group last" aria-live="polite">
-    <h2>Ваші зміни</h2>
-    <p class="hint" data-no-changes>Поки нічого не змінено.</p>
+    <h2>{isNew ? 'Що ви пропонуєте' : 'Ваші зміни'}</h2>
+    <p class="hint" data-no-changes>{isNew ? 'Поки нічого не вказано.' : 'Поки нічого не змінено.'}</p>
     <ul class="review" data-review></ul>
   </section>
 
@@ -167,17 +182,24 @@ const states: Record<string, string> = {
   <button type="submit" class="submit">Надіслати пропозицію</button>
   <p class="status" data-status role="status"></p>
   <p class="hint">IP-адресу не зберігаємо: лише її незворотний відбиток, щоб обмежити кількість пропозицій поспіль.</p>
+  {known && <script is:inline type="application/json" data-known set:html={JSON.stringify(known).replaceAll('<', '\\u003c')} />}
 </form>
 
 <section class="thanks" data-thanks tabindex="-1" hidden>
   <h2>Дякуємо!</h2>
-  <p>Пропозицію надіслано. Її перегляне модератор; якщо приймуть, вона зʼявиться в історії змін проєкту.</p>
-  <p><a href={`/projects/${channel.slug}/`}>Повернутися до проєкту</a></p>
+  {isNew ? <>
+    <p>Пропозицію надіслано. Модератор перегляне проєкт; якщо він підходить, його сторінка зʼявиться в каталозі.</p>
+    <p><a href={suggestProjectPath}>Запропонувати ще один</a> · <a href="/projects/">До каталогу</a></p>
+  </> : <>
+    <p>Пропозицію надіслано. Її перегляне модератор; якщо приймуть, вона зʼявиться в історії змін проєкту.</p>
+    <p><a href={`/projects/${channel.slug}/`}>Повернутися до проєкту</a></p>
+  </>}
 </section>
 
 {turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <script>
+  import { addressKey } from '../lib/addresses';
   import { implied } from '../lib/classification';
   import { linkIssue } from '../lib/link-policy';
   import { platformFromUrl, platformName } from '../lib/platforms';
@@ -189,6 +211,15 @@ const states: Record<string, string> = {
     const one = <T extends HTMLElement = HTMLInputElement>(selector: string, root: ParentNode = form) => root.querySelector<T>(selector)!;
     const status = one<HTMLElement>('[data-status]');
     const boxes = (key: string) => all<HTMLInputElement>(`[data-field="${key}"] input[type=checkbox]`);
+    /** Without a project the form is of a new one: everything in it is put in, nothing is taken away. */
+    const isNew = !form.dataset.project;
+    const known: Record<string, [string, string]> = JSON.parse(form.querySelector('[data-known]')?.textContent || '{}');
+    const knownAt = (url: string) => (Object.hasOwn(known, addressKey(url)) ? known[addressKey(url)] : undefined);
+    /** An address as people type it: «t.me/name» is one too. */
+    const addressOf = (input: HTMLInputElement) => {
+      const value = input.value.trim();
+      return /^[a-z][a-z0-9+.-]*:/i.test(value) || !value.includes('.') ? value : `https://${value}`;
+    };
     const captionOf = (input: HTMLElement) => input.closest('label')!.querySelector('span')!.textContent!;
 
     /** Ticks and locks what the chosen categories mean; the visitor's own choice waits in data-own. */
@@ -229,7 +260,7 @@ const states: Record<string, string> = {
         if (Object.keys(change).length > 1) result.changed.push(change);
       }
       for (const row of all('.new-link', block)) {
-        const url = one('[data-url]', row).value.trim();
+        const url = addressOf(one('[data-url]', row));
         const label = cleanLine(one('[data-label]', row).value);
         if (url) result.added.push({ url, ...(label ? { label } : {}), ...(one('[data-private]', row).checked ? { private: true } : {}) });
       }
@@ -310,7 +341,7 @@ const states: Record<string, string> = {
           count += 1;
           const line = document.createElement('li');
           line.append(`${suggestionFields[key].label}: `);
-          words(key, block, value).forEach(({ sign, text }, i) => {
+          words(key, block, value).filter(({ sign, text }) => text && !(isNew && sign === '−')).forEach(({ sign, text }, i) => {
             if (i) line.append(', ');
             const piece = document.createElement(sign === '−' ? 'del' : sign === '+' ? 'ins' : 'span');
             piece.textContent = text;
@@ -320,7 +351,7 @@ const states: Record<string, string> = {
         }
         const badge = one<HTMLElement>('[data-count]', group);
         badge.hidden = !count;
-        badge.textContent = `змінено: ${count}`;
+        badge.textContent = `${isNew ? 'вказано' : 'змінено'}: ${count}`;
         const ticked = all<HTMLInputElement>('input:is([type=checkbox], [type=radio]):checked', group).filter(input => input.value && input.closest('[data-kind=list], [data-kind=choice]'));
         if (all('[data-kind=list], [data-kind=choice]', group).length) one<HTMLElement>('[data-state]', group).textContent = ticked.map(captionOf).join(', ') || 'не вказано';
       }
@@ -342,16 +373,26 @@ const states: Record<string, string> = {
       const input = event.target as HTMLInputElement;
       const row = input.closest<HTMLElement>('.new-link');
       if (row && input.matches('[data-url]')) {
-        const url = input.value.trim();
+        const url = addressOf(input);
         const issue = url.length > 8 ? linkIssue(url) : null;
-        one<HTMLElement>('[data-issue]', row).textContent = issue ? `Так не можна: ${issue}.` : '';
+        const note = one<HTMLElement>('[data-issue]', row);
+        note.textContent = issue ? `Так не можна: ${issue}.` : '';
+        const twin = issue ? undefined : knownAt(url);
+        if (twin) {
+          const page = document.createElement('a');
+          page.href = `/projects/${twin[1]}/`;
+          page.textContent = twin[0];
+          note.append('Уже є в каталозі: ', page, '. Там можна запропонувати правку.');
+        }
         one<HTMLElement>('[data-platform]', row).textContent = url && !linkIssue(url) ? platformName(platformFromUrl(url)) : 'Нове посилання';
       }
       update();
     });
     const newLinks = one<HTMLElement>('[data-new-links]');
+    const addLink = () => newLinks.append(one<HTMLTemplateElement>('template[data-new-link]').content.cloneNode(true));
+    if (isNew) addLink();
     one('[data-add-link]').addEventListener('click', () => {
-      newLinks.append(one<HTMLTemplateElement>('template[data-new-link]').content.cloneNode(true));
+      addLink();
       one('[data-url]', newLinks.lastElementChild!).focus();
     });
     newLinks.addEventListener('click', event => {
@@ -371,10 +412,13 @@ const states: Record<string, string> = {
       update();
       const say = (text: string) => { status.textContent = text; };
       const data = new FormData(form);
-      const input = { projectId: form.dataset.project, changes, comment: data.get('comment'), author: data.get('author') };
+      const input = { ...(isNew ? { isNew } : { projectId: form.dataset.project }), changes, comment: data.get('comment'), author: data.get('author') };
       // The Worker's own rules first: what to correct is said at once.
       const checked = checkSuggestion(input);
       if (checked.error !== undefined) return say(checked.error);
+      // Some of the links may be shared with another project; when all are there, so is this one.
+      const twins = isNew ? (changes.links as LinksChange).added.map(link => knownAt(link.url)) : [];
+      if (twins.length && twins.every(Boolean)) return say(`Цей проєкт уже є в каталозі: «${twins[0]![0]}». На його сторінці можна запропонувати правку.`);
       const token = data.get('cf-turnstile-response');
       if (form.querySelector('.cf-turnstile') && !token) return say('Зачекайте, доки завершиться перевірка, що ви людина.');
       const button = one<HTMLButtonElement>('.submit');

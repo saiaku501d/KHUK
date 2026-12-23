@@ -9,6 +9,7 @@ import {
 import { compareItems, defaultSort, facetNames, facetTitles, sortName, sortOptions, type FacetName } from '../../lib/catalog-filter';
 import { silentStateLabels } from '../../lib/activity';
 import { guideHints } from '../../lib/guide';
+import { suggestionsOpen, suggestProjectPath } from '../../lib/suggestions-setup';
 import { platformName, sortLinks } from '../../lib/platforms';
 import { sortCategories } from '../../lib/categories';
 import { activityLabels, kindLabels, originLabels, sourcesLabels, styleLabels, traitLabels } from '../../lib/classification';
@@ -79,7 +80,8 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
   <main class="catalog-page" id="catalog">
     <header class="catalog-header">
       <h1>Канали <span class="title-count" id="catalog-title-count">({channels.length})</span></h1>
-      <p class="lead">Проєкти українських авторів і спільнот з відвертим контентом: канали, сайти, сторінки на платформах.</p>
+      <p class="lead">Проєкти українських авторів і спільнот з відвертим контентом: канали, сайти, сторінки на платформах.{' '}
+        {suggestionsOpen && <>Чогось немає? <a href={suggestProjectPath}>Запропонуйте проєкт</a>.</>}</p>
     </header>
 
     <div class="catalog-layout">
@@ -108,7 +110,8 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
         <ul class="grid" id="catalog-results">
           {sorted.map((card, index) => <ChannelCard channel={card.channel} facets={card.facets} eager={index < 8} />)}
         </ul>
-        <p class="empty" id="catalog-empty" hidden>За вибраними умовами проєктів не знайдено.</p>
+        <p class="empty" id="catalog-empty" hidden>За вибраними умовами проєктів не знайдено.{' '}
+          {suggestionsOpen && <>Якщо проєкту немає в каталозі, <a href={suggestProjectPath}>запропонуйте його</a>.</>}</p>
       </div>
 
       <aside id="catalog-facets" class="facets" aria-label="Фільтри каталогу">

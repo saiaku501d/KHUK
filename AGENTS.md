@@ -40,7 +40,7 @@
   renames by migrations are not edits.
   The side panel of a project page and the pages `/edits/<id>/` show it (`src/lib/edit-history.ts`): free text only while it is still on the page; a new field of a record needs its caption in `historyFieldLabels`.
 - Visitors' suggestions: the fields and their rules live only in `src/lib/suggestions.ts` (the form `src/components/SuggestForm.astro`, `worker/index.js` and the
-  panel use them). A new field a visitor may change goes there, into a block of `suggestionGroups` and into `withSuggestion` (`scripts/lib/suggestions.mjs`). Nothing is applied without the moderator;
+  panel use them). A new field a visitor may change goes there, into a block of `suggestionGroups` and into `withSuggestion` (`scripts/lib/suggestions.mjs`). A suggestion with `isNew` is of a project not in the catalog (`src/pages/[suggest].astro`). Nothing is applied without the moderator;
   the queue (`data/suggestions.json`, `data/local-suggestions.sqlite`) is never committed or quoted in docs and tests.
 - Only channels with `verified: true` and without `inRussian` (run in Russian: marked, not shown for now) are published: `isPublished()`.
 - Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds

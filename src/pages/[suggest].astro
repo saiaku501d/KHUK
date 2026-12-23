@@ -1,0 +1,38 @@
+---
+/**
+ * /suggest/ — a visitor's suggestion of a new project. The name of the page is a parameter only so that a build where
+ * suggestions are closed (lib/suggestions-setup.ts) has no such page at all, as with the forms of edits.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SuggestForm from '../components/SuggestForm.astro';
+import rawChannels from '../data/channels.json';
+import { addressKey } from '../lib/addresses';
+import { publishedChannels, type Channel } from '../lib/channels';
+import { suggestionsOpen, suggestProjectPath } from '../lib/suggestions-setup';
+
+export function getStaticPaths() {
+  return suggestionsOpen ? [{ params: { suggest: suggestProjectPath.replaceAll('/', '') } }] : [];
+}
+
+// Only the published ones: what waits for a check is not told of.
+const known = Object.fromEntries(publishedChannels(rawChannels as Channel[]).flatMap(channel =>
+  channel.links.map(link => [addressKey(link.url), [channel.name, channel.slug] as [string, string]])));
+---
+
+<BaseLayout title="Запропонувати проєкт" description="Запропонувати український проєкт для каталогу." noindex>
+  <main class="suggest">
+    <a class="back" href="/projects/">← Проєкти</a>
+    <h1>Запропонувати проєкт</h1>
+    <SuggestForm known={known} />
+  </main>
+</BaseLayout>
+
+<style>
+  .suggest { box-sizing: border-box; max-width: 860px; margin: 0 auto; padding: 20px 24px 40px; }
+  .back { display: inline-block; margin-bottom: 14px; font-size: .88rem; }
+  h1 { margin: 0 0 8px; font-size: 1.8rem; }
+  @media (max-width: 600px) {
+    .suggest { padding: 16px 14px 28px; }
+    h1 { font-size: 1.5rem; }
+  }
+</style>

@@ -4,14 +4,15 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { batchSize, handleApi, rateLimits } from '../worker/index.js';
-import { checkSuggestion, suggestionFields, suggestionGroups, suggestionLimits } from '../src/lib/suggestions.ts';
+import { checkSuggestion, newProjectGroups, suggestionFields, suggestionGroups, suggestionLimits } from '../src/lib/suggestions.ts';
 import { historyFieldLabels, projectHistory } from '../src/lib/edit-history.ts';
+import { addressKey } from '../src/lib/addresses.ts';
 import { linkIssue } from '../src/lib/link-policy.ts';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { recordVersion } from '../scripts/lib/channel-editor.mjs';
 import { historyProblems, readHistory } from '../scripts/lib/edit-history.mjs';
 import { localDatabase } from '../scripts/lib/local-suggestions.mjs';
-import { decided, pullSuggestions, readSuggestions, suggestionsSource, withSuggestion } from '../scripts/lib/suggestions.mjs';
+import { decided, projectFromSuggestion, pullSuggestions, readSuggestions, suggestionsSource, withSuggestion } from '../scripts/lib/suggestions.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
 const tagGroups = [{ id: 'theme', label: 'Тематика', tags: ['Фурі', 'Неко'] }];
@@ -208,6 +209,103 @@ test('панель: прийняти, відкрити в редакторі, в
     assert.deepEqual(await historyProblems(file('edit-history.jsonl')), []);
     const row = projectHistory(history, (await records())[0]).find(item => item.author === 'Тарас');
     assert.deepEqual([row.origin, row.author, row.fields[0].after], ['Пропозиція відвідувача', 'Тарас', ['Оголеність']]);
+  } finally {
+    await new Promise(resolve => { server.close(resolve); });
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+const propose = (changes, rest = {}) => ({ isNew: true, changes, ...rest });
+const page = '<div class="tgme_page"><div class="tgme_page_title"><span>Нявки | 18+</span></div><div class="tgme_page_extra">1 234 subscribers</div><div class="tgme_page_description">Тут живуть нявки.</div></div>';
+
+test('новий проєкт: досить посилання; прибирати й виправляти ще нічого', () => {
+  assert.deepEqual(checkSuggestion(propose({ links: links({ added: [{ url: 'https://t.me/nyavky' }] }) })).suggestion, propose({ links: links({ added: [{ url: 'https://t.me/nyavky' }] }) }));
+  assert.match(checkSuggestion(propose({ name: 'Нявки' }, { comment: 'Гарний канал' })).error, /Додайте посилання/);
+  assert.match(checkSuggestion(propose({ links: links({ added: [{ url: 'https://vk.com/nyavky' }] }) })).error, /російські/);
+  const added = [{ url: 'https://t.me/nyavky' }];
+  for (const changes of [{ links: links({ added, removed: ['https://t.me/a'] }) }, { links: links({ added, changed: [{ url: 'https://t.me/a', private: true }] }) },
+    { links: links({ added }), tags: list(['Неко'], ['Фурі']) }, { links: links({ added }), sourceDescriptions: [{ url: 'https://t.me/nyavky', text: 'Опис каналу українською.' }] }])
+    assert.ok(checkSuggestion(propose(changes)).error, JSON.stringify(changes));
+  assert.equal(newProjectGroups[0].id, 'links');
+  assert.deepEqual(newProjectGroups.flatMap(group => group.fields).toSorted(), Object.keys(suggestionFields).filter(key => key !== 'sourceDescriptions').toSorted());
+  for (const url of ['https://t.me/s/Nyavky', 'https://t.me/nyavky/15', 'https://telegram.me/nyavky']) assert.equal(addressKey(url), 'https://t.me/nyavky');
+});
+
+test('новий проєкт: чернетка — зі сторінки Telegram, слова відвідувача поверх неї', () => {
+  const { suggestion } = checkSuggestion(propose({ categories: list(['Арт']), kinds: list(['drawn', 'comics']), level: 'nude',
+    links: links({ added: [{ url: 'https://t.me/s/nyavky/15', private: true }, { url: 'https://t.me/nyavky/3019', label: 'Комішки' }, { url: 'https://www.instagram.com/nyavky' }] }) }));
+  const alone = projectFromSuggestion(suggestion, { tagGroups, now });
+  assert.deepEqual([alone.name, alone.level, alone.kinds, alone.verified], ['', 'nude', ['comics'], true]);
+  assert.deepEqual(alone.links.map(({ url }) => url), ['https://t.me/nyavky', 'https://t.me/nyavky/3019', 'https://www.instagram.com/nyavky']);
+  const base = { ...alone, name: 'Нявки', level: null, links: [{ platform: 'telegram', url: 'https://t.me/nyavky', subscribers: { count: 1234 } }] };
+  const read = projectFromSuggestion(suggestion, { tagGroups, now, base });
+  assert.deepEqual([read.name, read.level, read.links.length], ['Нявки', 'nude', 3]);
+  assert.deepEqual(read.links[0], { platform: 'telegram', url: 'https://t.me/nyavky', subscribers: { count: 1234 }, private: true });
+});
+
+test('панель: запропонований проєкт — заповнити, додати з підписом, відкласти; наявний видно одразу', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-'));
+  const file = name => join(dir, name);
+  const item = (id, urls, rest = {}, changes = {}) => ({ id, createdAt: now, status: 'new', isNew: true, changes: { links: links({ added: urls.map(url => ({ url })) }), ...changes }, ...rest });
+  await writeFile(file('channels.json'), JSON.stringify([{ ...channel, verified: false }]));
+  await writeFile(file('authors.json'), '[]');
+  await writeFile(file('tags.json'), JSON.stringify(tagGroups));
+  await writeFile(file('candidates.json'), JSON.stringify([{ id: 'ca-1', name: 'Пісочниця', links: [{ platform: 'x', url: 'https://x.com/pisok' }], note: 'мало вмісту', addedAt: now, reviewedAt: '2026-12-01' }]));
+  await writeFile(file('suggestions.json'), JSON.stringify([
+    item('n', ['https://t.me/nyavky'], { author: 'Оля', comment: '<b>Гарний</b>' }, { level: 'nude', categories: list(['Арт']) }),
+    item('t', ['https://t.me/s/kotyky']), item('k', ['https://x.com/pisok'], {}, { name: 'Пісок' }), item('g', ['https://t.me/nemaie'], {}, { name: 'Зниклий' }),
+    { id: 'e', createdAt: now, status: 'new', projectId: channel.id, changes: { name: 'Киці' } },
+  ]));
+  const server = createPanelServer({
+    dataFile: file('channels.json'), tagsFile: file('tags.json'), candidatesFile: file('candidates.json'), coversDir: dir, archiveDir: file('archive'), suggestionsSource: { url: 'http://127.0.0.1:9', token: 'x', local: true },
+    fetchPage: async url => (url.endsWith('nyavky') ? page : '<div class="tgme_page"></div>'), fetcher: async () => { throw new TypeError('fetch failed'); },
+  });
+  await new Promise(resolve => { server.listen(0, '127.0.0.1', resolve); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const records = async () => JSON.parse(await readFile(file('channels.json'), 'utf8'));
+  const statuses = async () => Object.fromEntries((await readSuggestions(file('suggestions.json'))).map(({ id, status }) => [id, status]));
+  try {
+    const queue = await (await fetch(`${base}/suggestions`)).text();
+    const token = /name="token" value="([0-9a-f]+)"/.exec(queue)[1];
+    const post = (path, fields) => fetch(`${base}${path}`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ token, ...fields }) });
+    const card = id => new RegExp(`id="s-${id}"[\\s\\S]*?</section>`).exec(queue)[0];
+    assert.match(card('n'), /formaction="\/lookup"/);
+    assert.match(card('n'), /&lt;b&gt;Гарний/);
+    assert.match(card('t'), /Уже є в каталозі: <a[^>]*>Котики<\/a> \(не опубліковано\)/);
+    assert.doesNotMatch(card('t'), /Заповнити/);
+    assert.match(card('k'), /Серед кандидатів: [\s\S]*мало вмісту/);
+    assert.match(card('k'), /\/new\?suggestion=k&amp;candidate=ca-1/);
+
+    assert.equal((await post('/suggestions', { id: 'n', decision: 'accept' })).status, 422, 'без форми не додається');
+    const filled = await post('/lookup', { url: 'https://t.me/nyavky', suggestion: 'n' });
+    assert.equal(filled.status, 200);
+    const html = await filled.text();
+    assert.match(html, /name="name" value="Нявки \| 18\+"/);
+    assert.match(html, /name="link\.0\.count" value="1234"/);
+    assert.match(html, /name="level" value="nude"[^>]* checked/);
+    assert.match(html, /name="suggestion" value="n"/);
+    assert.equal((await records()).length, 1);
+
+    assert.equal((await post('/new', { suggestion: 'e', name: 'Нявки', verified: '1', 'link.0.url': 'https://t.me/nyavky' })).status, 422, 'правка — не новий проєкт');
+    assert.equal((await post('/new', { suggestion: 'n', name: 'Нявки', level: 'nude', categories: 'Арт', verified: '1', 'link.0.url': 'https://t.me/nyavky' })).status, 303);
+    const [, created] = await records();
+    assert.deepEqual([created.name, created.level, created.verified], ['Нявки', 'nude', true]);
+    const [entry] = await readHistory(file('edit-history.jsonl'));
+    assert.deepEqual([entry.action, entry.origin, entry.author, entry.subject.id], ['created', 'community', 'Оля', created.id]);
+    assert.deepEqual(projectHistory([entry], created).map(row => [row.title, row.origin, row.author]), [['Додано до каталогу', 'Пропозиція відвідувача', 'Оля']]);
+    assert.equal((await post('/new', { suggestion: 'n', name: 'Ще', verified: '1', 'link.0.url': 'https://t.me/shche_odyn' })).status, 409, 'двічі не додається');
+
+    // The channel does not open: what the visitor wrote stays in the form.
+    const gone = await post('/lookup', { url: 'https://t.me/nemaie', suggestion: 'g' });
+    assert.equal(gone.status, 404);
+    const kept = await gone.text();
+    assert.match(kept, /name="name" value="Зниклий"/);
+    assert.match(kept, /немає каналу чи групи/);
+    assert.equal((await post('/candidates/keep', { suggestion: 'g', name: 'Зниклий', 'link.0.url': 'https://t.me/nemaie' })).status, 303);
+    assert.match(await (await fetch(`${base}/new?suggestion=k&candidate=ca-1`)).text(), /name="name" value="Пісок"[\s\S]*name="link\.0\.url" value="https:\/\/x\.com\/pisok"/);
+    await post('/suggestions', { id: 't', decision: 'done' });
+    assert.deepEqual(await statuses(), { n: 'accepted', t: 'accepted', k: 'new', g: 'rejected', e: 'new' });
+    assert.match(await (await fetch(`${base}/suggestions`)).text(), /Зниклий \(новий проєкт\)/);
   } finally {
     await new Promise(resolve => { server.close(resolve); });
     await rm(dir, { recursive: true, force: true });

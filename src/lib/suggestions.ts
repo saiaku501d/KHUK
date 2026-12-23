@@ -1,5 +1,5 @@
-// Visitors' suggestions of edits: which fields of a project can be suggested and how a suggestion is checked. The same
-// rules run in the form (pages/projects/[slug]/suggest.astro), in the site's Worker (worker/index.js) and in the local
+// Visitors' suggestions of edits and of new projects: which fields can be suggested and how a suggestion is checked. The same
+// rules run in the form (components/SuggestForm.astro), in the site's Worker (worker/index.js) and in the local
 // panel when it takes the suggestions. Nothing a visitor sends changes the catalog by itself: the moderator decides.
 //
 // A list goes as what to add and what to remove, not whole: the catalog may have changed since the page was built.
@@ -22,7 +22,8 @@ export type LinkChange = { url: string; label?: string; private?: boolean; inact
 export type LinksChange = { added: NewLink[]; changed: LinkChange[]; removed: string[] };
 export type SourceText = { url: string; text: string };
 export type SuggestionChanges = Record<string, string | null | ListChange | LinksChange | SourceText[]>;
-export type Suggestion = { projectId: string; changes: SuggestionChanges; comment?: string; author?: string };
+/** Of an edit to a project, or (`isNew`) of a project the catalog does not have: then the changes are from an empty record. */
+export type Suggestion = { projectId?: string; isNew?: true; changes: SuggestionChanges; comment?: string; author?: string };
 
 export type SuggestionOption = { value: string; label: string; description?: string };
 export type SuggestionField = {
@@ -79,6 +80,13 @@ export const suggestionGroups: { id: string; title: string; open: boolean; field
   { id: 'tags', title: 'Теги', open: false, fields: ['tags'] },
   { id: 'descriptions', title: 'Описи', open: false, fields: ['description', 'sourceDescriptions'] },
 ];
+
+/** Of a new project: the links first, they are all it needs; texts of its resources wait until it is in the catalog. */
+const notForNew = ['sourceDescriptions'];
+export const newProjectGroups: typeof suggestionGroups = ['links', 'main', 'level', 'content', 'tags', 'descriptions'].map(id => {
+  const group = suggestionGroups.find(item => item.id === id)!;
+  return { ...group, fields: group.fields.filter(field => !notForNew.includes(field)) };
+});
 
 export const suggestionLimits = { name: 200, names: 20, url: 500, label: 100, note: 200, links: 10, values: 100, texts: 5, comment: 2000, author: 60 };
 /** The whole request: room for the descriptions and everything else. */
@@ -203,10 +211,12 @@ function checkField(key: string, raw: unknown): Checked<SuggestionChanges[string
 
 /**
  * A suggestion as the form sends it, clean, or `error` in words for the visitor. Without changes it needs a comment: a
- * request the fields have no place for (the project stopped, the page should go).
+ * request the fields have no place for (the project stopped, the page should go). A new project needs a link.
  */
 export function checkSuggestion(input: unknown): { suggestion: Suggestion; error?: undefined } | { error: string; suggestion?: undefined } {
-  if (!isObject(input) || typeof input.projectId !== 'string' || !/^ch-[0-9a-f]{8}$/.test(input.projectId)) return { error: 'Невідомий проєкт.' };
+  if (!isObject(input)) return wrong;
+  const isNew = input.isNew === true;
+  if (!isNew && (typeof input.projectId !== 'string' || !/^ch-[0-9a-f]{8}$/.test(input.projectId))) return { error: 'Невідомий проєкт.' };
   if (input.changes !== undefined && !isObject(input.changes)) return wrong;
   const changes: SuggestionChanges = {};
   for (const [key, raw] of Object.entries(input.changes ?? {})) {
@@ -214,10 +224,16 @@ export function checkSuggestion(input: unknown): { suggestion: Suggestion; error
     if (checked.error !== undefined) return { error: checked.error };
     changes[key] = checked.value;
   }
+  if (isNew) {
+    if (Object.keys(changes).some(key => notForNew.includes(key))) return wrong;
+    if (!(changes.links as LinksChange | undefined)?.added.length) return { error: 'Додайте посилання на проєкт: канал, сторінку чи сайт.' };
+    // There is nothing to take away or to correct yet.
+    if (Object.values(changes).some(value => isObject(value) && ((value.removed as unknown[]).length || (value as LinksChange).changed?.length))) return wrong;
+  }
   const comment = cleanText(input.comment);
   if (comment.length > suggestionLimits.comment) return { error: `Коментар: не довше ${suggestionLimits.comment} символів.` };
   if (!Object.keys(changes).length && !comment) return { error: 'Змініть хоча б одне поле або напишіть коментар.' };
   const author = cleanLine(input.author);
   if (author.length > suggestionLimits.author || hasAddress(author)) return { error: `Підпис: до ${suggestionLimits.author} символів, без посилань.` };
-  return { suggestion: { projectId: input.projectId, changes, ...(comment ? { comment } : {}), ...(author ? { author } : {}) } };
+  return { suggestion: { ...(isNew ? { isNew: true as const } : { projectId: input.projectId as string }), changes, ...(comment ? { comment } : {}), ...(author ? { author } : {}) } };
 }
