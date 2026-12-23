@@ -63,14 +63,14 @@ test('пропозиція: посилання — за правилами ка�
 test('пропозиція в записі: списки — різницею, те, що означає категорія, не записується, дані лишаються правильними', () => {
   const { suggestion } = checkSuggestion(suggest({
     name: 'Киці', aliases: list(['Котики', 'Киці']), categories: list(['Переклад']), kinds: list(['comics', 'drawn']), origin: list(['others']), sources: 'with', traits: list(['ai']),
-    tags: list(['Фурі', 'Немає такого']), maxLevel: 'explicit', depicted: list(['men', 'women']), description: 'Канал про котиків.',
+    tags: list(['Фурі', 'Немає такого']), maxLevel: 'explicit', depicted: list(['femboys', 'men', 'women']), description: 'Канал про котиків.',
     links: links({ added: [{ url: 'https://www.instagram.com/kotyky', label: 'Instagram' }, { url: 'https://T.me/kotyky/' }], changed: [{ url: 'https://t.me/kotyky', private: true, label: 'Канал', inactive: { note: 'видалено' } }],
       removed: ['https://www.patreon.com/kotyky', 'https://t.me/davno-nemaie'] }),
     sourceDescriptions: [{ url: 'https://www.instagram.com/kotyky', text: 'Малюю котиків щодня і ще трохи.' }, { url: 'https://chuzhe.example/', text: 'Чужий текст' }],
   }));
   const next = withSuggestion(channel, suggestion, { tagGroups, now });
   assert.deepEqual([next.name, next.aliases, next.categories, next.kinds, next.origin, next.sources, next.ai, next.selfDepicted, next.tags, next.depicted, next.maxLevel],
-    ['Киці', ['Котики'], ['Арт', 'Переклад'], ['comics'], null, 'with', true, false, ['Фурі', 'Неко'], ['women', 'men'], 'explicit']);
+    ['Киці', ['Котики'], ['Арт', 'Переклад'], ['comics'], null, 'with', true, false, ['Фурі', 'Неко'], ['women', 'men', 'femboys'], 'explicit']);
   assert.deepEqual(next.links, [{ platform: 'telegram', url: 'https://t.me/kotyky', label: 'Канал', private: true, inactive: { note: 'видалено', since: '2026-12-23' } }, { platform: 'instagram', url: 'https://www.instagram.com/kotyky' }]);
   assert.deepEqual(next.sourceDescriptions, [{ url: 'https://www.instagram.com/kotyky', language: 'uk', observedOn: '2026-12-23', text: 'Малюю котиків щодня і ще трохи.' }]);
   assert.deepEqual(validateChannels([next], tagGroups, []), []);

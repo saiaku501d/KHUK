@@ -16,7 +16,7 @@ export type Paywall = 'partial' | 'full';
 export type Level = 'none' | MaxLevel;
 export type MaxLevel = 'light' | 'erotic' | 'nude' | 'explicit';
 /** Who is depicted; several values when the channel shows more than one. */
-export type Depicted = 'women' | 'men' | 'futa';
+export type Depicted = 'women' | 'men' | 'femboys' | 'futa';
 /** Interactions shown: solo, male/female, male/male, female/female. */
 export type Interaction = 'solo' | 'mf' | 'mm' | 'ff';
 
@@ -209,10 +209,12 @@ export function bolderLevel(channel: Pick<Channel, 'level' | 'maxLevel'>) {
   return max && channel.level && max !== channel.level ? max : null;
 }
 
-export const depictedLabels: Record<Depicted, string> = { women: 'Жінки', men: 'Чоловіки', futa: 'Фута' };
+export const depictedLabels: Record<Depicted, string> = { women: 'Жінки', men: 'Чоловіки', femboys: 'Фембої', futa: 'Фута' };
+export const depictedOrder = Object.keys(depictedLabels) as Depicted[];
 export const interactionLabels: Record<Interaction, string> = { solo: 'Соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж' };
 export const depictedDescriptions: Record<Depicted, string> = {
-  women: 'Жінки чи жіночі персонажі.', men: 'Чоловіки чи чоловічі персонажі.', futa: 'Персонажі з жіночим тілом і чоловічими геніталіями.',
+  women: 'Жінки чи жіночі персонажі.', men: 'Чоловіки чи чоловічі персонажі.',
+  femboys: 'Хлопці з підкреслено жіночною зовнішністю чи одягом. «Чоловіки» — окремо, лише якщо є й інші.', futa: 'Персонажі з жіночим тілом і чоловічими геніталіями.',
 };
 export const interactionDescriptions: Record<Interaction, string> = {
   solo: 'Одна людина чи персонаж у кадрі.', mf: 'Чоловік і жінка.', mm: 'Чоловік і чоловік.', ff: 'Жінка й жінка.',
