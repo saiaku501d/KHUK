@@ -4,11 +4,13 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { telegramTarget, urlKey } from '../../src/lib/addresses.ts';
+import { urlKey } from '../../src/lib/addresses.ts';
 import { classification, originsOf, origins, storedOrigin } from '../../src/lib/classification.ts';
+import { suggestionRef } from '../../src/lib/community.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
 import { platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
 import { checkSuggestion, suggestionFields } from '../../src/lib/suggestions.ts';
+import { channelAt, mainChannelLink } from './channel-readers.mjs';
 import { EditProblem, emptyChannel, kyivNow, settled, writeChannels } from './channel-editor.mjs';
 
 export const suggestionsFile = fileURLToPath(new URL('../../data/suggestions.json', import.meta.url));
@@ -37,36 +39,56 @@ export async function writeSuggestions(file, list) {
   await writeChannels(file, list);
 }
 
+const siteCall = ({ url, token }, fetcher) => async (path, options = {}) => {
+  const response = await fetcher(`${url}${path}`, {
+    ...options, headers: { authorization: `Bearer ${token}`, ...(options.body ? { 'content-type': 'application/json' } : {}) }, signal: AbortSignal.timeout(10_000), redirect: 'error',
+  });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(answer.error ?? `код ${response.status}`);
+  return answer;
+};
+
 /**
  * Takes new suggestions into the file, then tells the site to forget them: in this order a failure between the two
  * only brings the same ones again, and they are known by their ids. Checked once more: the file must hold only what the panel understands.
+ * What it does not (the site is newer than this panel) stays on the site and is counted, not lost. Returns `{ added, unclear }`.
  */
-export async function pullSuggestions(file, { url, token }, { fetcher = fetch } = {}) {
-  const call = async (path, options = {}) => {
-    const response = await fetcher(`${url}${path}`, {
-      ...options, headers: { authorization: `Bearer ${token}`, ...(options.body ? { 'content-type': 'application/json' } : {}) }, signal: AbortSignal.timeout(10_000), redirect: 'error',
-    });
-    const answer = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(answer.error ?? `код ${response.status}`);
-    return answer;
-  };
+export async function pullSuggestions(file, source, { fetcher = fetch } = {}) {
+  const call = siteCall(source, fetcher);
   let added = 0;
+  const unclear = new Set();
   // The site gives them in portions; the limit is against a site that never forgets.
   for (let round = 0; round < 20; round += 1) {
     const { suggestions } = await call('/api/suggestions');
     if (!Array.isArray(suggestions)) throw new Error('відповідь без пропозицій');
-    if (!suggestions.length) break;
+    const taken = suggestions.filter(item => typeof item?.id === 'string' && checkSuggestion(item).suggestion);
+    for (const item of suggestions) if (!taken.includes(item)) unclear.add(item?.id);
+    if (!taken.length) break;
     const list = await readSuggestions(file);
     const known = new Set(list.map(item => item.id));
-    const fresh = suggestions.filter(item => typeof item.id === 'string' && !known.has(item.id)).flatMap(item => {
-      const { suggestion } = checkSuggestion(item);
-      return suggestion ? [{ id: item.id, createdAt: String(item.createdAt), status: 'new', ...suggestion }] : [];
-    });
+    const fresh = taken.filter(item => !known.has(item.id))
+      .map(item => ({ id: item.id, createdAt: String(item.createdAt), status: 'new', ...checkSuggestion(item).suggestion }));
     if (fresh.length) await writeSuggestions(file, [...list, ...fresh]);
     added += fresh.length;
-    await call('/api/suggestions/taken', { method: 'POST', body: JSON.stringify({ ids: suggestions.map(item => item.id) }) });
+    await call('/api/suggestions/taken', { method: 'POST', body: JSON.stringify({ ids: taken.map(item => item.id) }) });
   }
-  return added;
+  return { added, unclear: unclear.size };
+}
+
+/**
+ * Tells the site the decisions it does not know yet, for the page /edits/ where the visitor follows their suggestion.
+ * `told` — what the site was last told: a decision made without a connection goes with the next ones.
+ */
+export async function tellDecisions(file, source, { fetcher = fetch } = {}) {
+  const call = siteCall(source, fetcher);
+  const news = (await readSuggestions(file)).filter(item => suggestionRef(item.id) && item.status !== (item.told ?? 'new'));
+  for (let start = 0; start < news.length; start += 100) {
+    const part = news.slice(start, start + 100);
+    await call('/api/suggestions/decided', { method: 'POST', body: JSON.stringify({ decisions: part.map(({ id, status }) => ({ id, status: status === 'new' ? 'taken' : status })) }) });
+    const told = new Map(part.map(item => [item.id, item.status]));
+    await writeSuggestions(file, (await readSuggestions(file)).map(item => (told.has(item.id) ? { ...item, told: told.get(item.id) } : item)));
+  }
+  return news.length;
 }
 
 /** The suggestion with the decision made; `accepted`, `rejected` or `new` again. */
@@ -140,19 +162,19 @@ export function withSuggestion(channel, { changes }, { tagGroups, now = kyivNow(
   return settled(next);
 }
 
-/** The Telegram channel of a suggested project: the panel can read the rest from its page. */
-export const suggestedTelegram = ({ changes }) => changes.links.added.find(link => telegramTarget(link.url)) ?? null;
+/** The channel of a suggested project the panel can read the rest from: Telegram or YouTube. */
+export const suggestedChannel = ({ changes }) => mainChannelLink(changes.links.added);
 
 /**
- * The draft of a suggested project for the form. `base` — what is known already: read from its Telegram page
- * (lookupTelegram) or nothing. What the visitor wrote goes over it.
+ * The draft of a suggested project for the form. `base` — what is known already: read from its page
+ * (lookupChannel) or nothing. What the visitor wrote goes over it.
  */
 export function projectFromSuggestion(suggestion, { tagGroups, now, base = emptyChannel() }) {
   const links = { added: [], changed: [], removed: [] };
-  const telegram = suggestedTelegram(suggestion);
+  const main = suggestedChannel(suggestion);
   for (const link of suggestion.changes.links.added) {
-    // t.me/s/<name> and a link to a post are the channel itself.
-    const { url, ...rest } = link === telegram ? { ...link, url: telegramTarget(link.url).page } : link;
+    // t.me/s/<name>, a link to a post, a tab of a YouTube channel are the channel itself.
+    const { url, ...rest } = link === main ? { ...link, url: channelAt(link.url).page } : link;
     if (!base.links.some(item => item.url === url)) links.added.push({ url, ...rest });
     else if (Object.keys(rest).length) links.changed.push({ url, ...rest });
   }

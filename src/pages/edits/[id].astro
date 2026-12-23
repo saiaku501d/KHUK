@@ -4,6 +4,7 @@
  * published projects have pages; what of them is public — src/lib/edit-history.ts. Not for search engines.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditIcon from '../../components/EditIcon.astro';
 import rawChannels from '../../data/channels.json';
 import rawHistory from '../../data/edit-history.jsonl?raw';
 import { publishedChannels, type Channel } from '../../lib/channels';
@@ -28,7 +29,7 @@ const heading = row.title ?? 'Правка запису';
 <BaseLayout title={`${heading}: ${channel.name}`} noindex>
   <main class="edit">
     <a class="back" href={`${projectPath}#history`}>← Історія змін: {channel.name}</a>
-    <h1>{heading}</h1>
+    <h1><EditIcon kind={row.kind} /> {heading}</h1>
     <p class="subject">Проєкт: <a href={projectPath}>{channel.name}</a></p>
 
     <dl class="facts">
@@ -36,6 +37,7 @@ const heading = row.title ?? 'Правка запису';
       <div><dt>Час</dt><dd><time datetime={row.at}>{historyTime(row.at)}</time></dd></div>
       <div><dt>Джерело</dt><dd>{row.origin}</dd></div>
       {row.author && <div><dt>Підпис</dt><dd>{row.author}</dd></div>}
+      {row.ref && <div><dt>Пропозиція</dt><dd>№ {row.ref}</dd></div>}
       {submitted && <div><dt>{submitted.title}</dt><dd><time datetime={submitted.at}>{historyTime(submitted.at)}</time></dd></div>}
       {row.source && <div><dt>Виокремлено з проєкту</dt><dd><a href={row.source.href}>{row.source.name}</a></dd></div>}
     </dl>
@@ -67,7 +69,7 @@ const heading = row.title ?? 'Правка запису';
 <style>
   .edit { box-sizing: border-box; max-width: 940px; margin: 0 auto; padding: 20px 24px 40px; }
   .back { display: inline-block; margin-bottom: 14px; font-size: .88rem; overflow-wrap: anywhere; }
-  h1 { margin: 0 0 6px; font-size: 1.8rem; }
+  h1 { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; font-size: 1.8rem; }
   .subject { margin: 0 0 20px; color: var(--muted); overflow-wrap: anywhere; }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 20px; margin: 0 0 26px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
   dt { margin-bottom: 4px; color: var(--muted); font-size: .76rem; }

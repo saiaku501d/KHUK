@@ -1,0 +1,30 @@
+---
+/** What kind of record a row of the history is, at a glance: a sign in its own colour. The word for it stands beside (editKinds in src/lib/community.ts). */
+import type { EditKind } from '../lib/community';
+
+interface Props { kind: EditKind }
+const { kind } = Astro.props;
+const paths: Record<EditKind, string> = {
+  added: 'M12 5v14M5 12h14',
+  split: 'M12 3v6M12 9c0 6-6 4-6 11M12 9c0 6 6 4 6 11',
+  submitted: 'M12 3v9M8.5 8.5 12 12l3.5-3.5M4 13v6h16v-6',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  cover: 'M3 5h18v14H3zM21 16l-5-5-8 8M8 9.5h.01',
+  inactive: 'M9 6v12M15 6v12',
+  active: 'M8 5l11 7-11 7z',
+  comment: 'M4 5h16v11H9l-5 4z',
+};
+---
+<span class="icon" data-kind={kind} aria-hidden="true"><svg viewBox="0 0 24 24"><path d={paths[kind]} /></svg></span>
+
+<style>
+  .icon { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 30px; height: 30px; border: 1px solid var(--neutral-line); border-radius: 50%; background: var(--neutral-bg); color: var(--neutral-text); }
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* A new project is the event of the list: the only filled sign. */
+  .icon:is([data-kind='added'], [data-kind='split']) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  [data-kind='added'] svg { stroke-width: 3; }
+  .icon[data-kind='edit'] { border-color: var(--kind-line); background: var(--kind-bg); color: var(--kind-text); }
+  .icon[data-kind='cover'] { border-color: var(--tag-line); background: var(--tag-bg); color: var(--tag-text); }
+  .icon[data-kind='inactive'] { border-color: transparent; background: var(--before-bg); color: var(--before-text); }
+  .icon[data-kind='active'] { border-color: transparent; background: var(--after-bg); color: var(--after-text); }
+</style>

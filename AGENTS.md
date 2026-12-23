@@ -40,16 +40,21 @@
   renames by migrations are not edits.
   The side panel of a project page and the pages `/edits/<id>/` show it (`src/lib/edit-history.ts`): free text only while it is still on the page; a new field of a record needs its caption in `historyFieldLabels`.
 - Visitors' suggestions: the fields and their rules live only in `src/lib/suggestions.ts` (the form `src/components/SuggestForm.astro`, `worker/index.js` and the
-  panel use them). A new field a visitor may change goes there, into a block of `suggestionGroups` and into `withSuggestion` (`scripts/lib/suggestions.mjs`). A suggestion with `isNew` is of a project not in the catalog (`src/pages/[suggest].astro`). Nothing is applied without the moderator;
+  panel use them). A new field a visitor may change goes there, into a block of `suggestionGroups` and into `withSuggestion` (`scripts/lib/suggestions.mjs`). A new `kind` of field also goes into `restore` of the form: the visitor's draft (`src/lib/suggestion-draft.ts`) is put back by it. A suggestion with `isNew` is of a project not in the catalog (`src/pages/[suggest].astro`). Nothing is applied without the moderator;
   the queue (`data/suggestions.json`, `data/local-suggestions.sqlite`) is never committed or quoted in docs and tests.
+- The page «Долучитися» (`/edits/`): what everybody sees of a suggestion is `publicSummary` (`worker/index.js`) and `src/lib/community.ts` — the project, names of fields, the state; never
+  values, comments, signatures or addresses of new projects. `src/data/maintenance.json` holds planned works (the panel) and the last full checks (`recordRun`, called by the sync and check scripts).
 - Only channels with `verified: true` and without `inRussian` (run in Russian: marked, not shown for now) are published: `isPublished()`.
-- Covers downloaded by the panel («Заповнити з Telegram») live in `public/covers/` (not in git); the data holds
+- The panel reads channels (`scripts/lib/channel-readers.mjs`: Telegram, YouTube with `YOUTUBE_API_KEY` from `.env`) to fill in a new project and the new links of an accepted suggestion;
+  what is read is not an edit and does not go into the history.
+- Covers downloaded by the panel («Заповнити з Telegram чи YouTube») live in `public/covers/` (not in git); the data holds
   `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).
   `npm run covers:download` brings the remaining postimg.cc covers there the same way (it does not touch `updatedAt`).
 - `npm run avatars:telegram` keeps Telegram avatars in a local archive (`data/avatars/telegram/`, not in git) for review;
   it never changes the data or the NSFW mark. The panel's «Взяти обкладинкою» copies an archived avatar to `public/covers/`
   («Взяти, NSFW» — marked explicit). `coverNsfw` belongs to that very cover; explicit covers are shown, `censorNsfwCovers`
   (`src/lib/channels.ts`) hides them all at once.
+- The catalog's search looks through `searchTexts()` (`src/lib/search-texts.ts`): a new field shown on the project page goes there too. Spelling and transliteration are in `src/lib/catalog-search.ts`.
 - When a record changes, set its `updatedAt` (the page's technical row shows it as «↻ <date>», before «Додано: <date>»). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
 - `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`
@@ -57,6 +62,8 @@
   (counts and texts carry their own dates).
 - A link that no longer works keeps its place with `inactive: { since, note? }`; use `isWorking()` (`src/lib/activity.ts`) wherever a living
   resource is needed. `npm run check:links` only reports, the moderator marks.
+- `npm start` (`scripts/start.mjs`, `start.cmd`) runs the site, the panel and the page «Керування» (`scripts/control.mjs`: git and the scripts by buttons). `control.mjs` and what it imports use
+  only Node: no data, no packages. A script that reads the records, works for long and writes them back uses `writeRefreshed` (`scripts/lib/channel-editor.mjs`): the panel may be in use meanwhile.
 - Candidates (channels looked at and not in the catalog) live in `data/candidates.json`, local and never committed: the repository is
   public. Only the panel uses them (`scripts/lib/candidates.mjs`); never put their names or addresses into git, docs or tests.
 - Activity («Затишшя», «Неактивний») is worked out from `lastPost` by `projectActivity()` (`src/lib/activity.ts`) and never stored;

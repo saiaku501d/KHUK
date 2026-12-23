@@ -14,8 +14,10 @@ import {
 import { archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, readArchive, useArchiveAvatar } from './lib/avatar-archive.mjs';
 import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
 import { coversDir as defaultCoversDir, imageTypeOf, keepImage, maxCoverBytes } from './lib/covers.mjs';
-import { lookupTelegram } from './lib/project-lookup.mjs';
+import { lookupChannel } from './lib/project-lookup.mjs';
+import { readLinks, withReadings } from './lib/channel-readers.mjs';
 import { fetchTelegramPage } from './sync-telegram.mjs';
+import { fetchYoutube } from './sync-youtube.mjs';
 import { authorFromForm, createAuthor, deleteAuthor, emptyAuthor, readAuthors, updateAuthor } from './lib/author-editor.mjs';
 import { authorListPage, authorPage, deletePage, editorPage, knownValues, listPage, splitPage } from './lib/editor-pages.mjs';
 import { candidateListPage, candidatePage } from './lib/candidate-pages.mjs';
@@ -23,9 +25,12 @@ import {
   candidatesFile as defaultCandidatesFile, createCandidate, deleteCandidate, readCandidates, reviewCandidate, updateCandidate, warnOfCandidate,
   withCandidateLinks, withoutPromoted, writeCandidates,
 } from './lib/candidates.mjs';
+import { maintenancePage } from './lib/maintenance-page.mjs';
+import { addPlanned, readMaintenance, removePlanned } from './lib/maintenance.mjs';
+import { suggestionRef } from '../src/lib/community.ts';
 import { suggestionListPage, suggestionWords } from './lib/suggestion-pages.mjs';
 import {
-  decided, projectFromSuggestion, pullSuggestions, readSuggestions, suggestionsFile as defaultSuggestionsFile, suggestionsSource, withSuggestion, writeSuggestions,
+  decided, projectFromSuggestion, pullSuggestions, readSuggestions, suggestionsFile as defaultSuggestionsFile, suggestionsSource, tellDecisions, withSuggestion, writeSuggestions,
 } from './lib/suggestions.mjs';
 import { linkReportFile as defaultLinkReportFile, readLinkReport, suspectLinks } from './lib/link-check.mjs';
 import { isMain } from './lib/is-main.mjs';
@@ -105,28 +110,34 @@ export function createPanelServer(options = {}) {
   const candidatesFile = options.candidatesFile ?? (options.dataFile ? join(dirname(dataFile), 'candidates.json') : defaultCandidatesFile);
   // Visitors' suggestions: data/suggestions.json, not in git either.
   const suggestionsFile = options.suggestionsFile ?? (options.dataFile ? join(dirname(dataFile), 'suggestions.json') : defaultSuggestionsFile);
+  const maintenanceFile = options.maintenanceFile ?? join(dirname(dataFile), 'maintenance.json');
   // What npm run check:links found: links to look at.
   const linkReportFile = options.linkReportFile ?? (options.dataFile ? join(dirname(dataFile), 'link-check.json') : defaultLinkReportFile);
   const suspects = async () => suspectLinks(await readLinkReport(linkReportFile));
   const token = randomBytes(32).toString('hex');
   const serial = queue();
   const tagGroups = async () => JSON.parse(await readFile(tagsFile, 'utf8'));
-  // Where downloaded covers go and how pages and images are fetched: the tests replace all three.
+  // Where downloaded covers go and how pages, the YouTube API and images are fetched: the tests replace all of them.
   const coversDir = options.coversDir ?? defaultCoversDir;
   const archiveDir = options.archiveDir ?? defaultArchiveDir;
   /** The project's avatars in the archive of Telegram, for its «Обкладинка» section. */
   const archiveOf = async channel => (channel?.id ? archiveChoices(channel, await readArchive(archiveDir)) : []);
   const fetchPage = options.fetchPage ?? (page => fetchTelegramPage(page, { retries: 1 }));
+  const fetchJson = options.fetchJson ?? (async url => {
+    if (!process.env.YOUTUBE_API_KEY) throw new EditProblem('Для YouTube потрібен ключ — впишіть YOUTUBE_API_KEY у .env і перезапустіть панель (README, «Підписники й описи з YouTube»).');
+    return fetchYoutube(url);
+  });
   const fetcher = options.fetcher ?? fetch;
 
   /**
    * Writes what an edit changed, then its history. The history is read first: a file broken by a merge stops the
-   * edit before anything is written, so no edit is saved without its entry.
+   * edit before anything is written, so no edit is saved without its entry. `edited`: the records without what was
+   * read from the links meanwhile (counts and texts are not edits, as with the sync scripts).
    */
-  async function commit(before, after, { now, related, suggestion } = {}) {
+  async function commit(before, after, { now, related, suggestion, edited = after } = {}) {
     await readHistory(historyFile).catch(error => { throw error.broken ? new EditProblem(error.message) : error; });
-    const entries = historyEntries(before, after, {
-      ...(suggestion ? { origin: 'community', author: suggestion.author } : { origin: 'editor' }), appliedAt: now, related,
+    const entries = historyEntries(before, edited, {
+      ...(suggestion ? { origin: 'community', author: suggestion.author, ref: suggestionRef(suggestion.id) } : { origin: 'editor' }), appliedAt: now, related,
     });
     if (after.authors && after.authors !== before.authors) await writeChannels(authorsFile, after.authors);
     if (after.channels && after.channels !== before.channels) await writeChannels(dataFile, after.channels);
@@ -165,8 +176,10 @@ export function createPanelServer(options = {}) {
       const source = options.suggestionsSource ?? suggestionsSource();
       const from = source.local ? 'Джерело — локальний сайт (npm run dev).' : `Джерело — ${source.url}.`;
       try {
-        await serial(() => pullSuggestions(suggestionsFile, source, { fetcher }));
-        return { source: from };
+        const { unclear } = await serial(() => pullSuggestions(suggestionsFile, source, { fetcher }));
+        const notices = unclear ? [`Незрозумілих цій панелі пропозицій: ${unclear}. Вони лишилися на сайті: оновіть код і перезапустіть панель.`] : [];
+        await serial(() => tellDecisions(suggestionsFile, source, { fetcher })).catch(error => notices.push(`Сайт ще не знає останніх рішень: ${error.message}.`));
+        return { source: from, notice: notices.join(' ') };
       } catch (error) {
         if (error instanceof EditProblem) throw error;
         return { source: from, notice: source.local ? 'Локальний сайт не запущено, тож нових пропозицій не забрано.' : `Не вдалося забрати нові пропозиції: ${error.message}.` };
@@ -177,14 +190,22 @@ export function createPanelServer(options = {}) {
     }
   }
 
+  /** What the links an edit adds say of themselves; read before the queue of writes, not to hold it. */
+  async function suggestedReadings(id) {
+    const suggestion = (await readSuggestions(suggestionsFile)).find(item => item.id === id && item.status === 'new');
+    const channel = suggestion && (await readChannels(dataFile)).find(item => item.id === suggestion.projectId);
+    return channel ? readLinks(suggestion.changes.links?.added ?? [], { except: channel.links, fetchPage, fetchJson }) : [];
+  }
+
   /** «Прийняти», «Опрацьовано», «Відхилити», «Повернути в чергу»; returns what to say. */
-  async function decideSuggestion(form) {
+  async function decideSuggestion(form, readings = []) {
     const [id, decision, now] = [form.get('id'), form.get('decision'), kyivNow()];
     if (decision === 'restore') {
       await writeSuggestions(suggestionsFile, decided(await readSuggestions(suggestionsFile), id, 'new'));
       return 'Пропозицію повернуто в чергу.';
     }
     const { suggestions, suggestion } = await waitingSuggestion(id);
+    const said = [];
     if (decision === 'accept') {
       if (suggestion.isNew) throw new EditProblem('Новий проєкт додається з форми: натисніть «Заповнити…».');
       const channels = await readChannels(dataFile);
@@ -193,10 +214,16 @@ export function createPanelServer(options = {}) {
       if (form.get('version') !== recordVersion(channels[index])) throw new EditProblem('Проєкт тим часом змінився. Перегляньте пропозицію ще раз: нижче — уже з новими даними.', { status: 409 });
       const rules = { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now };
       const result = replaceChannel(channels, index, withSuggestion(channels[index], suggestion, rules), rules);
-      if (result.changed) await commit({ channels }, { channels: result.list }, { now, suggestion });
+      if (result.changed) {
+        const { channel, read, notes } = withReadings(result.channel, readings, { today: now.slice(0, 10) });
+        const { list } = replaceChannel(result.list, index, channel, rules);
+        await commit({ channels }, { channels: list }, { now, suggestion, edited: { channels: result.list } });
+        if (read.length) said.push(`Дані нових посилань підтягнуто: ${read.join(', ')}.`);
+        said.push(...notes.map(note => `${note.replace(/\.$/, '')}.`));
+      }
     } else if (!['reject', 'done'].includes(decision)) throw new EditProblem('Невідома дія.');
     await writeSuggestions(suggestionsFile, decided(suggestions, id, decision === 'reject' ? 'rejected' : 'accepted', now));
-    return { accept: 'Пропозицію прийнято, проєкт змінено.', done: 'Позначено опрацьованою.', reject: 'Пропозицію відхилено.' }[decision];
+    return [{ accept: 'Пропозицію прийнято, проєкт змінено.', done: 'Позначено опрацьованою.', reject: 'Пропозицію відхилено.' }[decision], ...said].join(' ');
   }
 
   const candidatesView = async options => candidateListPage(await readCandidates(candidatesFile), {
@@ -281,15 +308,18 @@ export function createPanelServer(options = {}) {
         const [channels, authors, candidates] = [await readChannels(dataFile), await readAuthors(authorsFile), await readCandidates(candidatesFile)];
         const confirmed = form.getAll('candidate');
         const { suggestion } = await suggestionFor(form.get('suggestion'), true);
-        const { draft, notes } = await lookupTelegram(form.get('url') ?? '', {
-          channels, authors, candidates, confirmed, fetchPage, fetcher, coversDir, today: kyivNow().slice(0, 10),
+        const today = kyivNow().slice(0, 10);
+        const { draft, notes, noPicture, source } = await lookupChannel(form.get('url') ?? '', {
+          channels, authors, candidates, confirmed, fetchPage, fetchJson, fetcher, coversDir, today,
         });
         const read = candidates.filter(item => confirmed.includes(item.id)).reduce(withCandidateLinks, draft);
         const filled = suggestion ? projectFromSuggestion(suggestion, { tagGroups: await tagGroups(), base: read }) : read;
-        return send(res, 200, editorPage(filled, {
+        // The other links of a candidate or a suggestion say their own numbers and descriptions.
+        const others = withReadings(filled, await readLinks(filled.links, { except: draft.links, fetchPage, fetchJson }), { today });
+        return send(res, 200, editorPage(others.channel, {
           token, tagGroups: await tagGroups(), known: knownValues(channels), authors,
-          notice: 'Заповнено з Telegram. Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.',
-          lookup: { url: form.get('url'), notes }, candidates: confirmed, suggestion: besideForm(suggestion),
+          notice: `Заповнено з ${source}. Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.`,
+          lookup: { url: form.get('url'), notes: [...notes, ...others.notes], noPicture }, candidates: confirmed, suggestion: besideForm(suggestion),
         }));
       }
       if (req.method === 'GET' && url.pathname === '/') {
@@ -311,9 +341,11 @@ export function createPanelServer(options = {}) {
         const rules = { tagGroups: await tagGroups() };
         const started = channel ?? (suggested ? projectFromSuggestion(suggested, rules) : candidate ? emptyChannel() : null);
         const draft = channel && suggested ? withSuggestion(channel, suggested, rules) : candidate ? withCandidateLinks(started, candidate) : started;
-        return send(res, 200, editorPage(draft, {
+        const readings = channel && suggested ? await readLinks(suggested.changes.links?.added ?? [], { except: channel.links, fetchPage, fetchJson }) : [];
+        const filled = readings.length ? withReadings(draft, readings, { today: kyivNow().slice(0, 10) }) : { channel: draft, notes: [] };
+        return send(res, 200, editorPage(filled.channel, {
           candidates: candidate ? [candidate.id] : [], token, tagGroups: await tagGroups(), known: knownValues(channels), authors: await readAuthors(authorsFile),
-          notice: url.searchParams.get('notice') ?? '', archive: await archiveOf(channel), suspects: await suspects(),
+          notice: [url.searchParams.get('notice'), ...filled.notes].filter(Boolean).join(' · '), archive: await archiveOf(channel), suspects: await suspects(),
           version: channel ? recordVersion(channel) : '', suggestion: besideForm(suggested),
         }));
       }
@@ -359,8 +391,22 @@ export function createPanelServer(options = {}) {
       if (req.method === 'POST' && url.pathname === '/suggestions') {
         form = new URLSearchParams(await bodyText(req));
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
-        const notice = await serial(() => decideSuggestion(form));
+        const readings = form.get('decision') === 'accept' ? await suggestedReadings(form.get('id')) : [];
+        const notice = await serial(() => decideSuggestion(form, readings));
         return redirect(res, `/suggestions?${new URLSearchParams({ notice })}`);
+      }
+      if (req.method === 'GET' && url.pathname === '/maintenance') {
+        return send(res, 200, maintenancePage(await readMaintenance(maintenanceFile), { token, notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'POST' && url.pathname === '/maintenance') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const adding = form.get('action') === 'add';
+        await serial(async () => {
+          const data = await readMaintenance(maintenanceFile);
+          await writeChannels(maintenanceFile, adding ? addPlanned(data, form) : removePlanned(data, form.get('id')));
+        });
+        return redirect(res, `/maintenance?${new URLSearchParams({ notice: adding ? 'Заплановано.' : 'Прибрано.' })}`);
       }
       if (req.method === 'GET' && url.pathname === '/split') {
         const channels = await readChannels(dataFile);
@@ -450,6 +496,10 @@ export function createPanelServer(options = {}) {
       if (!form || error.status === 413) return send(res, error.status, error.message, 'text/plain; charset=utf-8');
       // The same form again, with what was entered and what is wrong.
       if (url.pathname === '/suggestions') return send(res, error.status, await suggestionsView({ error, failed: form.get('id') ?? '' }));
+      if (url.pathname === '/maintenance') {
+        const data = await readMaintenance(maintenanceFile).catch(() => null);
+        return data ? send(res, error.status, maintenancePage(data, { token, error, entered: form })) : send(res, error.status, error.message, 'text/plain; charset=utf-8');
+      }
       const channels = await readChannels(dataFile);
       const authors = await readAuthors(authorsFile);
       if (url.pathname.startsWith('/candidate') && url.pathname !== '/candidates/keep') {

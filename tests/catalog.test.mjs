@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compareItems, emptySelection, matches, nextState, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
+import { compareItems, emptySelection, findItems, matches, nextState, pageCount, pageNumbers, pageSize, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
+import { parseSearch, searchIndex, searchRank } from '../src/lib/catalog-search.ts';
+import { handlesOf, searchTexts } from '../src/lib/search-texts.ts';
+import { slugify } from '../scripts/lib/sheet-import.mjs';
 import {
   categoryBlocks, categorySummary, channelFacets, subscribersBucket, subscribersWord, topChannels, channelLinks, coverView, latestChannels, primarySubscribers, publishedChannels, recordStamp, shortDate, subscribersLabel,
   subscribersBadge, subscribersValue, linkRoles, resourceLevelNote,
@@ -26,7 +29,7 @@ const item = (facets, extra = {}) => ({
     category: [], kind: [], origin: [], sources: [], style: [], activity: [], trait: [], tag: [], platform: [], subscribers: [], level: [],
     depicted: [], interactions: [], explicitness: [], paywall: [], status: [], ...facets,
   },
-  search: '', name: '', updated: '', subscribers: 0, ...extra,
+  search: searchIndex({ names: '', about: '', links: '' }), name: '', updated: '', subscribers: 0, ...extra,
 });
 
 test('дані каталогу проходять перевірку', () => {
@@ -67,16 +70,14 @@ test('публікуються лише перевірені канали', () =
   assert.deepEqual(publishedChannels([base, { ...base, id: 'ch-1', verified: false }]).map(c => c.id), ['ch-00000000']);
 });
 
-test('фільтри: ✓ у групі — «або», ✕ — «без цього», групи разом — «і»; пошук — усі слова', () => {
-  const art = item({ category: ['Арт'], platform: ['telegram'] }, { search: 'куточок софійки арт' });
-  const cosplay = item({ category: ['Косплей'], platform: ['instagram', 'telegram'] }, { search: 'косплей берг' });
+test('фільтри: ✓ у групі — «або», ✕ — «без цього», групи разом — «і»', () => {
+  const art = item({ category: ['Арт'], platform: ['telegram'] });
+  const cosplay = item({ category: ['Косплей'], platform: ['instagram', 'telegram'] });
   const only = include => ({ include, exclude: {} });
   assert.equal(matches(art, only({ category: ['Арт', 'Косплей'] })), true);
   assert.equal(matches(cosplay, only({ category: ['Арт', 'Косплей'] })), true);
   assert.equal(matches(art, only({ category: ['Арт'], platform: ['instagram'] })), false);
   assert.equal(matches(cosplay, only({ platform: ['instagram'] })), true);
-  assert.equal(matches(art, emptySelection(), 'Софійки  куточок'), true);
-  assert.equal(matches(art, emptySelection(), 'софійки берг'), false);
   // ✕ leaves out a channel that has the value, even when it also has a chosen ✓ one.
   assert.equal(matches(cosplay, { include: {}, exclude: { platform: ['instagram'] } }), false);
   assert.equal(matches(art, { include: {}, exclude: { platform: ['instagram'] } }), true);
@@ -104,7 +105,7 @@ test('вибір фільтрів зберігається в адресі: ✓ 
   const selection = { include: { category: ['Арт', 'Косплей'] }, exclude: { platform: ['instagram'] } };
   const params = writeQuery(selection, ' фурі ', 'name');
   assert.deepEqual([...params], [['q', 'фурі'], ['category', 'Арт'], ['category', 'Косплей'], ['not-platform', 'instagram'], ['sort', 'name']]);
-  assert.deepEqual(readQuery(params), { selection, query: 'фурі', sort: 'name' });
+  assert.deepEqual(readQuery(params), { selection, query: 'фурі', sort: 'name', page: 1 });
   assert.equal(readQuery(new URLSearchParams('sort=bogus')).sort, 'updated');
   // One value cannot be both ✓ and ✕: ✓ wins.
   assert.deepEqual(readQuery(new URLSearchParams('category=Арт&not-category=Арт')).selection, { include: { category: ['Арт'] }, exclude: {} });
@@ -426,4 +427,69 @@ test('платний доступ: лише відомі значення, св�
   for (const paywall of ['yes', null, true]) assert.ok(validateChannels([{ ...base, paywall }]).some(line => line.includes('paywall')), String(paywall));
   assert.match(file('src/components/BadgedCover.astro'), /paywallBadges\[channel\.paywall\]/);
   assert.match(file('src/pages/projects/[slug].astro'), /term: 'Платний доступ'/);
+});
+
+const rankOf = (names, query, about = '', links = '') => searchRank(searchIndex({ names, about, links }), parseSearch(query));
+
+test('пошук: те саме слово кирилицею й латинкою, за літерами чи за англійською вимовою', () => {
+  for (const [name, ...queries] of [
+    ['Хтивий Архів', 'хтивий', 'khtyvyi', 'htyvyj', 'xtyvyi', 'arhiv', 'АРХІВ хтив', 'Khtyvyi arkhiv'],
+    ['Хентайний крок', 'хентай', 'hentai', 'khentai', 'hentay'],
+    ['Horny Jail', 'хорні джейл', 'horny jail', 'jai'],
+    ['Cosplay Vibe', 'косплей', 'kosplei', 'вайб'],
+    ['Сховище манґи', 'манга', 'манґа', 'manga', 'skhovyshche', 'shovysche'],
+    ['Джакомо', 'jakomo', 'dzhakomo'],
+    ['Намальовані цицьки', 'tsytsky', 'cycki'],
+    ['Надія на SEX', 'секс', 'nadiia', 'nadiya', 'nadija'],
+    ['КорТян0чки', 'кортяночки', 'kortyanochky'],
+    ['𝕿𝖍𝖊 𝕴𝖓𝖐', 'ink', 'інк'], ['Культ цицьок', 'tsytsok', 'tsytsiok', 'cycyok'], ['Ешʼра', 'ешра', "еш'ра", 'eshra'], ['Purr-purr', 'пурр', 'purr'],
+  ]) for (const query of queries) assert.notEqual(rankOf(name, query), null, `${name} ← ${query}`);
+  for (const [name, query] of [['Анімації', 'аніме'], ['Арт', 'гарт'], ['Корзинка персиків', 'cycki'], ['Хтивий Архів', 'хтивий жовтень']])
+    assert.equal(rankOf(name, query), null, `${name} ← ${query}`);
+  assert.equal(rankOf('Будь-що', ' + '), 0, 'сам знак нічого не шукає');
+});
+
+test('пошук: назву кожного проєкту знайдено й за офіційною транслітерацією', () => {
+  // One name is written upside down («ɐuʎʌ»): no transliteration of it.
+  const missed = publishedChannels(channels).filter(channel => !/[ɐ-ʯ]/.test(channel.name)).filter(channel => {
+    const index = searchIndex(searchTexts(channel));
+    return [channel.name, slugify(channel.name).replaceAll('-', ' ')].some(query => searchRank(index, parseSearch(query)) === null);
+  });
+  assert.deepEqual(missed.map(channel => channel.name), []);
+});
+
+test('пошук: спершу збіг у назві, далі решта; обраний порядок не змінюється', () => {
+  const found = (names, about, extra) => item({}, { search: searchIndex({ names, about, links: '' }), name: names.toLowerCase(), ...extra });
+  const items = [found('Котики', 'Фурі', { updated: '3', subscribers: 9 }), found('Лисиці', 'спільнота для фурі', { updated: '2' }), found('Furry UA', '', { updated: '1' }), found('Берг', 'Косплей', { updated: '4' })];
+  const names = (query, sort) => findItems(items, emptySelection(), query, sort).map(value => value.name);
+  assert.deepEqual(names('фурі', 'updated'), ['furry ua', 'котики', 'лисиці']);
+  assert.deepEqual(names('фурі', 'subscribers-desc')[0], 'котики');
+  assert.deepEqual(names('', 'updated')[0], 'берг');
+});
+
+test('пошук: поля проєкту, імена з адрес і вставлене посилання', () => {
+  assert.deepEqual(handlesOf('https://bsky.app/profile/kotyky.bsky.social'), ['kotyky']);
+  assert.deepEqual(handlesOf('https://kotyky.carrd.co/'), ['kotyky']);
+  assert.deepEqual(['https://t.me/+AbCdEf123', 'https://discord.gg/abcdef', 'https://www.pixiv.net/en/users/123'].flatMap(handlesOf), []);
+  const index = searchIndex(searchTexts({
+    ...base, name: 'Котики', aliases: ['Старі коти'], tags: ['Фурі'], level: 'erotic', depicted: ['femboys'], comment: 'Трохи мемів',
+    links: [{ platform: 'youtube', url: 'https://www.youtube.com/@Pukhnasti', label: 'Другий' }, { platform: 'telegram', url: 'https://t.me/+AbCdEf123' }],
+    sourceDescriptions: [{ url: 'https://t.me/x', text: 'Затишне місце' }],
+  }));
+  const rank = query => searchRank(index, parseSearch(query));
+  for (const query of ['старі', 'пухнасті', '@Pukhnasti', 'https://youtube.com/@Pukhnasti/', 't.me/+AbCdEf123', 'youtube.com/@pukhnasti/videos', 't.me/']) assert.equal(rank(query), 0, query);
+  for (const query of ['https://t.me/kotyky', 't.me/+abc123zzz']) assert.equal(rank(query), null, query);
+  for (const query of ['арт', 'фурі', 'еротика', 'фембої', 'меми', 'затишне', 'ютуб', 'youtube', 'другий']) assert.ok(rank(query) >= 2, query);
+  assert.equal(rank('abcdef'), null, 'код запрошення — не імʼя');
+});
+
+test('сторінки: номер в адресі, скільки їх і які номери видно', () => {
+  assert.equal(writeQuery(emptySelection(), '', 'updated', 1).toString(), '', 'перша — без номера');
+  assert.equal(readQuery(writeQuery(emptySelection(), '', 'updated', 3)).page, 3);
+  for (const value of ['0', '-2', 'два', '']) assert.equal(readQuery(new URLSearchParams({ page: value })).page, 1, value);
+  assert.deepEqual([0, 1, pageSize, pageSize + 1].map(pageCount), [1, 1, 1, 2]);
+  const seen = (page, pages) => pageNumbers(page, pages).map(number => number ?? '…').join(' ');
+  assert.equal(seen(2, 6), '1 2 3 4 5 6');
+  assert.deepEqual([seen(4, 12), seen(5, 12), seen(9, 12), seen(12, 12)], ['1 2 3 4 5 … 12', '1 … 4 5 6 … 12', '1 … 8 9 10 11 12', '1 … 8 9 10 11 12']);
+  for (let page = 1; page <= 9; page++) assert.ok(pageNumbers(page, 9).includes(page) && pageNumbers(page, 9).length === 7);
 });

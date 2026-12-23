@@ -5,6 +5,34 @@ import { draftStore, dropSaved, keepDraft, listDrafts } from './drafts.js';
 
 const store = draftStore();
 dropSaved(store);
+
+const toasts = Object.assign(document.createElement('div'), { className: 'toasts' });
+toasts.setAttribute('role', 'status');
+document.body.append(toasts);
+let toastTimer;
+/**
+ * A notice over the page, seen wherever it is scrolled; one at a time. `go`: { label, action } — a click on it does that.
+ * It goes away by itself after `time` ms, or stays until closed. Returns what closes this very notice.
+ */
+function toast(text, { bad = false, go = null, time = 0 } = {}) {
+  clearTimeout(toastTimer);
+  const item = Object.assign(document.createElement('div'), { className: bad ? 'toast bad' : 'toast' });
+  const close = () => item.remove();
+  const body = Object.assign(document.createElement(go ? 'button' : 'span'), { textContent: text });
+  if (go) {
+    body.type = 'button';
+    body.append(Object.assign(document.createElement('strong'), { textContent: go.label }));
+    body.addEventListener('click', () => { close(); go.action(); });
+  }
+  const cross = Object.assign(document.createElement('button'), { type: 'button', className: 'close', textContent: '×', ariaLabel: 'Закрити сповіщення' });
+  cross.addEventListener('click', close);
+  item.append(body, cross);
+  toasts.replaceChildren(item);
+  if (time) toastTimer = setTimeout(close, time);
+  return close;
+}
+const scrollStyle = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
 for (const place of document.querySelectorAll('[data-drafts]')) listDrafts(place, store);
 
 for (const form of document.querySelectorAll('form[data-editor]')) {
@@ -166,7 +194,9 @@ function sourceLinks(form) {
 /**
  * A picture for the cover (or an author's avatar) from a file, the clipboard or dropped on the block. The panel keeps
  * it in public/covers/ and answers with its address, which goes into the field as if typed: the record changes only
- * when the form is saved. Telegram hides the avatars of explicit channels, so these are added by hand.
+ * when the form is saved. Telegram hides the avatars of explicit channels, so these are added by hand:
+ * a notice says that the picture was not filled in (data-missing — why) and leads here. Ctrl+V works anywhere on the
+ * page, so it scrolls here and its notice leads back.
  */
 function pictureInput(form, box) {
   const field = box.querySelector(`[name="${box.dataset.picture}"]`);
@@ -181,9 +211,23 @@ function pictureInput(form, box) {
     preview.hidden = !address || !field.checkValidity();
     if (!preview.hidden && preview.getAttribute('src') !== address) preview.src = address;
   };
-  const take = async picture => {
+  const place = box.dataset.picture === 'avatar' ? 'аватар' : 'обкладинка';
+  const reveal = () => {
     box.closest('details')?.setAttribute('open', '');
-    if (picture.size > 5 * 1024 * 1024) { status.textContent = 'Зображення завелике (понад 5 МБ).'; return; }
+    box.scrollIntoView({ block: 'center', behavior: scrollStyle() });
+    box.classList.remove('flash');
+    void box.offsetWidth; // the animation starts anew
+    box.classList.add('flash');
+  };
+  const inView = () => {
+    const { top, bottom, height } = box.getBoundingClientRect();
+    return height > 0 && top >= 0 && bottom <= innerHeight;
+  };
+  /** `tell(text, bad)` says it once more where it will be seen: the picture may have come from another end of the page. */
+  const take = async (picture, tell = () => {}) => {
+    box.closest('details')?.setAttribute('open', '');
+    const fail = text => { status.textContent = text; tell(text, true); };
+    if (picture.size > 5 * 1024 * 1024) return fail('Зображення завелике (понад 5 МБ).');
     status.textContent = 'Зберігаю зображення…';
     try {
       const response = await fetch(`/covers?name=${encodeURIComponent(nameFor())}`, { method: 'POST', body: picture,
@@ -193,8 +237,9 @@ function pictureInput(form, box) {
       field.value = answer.cover;
       for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
       status.textContent = 'Зображення додано. Не забудьте зберегти форму.';
+      tell(`Зображення вставлено: ${place}. Не забудьте зберегти форму.`);
     } catch (error) {
-      status.textContent = error instanceof TypeError ? 'Панель не відповідає: чи вона запущена?' : error.message;
+      fail(error instanceof TypeError ? 'Панель не відповідає: чи вона запущена?' : error.message);
     }
   };
 
@@ -216,11 +261,26 @@ function pictureInput(form, box) {
   });
   document.addEventListener('paste', event => {
     const [picture] = images(event.clipboardData?.files);
+    const typing = event.target.closest?.('input, textarea');
+    if (!picture) {
+      if (!typing) toast('У буфері немає зображення.', { bad: true, time: 5000 });
+      return;
+    }
     // Text copied together with its picture goes where it is pasted.
-    if (!picture || (event.target.closest?.('input, textarea') && event.clipboardData.types.includes('text/plain'))) return;
+    if (typing && event.clipboardData.types.includes('text/plain')) return;
     event.preventDefault();
-    take(picture);
+    const [from, away] = [scrollY, !inView()];
+    if (away) reveal();
+    const back = away ? { label: 'Повернутися назад', action: () => scrollTo({ top: from, behavior: scrollStyle() }) } : null;
+    take(picture, (text, bad = false) => toast(text, { bad, go: back, time: bad ? 0 : 8000 }));
   });
+  if (box.dataset.missing) {
+    const close = toast(`Фото не підтягнулося. ${box.dataset.missing.replace(/\.?$/, '.')} Скопіюйте його й натисніть Ctrl+V будь-де на сторінці.`, { bad: true, go: { label: 'До обкладинки', action: reveal } });
+    // Added or brought back by a draft: nothing to remind of.
+    const added = () => { if (field.value.trim()) close(); };
+    field.addEventListener('change', added);
+    form.addEventListener('draft-restored', added);
+  }
   box.addEventListener('dragover', event => {
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();

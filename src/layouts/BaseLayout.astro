@@ -1,9 +1,10 @@
 ---
 import AgeGate from '../components/AgeGate.astro';
-import PalettePicker from '../components/PalettePicker.astro';
+import SettingsMenu from '../components/SettingsMenu.astro';
 import { ageGateDays, ageGateKey } from '../lib/age-gate';
 import { paletteKey, palettes } from '../lib/palettes';
 import '../styles/palettes.css';
+import { communityPath } from '../lib/community';
 import { documentTitle, siteDescription, siteName } from '../lib/site';
 
 interface Props {
@@ -49,7 +50,7 @@ const paletteIds = palettes.map(palette => palette.id);
           document.documentElement.setAttribute("data-age-confirmed", "");
       } catch {}
     </script>
-    <!-- The palette chosen in this browser, before the page shows (no flash of the default one); see PalettePicker. -->
+    <!-- The palette chosen in this browser, before the page shows (no flash of the default one); see SettingsMenu. -->
     <script is:inline define:vars={{ paletteKey, paletteIds }}>
       try {
         const palette = localStorage.getItem(paletteKey);
@@ -63,12 +64,17 @@ const paletteIds = palettes.map(palette => palette.id);
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="/" aria-current={currentPath === '/' ? 'page' : undefined}>{siteName}</a>
-        <nav class="sections" aria-label="Розділи каталогу">
-          <a href="/projects/" aria-current={currentPath.startsWith('/projects') ? 'page' : undefined}>Проєкти</a>
-          <a href="/categories/" aria-current={currentPath.startsWith('/categories') ? 'page' : undefined}>Категорії</a>
-          <a href="/guide/" aria-current={currentPath.startsWith('/guide') ? 'page' : undefined}>Довідник</a>
-        </nav>
-        <PalettePicker />
+        <div class="menus">
+          <nav aria-label="Розділи каталогу">
+            <a href="/projects/" aria-current={currentPath.startsWith('/projects') ? 'page' : undefined}>Проєкти</a>
+            <a href="/categories/" aria-current={currentPath.startsWith('/categories') ? 'page' : undefined}>Категорії</a>
+          </nav>
+          <nav class="service" aria-label="Про каталог">
+            <a href={communityPath} aria-current={currentPath.startsWith(communityPath) ? 'page' : undefined}>Долучитися</a>
+            <a href="/guide/" aria-current={currentPath.startsWith('/guide') ? 'page' : undefined}>Довідник</a>
+          </nav>
+        </div>
+        <SettingsMenu />
       </div>
     </header>
 
@@ -104,7 +110,7 @@ const paletteIds = palettes.map(palette => palette.id);
     color-scheme: dark;
     scroll-padding-top: calc(var(--header-height) + 12px);
   }
-  @media (max-width: 600px) { :root { --header-height: 86px; } }
+  @media (max-width: 680px) { :root { --header-height: 84px; } }
   * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   body {
     margin: 0;
@@ -141,18 +147,23 @@ const paletteIds = palettes.map(palette => palette.id);
     gap: 24px;
   }
   .brand { color: var(--text); font-weight: 800; text-decoration: none; white-space: nowrap; }
-  .sections { display: flex; gap: 4px; }
-  .sections a { color: var(--muted); text-decoration: none; font-size: .92rem; padding: 7px 12px; border-radius: 7px; }
-  .sections a:hover { background: var(--panel-2); color: var(--text); }
-  .sections a[aria-current='page'] { color: var(--text); font-weight: 600; }
+  /* The catalog itself is at the left, what is about it — at the right, beside the settings. */
+  .menus { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 12px; }
+  .menus nav { display: flex; gap: 4px; }
+  .menus a { color: var(--muted); text-decoration: none; font-size: .92rem; padding: 7px 12px; border-radius: 7px; white-space: nowrap; }
+  .menus a:hover { background: var(--panel-2); color: var(--text); }
+  .menus a[aria-current='page'] { color: var(--text); font-weight: 600; }
   .site-footer { margin-top: 32px; background: var(--panel); border-top: 1px solid var(--line); }
   .footer-inner { max-width: var(--page-width); margin: 0 auto; padding: 18px 24px; box-sizing: border-box; color: var(--muted); font-size: .88rem; }
   .footer-inner p { margin: 4px 0; }
   .footer-inner strong { color: var(--text); }
-  @media (max-width: 600px) {
-    /* The sections go under the name: three of them do not fit beside it. */
-    .header-inner { padding: 8px 14px 6px; gap: 2px 12px; flex-wrap: wrap; }
-    .sections { order: 1; width: 100%; margin-left: -12px; }
+  @media (max-width: 680px) {
+    /* The links go under the name: they do not fit beside it. */
+    .header-inner { padding: 6px 14px; gap: 0 12px; flex-wrap: wrap; justify-content: space-between; }
+    .menus { order: 1; flex: none; width: calc(100% + 16px); margin: 0 -8px; gap: 0; overflow-x: auto; scrollbar-width: none; }
+    .menus nav { gap: 0; }
+    .menus a { flex: none; padding: 7px 8px; }
     .footer-inner { padding: 16px 14px; }
   }
+  @media (max-width: 350px) { .menus a { padding: 7px 5px; font-size: .84rem; } }
 </style>

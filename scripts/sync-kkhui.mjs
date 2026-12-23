@@ -46,9 +46,9 @@ async function keepAvatar(avatar, { name, dir }) {
 async function main() {
   const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false }, kkhui: { type: 'string' } } });
   const dir = values.kkhui ? resolve(values.kkhui) : null;
-  const [authors, channels, developers] = [
-    await readAuthors(join(dataDir, 'authors.json')), await readChannels(join(dataDir, 'channels.json')), await developersFrom(dir),
-  ];
+  const developers = await developersFrom(dir);
+  const read = async () => [await readAuthors(join(dataDir, 'authors.json')), await readChannels(join(dataDir, 'channels.json'))];
+  const [authors, channels] = await read();
   const now = kyivNow();
   const result = syncAuthors(authors, channels, developers, { now });
   for (const line of reportLines(result)) console.log(line);
@@ -78,6 +78,7 @@ async function main() {
   else {
     // The history is read first: a file broken by a merge stops the sync before anything is written.
     await readHistory();
+    if (JSON.stringify(await read()) !== JSON.stringify([authors, channels])) throw new Error('Дані тим часом змінено в панелі, тож нічого не записано. Запустіть ще раз.');
     const entries = historyEntries({ authors, channels }, { authors: next, channels: result.channels }, { origin: 'kkhui', appliedAt: now });
     if (changed) await writeChannels(join(dataDir, 'authors.json'), next);
     if (channelsChanged) await writeChannels(join(dataDir, 'channels.json'), result.channels);

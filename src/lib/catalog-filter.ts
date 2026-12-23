@@ -1,4 +1,5 @@
 // Filters and sorting of the catalog page. The same functions run in the browser (the page's script) and in tests.
+import { normalizeSearch, parseSearch, searchRank, type SearchIndex } from './catalog-search.ts';
 
 /**
  * Facets of the catalog. A value goes round off → ✓ include → ✕ exclude → off (as in the KKHUI catalog). Within one
@@ -45,8 +46,8 @@ export const emptySelection = (): Selection => ({ include: {}, exclude: {} });
 
 export type CatalogItem = {
   facets: CardFacets;
-  /** Lowercased name, categories, comment and links for the search box. */
-  search: string;
+  /** What the search looks through (searchIndex of catalog-search.ts); read only when something is searched. */
+  search: SearchIndex;
   name: string;
   updated: string;
   subscribers: number;
@@ -60,23 +61,35 @@ export const sortOptions = {
 } as const;
 export type SortKey = keyof typeof sortOptions;
 export const defaultSort: SortKey = 'updated';
-
-/** «𝕿𝖍𝖊» and other decorative letters are searched as plain ones (NFKC). */
-export const normalizeSearch = (text: string) => text.normalize('NFKC').toLocaleLowerCase('uk-UA').replace(/\s+/g, ' ').trim();
+/** What the default order is called while something is searched. */
+export const foundSortLabel = 'Спершу збіг у назві';
 
 /** A name for sorting: by its first letter or digit, not by an emoji or a quote before it. */
 export const sortName = (name: string) => normalizeSearch(name).replace(/^[^\p{L}\p{N}]+(?=.*[\p{L}\p{N}])/u, '');
 
-/** Whether an item passes the chosen facets and every word of the search. */
-export function matches(item: CatalogItem, selection: Selection, query = '') {
+/** Whether an item passes the chosen facets. */
+export function matches(item: Pick<CatalogItem, 'facets'>, selection: Selection) {
   for (const name of facetNames) {
     const own = item.facets[name];
     const wanted = selection.include[name];
     if (wanted?.length && !wanted.some(value => own.includes(value))) return false;
     if (selection.exclude[name]?.some(value => own.includes(value))) return false;
   }
-  const words = normalizeSearch(query).split(' ').filter(Boolean);
-  return words.every(word => item.search.includes(word));
+  return true;
+}
+
+/**
+ * The items that pass the facets and the search, in the chosen order. In the default order a search puts the projects
+ * found by their names first; an order chosen by the visitor is kept as it is.
+ */
+export function findItems<T extends CatalogItem>(items: readonly T[], selection: Selection, query: string, sort: SortKey): T[] {
+  const terms = parseSearch(query);
+  const compare = compareItems(sort);
+  return items.filter(item => matches(item, selection))
+    .map(item => ({ item, rank: terms.length ? searchRank(item.search, terms) : 0 }))
+    .filter((found): found is { item: T; rank: number } => found.rank !== null)
+    .sort((a, b) => (sort === defaultSort ? a.rank - b.rank : 0) || compare(a.item, b.item))
+    .map(found => found.item);
 }
 
 export function getSort(value: string | null | undefined): SortKey {
@@ -84,9 +97,10 @@ export function getSort(value: string | null | undefined): SortKey {
 }
 
 /** Comparator of the chosen order; ties go by name, so the order never jumps. */
+type Sorted = Pick<CatalogItem, 'name' | 'updated' | 'subscribers'>;
 export function compareItems(sort: SortKey) {
-  const byName = (a: CatalogItem, b: CatalogItem) => a.name.localeCompare(b.name, 'uk');
-  return (a: CatalogItem, b: CatalogItem) => {
+  const byName = (a: Sorted, b: Sorted) => a.name.localeCompare(b.name, 'uk');
+  return (a: Sorted, b: Sorted) => {
     switch (sort) {
       case 'name': return byName(a, b);
       // Channels without a known size go last in both directions.
@@ -97,9 +111,21 @@ export function compareItems(sort: SortKey) {
   };
 }
 
+/** Cards on one page: whole rows on a desktop (5 in a row at full width) and on a phone (2). */
+export const pageSize = 30;
+export const pageCount = (found: number) => Math.max(1, Math.ceil(found / pageSize));
+
+/** The page numbers to show, always in as many places, so the buttons stay under the pointer; null — «…» for the skipped ones. */
+export function pageNumbers(page: number, pages: number): (number | null)[] {
+  if (pages <= 7) return Array.from({ length: pages }, (_, index) => index + 1);
+  if (page <= 4) return [1, 2, 3, 4, 5, null, pages];
+  if (page > pages - 4) return [1, null, pages - 4, pages - 3, pages - 2, pages - 1, pages];
+  return [1, null, page - 1, page, page + 1, null, pages];
+}
+
 /**
  * The selection and search in the page address: «name=value» for ✓, «not-name=value» for ✕, e.g.
- * «?category=Арт&not-platform=instagram&q=фурі&sort=name».
+ * «?category=Арт&not-platform=instagram&q=фурі&sort=name&page=2».
  */
 export function readQuery(params: URLSearchParams) {
   const selection = emptySelection();
@@ -109,10 +135,10 @@ export function readQuery(params: URLSearchParams) {
     if (include.length) selection.include[name] = include;
     if (exclude.length) selection.exclude[name] = exclude;
   }
-  return { selection, query: params.get('q') ?? '', sort: getSort(params.get('sort')) };
+  return { selection, query: params.get('q') ?? '', sort: getSort(params.get('sort')), page: Math.max(1, Math.trunc(Number(params.get('page'))) || 1) };
 }
 
-export function writeQuery(selection: Selection, query: string, sort: SortKey) {
+export function writeQuery(selection: Selection, query: string, sort: SortKey, page = 1) {
   const params = new URLSearchParams();
   if (query.trim()) params.set('q', query.trim());
   for (const name of facetNames) {
@@ -120,6 +146,7 @@ export function writeQuery(selection: Selection, query: string, sort: SortKey) {
     for (const value of selection.exclude[name] ?? []) params.append(`not-${name}`, value);
   }
   if (sort !== defaultSort) params.set('sort', sort);
+  if (page > 1) params.set('page', String(page));
   return params;
 }
 

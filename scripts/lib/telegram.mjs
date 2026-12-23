@@ -1,5 +1,7 @@
 // Reading public Telegram pages (t.me/<name>): the number of subscribers and the channel's description. Used by
 // scripts/sync-telegram.mjs; no network here, so the parsing is tested on saved pages.
+import { kyivNow } from './channel-editor.mjs';
+
 export { telegramTarget } from '../../src/lib/addresses.ts';
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -58,6 +60,21 @@ export function parseLastPost(html) {
     .flatMap(post => /class="tgme_widget_message_date"[^>]*><time datetime="([^"]+)"/.exec(post)?.[1] ?? [])
     .filter(time => !Number.isNaN(Date.parse(time)));
   return times.toSorted((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null;
+}
+
+/**
+ * What a Telegram link says: its page and the day of the last post. Without the posts the rest of the page is still
+ * good (`postsError`). `fetchPage` is the network.
+ */
+export async function readTelegram(target, fetchPage) {
+  const page = parseTelegramPage(await fetchPage(target.page));
+  const posts = postsPage(target);
+  try {
+    const time = posts && parseLastPost(await fetchPage(posts));
+    return { ...page, lastPost: time ? kyivNow(new Date(time)).slice(0, 10) : null };
+  } catch (error) {
+    return { ...page, lastPost: null, postsError: error.message };
+  }
 }
 
 // The record side is shared with the other platforms (scripts/lib/link-sync.mjs).

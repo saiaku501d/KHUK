@@ -1,12 +1,18 @@
 // The site's Worker on Cloudflare: pages are static files, only /api/… comes here (README, «Пропозиції відвідувачів»).
 // A visitor's suggestion waits in D1 (binding SUGGESTIONS) until the moderator's local panel takes it; then it is deleted
-// here. Protected by Turnstile (secret TURNSTILE_SECRET) and by a limit per visitor, counted by a hash of the address with
+// here, and only what everybody may see is left: which project, which fields, how it stands (table suggestion_states,
+// src/lib/community.ts), for the page /edits/. The panel tells the decisions. Protected by Turnstile (secret TURNSTILE_SECRET) and by a limit per visitor, counted by a hash of the address with
 // a secret: the address itself is not stored. The panel comes with SUGGESTIONS_TOKEN.
+import { decidedDays, suggestionRef, waitingDays } from '../src/lib/community.ts';
+import { platformFromUrl } from '../src/lib/platforms.ts';
 import { checkSuggestion, suggestionSizeLimit } from '../src/lib/suggestions.ts';
 
 export const rateLimits = { hour: 10, day: 30 };
 /** How many suggestions the panel takes at once. */
 export const batchSize = 100;
+/** How many of the latest suggestions everybody sees. */
+const publicSize = 100;
+const day = 86_400_000;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -30,6 +36,7 @@ async function prepare(db) {
   if (ready.has(db)) return;
   await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS suggestions (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, payload TEXT NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS suggestion_states (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, status TEXT NOT NULL, changed_at TEXT NOT NULL, summary TEXT NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS rate_limits (visitor TEXT NOT NULL, period TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (visitor, period))'),
   ]);
   ready.add(db);
@@ -69,12 +76,34 @@ async function isHuman(env, token, ip, fetcher) {
   return answer.success === true;
 }
 
+/** What of a suggestion everybody may see: never its values, comment, signature or the address of a new project. */
+const publicSummary = ({ isNew, projectId, changes }) => (isNew
+  ? { platform: platformFromUrl(changes.links.added[0].url) ?? 'website', fields: [] } : { projectId, fields: Object.keys(changes) });
+
+const isId = id => typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id);
+/** The states still shown: a decision is seen for a while, a suggestion in the queue — until the decision. */
+const shownStates = "(status = 'taken' AND changed_at >= ?1 OR status <> 'taken' AND changed_at >= ?2)";
+const shownSince = now => [waitingDays, decidedDays].map(days => new Date(now.getTime() - days * day).toISOString());
+
 export async function handleApi(request, env, { now = new Date(), fetcher = fetch } = {}) {
   const { pathname } = new URL(request.url);
   const db = env.SUGGESTIONS;
   const route = `${request.method} ${pathname}`;
-  if (!['POST /api/suggestions', 'GET /api/suggestions', 'POST /api/suggestions/taken'].includes(route)) return json({ error: 'Не знайдено.' }, 404);
+  if (!['POST /api/suggestions', 'GET /api/suggestions', 'POST /api/suggestions/taken', 'GET /api/suggestions/public', 'POST /api/suggestions/decided'].includes(route)) return json({ error: 'Не знайдено.' }, 404);
   if (!db || !env.TURNSTILE_SECRET || !env.SUGGESTIONS_TOKEN) return json({ error: 'Пропозиції тимчасово не приймаються.' }, 503);
+
+  if (route === 'GET /api/suggestions/public') {
+    await prepare(db);
+    const [waiting, states] = await db.batch([
+      db.prepare('SELECT id, created_at, payload FROM suggestions ORDER BY created_at DESC LIMIT ?1').bind(publicSize),
+      db.prepare(`SELECT id, created_at, status, summary FROM suggestion_states WHERE ${shownStates} ORDER BY created_at DESC LIMIT ?3`).bind(...shownSince(now), publicSize),
+    ]);
+    const rows = [
+      ...waiting.results.map(row => ({ ...row, status: 'new', summary: publicSummary(JSON.parse(row.payload)) })),
+      ...states.results.map(row => ({ ...row, summary: JSON.parse(row.summary) })),
+    ].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, publicSize);
+    return json({ suggestions: rows.map(row => ({ ref: suggestionRef(row.id), createdAt: row.created_at, status: row.status, ...row.summary })) });
+  }
 
   if (route === 'POST /api/suggestions') {
     // Another site cannot send this type without asking first, and it is never allowed to.
@@ -85,7 +114,9 @@ export async function handleApi(request, env, { now = new Date(), fetcher = fetc
     let input;
     try { input = JSON.parse(text); } catch { return json({ error: 'Неправильний запит.' }, 400); }
     // A field people do not see: a bot that fills it in gets the usual answer, and nothing is stored.
-    if (input?.website) return json({ ok: true }, 201);
+    const id = crypto.randomUUID();
+    const accepted = { ok: true, ref: suggestionRef(id) };
+    if (input?.website) return json(accepted, 201);
     const checked = checkSuggestion(input);
     if (checked.error) return json({ error: checked.error }, 400);
     const ip = request.headers.get('cf-connecting-ip') ?? '';
@@ -95,8 +126,8 @@ export async function handleApi(request, env, { now = new Date(), fetcher = fetc
     const visitor = hex(await sha256(`${env.SUGGESTIONS_TOKEN}:${ip}`)).slice(0, 32);
     if (!(await withinLimits(db, visitor, now))) return json({ error: 'Забагато пропозицій поспіль. Спробуйте пізніше.' }, 429);
     await db.prepare('INSERT INTO suggestions (id, created_at, payload) VALUES (?1, ?2, ?3)')
-      .bind(crypto.randomUUID(), now.toISOString(), JSON.stringify(checked.suggestion)).run();
-    return json({ ok: true }, 201);
+      .bind(id, now.toISOString(), JSON.stringify(checked.suggestion)).run();
+    return json(accepted, 201);
   }
 
   if (!(await isModerator(request, env))) return json({ error: 'Немає доступу.' }, 401);
@@ -105,10 +136,31 @@ export async function handleApi(request, env, { now = new Date(), fetcher = fetc
     const { results } = await db.prepare('SELECT id, created_at, payload FROM suggestions ORDER BY created_at LIMIT ?1').bind(batchSize).all();
     return json({ suggestions: results.map(row => ({ id: row.id, createdAt: row.created_at, ...JSON.parse(row.payload) })) });
   }
-  const ids = (await request.json().catch(() => null))?.ids;
-  if (!Array.isArray(ids) || ids.length > batchSize || ids.some(id => typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id))) return json({ error: 'Неправильний перелік.' }, 400);
-  if (ids.length) await db.batch(ids.map(id => db.prepare('DELETE FROM suggestions WHERE id = ?1').bind(id)));
-  // Counters of the past days are of no use any more.
-  await db.prepare('DELETE FROM rate_limits WHERE period < ?1').bind(new Date(now.getTime() - 86_400_000).toISOString().slice(0, 10)).run();
+  const input = await request.json().catch(() => null);
+  if (route === 'POST /api/suggestions/decided') {
+    const decisions = input?.decisions;
+    if (!Array.isArray(decisions) || decisions.length > batchSize || decisions.some(item => !isId(item?.id) || !['taken', 'accepted', 'rejected'].includes(item.status)))
+      return json({ error: 'Неправильний перелік.' }, 400);
+    await db.prepare(`UPDATE suggestion_states SET changed_at = ?2, status = (SELECT json_extract(value, '$.status') FROM json_each(?1) WHERE json_extract(value, '$.id') = suggestion_states.id)
+      WHERE id IN (SELECT json_extract(value, '$.id') FROM json_each(?1))`).bind(JSON.stringify(decisions), now.toISOString()).run();
+    return json({ decided: decisions.length });
+  }
+  const ids = input?.ids;
+  if (!Array.isArray(ids) || ids.length > batchSize || !ids.every(isId)) return json({ error: 'Неправильний перелік.' }, 400);
+  if (ids.length) {
+    const { results } = await db.prepare('SELECT id, created_at, payload FROM suggestions WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
+    const left = results.map(row => ({ id: row.id, createdAt: row.created_at, summary: JSON.stringify(publicSummary(JSON.parse(row.payload))) }));
+    // Together: the visitor's words go, what may be seen stays.
+    await db.batch([
+      db.prepare(`INSERT OR IGNORE INTO suggestion_states (id, created_at, status, changed_at, summary)
+        SELECT json_extract(value, '$.id'), json_extract(value, '$.createdAt'), 'taken', ?2, json_extract(value, '$.summary') FROM json_each(?1)`).bind(JSON.stringify(left), now.toISOString()),
+      db.prepare('DELETE FROM suggestions WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)),
+    ]);
+  }
+  // Counters of the past days and states nobody is shown are of no use any more.
+  await db.batch([
+    db.prepare('DELETE FROM rate_limits WHERE period < ?1').bind(new Date(now.getTime() - day).toISOString().slice(0, 10)),
+    db.prepare(`DELETE FROM suggestion_states WHERE NOT ${shownStates}`).bind(...shownSince(now)),
+  ]);
   return json({ taken: ids.length });
 }

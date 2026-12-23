@@ -4,6 +4,7 @@
  * by the button of the technical row ([data-history-open]) or by the #history address. Above the history: the form of a
  * visitor's suggestion (`suggest` — its address, absent when the site takes none) and, under `npm run dev`, the local panel. A row names the changed fields as badges and leads to the page of the edit (pages/edits/[id].astro).
  */
+import EditIcon from './EditIcon.astro';
 import LocalEditLink from './LocalEditLink.astro';
 import { editPath, historyBadge, historyTime, type HistoryRow } from '../lib/edit-history';
 
@@ -29,7 +30,8 @@ const shown = 5;
     {rows.map(row => (
       <li>
         <a class="row" href={editPath(row)}>
-          <span class="meta"><time datetime={row.at}>{historyTime(row.at)}</time> · {row.origin}{row.author && `: ${row.author}`}</span>
+          <EditIcon kind={row.kind} />
+          <span class:list={['meta', { visitor: row.byVisitor }]}><time datetime={row.at}>{historyTime(row.at)}</time> · {row.origin}{row.author && `: ${row.author}`}</span>
           <span class="badges">
             {row.title && <span class="badge event">{row.title}</span>}
             {row.fields.slice(0, shown).map(field => <span class="badge" title={field.label}>{historyBadge(field)}</span>)}
@@ -79,9 +81,11 @@ const shown = 5;
   .empty { margin: 16px 18px; color: var(--muted); font-size: .88rem; }
   ol { list-style: none; margin: 0; padding: 6px 8px 20px; }
   li + li { border-top: 1px solid var(--line); }
-  .row { display: grid; gap: 6px; padding: 9px 10px; border-radius: 7px; color: inherit; text-decoration: none; }
+  .row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 11px; padding: 9px 10px; border-radius: 7px; color: inherit; text-decoration: none; }
   .row:hover, .row:focus-visible { background: var(--panel-2); }
+  .row :global(.icon) { grid-row: 1 / span 2; }
   .meta { color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+  .visitor { color: var(--tag-text); }
   time { font-variant-numeric: tabular-nums; }
   .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .badge { padding: 2px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--chip-bg); color: var(--text-soft); font-size: .76rem; line-height: 1.35; }

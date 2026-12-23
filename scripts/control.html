@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="control-token" content="{{token}}">
+<title>Керування · Хтивий каталог</title>
+<link rel="stylesheet" href="/palettes.css">
+<style>
+  :root { color-scheme:dark; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:920px; margin:0 auto; padding:20px 20px 40px; display:grid; gap:14px; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  h1 { margin:0 auto 0 0; font-size:1.4rem; } h2 { margin:0; font-size:1.05rem; }
+  section { padding:14px 16px; border:1px solid var(--line); border-radius:11px; background:var(--panel); }
+  .pair { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .head, .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; } .row { margin-top:12px; }
+  .state { padding:2px 9px; border-radius:5px; background:var(--neutral-bg); color:var(--neutral-text); font-size:.78rem; font-weight:700; }
+  .state[data-state=running], .state[data-state=done] { background:var(--after-bg); color:var(--after-text); }
+  .state[data-state=failed], .state[data-state=busy] { background:var(--before-bg); color:var(--before-text); }
+  button, .button { min-height:38px; box-sizing:border-box; padding:7px 14px; border:1px solid var(--line-strong); border-radius:8px; background:var(--panel-2); color:var(--text); font:inherit; font-weight:600; text-decoration:none; cursor:pointer; }
+  button:hover:not(:disabled), .button:hover { border-color:var(--accent); }
+  .main { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  :focus-visible { outline:2px solid var(--accent-soft); outline-offset:2px; }
+  p, ul { margin:8px 0 0; } p:empty, ul:empty { display:none; } ul { padding-left:20px; } .muted, small { color:var(--muted); font-size:.86rem; } .bad { color:var(--before-text); } [hidden] { display:none !important; }
+  p, li { overflow-wrap:anywhere; white-space:pre-line; }
+  .tasks { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:4px 14px; margin-top:10px; }
+  .tasks label { display:flex; gap:10px; padding:6px 0; cursor:pointer; } .tasks small { display:block; } input { flex:none; width:17px; height:17px; margin:3px 0 0; accent-color:var(--accent); }
+  pre { max-height:300px; margin:10px 0 0; padding:10px 12px; overflow:auto; border-radius:8px; background:var(--shade); color:var(--text-soft); font-size:.8rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+<script type="module" src="/ui.js"></script>
+</head>
+<body>
+<main>
+  <header><h1>Хтивий каталог</h1><button data-do="restart">Перезапустити все</button><button data-do="stop">Зупинити все</button></header>
+  <section id="lost" class="bad" hidden>Немає звʼязку: програму зупинено або вона перезапускається.</section>
+  <section id="job" role="status" hidden><div class="head"><h2></h2><span class="state"></span></div><p></p><pre hidden></pre></section>
+  <div class="pair" id="services"></div>
+  <section id="git">
+    <div class="head"><h2>GitHub</h2><span class="muted" data-branch></span></div>
+    <p data-news>Перевіряю…</p><ul class="muted" data-incoming></ul>
+    <p data-own></p><p class="muted" data-other></p><p class="bad" data-problem></p>
+    <div class="row"><button data-do="take">Отримати оновлення</button><button data-do="send">Надіслати мої дані</button><button data-do="news">Перевірити GitHub</button></div>
+    <p class="muted">«Отримати» комітить ваші незбережені дані, зливає нове й перезапускає сайт, панель і цю сторінку. «Надіслати» комітить лише дані (src/data) і надсилає гілку; перед цим вони проходять перевірку.</p>
+  </section>
+  <section><h2>Оновити дані</h2><div class="tasks" id="tasks">{{tasks}}</div>
+    <div class="row"><button data-do="tasks">Запустити вибрані</button><span class="muted">По черзі; у панелі тим часом можна працювати.</span></div></section>
+</main>
+</body>
+</html>

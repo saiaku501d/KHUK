@@ -89,7 +89,7 @@ const styles = `
   label { display:block; }
   .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
   .field > span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:3px; }
-  input[type=text], input[type=url], input[type=search], input[type=date], input:not([type]), select, textarea {
+  input[type=text], input[type=url], input[type=search], input[type=date], input[type=datetime-local], input:not([type]), select, textarea {
     width:100%; padding:7px 9px; border-radius:7px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); font:inherit; }
   textarea { min-height: 90px; resize: vertical; }
   .choices { display:flex; flex-wrap:wrap; gap:4px 6px; }
@@ -126,6 +126,17 @@ const styles = `
   .picture-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0; }
   .picture-tools[hidden], .cover img[hidden] { display:none; }
   [data-picture].drop { outline:2px dashed var(--accent-soft); outline-offset:6px; border-radius:8px; }
+  [data-picture].flash { animation: flash 1.8s ease-out; border-radius:8px; }
+  @keyframes flash { from { outline:3px solid var(--accent-soft); outline-offset:8px; } to { outline:3px solid transparent; outline-offset:8px; } }
+  /* Above the bar with the save button. */
+  .toasts { position:fixed; right:20px; bottom:84px; z-index:20; width:min(380px, calc(100vw - 40px)); }
+  .toast { display:flex; align-items:flex-start; border:1px solid var(--accent-soft); border-radius:10px; background:var(--panel-2); box-shadow:0 8px 26px rgb(0 0 0 / .5); }
+  .toast.bad { border-color:var(--bad); }
+  .toast button { border:0; background:none; color:inherit; font-weight:400; }
+  .toast > :first-child { flex:1; min-width:0; padding:12px 4px 12px 14px; text-align:left; overflow-wrap:anywhere; }
+  .toast button:first-child:hover { text-decoration:underline; }
+  .toast strong { display:block; margin-top:4px; color:var(--accent-soft); }
+  .toast .close { padding:10px 14px; color:var(--muted); font-size:1.1rem; line-height:1.2; }
   .cover img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
   .archive h3 { font-size:1rem; margin:16px 0 4px; }
   .archive-grid { display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
@@ -173,7 +184,7 @@ export function layout(title, body) {
 <script type="module" src="/panel.js"></script>
 </head>
 <body>
-<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a></header>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="/maintenance">Обслуговування</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a>${process.env.KHUK_CONTROL ? `<a href="${attr(process.env.KHUK_CONTROL)}">Керування</a>` : ''}</header>
 <main>${body}</main>
 </body>
 </html>`;
@@ -390,7 +401,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
 
       ${block('main', 'Основне', `<div class="grid">
           ${field('Назва', 'name', record.name, { extra: ' required' })}
-          ${field('Інші назви (через кому)', 'aliases', (record.aliases ?? []).join(', '), { hint: 'Синоніми для пошуку: стара назва, латинкою, звичайними літерами.' })}
+          ${field('Інші назви (через кому)', 'aliases', (record.aliases ?? []).join(', '), { hint: 'Синоніми для пошуку: стара назва, скорочення; транслітерація не потрібна, її знає пошук.' })}
           ${field('Адреса сторінки', 'slug', record.slug, { hint: isNew ? 'Порожньо — з назви.' : 'Зміна ламає старі посилання на сторінку.', extra: ' pattern="[a-z0-9]+(-[a-z0-9]+)*"' })}
         </div>
         <fieldset><legend>Категорії — проєкт показується в кожній; що кожна означає — у підказці</legend><div class="choices">${known.categories.map(category =>
@@ -431,7 +442,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${group.tags.map(tag =>
           axisBox('tags', tag, tag, { stored: record.tags.includes(tag), from: meant.tags.get(tag), title: group.descriptions?.[tag] })).join('')}</div></fieldset>`).join('')}`, { state: record.tags.join(', ') || 'немає' })}
 
-      ${block('cover', 'Обкладинка', `<div class="cover" data-picture="cover">
+      ${block('cover', 'Обкладинка', `<div class="cover" data-picture="cover"${lookup?.noPicture && !record.cover ? ` data-missing="${attr(lookup.noPicture)}"` : ''}>
           <img${record.cover ? ` src="${attr(record.cover)}"` : ' hidden'} alt="" referrerpolicy="no-referrer" data-preview>
           <div style="flex:1">
             ${field('Зображення — адреса https або /covers/… (збережене панеллю)', 'cover', record.cover, { extra: ' pattern="(https://.+|/covers/.+)"' })}
@@ -497,10 +508,10 @@ const candidateInputs = ids => ids.map(id => `<input type="hidden" name="candida
 function lookupBox(lookup) {
   return `<form method="post" action="/lookup" class="box">
       <input type="hidden" name="token" value="${attr(lookup?.token)}">${candidateInputs(lookup?.candidates ?? [])}${suggestionInput(lookup?.suggestion)}
-      <h2>Заповнити з Telegram</h2>
-      <p class="hint">Адреса каналу чи групи: назва, посилання з кількістю підписників, опис і аватар (зберігається в <code>public/covers/</code>). Решту — категорії, рівень, теги — вкажіть самі; нічого не записується, доки не натиснете «Додати проєкт».</p>
+      <h2>Заповнити з Telegram чи YouTube</h2>
+      <p class="hint">Адреса каналу чи групи: назва, посилання з кількістю підписників, опис, дата останнього допису (Telegram) і аватар (зберігається в <code>public/covers/</code>). Решту — категорії, рівень, теги — вкажіть самі; нічого не записується, доки не натиснете «Додати проєкт».</p>
       <div style="display:flex; gap:10px; align-items:flex-end">
-        <label class="field" style="flex:1"><span>Адреса Telegram</span><input name="url" value="${attr(lookup?.url)}" placeholder="https://t.me/назва" required></label>
+        <label class="field" style="flex:1"><span>Адреса каналу</span><input name="url" value="${attr(lookup?.url)}" placeholder="https://t.me/назва" required></label>
         <button type="submit">Заповнити</button>
       </div>
       ${lookup?.notes?.length ? `<ul class="hint">${lookup.notes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}

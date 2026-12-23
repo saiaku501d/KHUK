@@ -7,11 +7,12 @@ import { batchSize, handleApi, rateLimits } from '../worker/index.js';
 import { checkSuggestion, newProjectGroups, suggestionFields, suggestionGroups, suggestionLimits } from '../src/lib/suggestions.ts';
 import { historyFieldLabels, projectHistory } from '../src/lib/edit-history.ts';
 import { addressKey } from '../src/lib/addresses.ts';
+import { draftDays, suggestionDraft, worthKeeping } from '../src/lib/suggestion-draft.ts';
 import { linkIssue } from '../src/lib/link-policy.ts';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { recordVersion } from '../scripts/lib/channel-editor.mjs';
 import { historyProblems, readHistory } from '../scripts/lib/edit-history.mjs';
-import { localDatabase } from '../scripts/lib/local-suggestions.mjs';
+import { localDatabase, localSuggestions } from '../scripts/lib/local-suggestions.mjs';
 import { decided, projectFromSuggestion, pullSuggestions, readSuggestions, suggestionsSource, withSuggestion } from '../scripts/lib/suggestions.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
@@ -42,6 +43,7 @@ test('пропозиція: значення лише зі списків, те�
   for (const input of [null, 'x', { projectId: '../x', changes: {} }, { projectId: channel.id, changes: [] }]) assert.ok(checkSuggestion(input).error);
   for (const changes of [{ verified: true }, { cover: 'https://x.example/a.png' }, { __proto__x: 1 }, { level: 'boldest' }, { maxLevel: 'none' }, { kinds: ['drawn'] }, { kinds: list() }, { kinds: list(['drawn'], ['drawn']) },
     { kinds: list(['щось']) }, { links: links() }, { links: links({ changed: [{ url: 'https://t.me/a' }] }) }, { links: links({ removed: ['javascript:alert(1)'] }) }, { sourceDescriptions: [] }]) assert.ok(errorOf(changes), JSON.stringify(changes));
+  assert.match(errorOf({ depicted: list(['хтось']) }), /^Хто зображений: неправильне значення/, 'видно, яке саме поле');
   assert.match(errorOf({ name: ' ' }), /Назва/);
   assert.match(errorOf({ name: 'Котики https://spam.example' }), /без посилань/);
   assert.match(errorOf({ aliases: list(['www.spam.example']) }), /без посилань/);
@@ -63,14 +65,14 @@ test('пропозиція: посилання — за правилами ка�
 test('пропозиція в записі: списки — різницею, те, що означає категорія, не записується, дані лишаються правильними', () => {
   const { suggestion } = checkSuggestion(suggest({
     name: 'Киці', aliases: list(['Котики', 'Киці']), categories: list(['Переклад']), kinds: list(['comics', 'drawn']), origin: list(['others']), sources: 'with', traits: list(['ai']),
-    tags: list(['Фурі', 'Немає такого']), maxLevel: 'explicit', depicted: list(['men', 'women']), description: 'Канал про котиків.',
+    tags: list(['Фурі', 'Немає такого']), maxLevel: 'explicit', depicted: list(['femboys', 'men', 'women']), description: 'Канал про котиків.',
     links: links({ added: [{ url: 'https://www.instagram.com/kotyky', label: 'Instagram' }, { url: 'https://T.me/kotyky/' }], changed: [{ url: 'https://t.me/kotyky', private: true, label: 'Канал', inactive: { note: 'видалено' } }],
       removed: ['https://www.patreon.com/kotyky', 'https://t.me/davno-nemaie'] }),
     sourceDescriptions: [{ url: 'https://www.instagram.com/kotyky', text: 'Малюю котиків щодня і ще трохи.' }, { url: 'https://chuzhe.example/', text: 'Чужий текст' }],
   }));
   const next = withSuggestion(channel, suggestion, { tagGroups, now });
   assert.deepEqual([next.name, next.aliases, next.categories, next.kinds, next.origin, next.sources, next.ai, next.selfDepicted, next.tags, next.depicted, next.maxLevel],
-    ['Киці', ['Котики'], ['Арт', 'Переклад'], ['comics'], null, 'with', true, false, ['Фурі', 'Неко'], ['women', 'men'], 'explicit']);
+    ['Киці', ['Котики'], ['Арт', 'Переклад'], ['comics'], null, 'with', true, false, ['Фурі', 'Неко'], ['women', 'men', 'femboys'], 'explicit']);
   assert.deepEqual(next.links, [{ platform: 'telegram', url: 'https://t.me/kotyky', label: 'Канал', private: true, inactive: { note: 'видалено', since: '2026-12-23' } }, { platform: 'instagram', url: 'https://www.instagram.com/kotyky' }]);
   assert.deepEqual(next.sourceDescriptions, [{ url: 'https://www.instagram.com/kotyky', language: 'uk', observedOn: '2026-12-23', text: 'Малюю котиків щодня і ще трохи.' }]);
   assert.deepEqual(validateChannels([next], tagGroups, []), []);
@@ -134,8 +136,8 @@ test('панель забирає всі порції по одному разу
     await insert.bind(crypto.randomUUID(), now, JSON.stringify(suggest({ verified: true }))).run();
     const file = join(dir, 'suggestions.json');
     const fetcher = (url, options) => handleApi(new Request(url, { ...options, redirect: 'manual' }), settings);
-    assert.equal(await pullSuggestions(file, { url: 'https://khuk.example', token: 'secret' }, { fetcher }), batchSize + 1, 'незрозуміла — пропущена');
-    assert.equal(await pullSuggestions(file, { url: 'https://khuk.example', token: 'secret' }, { fetcher }), 0);
+    assert.deepEqual(await pullSuggestions(file, { url: 'https://khuk.example', token: 'secret' }, { fetcher }), { added: batchSize + 1, unclear: 1 }, 'незрозуміла — не забрана');
+    assert.deepEqual(await pullSuggestions(file, { url: 'https://khuk.example', token: 'secret' }, { fetcher }), { added: 0, unclear: 1 }, 'і лишається на сайті');
     assert.equal((await readSuggestions(file)).length, batchSize + 1);
     await assert.rejects(pullSuggestions(file, { url: 'https://khuk.example', token: 'wrong' }, { fetcher }), /Немає доступу/);
   } finally {
@@ -276,6 +278,7 @@ test('панель: запропонований проєкт — заповни
     assert.match(card('k'), /Серед кандидатів: [\s\S]*мало вмісту/);
     assert.match(card('k'), /\/new\?suggestion=k&amp;candidate=ca-1/);
 
+    assert.match(card('n'), /Заповнити з Telegram/);
     assert.equal((await post('/suggestions', { id: 'n', decision: 'accept' })).status, 422, 'без форми не додається');
     const filled = await post('/lookup', { url: 'https://t.me/nyavky', suggestion: 'n' });
     assert.equal(filled.status, 200);
@@ -310,4 +313,87 @@ test('панель: запропонований проєкт — заповни
     await new Promise(resolve => { server.close(resolve); });
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('панель: дані нових посилань правки підтягуються одразу; в історії — лише те, що запропоновано', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'khuk-'));
+  const file = name => join(dir, name);
+  const item = (id, urls) => ({ id, createdAt: now, status: 'new', projectId: channel.id, author: 'Оля', changes: { links: links({ added: urls.map(url => ({ url })) }) } });
+  await writeFile(file('channels.json'), JSON.stringify([channel]));
+  await writeFile(file('authors.json'), '[]');
+  await writeFile(file('tags.json'), JSON.stringify(tagGroups));
+  await writeFile(file('suggestions.json'), JSON.stringify([
+    item('a', ['https://t.me/nyavky', 'https://t.me/kotyky/3019', 'https://www.youtube.com/@nyavky', 'https://www.instagram.com/nyavky']), item('b', ['https://t.me/shche_odyn']),
+  ]));
+  const asked = [];
+  const server = createPanelServer({
+    dataFile: file('channels.json'), tagsFile: file('tags.json'), coversDir: dir, archiveDir: file('archive'), suggestionsSource: { url: 'http://127.0.0.1:9', token: 'x', local: true },
+    fetchPage: async url => {
+      asked.push(url);
+      return url.includes('/s/') ? '<div class="tgme_widget_message_wrap"><div class="tgme_widget_message x"><a class="tgme_widget_message_date"><time datetime="2026-12-20T10:00:00+00:00"></time></a></div></div>' : page;
+    },
+    fetchJson: async () => { throw new Error('HTTP 403: quota'); }, fetcher: async () => { throw new TypeError('fetch failed'); },
+  });
+  await new Promise(resolve => { server.listen(0, '127.0.0.1', resolve); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const records = async () => JSON.parse(await readFile(file('channels.json'), 'utf8'));
+  try {
+    const token = /name="token" value="([0-9a-f]+)"/.exec(await (await fetch(`${base}/suggestions`)).text())[1];
+    assert.deepEqual(asked, [], 'черга сама нічого не читає');
+    const accepted = await fetch(`${base}/suggestions`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ token, id: 'a', decision: 'accept', version: recordVersion(channel) }) });
+    assert.equal(accepted.status, 303);
+    const notice = new URL(accepted.headers.get('location'), base).searchParams.get('notice');
+    assert.match(notice, /підтягнуто: Telegram\./);
+    assert.match(notice, /@nyavky не прочитано: HTTP 403/);
+    assert.deepEqual(asked, ['https://t.me/nyavky', 'https://t.me/s/nyavky'], 'допис наявного каналу — той самий канал');
+    const [saved] = await records();
+    const link = saved.links.find(entry => entry.url === 'https://t.me/nyavky');
+    assert.deepEqual([link.subscribers.count, link.lastPost.date], [1234, '2026-12-20']);
+    assert.equal(saved.links.length, 6, 'непрочитане посилання теж додано');
+    assert.equal(saved.sourceDescriptions.find(entry => entry.url === link.url).text, 'Тут живуть нявки.');
+    const [entry] = await readHistory(file('edit-history.jsonl'));
+    assert.deepEqual(entry.changes.map(change => change.field), ['links']);
+    assert.doesNotMatch(JSON.stringify(entry), /1234|Тут живуть/);
+
+    const editor = await (await fetch(`${base}/channel?id=${channel.id}&suggestion=b`)).text();
+    assert.match(editor, /value="https:\/\/t\.me\/shche_odyn"/);
+    assert.match(editor, /name="link\.\d\.count" value="1234"[\s\S]*name="link\.\d\.count" value="1234"/);
+  } finally {
+    await new Promise(resolve => { server.close(resolve); });
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('dev-сервер: правила беруться щоразу, тож після оновлення коду форма й сервер згодні', async () => {
+  let answer = 'старі правила';
+  const handler = localSuggestions({ file: ':memory:', worker: async () => ({ handleApi: async () => Response.json({ answer }) }) });
+  const ask = async () => {
+    const req = Object.assign((async function* () { yield Buffer.from('{}'); })(), { url: '/api/suggestions', method: 'POST', headers: {} });
+    let body;
+    await handler(req, { writeHead() {}, end: text => { body = text; } }, error => { throw error; });
+    return JSON.parse(body).answer;
+  };
+  assert.equal(await ask(), 'старі правила');
+  answer = 'нові правила';
+  assert.equal(await ask(), 'нові правила');
+});
+
+test('чернетка форми: одна на проєкт, зникає за 30 днів; зіпсована чи вимкнене сховище — не помилка', () => {
+  const items = new Map();
+  const storage = { getItem: key => items.get(key) ?? null, setItem: (key, value) => items.set(key, value), removeItem: key => items.delete(key) };
+  const [own, other] = [suggestionDraft(channel.id, () => storage), suggestionDraft('new', () => storage)];
+  // Half typed: kept as it is, the rules are for sending.
+  const draft = { savedAt: '2026-12-23T10:00:00.000Z', changes: { links: links({ added: [{ url: 't.m' }] }) }, comment: 'Ще', author: '' };
+  assert.ok(own.put(draft));
+  assert.deepEqual(own.get(new Date('2026-12-24T10:00:00Z')), draft);
+  assert.equal(other.get(), null);
+  assert.equal(own.get(new Date(Date.parse(draft.savedAt) + draftDays * 86_400_000)), null);
+  assert.equal(items.size, 0, 'стара прибрана');
+  for (const text of ['{', 'null', '[]', '{"schema":1}', '{"schema":2,"savedAt":"2026-12-23T10:00:00Z","changes":{}}', '{"schema":1,"savedAt":"колись","changes":{}}']) {
+    storage.setItem(`khuk:suggestion:${channel.id}`, text);
+    assert.equal(own.get(), null, text);
+  }
+  const off = suggestionDraft('new', () => { throw new Error('SecurityError'); });
+  assert.deepEqual([off.put(draft), off.get(), off.remove()], [false, null, false]);
+  assert.deepEqual([worthKeeping({ changes: {}, comment: ' ' }), worthKeeping({ changes: {}, comment: 'а' }), worthKeeping(draft)], [false, true, true]);
 });

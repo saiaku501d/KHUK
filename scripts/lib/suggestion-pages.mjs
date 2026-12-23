@@ -1,15 +1,15 @@
 // The panel's queue of visitors' suggestions (scripts/lib/suggestions.mjs): each with what it changes, before and after,
 // to accept, to open in the editor or to reject; a new project is always finished in the editor. Everything in it is
 // written by strangers: escaped; the addresses have passed the link policy (checkSuggestion).
-import { telegramTarget } from '../../src/lib/addresses.ts';
 import { isPublished } from '../../src/lib/channels.ts';
 import { changedFields, historyTime } from '../../src/lib/edit-history.ts';
 import { platformFromUrl, platformName } from '../../src/lib/platforms.ts';
 import { ownerOf } from './candidates.mjs';
+import { channelAt } from './channel-readers.mjs';
 import { emptyChannel, recordVersion } from './channel-editor.mjs';
 import { historyEntries } from './edit-history.mjs';
 import { attr, errorBlock, escapeHtml, layout, noticeBlock, siteBase } from './editor-pages.mjs';
-import { projectFromSuggestion, suggestedTelegram, withSuggestion } from './suggestions.mjs';
+import { projectFromSuggestion, suggestedChannel, withSuggestion } from './suggestions.mjs';
 
 const hidden = (name, value) => `<input type="hidden" name="${name}" value="${attr(value)}">`;
 const side = (kind, caption, values) => `<div class="${kind}"><span>${caption}</span>${values.length ? values.map(value => `<p>${escapeHtml(value)}</p>`).join('') : '<p>—</p>'}</div>`;
@@ -50,17 +50,18 @@ function card(suggestion, channel, { token, tagGroups, error }) {
 const nameOfNew = ({ changes }) => changes.name ?? changes.links.added[0].url.replace(/^https:\/\/(www\.)?/, '');
 
 /**
- * A project the catalog does not have: the moderator opens its links, then fills in the form — from its Telegram page
- * when there is one. Whether it is here already (or was looked at and put aside) is said at once.
+ * A project the catalog does not have: the moderator opens its links, then fills in the form — from its Telegram
+ * or YouTube channel when there is one. Whether it is here already (or was looked at and put aside) is said at once.
  */
 function newCard(suggestion, { token, tagGroups, channels, authors, candidates, error }) {
   const { added } = suggestion.changes.links;
   const [twin, author, candidate] = [channels, authors, candidates].map(records => ownerOf(added, records));
   // Only what is all in the catalog has nothing to add: a project may share one link with another.
   const known = added.every(link => ownerOf([link], channels));
-  const telegram = suggestedTelegram(suggestion);
+  const main = suggestedChannel(suggestion);
+  const readable = main && channelAt(main.url);
   const fields = suggestedFields(null, suggestion, tagGroups).filter(field => !['name', 'links'].includes(field.field));
-  const fill = telegram ? `<button type="submit" formaction="/lookup">Заповнити з Telegram</button>`
+  const fill = readable ? `<button type="submit" formaction="/lookup">Заповнити з ${platformName(readable.platform)}</button>`
     : `<a class="button" href="/new?${attr(new URLSearchParams({ suggestion: suggestion.id, ...(candidate ? { candidate: candidate.id } : {}) }))}">Заповнити проєкт</a>`;
   return `<section class="box suggestion" id="s-${attr(suggestion.id)}">
       <h2>${escapeHtml(nameOfNew(suggestion))} <span class="badge">новий проєкт</span> <span class="muted">${escapeHtml(historyTime(suggestion.createdAt))}</span></h2>
@@ -73,7 +74,7 @@ function newCard(suggestion, { token, tagGroups, channels, authors, candidates, 
         <a href="${attr(url)}" target="_blank" rel="noopener noreferrer nofollow">${escapeHtml(url)}</a>${hiddenChannel ? ' <span class="muted">приватний</span>' : ''}</li>`).join('')}</ul>
       ${fields.length ? `<dl class="suggested">${fields.map(field => `<dt>${escapeHtml(field.label)}</dt><dd>${escapeHtml(field.after.join(', '))}</dd>`).join('')}</dl>` : ''}
       <form method="post" action="/suggestions" class="decisions">${hidden('token', token)}${hidden('id', suggestion.id)}${hidden('suggestion', suggestion.id)}${candidate ? hidden('candidate', candidate.id) : ''}${
-        telegram ? hidden('url', telegramTarget(telegram.url).page) : ''}
+        readable ? hidden('url', readable.page) : ''}
         ${known ? '<button type="submit" name="decision" value="done">Опрацьовано</button>' : fill}
         <button type="submit" name="decision" value="reject" class="secondary">Відхилити</button>
       </form>

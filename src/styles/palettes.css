@@ -1,6 +1,6 @@
 /*
  * The palettes of the site (docs/decisions.md): every colour is one of these variables, components use only them.
- * The default palette is the one that is also the bare :root; a visitor's choice (the picker in the header, src/lib/palettes.ts) sets
+ * The default palette is the one that is also the bare :root; a visitor's choice (the settings in the header, src/lib/palettes.ts) sets
  * data-palette on <html>. Each palette defines every variable of the default one — tests/palettes.test.mjs checks it.
  */
 /* Бірюза (типова): холодне тло, бірюзовий акцент. */

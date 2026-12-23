@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
-import { levelOrder, linkRoles, maxLevelOrder } from '../../src/lib/channels.ts';
+import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../../src/lib/channels.ts';
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
@@ -13,7 +13,7 @@ import { activities, categoryOrder, kinds, origins, sourcesValues, styles, store
 export const levels = levelOrder;
 export const explicitnessValues = ['full', 'partial'];
 export const paywallValues = ['partial', 'full'];
-export const depictedValues = ['women', 'men', 'futa'];
+export const depictedValues = depictedOrder;
 export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
@@ -380,4 +380,20 @@ export async function writeChannels(file, list) {
   const temporary = `${file}.tmp`;
   await writeFile(temporary, `${JSON.stringify(list, null, 2)}\n`);
   await rename(temporary, file);
+}
+
+/**
+ * Writes what a long script made of the records (`before` → `next`), keeping what the panel changed in the file
+ * meanwhile: such a record stays as the editor left it. Returns the names of those.
+ */
+export async function writeRefreshed(file, before, next) {
+  const [was, made] = [before, next].map(list => new Map(list.map(record => [record.id, record])));
+  const kept = [];
+  const list = (await readChannels(file)).map(record => {
+    if (JSON.stringify(record) === JSON.stringify(was.get(record.id))) return made.get(record.id) ?? record;
+    kept.push(record.name);
+    return record;
+  });
+  await writeChannels(file, list);
+  return kept;
 }

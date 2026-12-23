@@ -4,11 +4,12 @@ import { readFile } from 'node:fs/promises';
 import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
-import { levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
+import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
 import { russianHost } from '../src/lib/link-policy.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
+import { maintenanceProblems } from '../src/lib/maintenance.ts';
 import { historyProblems } from './lib/edit-history.mjs';
 import { isMain } from './lib/is-main.mjs';
 
@@ -16,6 +17,8 @@ const file = new URL('../src/data/channels.json', import.meta.url);
 const channels = JSON.parse(await readFile(file, 'utf8'));
 const tagGroups = JSON.parse(await readFile(new URL('../src/data/tags.json', import.meta.url), 'utf8'));
 const authorsData = JSON.parse(await readFile(new URL('../src/data/authors.json', import.meta.url), 'utf8'));
+
+const maintenance = JSON.parse(await readFile(new URL('../src/data/maintenance.json', import.meta.url), 'utf8'));
 
 const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
 // An image: an https address, or a local cover kept in public/covers/ (scripts/lib/covers.mjs), uploaded to R2 later.
@@ -186,7 +189,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
         problem('maxLevel: «Найвідвертіше» не може бути мʼякшим за рівень відвертості');
     }
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
-    if (!subset(channel.depicted, ['women', 'men', 'futa'])) problem('depicted: women, men, futa без повторів');
+    if (!subset(channel.depicted, depictedOrder)) problem(`depicted: ${depictedOrder.join(', ')} без повторів`);
     if (!subset(channel.interactions, ['solo', 'mf', 'mm', 'ff'])) problem('interactions: solo, mf, mm, ff без повторів');
     if (channel.cover !== null && !isImage(channel.cover)) problem('cover: адреса https, /covers/… або null');
     if (typeof channel.coverNsfw !== 'boolean') problem('coverNsfw: true або false');
@@ -227,7 +230,7 @@ export function validateTagGroups(groups) {
 }
 
 if (isMain(import.meta.url)) {
-  const problems = [...validateTagGroups(tagGroups), ...validateChannels(channels), ...await historyProblems()];
+  const problems = [...validateTagGroups(tagGroups), ...validateChannels(channels), ...await historyProblems(), ...maintenanceProblems(maintenance)];
   if (problems.length) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);
