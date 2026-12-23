@@ -4,18 +4,21 @@ import ChannelCover from '../../components/ChannelCover.astro';
 import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
 import EditHistory from '../../components/EditHistory.astro';
+import MaterialBlocks from '../../components/MaterialBlocks.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
 import {
   activityLabels, classification, commissionsNote, kindLabels, originDescriptions, originsText, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
 } from '../../lib/classification';
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
+import rawMaterials from '../../data/materials.json';
 import {
   channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, explicitnessDescriptions, explicitnessLabels, interactionLabels, privacyDescriptions, privacyLabels, privacyOf, privateLinkLabel, privateLinkNote, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
   formatDate, levelDescriptions, levelLabels, levelNote, maxLevelNote, maxLevelOf, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
 import { isWorking } from '../../lib/activity';
+import { materialsOf, type Material } from '../../lib/materials';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 import { readableQuery } from '../../lib/catalog-filter';
 import { categoryDescriptions, categoryTone } from '../../lib/categories';
@@ -32,6 +35,7 @@ export function getStaticPaths() {
 
 interface Props { channel: Channel; history: HistoryRow[] }
 const { channel, history } = Astro.props;
+const materials = materialsOf([channel], rawMaterials as Material[]);
 
 const links = channelLinks(channel).filter(isWorking);
 const deadLinks = channelLinks(channel).filter(link => !isWorking(link));
@@ -177,6 +181,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
         )}
       </div>
     </article>
+    <MaterialBlocks materials={materials} own />
     <EditHistory id={channel.id} suggest={suggestionsOpen ? suggestPath(channel) : undefined} rows={history} />
   </main>
 </BaseLayout>

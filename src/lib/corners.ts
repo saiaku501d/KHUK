@@ -5,7 +5,7 @@ import type { Author } from './authors.ts';
 import { facetNames, type FacetName } from './catalog-filter.ts';
 import { publishedChannels, type Channel } from './channels.ts';
 import { activityLabels, classification, type Activity } from './classification.ts';
-import { hasYoutube, isShort, videosOf, type Video } from './videos.ts';
+import { hasYoutube, isVideo, materialsOf, type Material, type ShownMaterial } from './materials.ts';
 
 /** Any of these takes a project in. */
 type CornerRule = {
@@ -32,9 +32,6 @@ export type Corner = {
   /** The filters of its list, in this order: those that tell the projects of this theme apart. */
   facets: FacetName[];
   links?: CornerLink[];
-  /** The videos of its projects, and the ones that are not about the theme (ids). */
-  videos?: 'long' | 'all';
-  withoutVideos?: string[];
   /** A block of the projects that do one of these: who to read and watch about the theme. */
   writers?: { title: string; activities: Activity[] };
 };
@@ -56,9 +53,6 @@ export const corners: Corner[] = [
         text: 'Майже пів тисячі статей українською про ігри Kosmic91: локації, вороги, предмети й персонажі Vivid Dead.',
       },
     ],
-    videos: 'long',
-    // About anime; DOTA, Project Zomboid, Prehistoric Kingdom, The Isle: games, but not of this catalog.
-    withoutVideos: ['FpGCnvjq0uw', 'b-tMLtLJ97w', 'mlgnf8BAw5A', 'M5OU5jjtYDw', 'RrAygcCxyfM'],
     writers: { title: 'Огляди, новини, трансляції', activities: ['reviews', 'news', 'streams'] },
   },
   {
@@ -67,7 +61,6 @@ export const corners: Corner[] = [
     lead: 'Проєкти, що мають канал на YouTube, і їхні останні відео.',
     rule: { youtube: true },
     facets: ['category', 'kind', 'activity', 'tag', 'level', 'status'],
-    videos: 'all',
   },
   {
     id: 'furry',
@@ -116,12 +109,13 @@ export function cornerProjects(corner: Corner, channels: readonly Channel[], aut
 /** The facets of the corner's list; none while it is short. */
 export const cornerFacets = (corner: Corner, projects: readonly Channel[]): FacetName[] => (projects.length < filtersFrom ? [] : corner.facets);
 
-/** The latest videos of the corner's projects: the usual ones and, when it wants all, the short ones. */
-export function cornerVideos(corner: Corner, projects: readonly Channel[], videos: readonly Video[]) {
-  if (!corner.videos) return { long: [], short: [] };
-  const own = videosOf(projects, videos).filter(video => !corner.withoutVideos?.includes(video.id));
-  return { long: own.filter(video => !isShort(video)), short: corner.videos === 'all' ? own.filter(isShort) : [] };
-}
+/** Whether a material chosen for corners is of this one: by its themes; the corner of YouTube takes every video. */
+export const takesMaterial = (corner: Corner, material: Pick<Material, 'show' | 'tags' | 'url'>) => material.show === 'corners'
+  && (corner.rule.youtube ? isVideo(material) : Boolean(material.tags?.some(tag => corner.rule.tags?.includes(tag))));
+
+/** The materials of a corner, whatever corner their projects are in: the chosen ones first, then the newest. */
+export const cornerMaterials = (corner: Corner, channels: readonly Channel[], materials: readonly Material[]): ShownMaterial[] =>
+  materialsOf(channels, materials).filter(material => takesMaterial(corner, material));
 
 /** Those of the corner's projects who write and film about its theme, and what they do. */
 export function cornerWriters(corner: Corner, projects: readonly Channel[]) {

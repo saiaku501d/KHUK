@@ -1,65 +1,63 @@
-// Refreshes src/data/videos.json: the latest videos of the projects' YouTube channels, for the corners of the site
-// (src/lib/corners.ts). Meant to be run again and again: npm run sync:videos.
+// Refreshes the videos in src/data/materials.json: all the public videos of the projects' YouTube channels — the title,
+// the day and the length. What the moderator chose in the panel («Матеріали») stays. Meant to be run again and again:
 //
 //   npm run sync:videos                # every published project with YouTube
 //   npm run sync:videos -- --dry-run   # only the report
 //
-// The key is the one of sync:youtube (YOUTUBE_API_KEY, see there). The file is replaced whole: a video that is gone from
-// YouTube goes from it too; the ones of a channel that could not be read stay as they were.
-import { readFile } from 'node:fs/promises';
+// The key is the one of sync:youtube (YOUTUBE_API_KEY, see there). A video that is gone from YouTube is marked so, not
+// deleted; the videos of a channel that could not be read stay as they were.
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { isWorking } from '../src/lib/activity.ts';
 import { publishedChannels } from '../src/lib/channels.ts';
-import { isShort, videosProblems } from '../src/lib/videos.ts';
-import { readChannels, writeChannels } from './lib/channel-editor.mjs';
+import { kyivNow, readChannels, writeChannels } from './lib/channel-editor.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { recordRun } from './lib/maintenance.mjs';
+import { materialsFile, readMaterials, withVideos } from './lib/materials.mjs';
 import { readVideos, youtubeTarget } from './lib/youtube.mjs';
 import { fetchYoutube } from './sync-youtube.mjs';
 
-const [dataFile, videosFile] = ['channels', 'videos'].map(name => fileURLToPath(new URL(`../src/data/${name}.json`, import.meta.url)));
-/** How many of a channel are kept: of the usual videos and of the short ones, so that neither pushes the other out. */
-const perKind = 10;
+const dataFile = fileURLToPath(new URL('../src/data/channels.json', import.meta.url));
 
-/** The videos of the channels, the newest first, and what happened to each channel. `fetchJson` is the network. */
-export async function syncVideos(channels, before, { fetchJson, log = () => {} }) {
-  const [videos, report] = [[], { read: 0, failed: 0 }];
+/** The videos of the projects' channels: a project's id → its videos. A project whose channel failed is left out. `fetchJson` is the network. */
+export async function readProjectVideos(channels, { fetchJson, log = () => {} }) {
+  const [found, report] = [new Map(), { read: 0, failed: 0 }];
   for (const channel of publishedChannels(channels)) {
-    for (const link of channel.links.filter(item => item.platform === 'youtube' && isWorking(item))) {
-      const target = youtubeTarget(link.url);
-      if (!target) { log(`? ${channel.name} · ${link.url}: не адреса каналу`); continue; }
-      try {
-        const found = await readVideos(target, fetchJson);
-        if (!found) throw new Error('каналу немає');
-        const kept = [found.filter(video => !isShort(video)), found.filter(isShort)].flatMap(list => list.slice(0, perKind));
-        videos.push(...kept.map(({ id, ...video }) => ({ id, project: channel.id, ...video })));
+    const targets = channel.links.filter(link => link.platform === 'youtube' && isWorking(link)).map(link => youtubeTarget(link.url)).filter(Boolean);
+    if (!targets.length) continue;
+    try {
+      const videos = [];
+      for (const target of targets) {
+        const own = await readVideos(target, fetchJson);
+        if (!own) throw new Error(`каналу ${target.value} немає`);
+        videos.push(...own);
         report.read++;
-        log(`✓ ${channel.name}: ${kept.length}, найновіше ${found[0]?.publishedAt.slice(0, 10) ?? '—'}`);
-      } catch (error) {
-        report.failed++;
-        videos.push(...before.filter(video => video.project === channel.id && !videos.some(item => item.id === video.id)));
-        log(`✕ ${channel.name} · ${link.url}: ${error.message}`);
       }
+      found.set(channel.id, videos);
+      log(`✓ ${channel.name}: ${videos.length}, найновіше ${videos[0]?.publishedAt.slice(0, 10) ?? '—'}`);
+    } catch (error) {
+      report.failed++;
+      log(`✕ ${channel.name}: ${error.message}`);
     }
   }
-  const unique = [...new Map(videos.map(video => [video.id, video])).values()];
-  return { videos: unique.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id)), report };
+  return { found, report };
 }
 
 async function main() {
   const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false } } });
-  const before = JSON.parse(await readFile(videosFile, 'utf8'));
-  const { videos, report } = await syncVideos(await readChannels(dataFile), before, { fetchJson: url => fetchYoutube(url), log: line => console.log(line) });
-  const problems = videosProblems(videos);
-  if (problems.length) throw new Error(`Не записано — помилки перевірки:\n${problems.join('\n')}`);
-  const known = new Set(before.map(video => video.id));
-  console.log(`\nПрочитано каналів: ${report.read}, не вдалося: ${report.failed}. Відео: ${videos.length}, нових: ${videos.filter(video => !known.has(video.id)).length}.`);
+  const { found, report } = await readProjectVideos(await readChannels(dataFile), { fetchJson: url => fetchYoutube(url), log: line => console.log(line) });
+  // Read after the network: the panel may have saved choices meanwhile.
+  const before = await readMaterials();
+  const materials = withVideos(before, found, { today: kyivNow().slice(0, 10) });
+  const gone = materials.filter(item => item.gone && !before.some(old => old.url === item.url && old.gone));
+  console.log(`\nПрочитано каналів: ${report.read}, не вдалося: ${report.failed}. Нових відео: ${materials.length - before.length}, зникло: ${gone.length}.`);
+  for (const item of gone) console.log(`Немає на YouTube: ${item.title} · ${item.url}`);
+  if (materials.length > before.length) console.log('Нові відео чекають у панелі: «Матеріали» → «Нерозібрані».');
   if (values['dry-run']) console.log('Пробний запуск: файл не змінено.');
   else {
-    if (JSON.stringify(videos) !== JSON.stringify(before)) {
-      await writeChannels(videosFile, videos);
-      console.log('Записано src/data/videos.json.');
+    if (JSON.stringify(materials) !== JSON.stringify(before)) {
+      await writeChannels(materialsFile, materials);
+      console.log('Записано src/data/materials.json.');
     }
     if (report.read > report.failed) await recordRun('videos', report.read);
   }

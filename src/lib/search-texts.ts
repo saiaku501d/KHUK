@@ -1,6 +1,7 @@
 // What of a project the catalog's search looks through (catalog-search.ts); all of it is shown on the project's page.
 import { depictedLabels, levelLabels, maxLevelOf, type Channel } from './channels.ts';
 import { activityLabels, classification, kindLabels, originLabels, styleLabels, traitLabels } from './classification.ts';
+import { materialsOf, materialTitle, type Material } from './materials.ts';
 import { platformName } from './platforms.ts';
 import type { SearchTexts } from './catalog-search.ts';
 
@@ -18,7 +19,8 @@ export function handlesOf(address: string): string[] {
   return [...(own ? [own] : []), ...parts].filter(part => /^[a-z][\w.-]{2,31}$/i.test(part) && !service.has(part.toLowerCase()));
 }
 
-export function searchTexts(channel: Channel): SearchTexts {
+/** `materials`: of all the projects; the ones picked for corners are found by their titles and games («Lona RPG»). */
+export function searchTexts(channel: Channel, materials: readonly Material[] = []): SearchTexts {
   const full = classification(channel);
   const boldest = maxLevelOf(channel);
   return {
@@ -32,6 +34,7 @@ export function searchTexts(channel: Channel): SearchTexts {
       ...channel.depicted.map(value => depictedLabels[value]),
       ...channel.links.flatMap(link => [platformName(link.platform), spoken[link.platform] ?? '', link.label ?? '']),
       channel.comment ?? '', channel.description ?? '', ...channel.sourceDescriptions.map(item => item.text),
+      ...materialsOf([channel], materials.filter(item => item.show === 'corners' && item.project === channel.id)).flatMap(item => [materialTitle(item.title), item.game ?? '']),
     ].filter(Boolean).join(' ').replace(/\s+/g, ' '),
     links: [...new Set([...channel.links.map(link => link.url), channel.commissionsUrl ?? ''].filter(Boolean).map(url => url.replace(/^https?:\/\/(www\.)?/, '').replace(/[/#]+$/, '')))].join(' '),
   };

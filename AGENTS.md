@@ -30,7 +30,7 @@
 - `src/data/authors.json` holds authors; projects reference them by `authorIds`. One address belongs to one project or one
   author only (`npm run validate:data` checks it). Authors are not shown on the site yet.
   `npm run sync:kkhui` adds to authors with `kkhuiDeveloper` the KKHUI developer's resources, descriptions, names and avatar they lack,
-  and their projects the descriptions of their own links (never removes or rewrites).
+  and their projects the descriptions of their own links (never removes or rewrites); devlogs go to the materials.
 - It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,
   so it is run only on purpose; edits are made in the JSON itself or in the local panel (`npm run admin:local`,
   `scripts/editor-panel.mjs`) until a two-way sync exists.
@@ -61,7 +61,10 @@
   the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`
   (counts and texts carry their own dates).
 - Corners (`/corners/<id>/`) are told in `src/lib/corners.ts`: the rule that gathers projects, the filters, the blocks; a new corner is a new entry there. Its list is the
-  catalog's own (`CatalogList.astro`, `facet-values.ts`). `npm run sync:videos` writes `src/data/videos.json` (titles, days, lengths; never the videos), which only corners show.
+  catalog's own (`CatalogList.astro`, `facet-values.ts`). They show the sorted materials with their themes.
+- `src/data/materials.json` (`src/lib/materials.ts`) holds the projects' videos, devlogs and reviews: addresses and what is known of them, never the materials or their texts.
+  `npm run sync:videos` and `sync:kkhui` fill in the title, the day, the length; `moderatorFields` (where to show, kind, themes, game, featured) are chosen in the panel («Матеріали») and scripts never change them.
+  Nothing is deleted by scripts: a video gone from YouTube gets `gone`. The page of a project shows all but the hidden, corners only `show: corners`.
 - A link that no longer works keeps its place with `inactive: { since, note? }`; use `isWorking()` (`src/lib/activity.ts`) wherever a living
   resource is needed. `npm run check:links` only reports, the moderator marks.
 - `npm start` (`scripts/start.mjs`, `start.cmd`) runs the site, the panel and the page «Керування» (`scripts/control.mjs`: git and the scripts by buttons). `control.mjs` and what it imports use

@@ -4,7 +4,7 @@
 export const maintenanceTasks = {
   telegram: { label: 'Telegram', description: 'Підписники, описи каналів і дати останніх дописів — за ними видно, чи активний проєкт.' },
   youtube: { label: 'YouTube', description: 'Підписники й описи каналів.' },
-  videos: { label: 'Відео', description: 'Останні відео каналів YouTube, які показують тематичні кутки.' },
+  videos: { label: 'Відео', description: 'Нові відео каналів YouTube: сторінки проєктів і тематичні кутки.' },
   links: { label: 'Посилання', description: 'Чи відкриваються сторінки проєктів і авторів.' },
 } as const;
 export type MaintenanceTask = keyof typeof maintenanceTasks;

@@ -6,23 +6,23 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogList from '../../components/CatalogList.astro';
 import ChannelCover from '../../components/ChannelCover.astro';
-import VideoCards from '../../components/VideoCards.astro';
+import MaterialBlocks from '../../components/MaterialBlocks.astro';
 import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
-import videos from '../../data/videos.json';
+import rawMaterials from '../../data/materials.json';
 import { isWorking } from '../../lib/activity';
 import type { Author } from '../../lib/authors';
 import { primarySubscribers, projectsCount, subscribersLabel, type Channel } from '../../lib/channels';
-import { cornerFacets, cornersPath, cornerVideos, cornerWriters, livingCorners, type CornerLink } from '../../lib/corners';
+import { cornerFacets, cornersPath, cornerMaterials, cornerWriters, livingCorners, type CornerLink } from '../../lib/corners';
 import { platformName } from '../../lib/platforms';
-import { videoRow } from '../../lib/videos';
+import type { Material } from '../../lib/materials';
 
 export function getStaticPaths() {
   return livingCorners(rawChannels as Channel[], rawAuthors as Author[]).map(item => ({ params: { corner: item.corner.id }, props: item }));
 }
 
 const { corner, projects } = Astro.props;
-const { long, short } = cornerVideos(corner, projects, videos);
+const materials = cornerMaterials(corner, rawChannels as Channel[], rawMaterials as Material[]);
 const writers = cornerWriters(corner, projects);
 // A project told about leads to its own resource, and to its page in the catalog.
 const links = (corner.links ?? []).flatMap((link): (Omit<CornerLink, 'project'> & { url: string; page: string | null })[] => {
@@ -31,10 +31,6 @@ const links = (corner.links ?? []).flatMap((link): (Omit<CornerLink, 'project'> 
   const url = channel?.links.find(isWorking)?.url;
   return channel && url ? [{ ...link, url, page: `/projects/${channel.slug}/` }] : [];
 });
-const videoBlocks = [
-  { id: 'videos', title: 'Останні відео', list: videoRow(long, 5) },
-  { id: 'shorts', title: 'Короткі відео', list: videoRow(short, 5) },
-].filter(block => block.list.length > 0);
 ---
 
 <BaseLayout title={corner.name} description={corner.lead}>
@@ -61,12 +57,7 @@ const videoBlocks = [
       </ul>
     )}
 
-    {videoBlocks.map(block => (
-      <section aria-labelledby={block.id}>
-        <h2 id={block.id}>{block.title}</h2>
-        <VideoCards videos={block.list} />
-      </section>
-    ))}
+    <MaterialBlocks materials={materials} />
 
     {writers.length > 0 && (
       <section aria-labelledby="writers">
@@ -89,7 +80,7 @@ const videoBlocks = [
     )}
 
     <section class="projects">
-      <CatalogList projects={projects} facets={cornerFacets(corner, projects)} bar eager={links.length || videoBlocks.length ? 0 : 6}>
+      <CatalogList projects={projects} facets={cornerFacets(corner, projects)} bar eager={links.length || materials.length ? 0 : 6}>
         <h2 slot="title">Проєкти <span class="count" title={projectsCount(projects.length)}>{projects.length}</span></h2>
       </CatalogList>
     </section>

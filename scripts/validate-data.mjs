@@ -10,7 +10,7 @@ import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
 import { maintenanceProblems } from '../src/lib/maintenance.ts';
-import { videosProblems } from '../src/lib/videos.ts';
+import { materialsProblems } from '../src/lib/materials.ts';
 import { historyProblems } from './lib/edit-history.mjs';
 import { isMain } from './lib/is-main.mjs';
 
@@ -20,7 +20,7 @@ const tagGroups = JSON.parse(await readFile(new URL('../src/data/tags.json', imp
 const authorsData = JSON.parse(await readFile(new URL('../src/data/authors.json', import.meta.url), 'utf8'));
 
 const maintenance = JSON.parse(await readFile(new URL('../src/data/maintenance.json', import.meta.url), 'utf8'));
-const videos = JSON.parse(await readFile(new URL('../src/data/videos.json', import.meta.url), 'utf8'));
+const materials = JSON.parse(await readFile(new URL('../src/data/materials.json', import.meta.url), 'utf8'));
 
 const isUrl = value => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '');
 // An image: an https address, or a local cover kept in public/covers/ (scripts/lib/covers.mjs), uploaded to R2 later.
@@ -237,10 +237,11 @@ export function validateTagGroups(groups) {
 }
 
 if (isMain(import.meta.url)) {
-  const problems = [...validateTagGroups(tagGroups), ...validateChannels(channels), ...await historyProblems(), ...maintenanceProblems(maintenance), ...videosProblems(videos)];
+  const problems = [...validateTagGroups(tagGroups), ...validateChannels(channels), ...await historyProblems(), ...maintenanceProblems(maintenance), 
+    ...materialsProblems(materials, { projects: channels.map(channel => channel.id), tags: tagGroups.flatMap(group => group.tags) })];
   if (problems.length) {
     console.error(`Дані з помилками (${problems.length}):\n${problems.map(line => `  - ${line}`).join('\n')}`);
     process.exit(1);
   }
-  console.log(`Дані в порядку: ${channels.length} проєктів, ${authorsData.length} авторів.`);
+  console.log(`Дані в порядку: ${channels.length} проєктів, ${authorsData.length} авторів, ${materials.length} матеріалів.`);
 }

@@ -1,0 +1,42 @@
+---
+/**
+ * The materials of a page, a block for each sort: a row of the first ones and the rest folded under «Показати ще».
+ * An empty block is not shown.
+ */
+import MaterialCards from './MaterialCards.astro';
+import { firstRow, materialBlocks, type ShownMaterial } from '../lib/materials';
+
+interface Props {
+  materials: ShownMaterial[];
+  own?: boolean;
+}
+
+const { materials, own = false } = Astro.props;
+/** Five videos fill a row of a wide page, six posts fill two. */
+const blocks = materialBlocks(materials).map(block => {
+  const first = firstRow(block.list, block.video ? 5 : 6);
+  return { ...block, first, rest: block.list.filter(material => !first.includes(material)) };
+});
+---
+
+{blocks.map(block => (
+  <section aria-labelledby={`materials-${block.id}`}>
+    <h2 id={`materials-${block.id}`}>{block.title} {block.rest.length > 0 && <span class="count">{block.list.length}</span>}</h2>
+    <MaterialCards list={block.first} video={block.video} own={own} />
+    {block.rest.length > 0 && (
+      <details>
+        <summary>Показати ще {block.rest.length}</summary>
+        <MaterialCards list={block.rest} video={block.video} own={own} />
+      </details>
+    )}
+  </section>
+))}
+
+<style>
+  section { margin-top: 30px; }
+  h2 { margin: 0 0 12px; font-size: 1.3rem; }
+  .count { color: var(--muted); font-size: .8em; font-weight: 500; }
+  details { margin-top: 12px; }
+  summary { width: fit-content; cursor: pointer; color: var(--accent-soft); font-size: .9rem; }
+  details[open] > summary { margin-bottom: 14px; }
+</style>

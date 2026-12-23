@@ -178,6 +178,13 @@ const styles = `
   .suggested dt { color:var(--muted); }
   .suggested dd { min-width:0; margin:0; white-space:pre-line; overflow-wrap:anywhere; }
   .decisions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .materials { list-style:none; margin:0; padding:0; }
+  .material { display:grid; grid-template-columns:180px minmax(0,1fr); gap:14px; padding:14px 0; border-top:1px solid var(--line); }
+  .material p { margin:2px 0 8px; }
+  .thumb { display:grid; place-items:center; align-self:start; aspect-ratio:16/9; overflow:hidden; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); }
+  .thumb img { width:100%; height:100%; object-fit:cover; }
+  .material-fields { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; align-items:end; margin-bottom:8px; }
+  .pin { padding:7px 0; }
   .button.secondary { background:transparent; color:var(--accent-soft); }
 `;
 
@@ -193,7 +200,7 @@ export function layout(title, body) {
 <script type="module" src="/panel.js"></script>
 </head>
 <body>
-<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="/maintenance">Обслуговування</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a>${process.env.KHUK_CONTROL ? `<a href="${attr(process.env.KHUK_CONTROL)}">Керування</a>` : ''}</header>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/materials">Матеріали</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="/maintenance">Обслуговування</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a>${process.env.KHUK_CONTROL ? `<a href="${attr(process.env.KHUK_CONTROL)}">Керування</a>` : ''}</header>
 <main>${body}</main>
 </body>
 </html>`;
@@ -538,7 +545,7 @@ function authorsFieldset(record, authors, isNew) {
             || '<span class="muted">Без окремого автора.</span>'}</div>
           ${others.length ? `<label class="field" style="margin-top:8px"><span>Додати автора</span><select name="authorAdd"><option value="">—</option>${
             others.map(author => `<option value="${attr(author.id)}">${escapeHtml(author.name)}</option>`).join('')}</select></label>` : ''}
-          ${isNew ? '' : `<p class="hint"><a href="/authors/new?from=${encodeURIComponent(record.id)}">Створити автора з цього проєкту</a> — спільні посилання перейдуть до автора · <a href="/split?id=${encodeURIComponent(record.id)}">Винести частину посилань в окремий проєкт</a></p>`}
+          ${isNew ? '' : `<p class="hint"><a href="/authors/new?from=${encodeURIComponent(record.id)}">Створити автора з цього проєкту</a> — спільні посилання перейдуть до автора · <a href="/split?id=${encodeURIComponent(record.id)}">Винести частину посилань в окремий проєкт</a> · <a href="/materials?project=${encodeURIComponent(record.id)}">Матеріали</a> (відео, девлоґи, огляди)</p>`}
         </fieldset>`;
 }
 
