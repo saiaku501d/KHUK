@@ -1,18 +1,23 @@
 ---
 /**
- * The home page: what the catalog is, a few numbers, the latest additions and the categories as ways into the catalog.
+ * The home page: what the catalog is, a few numbers, the latest additions, the corners and the categories as ways in.
  * Blocks such as top channels of each category come later (docs/roadmap.md).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ChannelCard from '../components/ChannelCard.astro';
+import WayList from '../components/WayList.astro';
+import rawAuthors from '../data/authors.json';
 import rawChannels from '../data/channels.json';
 import { categorySummary, channelFacets, formatDate, latestChannels, publishedChannels, type Channel } from '../lib/channels';
+import type { Author } from '../lib/authors';
+import { cornerPath, cornersPath, livingCorners } from '../lib/corners';
 import { siteName } from '../lib/site';
 import { suggestionsOpen, suggestProjectPath } from '../lib/suggestions-setup';
 
 const channels = publishedChannels(rawChannels as Channel[]);
 const latest = latestChannels(channels, 12);
 const categories = categorySummary(channels);
+const corners = livingCorners(channels, rawAuthors as Author[]).map(({ corner, projects }) => ({ name: corner.name, href: cornerPath(corner), count: projects.length }));
 const platforms = new Set(channels.flatMap(channel => channelFacets(channel).platform));
 const lastUpdate = formatDate(latest[0]?.updatedAt);
 const stats = [
@@ -53,16 +58,19 @@ const stats = [
       </ul>
     </section>
 
+    <section class="block" aria-labelledby="corners-title">
+      <div class="block-head">
+        <h2 id="corners-title">Кутки</h2>
+        <a class="more" href={cornersPath}>Усе за темами →</a>
+      </div>
+      <WayList items={corners} />
+    </section>
+
     <section class="block" aria-labelledby="categories-title">
       <div class="block-head">
         <h2 id="categories-title">Категорії</h2>
-        <a class="more" href="/categories/">Найбільші проєкти кожної →</a>
       </div>
-      <ul class="categories">
-        {categories.map(item => (
-          <li><a href={item.href}><span>{item.category}</span><span class="category-count">{item.count}</span></a></li>
-        ))}
-      </ul>
+      <WayList items={categories.map(item => ({ name: item.category, href: item.href, count: item.count }))} />
     </section>
   </main>
 </BaseLayout>
@@ -95,13 +103,6 @@ const stats = [
   .block-note { color: var(--muted); font-size: .85rem; }
   .more { margin-left: auto; font-size: .9rem; text-decoration: none; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 16px 14px; margin: 0; padding: 0; }
-  .categories { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-  .categories a {
-    display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 10px;
-    background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none;
-  }
-  .categories a:hover { border-color: var(--active-line); background: var(--panel-2); }
-  .category-count { color: var(--muted); }
   @media (max-width: 600px) {
     .home { padding: 16px 14px 32px; }
     .intro { padding: 20px 16px; }

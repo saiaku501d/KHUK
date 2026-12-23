@@ -1,0 +1,129 @@
+---
+/**
+ * A corner: its theme in a line, the blocks it has (src/lib/corners.ts) and the list of its projects with the filters
+ * that make sense there. A block without anything to show is left out.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogList from '../../components/CatalogList.astro';
+import ChannelCover from '../../components/ChannelCover.astro';
+import VideoCards from '../../components/VideoCards.astro';
+import rawAuthors from '../../data/authors.json';
+import rawChannels from '../../data/channels.json';
+import videos from '../../data/videos.json';
+import { isWorking } from '../../lib/activity';
+import type { Author } from '../../lib/authors';
+import { primarySubscribers, projectsCount, subscribersLabel, type Channel } from '../../lib/channels';
+import { cornerFacets, cornersPath, cornerVideos, cornerWriters, livingCorners, type CornerLink } from '../../lib/corners';
+import { platformName } from '../../lib/platforms';
+import { videoRow } from '../../lib/videos';
+
+export function getStaticPaths() {
+  return livingCorners(rawChannels as Channel[], rawAuthors as Author[]).map(item => ({ params: { corner: item.corner.id }, props: item }));
+}
+
+const { corner, projects } = Astro.props;
+const { long, short } = cornerVideos(corner, projects, videos);
+const writers = cornerWriters(corner, projects);
+// A project told about leads to its own resource, and to its page in the catalog.
+const links = (corner.links ?? []).flatMap((link): (Omit<CornerLink, 'project'> & { url: string; page: string | null })[] => {
+  if ('url' in link) return [{ ...link, page: null }];
+  const channel = projects.find(item => item.id === link.project);
+  const url = channel?.links.find(isWorking)?.url;
+  return channel && url ? [{ ...link, url, page: `/projects/${channel.slug}/` }] : [];
+});
+const videoBlocks = [
+  { id: 'videos', title: 'Останні відео', list: videoRow(long, 5) },
+  { id: 'shorts', title: 'Короткі відео', list: videoRow(short, 5) },
+].filter(block => block.list.length > 0);
+---
+
+<BaseLayout title={corner.name} description={corner.lead}>
+  <main class="corner-page">
+    <header>
+      <p class="path"><a href={cornersPath}>Кутки</a></p>
+      <h1>{corner.name}</h1>
+      <p class="lead">{corner.lead}</p>
+    </header>
+
+    {links.length > 0 && (
+      <ul class="links" aria-label="Варто знати">
+        {links.map(link => (
+          <li>
+            <span class="link-label">{link.label}</span>
+            <strong>{link.title}</strong>
+            <p>{link.text}</p>
+            <span class="actions">
+              <a href={link.url} target="_blank" rel="noopener noreferrer">{link.action} ↗</a>
+              {link.page && <a class="quiet" href={link.page}>Сторінка в каталозі</a>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {videoBlocks.map(block => (
+      <section aria-labelledby={block.id}>
+        <h2 id={block.id}>{block.title}</h2>
+        <VideoCards videos={block.list} />
+      </section>
+    ))}
+
+    {writers.length > 0 && (
+      <section aria-labelledby="writers">
+        <h2 id="writers">{corner.writers!.title}</h2>
+        <ul class="writers">
+          {writers.map(({ channel, does }) => (
+            <li>
+              <a class="writer-cover" href={`/projects/${channel.slug}/`} tabindex="-1" aria-hidden="true"><ChannelCover channel={channel} /></a>
+              <div>
+                <a class="writer-name" href={`/projects/${channel.slug}/`}>{channel.name}</a>
+                <p>{[does.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')}</p>
+                <span class="actions">
+                  {channel.links.filter(isWorking).slice(0, 3).map(link => <a href={link.url} target="_blank" rel="noopener noreferrer">{platformName(link.platform)} ↗</a>)}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="projects">
+      <CatalogList projects={projects} facets={cornerFacets(corner, projects)} bar eager={links.length || videoBlocks.length ? 0 : 6}>
+        <h2 slot="title">Проєкти <span class="count" title={projectsCount(projects.length)}>{projects.length}</span></h2>
+      </CatalogList>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .corner-page { box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 16px 24px 40px; }
+  .path { margin: 0 0 4px; font-size: .85rem; }
+  .path a { color: var(--accent-soft); text-decoration: none; }
+  .path a:hover { text-decoration: underline; }
+  h1 { margin: 0; font-size: 2rem; }
+  .lead { margin: 6px 0 0; max-width: 760px; color: var(--text-soft); line-height: 1.55; }
+  section { margin-top: 30px; }
+  h2 { margin: 0 0 12px; font-size: 1.3rem; }
+  .projects h2 { margin: 0; }
+  .count { color: var(--muted); font-size: .8em; font-weight: 500; }
+  .links, .writers { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; margin: 0; padding: 0; }
+  .links { margin-top: 20px; }
+  .links li {
+    display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px;
+    background: radial-gradient(circle at 100% 0%, var(--glow) 0, transparent 60%), var(--panel);
+  }
+  .link-label { color: var(--muted); font-size: .78rem; }
+  .links strong { font-size: 1.12rem; }
+  .links p { flex: 1; margin: 6px 0 12px; color: var(--text-soft); font-size: .9rem; line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .88rem; }
+  .actions a { color: var(--accent-soft); text-decoration: none; }
+  .actions a:hover { text-decoration: underline; }
+  .actions a.quiet { color: var(--muted); }
+  .writers { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+  .writers li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .writer-name { color: var(--text); font-weight: 700; text-decoration: none; }
+  .writer-name:hover { color: var(--accent); }
+  .writers p { margin: 3px 0 6px; color: var(--muted); font-size: .82rem; }
+  @media (max-width: 600px) { .corner-page { padding: 14px 14px 32px; } h1 { font-size: 1.7rem; } }
+</style>
