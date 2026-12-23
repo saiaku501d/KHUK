@@ -146,7 +146,7 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
     defaultSort, emptySelection, findItems, foundSortLabel, getSort, nextState, readableQuery, readQuery, writeQuery,
     type CatalogItem, type FacetName, type FilterState, type Selection,
   } from '../../lib/catalog-filter';
-  import { searchIndex } from '../../lib/catalog-search';
+  import { searchIndex, type SearchIndex } from '../../lib/catalog-search';
 
   const root = document.getElementById('catalog');
   if (root) {
@@ -162,14 +162,18 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
     const facets = root.querySelector<HTMLElement>('#catalog-facets')!;
     const inputs = [...facets.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     const labelOf = (input: HTMLInputElement) => input.nextElementSibling?.textContent?.trim() ?? input.value;
-    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')].map(element => ({
-      element,
-      facets: JSON.parse(element.dataset.facets!),
-      search: searchIndex(JSON.parse(element.dataset.search!)),
-      name: element.dataset.name ?? '',
-      updated: element.dataset.updated ?? '',
-      subscribers: Number(element.dataset.subscribers) || 0,
-    } satisfies CatalogItem & { element: HTMLElement }));
+    // The words of a card are prepared when they are first needed, not while the page opens: it is slow on a weak phone.
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')].map(element => {
+      let index: SearchIndex | undefined;
+      return {
+        element,
+        facets: JSON.parse(element.dataset.facets!),
+        get search() { return index ??= searchIndex(JSON.parse(element.dataset.search!)); },
+        name: element.dataset.name ?? '',
+        updated: element.dataset.updated ?? '',
+        subscribers: Number(element.dataset.subscribers) || 0,
+      } satisfies CatalogItem & { element: HTMLElement };
+    });
     const defaultOption = sort.querySelector<HTMLOptionElement>(`option[value="${defaultSort}"]`)!;
     const defaultLabel = defaultOption.textContent;
 
@@ -240,6 +244,8 @@ const facets = facetNames.map(name => ({ name, title: facetTitles[name], values:
       setState(input, nextState(stateOf(input)));
       draw();
     });
+    // Ready by the first letter.
+    search.addEventListener('focus', () => setTimeout(() => { for (const card of cards) void card.search; }), { once: true });
     search.addEventListener('input', () => draw());
     sort.addEventListener('change', () => draw());
     root.querySelector('#catalog-clear')?.addEventListener('click', () => {

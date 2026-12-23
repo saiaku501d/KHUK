@@ -38,20 +38,26 @@ const rough: Rule[] = [
 /** The words of a text without punctuation; «й» stays a letter, loose accents and ornaments go. */
 const wordsOf = (text: string) => normalizeSearch(text).replace(/\p{M}|[ʼ’'`ʹ´]/gu, '').match(/[\p{L}\p{N}]+/gu) ?? [];
 
-/** The spellings a word is known by: as written, and the rough ones of both readings, the English one apart. */
-function readings(word: string): { plain: string[]; english: string } {
+/** The spellings a word is known by: as written, and the rough ones of both readings; `plain` — without the English one. */
+function readings(word: string): { plain: string[]; all: string[] } {
   const letters = word.replace(/(?<=\p{L})0(?=\p{L})/gu, 'o').replace(/ь/g, '');
   const reading = (rules: Rule[]) => apply(
     [...apply(letters, rules)].map(ch => cyrillic[ch] ?? ch).join('').normalize('NFKD').replace(/\p{M}/gu, ''), rough);
-  return { plain: [word, reading(byLetters)].filter(Boolean), english: reading(englishSound) };
+  const plain = [word, reading(byLetters)].filter(Boolean);
+  return { plain, all: [...new Set([...plain, reading(englishSound)])].filter(Boolean) };
 }
-export const spellings = (word: string): string[] => {
-  const { plain, english } = readings(word);
-  return [...new Set([...plain, english])].filter(Boolean);
-};
+/** The same words stand in many cards (categories, tags, platforms): each is read once. */
+const known = new Map<string, string[]>();
+function spellings(word: string): string[] {
+  let found = known.get(word);
+  if (!found) {
+    known.set(word, found = readings(word).all);
+  }
+  return found;
+}
 
 /** All spellings of all words of a text, each after a space: « слово slovo». */
-const spelled = (text: string) => [...new Set(wordsOf(text).flatMap(spellings))].map(word => ` ${word}`).join('');
+const spelled = (text: string) => [...new Set([...new Set(wordsOf(text))].flatMap(spellings))].map(word => ` ${word}`).join('');
 export const searchIndex = ({ names, about, links }: SearchTexts): SearchIndex => ({ names: spelled(names), about: spelled(about), links: links.toLowerCase() });
 
 /** Without its ending: «хтивий» also finds «Хтива», «новини» — «Новина». Short words stay whole, and so does «-е»: «аніме» is not «Анімації». */
@@ -67,7 +73,7 @@ export function parseSearch(query: string): Term[] {
   return normalizeSearch(query).split(' ').filter(Boolean).map(part => ({
     address: isAddress.test(part) ? addressOf(part) : null,
     // Inside a name only what is typed is looked for: a guess at its sound would find anything there.
-    words: wordsOf(part).map(word => ({ exact: spellings(word), stems: spellings(word).map(stem), inside: readings(word).plain.filter(item => item.length > 2) })),
+    words: wordsOf(part).map(readings).map(({ plain, all }) => ({ exact: all, stems: all.map(stem), inside: plain.filter(item => item.length > 2) })),
   }));
 }
 

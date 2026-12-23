@@ -46,7 +46,7 @@ export const emptySelection = (): Selection => ({ include: {}, exclude: {} });
 
 export type CatalogItem = {
   facets: CardFacets;
-  /** What the search looks through (searchIndex of catalog-search.ts). */
+  /** What the search looks through (searchIndex of catalog-search.ts); read only when something is searched. */
   search: SearchIndex;
   name: string;
   updated: string;
@@ -86,7 +86,7 @@ export function findItems<T extends CatalogItem>(items: readonly T[], selection:
   const terms = parseSearch(query);
   const compare = compareItems(sort);
   return items.filter(item => matches(item, selection))
-    .map(item => ({ item, rank: searchRank(item.search, terms) }))
+    .map(item => ({ item, rank: terms.length ? searchRank(item.search, terms) : 0 }))
     .filter((found): found is { item: T; rank: number } => found.rank !== null)
     .sort((a, b) => (sort === defaultSort ? a.rank - b.rank : 0) || compare(a.item, b.item))
     .map(found => found.item);
