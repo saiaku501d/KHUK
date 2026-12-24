@@ -104,7 +104,7 @@ export type Trait = typeof traits[number];
 export const traitLabels: Record<Trait, string> = { ai: 'ШІ-генерація', self: 'Автор у кадрі' };
 export const traitDescriptions: Record<Trait, string> = {
   ai: 'Помітна частина вмісту згенерована нейромережами.',
-  self: 'Власник сам на своїх фото й відео.',
+  self: 'Власник сам на своїх фото й відео, хай і без відвертого: ведучий у кадрі теж рахується, сам голос — ні.',
 };
 
 /** What a category means. Tags are names of src/data/tags.json. */
