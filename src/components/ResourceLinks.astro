@@ -1,7 +1,7 @@
 ---
 /**
- * The resources of a project on its page, in two blocks as in KKHUI: its own as tiles (Telegram, the main one, across the
- * whole row; the rest in two columns), and under them the pages others keep about it, a row each with its address.
+ * The resources of a project on its page, in two blocks as in KKHUI: its own, a line each (Telegram, the main one,
+ * is larger), and under them the pages others keep about it, a row each with its address.
  */
 import { shortAddress } from '../lib/addresses';
 import PlatformLabel from './PlatformLabel.astro';
@@ -22,7 +22,7 @@ const all = channelLinks(channel);
 const own = all.filter(link => isWorking(link) && isOwn(link));
 const others = [...all.filter(link => isWorking(link) && !isOwn(link)), ...known.map(page => ({ ...page, platform: 'website' }))];
 const dead = all.filter(link => !isWorking(link));
-// Under the name only what tells the resource apart: what it is for, how it differs; the address — when the names repeat.
+// Beside the name only what tells the resource apart: what it is for, how it differs; the address — when the names repeat.
 const tiles = own.map(link => ({
   ...link,
   badge: subscribersBadge(link.subscribers),
@@ -96,23 +96,24 @@ const tiles = own.map(link => ({
   .others-title a { color: var(--muted); font-size: .8rem; }
   ul { list-style: none; margin: 0; padding: 0; }
   .tiles { container-type: inline-size; }
-  .own { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  @container (max-width: 270px) { .own { grid-template-columns: minmax(0, 1fr); } }
-  .own li { min-width: 0; font-size: .84rem; }
+  /* One line each, the note beside the name: lines with a note and without are equally high. Two columns only where there is room. */
+  .own { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  @container (min-width: 560px) { .own { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .own li { min-width: 0; font-size: .86rem; }
   .own .main { grid-column: 1 / -1; font-size: .92rem; }
-  /* The first row (icon, name, subscribers) stands at the top and is equally high in every tile, with a note under it or without. */
   .own :global(.platform-label) {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: minmax(20px, auto); align-items: center; align-content: start; gap: 1px 6px; box-sizing: border-box; width: 100%; height: 100%; padding: 7px 8px;
+    display: flex; align-items: center; gap: 7px; box-sizing: border-box; width: 100%; min-height: 34px; padding: 5px 11px;
     border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); text-decoration: none; transition: border-color .15s, background .15s;
   }
   .own .main :global(.platform-label) {
-    padding: 9px 11px; font-weight: 600;
+    min-height: 40px; font-weight: 600;
     background: color-mix(in srgb, var(--brand) 12%, var(--panel)); border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
   }
   .own :global(.platform-label:hover), .own :global(.platform-label:focus-visible) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
-  .own :global(.platform-name) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .note { grid-column: 2 / -1; grid-row: 2; overflow: hidden; color: var(--muted); font-size: .74rem; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-  .subscribers { grid-column: 3; grid-row: 1; color: var(--text-soft); font-size: .76rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .own :global(.platform-name) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* A long note (an address) gives way before the name does. */
+  .note { flex: 0 100 auto; min-width: 0; overflow: hidden; color: var(--muted); font-size: .78rem; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  .subscribers { flex: none; margin-left: auto; color: var(--text-soft); font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .links { display: flex; flex-direction: column; gap: 8px; }
   .link {
     display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
