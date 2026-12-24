@@ -3,7 +3,7 @@
 import { corners, takesMaterial } from '../../src/lib/corners.ts';
 import { formatDate, isPublished } from '../../src/lib/channels.ts';
 import {
-  hasYoutube, isShort, isVideo, materialPlaceLabels, materialTitle, materialTypeLabels, videoLength, videoThumbnail, youtubeId,
+  hasYoutube, isShort, isVideo, materialPlaceLabels, materialTitle, materialTypeLabels, uncheckedHint, uncheckedLabel, videoLength, videoThumbnail, youtubeId,
 } from '../../src/lib/materials.ts';
 import { attr, errorBlock, escapeHtml, layout, noticeBlock } from './editor-pages.mjs';
 import { choiceOf, spareShorts } from './materials.mjs';
@@ -12,6 +12,7 @@ export const materialViews = {
   new: { label: 'Нерозібрані', test: item => !item.show && !item.gone },
   corners: { label: 'У кутках', test: item => item.show === 'corners' },
   project: { label: 'Лише на сторінці проєкту', test: item => item.show === 'project' },
+  unchecked: { label: 'Не перевірені', test: item => Boolean(item.unchecked) },
   hidden: { label: 'Не показуються', test: item => item.show === 'hidden' },
   gone: { label: 'Зниклі', test: item => Boolean(item.gone) },
   all: { label: 'Усі', test: () => true },
@@ -58,6 +59,7 @@ function row(item, index, { projects, tagGroups, near, entered }) {
         <label class="field"><span>Що це</span><select name="${name}.type">${options(materialTypeLabels, value('type'), '—')}</select></label>
         <label class="field"><span>Гра чи твір</span><input type="text" name="${name}.game" value="${attr(value('game'))}" maxlength="120" list="material-games"></label>
         <label class="pin"><input type="checkbox" name="${name}.featured" value="1"${value('featured') ? ' checked' : ''}> ★ Обране</label>
+        <label class="pin" title="${attr(uncheckedHint)}"><input type="checkbox" name="${name}.unchecked" value="1"${value('unchecked') ? ' checked' : ''}> ${uncheckedLabel}</label>
         <label class="pin"><input type="checkbox" name="${name}.delete" value="1"${entered?.get(`${name}.delete`) ? ' checked' : ''}> Видалити</label>
       </div>
       <div class="choices">${near.map(box).join('')}</div>

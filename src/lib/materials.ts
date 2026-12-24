@@ -38,9 +38,13 @@ export type Material = {
   tags?: string[];
   game?: string;
   featured?: true;
+  /** Picked by its title and description: nobody has looked at the material itself yet. */
+  unchecked?: true;
 };
 /** The fields the scripts leave as they are. */
-export const moderatorFields = ['show', 'type', 'tags', 'game', 'featured'] as const;
+export const moderatorFields = ['show', 'type', 'tags', 'game', 'featured', 'unchecked'] as const;
+export const uncheckedLabel = 'Не перевірено';
+export const uncheckedHint = 'Вибрано за назвою й описом: сам матеріал редактори ще не переглянули.';
 export type ShownMaterial = Material & { channel: Channel };
 
 /** The id of a YouTube video by any of its addresses; null for what is not a video. */
@@ -122,7 +126,7 @@ export function materialsProblems(materials: unknown, { projects, tags }: { proj
   return materials.flatMap((material: Partial<Material> | null, index) => {
     if (!material || typeof material !== 'object') return [`materials.json[${index}]: не запис`];
     const problems: string[] = [];
-    const { url = '', project = '', title, publishedAt = '', seconds, gone, kkhui, show, type, game, featured } = material;
+    const { url = '', project = '', title, publishedAt = '', seconds, gone, kkhui, show, type, game, featured, unchecked } = material;
     const id = youtubeId(url);
     const issue = linkIssue(url);
     if (issue) problems.push(`url: ${issue}`);
@@ -141,6 +145,7 @@ export function materialsProblems(materials: unknown, { projects, tags }: { proj
       problems.push('tags: теги словника без повторів або без поля');
     if (game !== undefined && (typeof game !== 'string' || !game.trim())) problems.push('game: назва або без поля');
     if (featured !== undefined && featured !== true) problems.push('featured: true або без поля');
+    if (unchecked !== undefined && unchecked !== true) problems.push('unchecked: true або без поля');
     return problems.map(problem => `materials.json[${index}] ${url}: ${problem}`);
   });
 }

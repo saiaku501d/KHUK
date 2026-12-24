@@ -108,7 +108,7 @@ function rowChoice(form, prefix, tagOrder) {
   const [show, type, game] = [own('show'), own('type'), cleanLine(own('game'))];
   return {
     show: materialPlaces.includes(show) ? show : undefined, type: materialTypes.includes(type) ? type : undefined,
-    tags: tags.length ? tags : undefined, game: game || undefined, featured: own('featured') ? true : undefined,
+    tags: tags.length ? tags : undefined, game: game || undefined, featured: own('featured') ? true : undefined, unchecked: own('unchecked') ? true : undefined,
   };
 }
 

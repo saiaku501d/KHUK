@@ -4,7 +4,7 @@
  * Nothing is played here and nothing is kept but the title. `own`: on the page of the project, whose name is left out.
  */
 import { formatDate, shortDate } from '../lib/channels';
-import { materialTitle, materialTypeLabels, videoLength, videoThumbnail, youtubeId, type ShownMaterial } from '../lib/materials';
+import { materialTitle, materialTypeLabels, uncheckedHint, uncheckedLabel, videoLength, videoThumbnail, youtubeId, type ShownMaterial } from '../lib/materials';
 
 interface Props {
   list: ShownMaterial[];
@@ -23,6 +23,7 @@ const { list, video, own = false } = Astro.props;
           <span class="frame">
             <span class="play" aria-hidden="true">▶</span>
             <img src={videoThumbnail(youtubeId(material.url)!)} alt="" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />
+            {material.unchecked && <span class="unchecked" title={uncheckedHint}>{uncheckedLabel}</span>}
             {material.seconds && <span class="length">{videoLength(material.seconds)}</span>}
           </span>
         )}
@@ -32,6 +33,7 @@ const { list, video, own = false } = Astro.props;
         {!own && <><a href={`/projects/${material.channel.slug}/`}>{material.channel.name}</a> · </>}
         {material.type && material.type !== 'other' && <>{materialTypeLabels[material.type]} · </>}
         {material.game && <>{material.kkhui ? <a href={material.kkhui} target="_blank" rel="noopener noreferrer" title="Сторінка гри в Хтивій ігротеці">{material.game}</a> : material.game} · </>}
+        {!video && material.unchecked && <><span title={uncheckedHint}>{uncheckedLabel}</span> · </>}
         <time datetime={material.publishedAt} title={formatDate(material.publishedAt)}>{shortDate(material.publishedAt)}</time>
       </span>
     </li>
@@ -52,7 +54,9 @@ const { list, video, own = false } = Astro.props;
   .material:hover .frame, .material:focus-visible .frame { border-color: var(--active-line); }
   .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .play { position: absolute; inset: 0; display: grid; place-items: center; color: var(--cover-letter); font-size: 2rem; }
-  .length { position: absolute; right: 7px; bottom: 7px; padding: 2px 6px; border-radius: 5px; background: color-mix(in srgb, var(--panel) 88%, transparent); color: var(--text); font-size: .74rem; }
+  .length, .unchecked { position: absolute; padding: 2px 6px; border-radius: 5px; background: color-mix(in srgb, var(--panel) 88%, transparent); color: var(--text); font-size: .74rem; }
+  .length { right: 7px; bottom: 7px; }
+  .unchecked { left: 7px; top: 7px; }
   .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: .92rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
   /* One line for a video, so that the rows of cards stay even; the whole title is in the hint. */
   .videos .title { display: block; white-space: nowrap; text-overflow: ellipsis; }
