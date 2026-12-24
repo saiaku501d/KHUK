@@ -363,21 +363,6 @@
     "game": "ButtKnight"
   },
   {
-    "url": "https://www.youtube.com/watch?v=oqgJEJb2XKI",
-    "author": {
-      "name": "Кефірний",
-      "url": "https://www.youtube.com/@kefirnuy"
-    },
-    "title": "НА ЩО Я ВИТРАЧАЮ СВОЄ ЖИТТЯ.. | ХТИВІ та ЗБОЧЕНІ АНІМЕ",
-    "publishedAt": "2025-07-01T15:01:37Z",
-    "seconds": 1892,
-    "show": "corners",
-    "type": "review",
-    "tags": [
-      "Аніме"
-    ]
-  },
-  {
     "url": "https://www.youtube.com/watch?v=K1B4CsSF9UM",
     "project": "ch-05772df7",
     "title": "Від ідеї до тисяч користувачів: історія створення хентай сайту UA 🔞",
@@ -450,6 +435,16 @@
       "Ігри"
     ],
     "game": "Lona RPG"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=XioxuRgqyk4",
+    "project": "ch-06b3ee41",
+    "title": "Чому Сексуальна Освіта — це НЕОБХІДНІСТЬ?",
+    "publishedAt": "2025-04-13T15:00:49Z",
+    "seconds": 1255,
+    "show": "corners",
+    "type": "other",
+    "unchecked": true
   },
   {
     "url": "https://www.youtube.com/watch?v=QQApxj7zKFE",
@@ -539,6 +534,20 @@
     ]
   },
   {
+    "url": "https://www.youtube.com/watch?v=R8pXi23yPqg",
+    "project": "ch-06b3ee41",
+    "title": "Хтива Критика Індустрії — Трусяшка та Панчошка",
+    "publishedAt": "2024-12-14T14:00:31Z",
+    "seconds": 1219,
+    "show": "corners",
+    "type": "review",
+    "tags": [
+      "Аніме"
+    ],
+    "game": "Трусяшка та Панчошка разом з Паском",
+    "unchecked": true
+  },
+  {
     "url": "https://www.youtube.com/watch?v=yfUPyV5qejQ",
     "project": "ch-05772df7",
     "title": "Інтерв'ю в української хентай художниці Sphenodaile. Interview hentai-artis work, living, drawing.",
@@ -590,6 +599,16 @@
     ]
   },
   {
+    "url": "https://www.youtube.com/watch?v=b-09onxIXJA",
+    "project": "ch-06b3ee41",
+    "title": "Як порнографія руйнує життя? | Дофамінова Залежність",
+    "publishedAt": "2024-02-14T15:30:16Z",
+    "seconds": 1234,
+    "show": "corners",
+    "type": "other",
+    "unchecked": true
+  },
+  {
     "url": "https://www.youtube.com/watch?v=-QLbAvgb9lg",
     "project": "ch-f5b6e8b2",
     "title": "🤯ЯПОНЦІ ДРОНЬКАЮТЬ НА ЦЕ ВЖЕ 300 РОКІВ?",
@@ -600,6 +619,19 @@
     "tags": [
       "Аніме"
     ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=H54pJDEsUc4",
+    "project": "ch-06b3ee41",
+    "title": "ХЕНТАЙ ЯК ВИД МИСТЕЦТВА",
+    "publishedAt": "2023-12-31T10:00:13Z",
+    "seconds": 1142,
+    "show": "corners",
+    "type": "other",
+    "tags": [
+      "Аніме"
+    ],
+    "unchecked": true
   },
   {
     "url": "https://www.youtube.com/watch?v=3_81Du09xW0",
