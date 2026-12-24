@@ -1,10 +1,12 @@
 // Corners: pages of a theme (/corners/<id>/). A corner is gathered by a rule, so a new project of its theme is there by
 // itself; a project the rule gets wrong is added or left out by hand. What a corner shows besides the list of its
 // projects is told here too, and a block with nothing to show is not shown.
+import { isWorking } from './activity.ts';
 import type { Author } from './authors.ts';
 import { facetNames, type FacetName } from './catalog-filter.ts';
 import { publishedChannels, type Channel } from './channels.ts';
-import { activityLabels, classification, type Activity } from './classification.ts';
+import { classification, type Activity } from './classification.ts';
+import { shortText } from './descriptions.ts';
 import { byOrder, guestMaterials, hasYoutube, isVideo, materialsOf, type Material, type ShownMaterial } from './materials.ts';
 
 /** Any of these takes a project in. */
@@ -18,8 +20,8 @@ type CornerRule = {
   gameDevelopers?: boolean;
 };
 
-/** A thing to tell about: a site next to the catalog (`url`), or a project of the catalog (`project`, its id). */
-export type CornerLink = { title: string; text: string; action: string; label: string } & ({ url: string } | { project: string });
+/** A project to tell of above the rest, by its id. It is told in the words of its own description; `text` — while it has none. */
+export type CornerLink = { project: string; title: string; label: string; action: string; text?: string };
 
 export type Corner = {
   id: string;
@@ -31,8 +33,6 @@ export type Corner = {
   /** The main filters of its list, in this order: those that matter for this theme. Any other that tells its projects apart comes by itself under «Ще фільтри». */
   facets: FacetName[];
   links?: CornerLink[];
-  /** A block of the projects that do one of these: who to read and watch about the theme. */
-  writers?: { title: string; activities: Activity[] };
 };
 
 export const corners: Corner[] = [
@@ -49,10 +49,8 @@ export const corners: Corner[] = [
       },
       {
         title: 'Вікі «Ігри Kosmic91»', label: 'Вікі', action: 'Відкрити вікі', project: 'ch-1bde80ee',
-        text: 'Майже пів тисячі статей українською про ігри Kosmic91: локації, вороги, предмети й персонажі Vivid Dead.',
       },
     ],
-    writers: { title: 'Огляди, новини, трансляції', activities: ['reviews', 'news', 'streams'] },
   },
   {
     id: 'video',
@@ -124,14 +122,12 @@ export const takesMaterial = (corner: Corner, material: Pick<Material, 'show' | 
 export const cornerMaterials = (corner: Corner, channels: readonly Channel[], materials: readonly Material[]): ShownMaterial[] =>
   [...materialsOf(channels, materials), ...guestMaterials(materials)].filter(material => takesMaterial(corner, material)).sort(byOrder);
 
-/** Those of the corner's projects who write and film about its theme, and what they do. */
-export function cornerWriters(corner: Corner, projects: readonly Channel[]) {
-  const wanted = corner.writers?.activities ?? [];
-  return projects.flatMap(channel => {
-    const own = classification(channel).activities.filter(activity => wanted.includes(activity));
-    return own.length ? [{ channel, does: own.map(activity => activityLabels[activity]) }] : [];
-  });
-}
+/** The projects a corner tells of above the rest: each with a living link of its own, in the words of its description. */
+export const cornerLinks = (corner: Pick<Corner, 'links'>, projects: readonly Channel[]) => (corner.links ?? []).flatMap(link => {
+  const channel = projects.find(item => item.id === link.project);
+  const url = channel?.links.find(isWorking)?.url;
+  return channel && url ? [{ ...link, channel, url, text: shortText(channel.description) || link.text }] : [];
+});
 
 /** The corners that have projects, with them. */
 export const livingCorners = (channels: readonly Channel[], authors: Developers = []) =>
@@ -145,7 +141,7 @@ export function cornersProblems(list: readonly Corner[], channels: readonly Chan
     ...(corner.rule.categories ?? []).filter(name => !categories.includes(name)).map(name => `категорії «${name}» немає`),
     ...(corner.rule.tags ?? []).filter(name => !tags.includes(name)).map(name => `тега «${name}» немає`),
     ...corner.facets.filter(name => !facetNames.includes(name)).map(name => `фільтра «${name}» немає`),
-    ...[...(corner.add ?? []), ...(corner.links ?? []).flatMap(link => ('project' in link ? [link.project] : []))]
+    ...[...(corner.add ?? []), ...(corner.links ?? []).map(link => link.project)]
       .filter(id => !ids.has(id)).map(id => `проєкту ${id} немає`),
   ].map(problem => `${corner.id}: ${problem}`));
 }
