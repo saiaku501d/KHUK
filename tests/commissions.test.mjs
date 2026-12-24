@@ -64,6 +64,6 @@ test('панель: поле у формі й добірка тих, хто зг
 
 test('застереження є скрізь, де видно замовлення', async () => {
   const file = name => readFile(new URL(`../src/${name}`, import.meta.url), 'utf8');
-  for (const name of ['components/ProjectFacts.astro', 'components/CatalogList.astro', 'lib/suggestions.ts']) assert.match(await file(name), /commissionsNote/, name);
+  for (const name of ['pages/projects/[slug].astro', 'components/CatalogList.astro', 'lib/suggestions.ts']) assert.match(await file(name), /commissionsNote/, name);
   assert.match(commissionsNote, /уточнюйте в ресурсах автора/);
 });

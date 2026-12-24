@@ -1,0 +1,86 @@
+---
+/**
+ * Everything the project is described with, in one place under the cover: the values alone, in blocks as the tags of a
+ * picture on Danbooru, each block of its own colour. A value leads to the catalog filtered by it; its hint is that of the
+ * guide. The categories, the main choice, stand above the name.
+ */
+import { readableQuery, type FacetName } from '../lib/catalog-filter';
+import { activityLabels, classification, kindLabels, originLabels, sourcesLabels, styleLabels, traitLabels } from '../lib/classification';
+import {
+  bolderLevel, depictedLabels, explicitnessLabels, interactionLabels, levelLabels, levelNote, maxLevelNote, paywallLabels, privacyLabels, privacyOf, resourceLevelNote, silenceLabel, type Channel,
+} from '../lib/channels';
+import { guideHints } from '../lib/guide';
+import tagGroups from '../data/tags.json';
+
+interface Props { channel: Channel }
+const { channel } = Astro.props;
+
+type Value = { facet: FacetName; value: string; label: string; tone?: string; note?: string };
+
+const hint = guideHints(tagGroups);
+const href = ({ facet, value }: Value) => `/projects/?${readableQuery(new URLSearchParams({ [facet]: value }))}`;
+const title = ({ facet, value, note }: Value) => [hint(facet, value), note, 'Усі такі проєкти.'].filter(Boolean).join(' ');
+const of = <T extends string>(facet: FacetName, values: readonly T[], labels: Record<T, string>): Value[] => values.map(value => ({ facet, value, label: labels[value] }));
+
+// The stored values with those the categories mean (src/lib/classification.ts).
+const full = classification(channel);
+const privacy = privacyOf(channel);
+const silence = silenceLabel(channel);
+const bolder = bolderLevel(channel);
+// The theme «Косплей» of the category «Косплей» says nothing new: it is above the name already.
+const tags = tagGroups.flatMap(group => group.tags).filter(tag => full.tags.includes(tag) && !channel.categories.includes(tag as never));
+
+const blocks: { id: string; title: string; values: Value[]; detail?: string }[] = [
+  { id: 'explicit', title: 'Відвертість', values: [
+    ...(channel.level ? [{ facet: 'level' as const, value: channel.level, label: levelLabels[channel.level], tone: `level-${channel.level}`, note: [levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ') }] : []),
+    // Only what goes beyond the level: the same twice says nothing.
+    ...(bolder ? [{ facet: 'maxlevel' as const, value: bolder, label: `буває ${levelLabels[bolder].toLocaleLowerCase('uk')}`, tone: `level-${bolder}`, note: maxLevelNote }] : []),
+    ...(channel.explicitness ? of('explicitness', [channel.explicitness], explicitnessLabels) : []),
+  ] },
+  { id: 'content', title: 'Вміст', values: [
+    ...of('kind', full.kinds, kindLabels), ...of('style', full.styles, styleLabels), ...of('trait', full.traits, traitLabels),
+    ...of('origin', full.origins, originLabels), ...(full.sources ? of('sources', [full.sources], sourcesLabels) : []),
+  ] },
+  { id: 'themes', title: 'Теми', values: tags.map(tag => ({ facet: 'tag', value: tag, label: tag })) },
+  { id: 'people', title: 'Хто зображений', values: [...of('depicted', channel.depicted, depictedLabels), ...of('interactions', channel.interactions, interactionLabels)] },
+  { id: 'activity', title: 'Діяльність', values: of('activity', full.activities, activityLabels) },
+  { id: 'access', title: 'Доступ', values: [...(channel.paywall ? of('paywall', [channel.paywall], paywallLabels) : []), ...(privacy ? of('privacy', [privacy], privacyLabels) : [])] },
+  { id: 'status', title: 'Активність', values: silence ? [{ facet: 'status', value: silence.state, label: silence.text }] : [], detail: silence?.detail },
+].filter(block => block.values.length) as { id: string; title: string; values: Value[]; detail?: string }[];
+---
+
+{blocks.map(block => (
+  <section class={`block ${block.id}`} aria-labelledby={`tags-${block.id}`}>
+    <h2 id={`tags-${block.id}`}>{block.title}</h2>
+    <ul>{block.values.map(item => <li><a class:list={['chip', item.tone]} href={href(item)} title={title(item)}>{item.label}</a></li>)}</ul>
+    {block.detail && <p>{block.detail}</p>}
+  </section>
+))}
+
+<style>
+  .block + .block { margin-top: 13px; }
+  h2 { margin: 0 0 6px; color: var(--muted); font-size: .78rem; font-weight: 600; }
+  ul { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  li { min-width: 0; }
+  .chip { display: block; padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--chip-bg); color: var(--text-soft); font-size: .8rem; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
+  .content .chip { background: var(--kind-bg); border-color: var(--kind-line); color: var(--kind-text); }
+  .themes .chip { background: var(--tag-bg); border-color: var(--tag-line); color: var(--tag-text); }
+  .people .chip { color: var(--category-people-bg); }
+  .status .chip { background: var(--neutral-bg); border-color: var(--neutral-line); color: var(--neutral-text); }
+  /* The same colours as the badges over the cover in the catalog's card (BadgedCover.astro). */
+  .explicit [class*='level-'] { border-color: transparent; font-weight: 700; }
+  .explicit .level-none { background: var(--level-none-bg); color: var(--level-none-text); }
+  .explicit .level-light { background: var(--level-light-bg); color: var(--level-light-text); }
+  .explicit .level-erotic { background: var(--level-erotic-bg); color: var(--level-erotic-text); }
+  .explicit .level-nude { background: var(--level-nude-bg); color: var(--level-nude-text); }
+  .explicit .level-explicit { background: var(--level-explicit-bg); color: var(--level-explicit-text); }
+  .block .chip:hover, .block .chip:focus-visible { border-color: var(--accent); }
+  p { margin: 5px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+  /* On a phone the title of a block stands beside its values. */
+  @media (max-width: 700px) {
+    .block { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: baseline; gap: 0 10px; }
+    .block + .block { margin-top: 10px; }
+    h2 { margin: 0; }
+    p { grid-column: 2; }
+  }
+</style>
