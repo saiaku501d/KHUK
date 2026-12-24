@@ -34,7 +34,8 @@ const records = ({ materials, out }) => new Map([
 
 /**
  * Three versions `{ materials, out }` → one: what either side added, changed or took out. A field both sides changed
- * differently stays ours; `clashes` names such materials. A record one side dropped and the other changed is kept.
+ * differently stays ours; `clashes` names such materials. A record one side dropped and the other changed is kept; one
+ * that both sides brought, and only one of them took out, too: somebody has chosen it. The project goes before the author.
  */
 export function mergeMaterials(base, ours, theirs) {
   const [old, mine, other] = [base, ours, theirs].map(records);
@@ -42,7 +43,10 @@ export function mergeMaterials(base, ours, theirs) {
   const merged = [...new Set([...mine.keys(), ...other.keys()])].flatMap(url => {
     const [was, a, b] = [old.get(url), mine.get(url), other.get(url)];
     if (!a || !b) return was && same(was, a ?? b) ? [] : [a ?? b];
-    return [Object.fromEntries([...materialFields, 'removed'].map(field => [field, pick(was?.[field], a[field], b[field], () => clashes.add(a.title))]))];
+    const record = Object.fromEntries([...materialFields, 'removed'].map(field => [field, pick(was?.[field], a[field], b[field], () => clashes.add(a.title))]));
+    if (!was && !(a.removed && b.removed)) record.removed = undefined;
+    if (record.project) record.author = undefined;
+    return [record];
   });
   const [before, here, there] = [base, ours, theirs].map(({ out }) => new Set(out.withoutShorts));
   return {

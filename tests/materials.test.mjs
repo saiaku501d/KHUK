@@ -266,6 +266,9 @@ test('злиття двох версій: доповнення, правки й 
   const { materials, out, clashes } = mergeMaterials(base, ours, theirs);
   assert.deepEqual(materials.find(item => item.title === 'Нова'), video('a', { title: 'Нова', show: 'corners', type: 'review' }));
   assert.deepEqual([letters(materials), letters(out.removed), out.withoutShorts, clashes], ['aef', 'bc', ['ch-00000001', 'ch-00000003'], ['a']]);
+  const { project, ...guest } = video('g', { author: { name: 'Гість', url: 'https://www.youtube.com/@hist' }, show: 'corners' });
+  const both = mergeMaterials(state([]), state([guest]), state([], [video('g')]));
+  assert.deepEqual([both.materials, both.out.removed], [[video('g', { show: 'corners' })], []], 'додане одним і відкинуте іншим лишається, проєкт — замість автора');
   assert.deepEqual(letters(mergeMaterials(base, state([]), state([video('a', { title: 'Змінено' })])).materials), 'a', 'змінене іншою стороною не зникає');
 });
 
