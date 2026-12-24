@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { facetNames } from '../src/lib/catalog-filter.ts';
 import { hasYoutube } from '../src/lib/materials.ts';
 import { kkhuiPagesOf, kkhuiSite } from '../src/lib/authors.ts';
 import { projectActivity } from '../src/lib/activity.ts';
@@ -412,25 +413,29 @@ test('рівень ресурсу: мʼякший за проєкт, у підк
   assert.match(file('src/components/ResourceLinks.astro'), /levelLabels\[link\.level\]/);
 });
 
-test('сторінка каналу: ресурси — у правій колонці, підписники — числом-бейджем', () => {
+test('сторінка проєкту: ресурси — під обкладинкою ліворуч, підписники — числом-бейджем', () => {
   assert.deepEqual(subscribersBadge({ count: 2481, checkedAt: '2026-12-17T10:00:00+02:00' }),
     { text: '2\u00a0481', label: '2\u00a0481 підписник', title: '2\u00a0481 підписник, перевірено 17 грудня 2026' });
   assert.deepEqual(subscribersBadge({ below: 3000 }), { text: '<3\u00a0000', label: 'до 3\u00a0000 підписників', title: 'до 3\u00a0000 підписників (за формою)' });
   assert.equal(subscribersBadge(undefined), null);
   const page = file('src/pages/projects/[slug].astro');
-  assert.match(page, /<aside class="channel-side"/);
-  assert.match(page, /grid-template-areas: 'cover head side' 'cover main side'/);
-  assert.match(page, /'cover head' 'cover side' 'cover main'/, 'вужче — ресурси під назвою');
+  assert.match(page, /<aside class="side"[\s\S]*<ChannelCover[\s\S]*<ResourceLinks[\s\S]*<\/aside>/);
+  assert.match(page, /grid-template-areas: 'side body'/);
+  assert.match(page, /'cover head' 'text text' 'resources resources' 'facts facts'/, 'на телефоні — одна колонка, ресурси одразу після опису');
+  assert.doesNotMatch(page, /До каталогу/, 'те саме, що «Проєкти» в шапці');
 });
 
-test('рівень і неактивність: у картці — бейджами на обкладинці, на сторінці — лише у «Відомостях»', () => {
+test('рівень і неактивність: у картці — бейджами на обкладинці, на сторінці — лише серед відомостей', () => {
   assert.match(file('src/components/ChannelCard.astro'), /<BadgedCover channel=\{channel\}/);
   assert.match(file('src/components/BadgedCover.astro'), /silenceLabel\(channel\)[\s\S]*title=\{\[`\$\{silence\.text\}/);
   const page = file('src/pages/projects/[slug].astro');
   assert.doesNotMatch(page, /<BadgedCover/, 'аватар на сторінці без бейджів');
   assert.match(page, /<ChannelCover channel=\{channel\} size="page"/);
-  assert.match(page, /term: 'Рівень відвертості'/);
-  assert.match(page, /term: 'Активність', value: silence\?\.text/);
+  const facts = file('src/components/ProjectFacts.astro');
+  assert.match(facts, /term: 'Рівень відвертості'/);
+  assert.match(facts, /term: 'Активність', values: silence/);
+  // Every facet of the catalog has its place: the category above the name, the platforms and the audience among the resources.
+  for (const facet of facetNames.filter(name => !['category', 'platform', 'subscribers'].includes(name))) assert.match(facts, new RegExp(`'${facet}'`), facet);
 });
 
 test('платний доступ: лише відомі значення, свій фільтр, бейдж і рядок у «Відомостях»', () => {
@@ -439,7 +444,7 @@ test('платний доступ: лише відомі значення, св�
   assert.deepEqual(validateChannels([{ ...base, paywall: 'full' }]), []);
   for (const paywall of ['yes', null, true]) assert.ok(validateChannels([{ ...base, paywall }]).some(line => line.includes('paywall')), String(paywall));
   assert.match(file('src/components/BadgedCover.astro'), /paywallBadges\[channel\.paywall\]/);
-  assert.match(file('src/pages/projects/[slug].astro'), /term: 'Платний доступ'/);
+  assert.match(file('src/components/ProjectFacts.astro'), /term: 'Платний доступ'/);
 });
 
 const rankOf = (names, query, about = '', links = '') => searchRank(searchIndex({ names, about, links }), parseSearch(query));

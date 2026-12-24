@@ -1,0 +1,105 @@
+---
+/**
+ * Everything the project is described with, in one place: two cards side by side — what it is, and how explicit and who is
+ * shown. Every value is a chip leading to the catalog filtered by it; its hint is that of the guide. The categories,
+ * the main choice, stand above the name.
+ */
+import { shortAddress } from '../lib/addresses';
+import { readableQuery, type FacetName } from '../lib/catalog-filter';
+import { activityLabels, classification, commissionsNote, kindLabels, originLabels, sourcesLabels, styleLabels, traitLabels } from '../lib/classification';
+import {
+  depictedLabels, explicitnessLabels, interactionLabels, levelLabels, levelNote, maxLevelNote, paywallLabels, privacyLabels, privacyOf, resourceLevelNote, silenceLabel, type Channel,
+} from '../lib/channels';
+import { guideHints } from '../lib/guide';
+import tagGroups from '../data/tags.json';
+
+interface Props { channel: Channel }
+const { channel } = Astro.props;
+
+type Value = { facet: FacetName; value: string; label: string; tone?: string };
+type Fact = { term: string; values: Value[]; note?: string; detail?: string; link?: { href: string; label: string } };
+
+const hint = guideHints(tagGroups);
+const href = ({ facet, value }: Value) => `/projects/?${readableQuery(new URLSearchParams({ [facet]: value }))}`;
+const title = ({ facet, value }: Value) => [hint(facet, value), 'Усі такі проєкти.'].filter(Boolean).join(' ');
+const of = <T extends string>(facet: FacetName, values: readonly T[], labels: Record<T, string>, tone?: string): Value[] =>
+  values.map(value => ({ facet, value, label: labels[value], tone }));
+
+// The stored values with those the categories mean (src/lib/classification.ts).
+const full = classification(channel);
+const privacy = privacyOf(channel);
+const silence = silenceLabel(channel);
+const commissions = full.activities.includes('commissions');
+// The theme «Косплей» of the category «Косплей» says nothing new: it is above the name already.
+const tags = tagGroups.flatMap(group => group.tags).filter(tag => full.tags.includes(tag) && !channel.categories.includes(tag as never));
+const level = (facet: FacetName, value: Channel['level'] | undefined): Value[] => (value ? [{ facet, value, label: levelLabels[value], tone: `level-${value}` }] : []);
+
+const cards: { id: string; title: string; facts: Fact[] }[] = [
+  { id: 'about', title: 'Про проєкт', facts: [
+    { term: 'Вид вмісту', values: of('kind', full.kinds, kindLabels) },
+    { term: 'Стиль', values: of('style', full.styles, styleLabels) },
+    { term: 'Теми', values: tags.map(tag => ({ facet: 'tag', value: tag, label: tag })) },
+    { term: 'Особливості', values: of('trait', full.traits, traitLabels) },
+    { term: 'Діяльність', values: of('activity', full.activities, activityLabels), detail: commissions ? commissionsNote : undefined,
+      link: commissions && channel.commissionsUrl ? { href: channel.commissionsUrl, label: 'Умови замовлення' } : undefined },
+    { term: 'Походження', values: [...of('origin', full.origins, originLabels), ...(full.sources ? of('sources', [full.sources], sourcesLabels) : [])] },
+    { term: 'Платний доступ', values: channel.paywall ? of('paywall', [channel.paywall], paywallLabels) : [] },
+    { term: 'Приватність', values: privacy ? of('privacy', [privacy], privacyLabels) : [] },
+    { term: 'Активність', values: silence ? [{ facet: 'status', value: silence.state, label: silence.text, tone: 'silent' }] : [], detail: silence?.detail },
+  ] },
+  { id: 'explicit', title: 'Відвертість', facts: [
+    { term: 'Рівень відвертості', values: level('level', channel.level), note: [levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ') },
+    // Of a project where porn prevails nothing goes beyond: it is not stored, nor said twice.
+    { term: 'Найвідвертіше', values: level('maxlevel', channel.maxLevel), note: maxLevelNote },
+    { term: 'Частка відвертого', values: channel.explicitness ? of('explicitness', [channel.explicitness], explicitnessLabels) : [] },
+    { term: 'Хто зображений', values: of('depicted', channel.depicted, depictedLabels) },
+    { term: 'Взаємодії', values: of('interactions', channel.interactions, interactionLabels) },
+  ] },
+].map(card => ({ ...card, facts: (card.facts as Fact[]).filter(fact => fact.values.length) })).filter(card => card.facts.length);
+---
+
+{cards.length > 0 && (
+  <div class="cards">
+    {cards.map(card => (
+      <section aria-labelledby={`facts-${card.id}`}>
+        <h2 id={`facts-${card.id}`}>{card.title}</h2>
+        <dl>
+          {card.facts.map(fact => (
+            <div>
+              <dt title={fact.note}>{fact.term}</dt>
+              <dd>
+                <span class="values">{fact.values.map(item => <a class:list={['chip', item.tone]} href={href(item)} title={title(item)}>{item.label}</a>)}</span>
+                {fact.link && <a class="out" href={fact.link.href} target="_blank" rel="noopener noreferrer nofollow" title={shortAddress(fact.link.href)}>{fact.link.label} ↗&#xFE0E;</a>}
+                {fact.detail && <span class="detail">{fact.detail}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+)}
+
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+  section { min-width: 0; padding: 12px 16px 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  h2 { margin: 0 0 6px; font-size: 1.05rem; }
+  dl { margin: 0; }
+  dl > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: baseline; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  dt { color: var(--muted); font-size: .82rem; }
+  dd { min-width: 0; margin: 0; }
+  .values { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 3px 9px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--chip-bg); color: var(--text-soft); font-size: .82rem; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
+  .chip:hover, .chip:focus-visible { border-color: var(--accent); }
+  /* The same colours as the badges over the cover in the catalog's card (BadgedCover.astro). */
+  [class*='level-'] { border-color: transparent; font-weight: 700; }
+  .level-none { background: var(--level-none-bg); color: var(--level-none-text); }
+  .level-light { background: var(--level-light-bg); color: var(--level-light-text); }
+  .level-erotic { background: var(--level-erotic-bg); color: var(--level-erotic-text); }
+  .level-nude { background: var(--level-nude-bg); color: var(--level-nude-text); }
+  .level-explicit { background: var(--level-explicit-bg); color: var(--level-explicit-text); }
+  .silent { background: var(--neutral-bg); color: var(--neutral-text); border-color: var(--neutral-line); }
+  .out { display: block; width: fit-content; margin-top: 7px; color: var(--link); font-size: .88rem; }
+  .detail { display: block; margin-top: 5px; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+  @media (max-width: 475px) { dl > div { grid-template-columns: 108px minmax(0, 1fr); } section { padding: 12px 13px 5px; } }
+</style>

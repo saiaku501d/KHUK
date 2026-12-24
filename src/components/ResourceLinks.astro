@@ -1,6 +1,6 @@
 ---
 /**
- * The resources of a project on its page, in two blocks as in KKHUI: its own as tiles (Telegram, the main one, across the
+ * The resources of a project on its page, in two blocks as in KKHUI, under the cover: its own as tiles (Telegram, the main one, across the
  * whole row; the rest in two columns), and under them the pages others keep about it, a row each with its address.
  */
 import { shortAddress } from '../lib/addresses';
@@ -39,7 +39,7 @@ const tiles = own.map(link => ({
 
 <h2 id="resources-title">Ресурси</h2>
 {tiles.length > 0 && (
-  <ul class="own">
+  <div class="tiles"><ul class="own">
     {tiles.map(link => (
       <li class:list={{ main: link.main }}>
         <PlatformLabel platform={link.platform} label={link.name} href={link.url} title={link.hint}>
@@ -48,7 +48,7 @@ const tiles = own.map(link => ({
         </PlatformLabel>
       </li>
     ))}
-  </ul>
+  </ul></div>
 )}
 {/* No way there: a freed name in Telegram may belong to anyone by now. */}
 {dead.length > 0 && (
@@ -93,11 +93,13 @@ const tiles = own.map(link => ({
   .others-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 22px; }
   .others-title a { color: var(--muted); font-size: .8rem; }
   ul { list-style: none; margin: 0; padding: 0; }
+  .tiles { container-type: inline-size; }
   .own { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .own li { min-width: 0; font-size: .86rem; }
+  @container (max-width: 270px) { .own { grid-template-columns: minmax(0, 1fr); } }
+  .own li { min-width: 0; font-size: .84rem; }
   .own .main { grid-column: 1 / -1; font-size: .92rem; }
   .own :global(.platform-label) {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; align-content: center; gap: 1px 8px; box-sizing: border-box; width: 100%; height: 100%; padding: 7px 9px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; align-content: center; gap: 1px 6px; box-sizing: border-box; width: 100%; height: 100%; padding: 7px 8px;
     border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); text-decoration: none; transition: border-color .15s, background .15s;
   }
   .own .main :global(.platform-label) {
@@ -107,7 +109,7 @@ const tiles = own.map(link => ({
   .own :global(.platform-label:hover), .own :global(.platform-label:focus-visible) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
   .own :global(.platform-name) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .note { grid-column: 2 / -1; grid-row: 2; overflow: hidden; color: var(--muted); font-size: .74rem; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-  .subscribers { grid-column: 3; grid-row: 1; color: var(--text-soft); font-size: .78rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .subscribers { grid-column: 3; grid-row: 1; color: var(--text-soft); font-size: .76rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .links { display: flex; flex-direction: column; gap: 8px; }
   .link {
     display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
