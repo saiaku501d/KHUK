@@ -182,6 +182,23 @@
     "game": "Sin Spire"
   },
   {
+    "url": "https://www.youtube.com/watch?v=ohzzcs1x10E",
+    "author": {
+      "name": "Шмурдяк",
+      "url": "https://www.youtube.com/@shmurdiak"
+    },
+    "title": "ЦЕ АНІМЕ ЗАБОРОНИЛИ ВСЮДИ",
+    "publishedAt": "2026-06-05T16:15:08Z",
+    "seconds": 780,
+    "show": "corners",
+    "type": "review",
+    "tags": [
+      "Монстри",
+      "Аніме"
+    ],
+    "game": "Міжвидові рецензенти"
+  },
+  {
     "url": "https://t.me/sphenodaileNSFW/432",
     "project": "ch-e10c79b3",
     "title": "Сторінка в Steam",
@@ -344,6 +361,21 @@
       "Ігри"
     ],
     "game": "ButtKnight"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=oqgJEJb2XKI",
+    "author": {
+      "name": "Кефірний",
+      "url": "https://www.youtube.com/@kefirnuy"
+    },
+    "title": "НА ЩО Я ВИТРАЧАЮ СВОЄ ЖИТТЯ.. | ХТИВІ та ЗБОЧЕНІ АНІМЕ",
+    "publishedAt": "2025-07-01T15:01:37Z",
+    "seconds": 1892,
+    "show": "corners",
+    "type": "review",
+    "tags": [
+      "Аніме"
+    ]
   },
   {
     "url": "https://www.youtube.com/watch?v=K1B4CsSF9UM",
@@ -523,6 +555,36 @@
     "seconds": 782,
     "show": "corners",
     "type": "other",
+    "tags": [
+      "Аніме"
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=gFqy-W2AgCI",
+    "author": {
+      "name": "YANSI",
+      "url": "https://www.youtube.com/@yansi.channel"
+    },
+    "title": "[ЕЧЧІ] ЗБОЧЕННЯ чи СЕНС ЖИТТЯ ?",
+    "publishedAt": "2024-06-05T17:59:03Z",
+    "seconds": 887,
+    "show": "corners",
+    "type": "review",
+    "tags": [
+      "Аніме"
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=JWyLd7quB0Y",
+    "author": {
+      "name": "Konki",
+      "url": "https://www.youtube.com/@konkiu"
+    },
+    "title": "КОРОТКО ПРО МИСТЕЦТВО - \"ХЕНТАЙ\"",
+    "publishedAt": "2024-06-05T14:06:53Z",
+    "seconds": 519,
+    "show": "corners",
+    "type": "review",
     "tags": [
       "Аніме"
     ]
