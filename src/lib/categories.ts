@@ -22,6 +22,7 @@ export const categoryTones: Record<string, CategoryTone> = {
   'Новини': 'others',
   'Добірки': 'others',
   'Мерч': 'community',
+  'Сайти': 'community',
   'Спільнота': 'community',
 };
 export const categoryTone = (category: string): CategoryTone => categoryTones[category] ?? 'others';

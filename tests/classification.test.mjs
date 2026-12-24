@@ -148,6 +148,12 @@ test('походження: художник, який ще й переклад�
   assert.deepEqual(classification({ ...base, origin: 'both' }).origins, ['own', 'others']);
 });
 
+test('«Сайти» нічого не означають самі: вид, походження й діяльність стоять окремо', () => {
+  const wiki = { ...base, categories: ['Сайти'], kinds: ['text'], origin: 'both' };
+  assert.deepEqual([classification(wiki).kinds, classification(wiki).origins, classification(wiki).activities], [['text'], ['own', 'others'], []]);
+  assert.deepEqual(validateChannels([wiki], tagGroups, []), []);
+});
+
 test('«Просвіта» означає власне й просвітництво; поруч з іншим головним — лише діяльність', () => {
   const of = more => classification({ ...base, ...more });
   const main = of({ categories: ['Просвіта'], kinds: ['video'] });

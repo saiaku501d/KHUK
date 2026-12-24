@@ -138,6 +138,8 @@ export const categoryMeanings: Record<string, Meaning> = {
   'Просвіта': { origin: 'own', activities: ['education'] },
   'Переклад': { origin: 'others', activities: ['translations'] },
   'Мерч': { activities: ['merch'] },
+  // The site itself is the project; what is on it and whose — apart: a wiki, a library of translations and a catalog differ.
+  'Сайти': {},
   'Спільнота': { activities: ['community'] },
   'Новини': { origin: 'others', activities: ['news'] },
   'Добірки': { origin: 'others' },
@@ -158,6 +160,7 @@ export const categoryDescriptions: Partial<Record<string, string>> = {
   'Просвіта': 'Автор сам розповідає про сексуальність: здоровʼя, стосунки, згоду, безпеку практик.',
   'Переклад': 'Переклади чужих робіт українською: манґа, комікси, ігри.',
   'Мерч': 'Продаж товарів: наліпки, друк, костюми.',
+  'Сайти': 'Головне — сам сайт: читанка, вікі, каталог, база. Власна сторінка чи крамниця автора сюди не належить.',
   'Спільнота': 'Місце для спілкування: чат, група, сервер.',
   'Новини': 'Переказує чи передруковує новини певної теми: анонси, релізи, оновлення. Власна думка автора — «Огляди».',
   'Добірки': 'Проєкт збирає й публікує чужі роботи.',

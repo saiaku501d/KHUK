@@ -6314,7 +6314,9 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      "Сайти"
+    ],
     "kinds": [
       "comics"
     ],
@@ -6345,7 +6347,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:55:43+03:00",
-    "updatedAt": "2026-12-22T22:45:50+02:00"
+    "updatedAt": "2026-12-24T17:56:59+02:00"
   },
   {
     "id": "ch-cc42821f",
@@ -6367,7 +6369,9 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      "Сайти"
+    ],
     "kinds": [
       "comics"
     ],
@@ -6398,7 +6402,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:54:20+03:00",
-    "updatedAt": "2026-12-22T22:45:50+02:00"
+    "updatedAt": "2026-12-24T17:56:59+02:00"
   },
   {
     "id": "ch-05772df7",
@@ -6428,7 +6432,9 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      "Сайти"
+    ],
     "kinds": [
       "video"
     ],
@@ -6467,7 +6473,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:52:46+03:00",
-    "updatedAt": "2026-12-24T04:55:27+02:00"
+    "updatedAt": "2026-12-24T17:56:59+02:00"
   },
   {
     "id": "ch-21e40a5b",
@@ -9624,7 +9630,9 @@
         "label": "Вікі"
       }
     ],
-    "categories": [],
+    "categories": [
+      "Сайти"
+    ],
     "kinds": [
       "animation",
       "text"
@@ -9651,7 +9659,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-23T22:00:57+02:00",
-    "updatedAt": "2026-12-23T22:00:57+02:00"
+    "updatedAt": "2026-12-24T17:56:59+02:00"
   },
   {
     "id": "ch-f5b6e8b2",
