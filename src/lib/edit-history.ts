@@ -10,7 +10,7 @@ import {
   type StoredOrigin,
 } from './classification.ts';
 import {
-  depictedLabels, explicitnessLabels, formatDate, interactionLabels, levelLabels, linkRoles, paywallLabels, privateLinkLabel, subscribersLabel, type Channel,
+  depictedLabels, explicitnessLabels, formatDate, interactionLabels, levelLabels, linkRoles, paywallLabels, privateLinkLabel, skipVideosLabel, subscribersLabel, type Channel,
   type ChannelLink, type Inactive, type SourceDescription,
 } from './channels.ts';
 import { kyivTime, type EditKind } from './community.ts';
@@ -101,6 +101,7 @@ function linkValues(before: ChannelLink[], after: ChannelLink[], channel: Channe
     const notes = [
       link.role && linkRoles[link.role].toLocaleLowerCase('uk'),
       link.private && privateLinkLabel.toLocaleLowerCase('uk'),
+      link.skipVideos && skipVideosLabel.toLocaleLowerCase('uk'),
       link.level && levelLabels[link.level].toLocaleLowerCase('uk'),
       link.inactive && `не працює з ${formatDate(link.inactive.since)}`,
       other && JSON.stringify([link.subscribers?.count, link.subscribers?.below]) !== JSON.stringify([other.subscribers?.count, other.subscribers?.below])

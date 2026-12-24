@@ -82,6 +82,7 @@ export function linksFromForm(form) {
     const level = text(field('level'));
     if (level && levelOrder.includes(level)) link.level = level;
     if (field('private') === '1') link.private = true;
+    if (field('skipVideos') === '1' && link.platform === 'youtube') link.skipVideos = true;
     const subscribers = { below: whole(field('below')), count: whole(field('count')) };
     const checkedAt = text(field('checkedAt'));
     if (checkedAt) subscribers.checkedAt = checkedAt;
