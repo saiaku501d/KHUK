@@ -10,11 +10,9 @@ import MaterialBlocks from '../../components/MaterialBlocks.astro';
 import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
 import rawMaterials from '../../data/materials.json';
-import { isWorking } from '../../lib/activity';
 import type { Author } from '../../lib/authors';
-import { primarySubscribers, projectsCount, subscribersLabel, type Channel } from '../../lib/channels';
-import { cornerFacets, cornersPath, cornerMaterials, cornerWriters, livingCorners, type CornerLink } from '../../lib/corners';
-import { platformName } from '../../lib/platforms';
+import { projectsCount, type Channel } from '../../lib/channels';
+import { cornerFacets, cornerLinks, cornersPath, cornerMaterials, livingCorners } from '../../lib/corners';
 import type { Material } from '../../lib/materials';
 
 export function getStaticPaths() {
@@ -23,14 +21,7 @@ export function getStaticPaths() {
 
 const { corner, projects } = Astro.props;
 const materials = cornerMaterials(corner, rawChannels as Channel[], rawMaterials as Material[]);
-const writers = cornerWriters(corner, projects);
-// A project told about leads to its own resource, and to its page in the catalog.
-const links = (corner.links ?? []).flatMap((link): (Omit<CornerLink, 'project'> & { url: string; page: string | null })[] => {
-  if ('url' in link) return [{ ...link, page: null }];
-  const channel = projects.find(item => item.id === link.project);
-  const url = channel?.links.find(isWorking)?.url;
-  return channel && url ? [{ ...link, url, page: `/projects/${channel.slug}/` }] : [];
-});
+const links = cornerLinks(corner, projects);
 ---
 
 <BaseLayout title={corner.name} description={corner.lead}>
@@ -45,39 +36,22 @@ const links = (corner.links ?? []).flatMap((link): (Omit<CornerLink, 'project'> 
       <ul class="links" aria-label="Варто знати">
         {links.map(link => (
           <li>
-            <span class="link-label">{link.label}</span>
-            <strong>{link.title}</strong>
-            <p>{link.text}</p>
-            <span class="actions">
-              <a href={link.url} target="_blank" rel="noopener noreferrer">{link.action} ↗</a>
-              {link.page && <a class="quiet" href={link.page}>Сторінка в каталозі</a>}
-            </span>
+            <a class="link-cover" href={`/projects/${link.channel.slug}/`} tabindex="-1" aria-hidden="true"><ChannelCover channel={link.channel} eager /></a>
+            <div>
+              <span class="link-label">{link.label}</span>
+              <strong>{link.title}</strong>
+              {link.text && <p>{link.text}</p>}
+              <span class="actions">
+                <a href={link.url} target="_blank" rel="noopener noreferrer">{link.action} ↗</a>
+                <a class="quiet" href={`/projects/${link.channel.slug}/`}>Сторінка в каталозі</a>
+              </span>
+            </div>
           </li>
         ))}
       </ul>
     )}
 
     <MaterialBlocks materials={materials} />
-
-    {writers.length > 0 && (
-      <section aria-labelledby="writers">
-        <h2 id="writers">{corner.writers!.title}</h2>
-        <ul class="writers">
-          {writers.map(({ channel, does }) => (
-            <li>
-              <a class="writer-cover" href={`/projects/${channel.slug}/`} tabindex="-1" aria-hidden="true"><ChannelCover channel={channel} /></a>
-              <div>
-                <a class="writer-name" href={`/projects/${channel.slug}/`}>{channel.name}</a>
-                <p>{[does.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')}</p>
-                <span class="actions">
-                  {channel.links.filter(isWorking).slice(0, 3).map(link => <a href={link.url} target="_blank" rel="noopener noreferrer">{platformName(link.platform)} ↗</a>)}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
 
     <section class="projects">
       <CatalogList projects={projects} facets={cornerFacets(corner, projects)} bar eager={links.length || materials.length ? 0 : 6}>
@@ -98,23 +72,18 @@ const links = (corner.links ?? []).flatMap((link): (Omit<CornerLink, 'project'> 
   h2 { margin: 0 0 12px; font-size: 1.3rem; }
   .projects h2 { margin: 0; }
   .count { color: var(--muted); font-size: .8em; font-weight: 500; }
-  .links, .writers { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; margin: 0; padding: 0; }
-  .links { margin-top: 20px; }
+  .links { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; margin: 20px 0 0; padding: 0; }
   .links li {
-    display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px;
+    display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: start; padding: 16px; border: 1px solid var(--line); border-radius: 12px;
     background: radial-gradient(circle at 100% 0%, var(--glow) 0, transparent 60%), var(--panel);
   }
+  .links div { display: flex; flex-direction: column; }
   .link-label { color: var(--muted); font-size: .78rem; }
   .links strong { font-size: 1.12rem; }
-  .links p { flex: 1; margin: 6px 0 12px; color: var(--text-soft); font-size: .9rem; line-height: 1.5; }
+  .links p { margin: 6px 0 12px; color: var(--text-soft); font-size: .9rem; line-height: 1.5; }
   .actions { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .88rem; }
   .actions a { color: var(--accent-soft); text-decoration: none; }
   .actions a:hover { text-decoration: underline; }
   .actions a.quiet { color: var(--muted); }
-  .writers { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
-  .writers li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-  .writer-name { color: var(--text); font-weight: 700; text-decoration: none; }
-  .writer-name:hover { color: var(--accent); }
-  .writers p { margin: 3px 0 6px; color: var(--muted); font-size: .82rem; }
-  @media (max-width: 600px) { .corner-page { --block-gap: 48px; padding: 14px 14px 32px; } h1 { font-size: 1.7rem; } }
+  @media (max-width: 600px) { .corner-page { --block-gap: 48px; padding: 14px 14px 32px; } .links li { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 14px; } h1 { font-size: 1.7rem; } }
 </style>

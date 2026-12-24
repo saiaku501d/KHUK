@@ -92,6 +92,17 @@ export function descriptionBlocks(text: string): DescriptionBlock[] {
   return blocks;
 }
 
+/** The beginning of a description for a card: whole sentences of its first paragraph, as many as fit (the first one always). */
+export function shortText(text: string | null | undefined, limit = 220) {
+  const [first, ...rest] = (text ?? '').trim().split('\n')[0].split(/(?<=[.!?…])\s+(?=[\p{Lu}«])/u);
+  let result = first.trim();
+  for (const sentence of rest) {
+    if (`${result} ${sentence}`.length > limit) break;
+    result += ` ${sentence}`;
+  }
+  return result;
+}
+
 export type DescriptionTab = {
   id: string;
   /** The catalog's own text has none; a source tab has its link (platform, address). */

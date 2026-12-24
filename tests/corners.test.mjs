@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { shortText } from '../src/lib/descriptions.ts';
 import { facetGroups } from '../src/lib/facet-values.ts';
 import { channelFacets } from '../src/lib/channels.ts';
 import { categoryOrder } from '../src/lib/classification.ts';
-import { cornerFacets, cornerFilters, cornerProjects, corners, cornersProblems, cornerWriters, filtersFrom, livingCorners } from '../src/lib/corners.ts';
+import { cornerFacets, cornerFilters, cornerProjects, corners, cornerLinks, cornersProblems, filtersFrom, livingCorners } from '../src/lib/corners.ts';
 
 const json = name => JSON.parse(readFileSync(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -66,10 +67,14 @@ test('каталог підказує куток за фільтром його 
   assert.match(file('src/components/CatalogFacets.astro'), /Ще фільтри/);
 });
 
-test('оглядачі кутка: лише ті, хто цим займається', () => {
-  const list = [make(1, { activities: ['reviews'] }), make(2, { activities: ['blog'] })];
-  assert.deepEqual(cornerWriters(corner({ writers: { title: '', activities: ['reviews', 'news'] } }), list).map(item => [item.channel.id, item.does]), [['ch-00000001', ['Огляди']]]);
-  assert.deepEqual(cornerWriters(corner(), list), []);
+test('блоки вгорі кутка: словами опису проєкту, а поки його немає — своїми; без живого посилання блоку немає', () => {
+  const site = extra => [{ platform: 'website', url: 'https://example.com/', ...extra }];
+  const own = corner({ links: [1, 2, 3, 4].map(number => ({ project: `ch-0000000${number}`, title: '', label: '', action: '', text: 'Свій текст.' })) });
+  const list = [make(1, { links: site(), description: `Перше речення. ${'Довге'.repeat(60)}.\nДругий абзац.` }), make(2, { links: site(), description: null }), make(3, { links: site({ inactive: { since: '2026-01-01' } }) })];
+  assert.deepEqual(cornerLinks(own, list).map(link => [link.channel.id, link.text]), [['ch-00000001', 'Перше речення.'], ['ch-00000002', 'Свій текст.']]);
+  assert.deepEqual(cornerLinks(corner(), list), []);
+  assert.equal(shortText('Одне. Друге від 5 тис. грн. «Третє»?\nНі.'), 'Одне. Друге від 5 тис. грн. «Третє»?');
+  assert.equal(shortText(null), '');
 });
 
 test('сторінки кутків: у шапці й на головній, категорії ведуть у каталог', () => {

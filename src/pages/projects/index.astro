@@ -9,7 +9,7 @@ import { cornerFilters, cornerPath, livingCorners } from '../../lib/corners';
 import { suggestionsOpen, suggestProjectPath } from '../../lib/suggestions-setup';
 
 const channels = publishedChannels(rawChannels as Channel[]);
-const corners = livingCorners(channels, rawAuthors as Author[]).map(({ corner }) => ({ name: corner.name, href: cornerPath(corner), lead: corner.lead, filters: cornerFilters(corner) }));
+const corners = livingCorners(channels, rawAuthors as Author[]).map(({ corner }) => ({ name: corner.name, href: cornerPath(corner), filters: cornerFilters(corner) }));
 ---
 
 <BaseLayout title="Проєкти" description="Усі проєкти Хтивого каталогу: пошук, сортування та фільтри за категоріями, платформами й відвертістю.">
