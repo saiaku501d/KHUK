@@ -10215,5 +10215,62 @@
     "verified": true,
     "submittedAt": "2026-12-24T17:37:21+02:00",
     "updatedAt": "2026-12-24T17:37:21+02:00"
+  },
+  {
+    "id": "ch-fb58b7e6",
+    "slug": "khochu-hratysia",
+    "name": "Хочу гратися",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@hochuhratysya",
+        "skipVideos": true,
+        "subscribers": {
+          "count": 33400,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Просвіта"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": false,
+    "activities": [
+      "merch"
+    ],
+    "explicitness": null,
+    "level": "none",
+    "depicted": [],
+    "interactions": [],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@hochuhratysya",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Привіт, я Поліна і я розповідаю про теми 18+"
+      }
+    ],
+    "cover": "/covers/hochuhratysya-2762dd3a1d.jpg",
+    "coverNsfw": false,
+    "inactive": {
+      "since": "2026-02-11",
+      "note": "Останнє відео"
+    },
+    "verified": true,
+    "submittedAt": "2026-12-24T17:47:01+02:00",
+    "updatedAt": "2026-12-24T17:47:01+02:00"
   }
 ]
