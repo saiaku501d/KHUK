@@ -1,7 +1,7 @@
 ---
 /**
  * The filters of a list of projects (CatalogList.astro): a column beside the list, its groups folding, or — in a corner,
- * where there are few of them — a compact panel above it (`bar`), a line for each facet.
+ * where there are few of them — a compact panel above it (`bar`), a line for each facet; `more` of them are folded there.
  */
 import tagGroups from '../data/tags.json';
 import type { FacetName } from '../lib/catalog-filter';
@@ -10,10 +10,11 @@ import { guideHints } from '../lib/guide';
 
 interface Props {
   facets: FacetGroup[];
+  more?: FacetGroup[];
   bar?: boolean;
 }
 
-const { facets, bar = false } = Astro.props;
+const { facets, more = [], bar = false } = Astro.props;
 const hint = guideHints(tagGroups);
 // Groups open from the start; the rest are folded until opened or until something in them is chosen.
 const openFacets = new Set<FacetName>(['category', 'level', 'depicted', 'platform', 'status']);
@@ -28,23 +29,30 @@ const Title = bar ? 'p' : 'summary';
       <span>Клік — ✓ лише це, ще клік — ✕ без цього, третій — скинути. У групі — будь-яке з ✓. <a href="/guide/">Що означають позначки</a></span>
     </div>
   )}
-  {facets.map(facet => (
-    <Group class="facet" open={bar ? undefined : openFacets.has(facet.name)}>
-      <Title class="facet-title" aria-hidden={bar ? 'true' : undefined}>{facet.title} {!bar && <span>{facet.values.length}</span>}</Title>
-      <fieldset data-filter-group={facet.name}>
-        <legend class="visually-hidden">{facet.title}</legend>
-        {facet.values.map((item, index) => (
-          <>
-            {!bar && item.group && item.group !== facet.values[index - 1]?.group && <p class="subgroup">{item.group}</p>}
-            <label class="option" title={[`${item.label}: ${item.count}`, hint(facet.name, item.value)].filter(Boolean).join('. ')}>
-              <input type="checkbox" name={facet.name} value={item.value} />
-              <span>{item.label}</span>
-            </label>
-          </>
+  {[facets, more].filter(list => list.length > 0).map(list => {
+    const groups = (
+      <div class="set">
+        {list.map(facet => (
+          <Group class="facet" open={bar ? undefined : openFacets.has(facet.name)}>
+            <Title class="facet-title" aria-hidden={bar ? 'true' : undefined}>{facet.title} {!bar && <span>{facet.values.length}</span>}</Title>
+            <fieldset data-filter-group={facet.name}>
+              <legend class="visually-hidden">{facet.title}</legend>
+              {facet.values.map((item, index) => (
+                <>
+                  {!bar && item.group && item.group !== facet.values[index - 1]?.group && <p class="subgroup">{item.group}</p>}
+                  <label class="option" title={[`${item.label}: ${item.count}`, hint(facet.name, item.value)].filter(Boolean).join('. ')}>
+                    <input type="checkbox" name={facet.name} value={item.value} />
+                    <span>{item.label}</span>
+                  </label>
+                </>
+              ))}
+            </fieldset>
+          </Group>
         ))}
-      </fieldset>
-    </Group>
-  ))}
+      </div>
+    );
+    return list === more ? <details class="more"><summary>Ще фільтри <span>{more.map(facet => facet.title.toLocaleLowerCase('uk')).join(', ')}</span></summary>{groups}</details> : groups;
+  })}
 </aside>
 
 <style>
@@ -76,7 +84,12 @@ const Title = bar ? 'p' : 'summary';
   .option input:focus-visible + span { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
   .subgroup { flex-basis: 100%; margin: 6px 0 0; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .subgroup:first-of-type { margin-top: 0; }
-  .bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 12px 28px; position: static; max-height: none; margin-top: 10px; padding: 12px; }
+  .bar { position: static; max-height: none; margin-top: 10px; padding: 12px; }
+  .bar .set { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 12px 28px; }
+  .more:not(:first-child) { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .more summary { cursor: pointer; color: var(--accent-soft); font-size: .84rem; }
+  .more summary span { margin-left: 6px; color: var(--muted); font-size: .78rem; }
+  .more .set { margin-top: 12px; }
   .bar .facet { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 0; border: 0; }
   .bar .facet-title { margin: 0; color: var(--muted); font-size: .8rem; }
   .bar fieldset { padding: 0; gap: 6px; }
@@ -85,7 +98,6 @@ const Title = bar ? 'p' : 'summary';
     /* On a phone the filters open under the toolbar's button, above the list. */
     .facets { display: none; position: static; max-height: none; overflow: visible; grid-row: 1; }
     .facets:global(.mobile-open) { display: block; }
-    .bar:global(.mobile-open) { display: grid; }
     .bar .facet { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

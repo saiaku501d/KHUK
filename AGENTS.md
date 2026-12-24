@@ -60,7 +60,7 @@
 - `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`
   the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`
   (counts and texts carry their own dates).
-- Corners (`/corners/<id>/`) are told in `src/lib/corners.ts`: the rule that gathers projects, the filters, the blocks; a new corner is a new entry there. A project the rule takes in vain has `notInCorners` (the panel). Its list is the
+- Corners (`/corners/<id>/`) are told in `src/lib/corners.ts`: the rule that gathers projects (the catalog's hint «До кутка» follows it: `cornerFilters`), the main filters (the rest come by themselves), the blocks; a new corner is a new entry there. A project the rule takes in vain has `notInCorners` (the panel). Its list is the
   catalog's own (`CatalogList.astro`, `facet-values.ts`). They show the sorted materials with their themes.
 - `src/data/materials.json` (`src/lib/materials.ts`) holds the projects' videos, devlogs and reviews: addresses and what is known of them, never the materials or their texts.
   `npm run sync:videos` and `sync:kkhui` fill in the title, the day, the length; `moderatorFields` (where to show, kind, themes, game, featured, not checked) are chosen in the panel («Матеріали») and scripts never change them.

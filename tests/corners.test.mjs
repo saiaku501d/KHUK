@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { facetGroups } from '../src/lib/facet-values.ts';
 import { channelFacets } from '../src/lib/channels.ts';
 import { categoryOrder } from '../src/lib/classification.ts';
-import { cornerFacets, cornerProjects, corners, cornersProblems, cornerWriters, filtersFrom, livingCorners } from '../src/lib/corners.ts';
+import { cornerFacets, cornerFilters, cornerProjects, corners, cornersProblems, cornerWriters, filtersFrom, livingCorners } from '../src/lib/corners.ts';
 
 const json = name => JSON.parse(readFileSync(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -54,6 +54,16 @@ test('фільтри кутка: лише названі й лише ті зна
     assert.ok(real.facets.includes(group.name), `${real.id}: ${group.name}`);
     for (const item of group.values) assert.ok(item.count > 0 && item.count < projects.length, `${real.id}: ${item.label}`);
   }
+});
+
+test('каталог підказує куток за фільтром його теми; решта фільтрів кутка — під «Ще фільтри»', () => {
+  assert.deepEqual(cornerFilters(corner({ rule: { categories: ['Косплей'], tags: ['Косплей', 'Ігри'], youtube: true } })), ['category=Косплей', 'tag=Косплей', 'tag=Ігри', 'platform=youtube']);
+  for (const real of corners) assert.ok(cornerFilters(real).length > 0, real.id);
+  const known = new Set(channels.map(channelFacets).flatMap(facets => Object.entries(facets).flatMap(([name, values]) => values.map(value => `${name}=${value}`))));
+  for (const { corner: real } of livingCorners(channels, authors)) assert.ok(cornerFilters(real).some(filter => known.has(filter)), `${real.id}: жодного такого фільтра в каталозі`);
+  assert.ok(corners.find(item => item.id === 'cosplay').facets.includes('origin'), 'власне й добірки');
+  assert.match(file('src/pages/projects/index.astro'), /corners=\{corners\}/);
+  assert.match(file('src/components/CatalogFacets.astro'), /Ще фільтри/);
 });
 
 test('оглядачі кутка: лише ті, хто цим займається', () => {

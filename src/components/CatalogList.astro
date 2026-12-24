@@ -18,11 +18,13 @@ interface Props {
   /** The facets to filter by, in this order; all of them in the catalog. */
   facets?: readonly FacetName[];
   bar?: boolean;
+  /** Corners to tell of when one of their `filters` (`<facet>=<value>`) is chosen. */
+  corners?: readonly { name: string; href: string; lead: string; filters: string[] }[];
   /** How many first covers load at once: fewer when the list is far down the page. */
   eager?: number;
 }
 
-const { projects, facets = facetNames, bar = false, eager = 8 } = Astro.props;
+const { projects, facets = facetNames, bar = false, corners = [], eager = 8 } = Astro.props;
 /** A list seen at a glance needs no search. */
 const searchFrom = 13;
 const cards = projects.map(channel => ({ channel, facets: channelFacets(channel) }));
@@ -35,6 +37,9 @@ const sorted = cards
   .sort((a, b) => compareItems(defaultSort)(a.item, b.item))
   .map(({ card }) => card);
 const groups = facetGroups(facets, cards.map(card => card.facets), tagGroups, { telling: bar });
+// A corner names its main filters; the rest that tell its projects apart are folded after them. A short list has none.
+const more = bar && facets.length ? facetGroups(facetNames.filter(name => !facets.includes(name)), cards.map(card => card.facets), tagGroups, { telling: true }) : [];
+const filtered = groups.length + more.length > 0;
 ---
 
 <div class:list={["catalog-layout", { bar }]} id="catalog">
@@ -51,9 +56,9 @@ const groups = facetGroups(facets, cards.map(card => card.facets), tagGroups, { 
           {Object.entries(sortOptions).map(([value, label]) => <option value={value} selected={value === defaultSort}>{label}</option>)}
         </select>
       </div>
-      {groups.length > 0 && <button id="catalog-mobile-filters" class="mobile-filters" type="button" aria-expanded="false" aria-controls="catalog-facets">Фільтри</button>}
+      {filtered && <button id="catalog-mobile-filters" class="mobile-filters" type="button" aria-expanded="false" aria-controls="catalog-facets">Фільтри</button>}
     </div>
-    {bar && groups.length > 0 && <CatalogFacets facets={groups} bar />}
+    {bar && filtered && <CatalogFacets facets={groups} more={more} bar />}
     <div class="selected-bar" id="catalog-selected-bar" hidden>
       <div id="catalog-selected-chips" class="selected-chips"></div>
       <div class="selected-actions">
@@ -61,6 +66,11 @@ const groups = facetGroups(facets, cards.map(card => card.facets), tagGroups, { 
         <button id="catalog-clear" class="clear-button" type="button">Скинути</button>
       </div>
     </div>
+    {corners.map(corner => (
+      <a class="corner-hint" href={corner.href} data-corner={JSON.stringify(corner.filters)} hidden>
+        <span><strong>{corner.name}</strong> — окрема сторінка на цю тему. {corner.lead}</span><span class="go">До кутка →</span>
+      </a>
+    ))}
     <p class="result-count" id="catalog-result-count" aria-live="polite" tabindex="-1">Знайдено: {projects.length}</p>
     <p class="note" id="catalog-note" hidden>{commissionsNote}</p>
     <ul class="grid" id="catalog-results">
@@ -93,6 +103,7 @@ const groups = facetGroups(facets, cards.map(card => card.facets), tagGroups, { 
     const counter = root.querySelector<HTMLElement>('#catalog-result-count')!;
     // In the heading of the page, when it has one.
     const titleCounter = document.getElementById('catalog-title-count');
+    const cornerHints = [...root.querySelectorAll<HTMLElement>('[data-corner]')].map(element => ({ element, filters: JSON.parse(element.dataset.corner!) as string[] }));
     const pagesNav = root.querySelector<HTMLElement>('#catalog-pages')!;
     const selectedBar = root.querySelector<HTMLElement>('#catalog-selected-bar')!;
     const selectedChips = root.querySelector<HTMLElement>('#catalog-selected-chips')!;
@@ -143,6 +154,7 @@ const groups = facetGroups(facets, cards.map(card => card.facets), tagGroups, { 
       list.replaceChildren(...shown.map(card => card.element));
       defaultOption.textContent = search.value.trim() ? foundSortLabel : defaultLabel;
       note.hidden = !inputs.some(input => input.name === 'activity' && input.value === 'commissions' && stateOf(input) === 'include');
+      for (const { element, filters } of cornerHints) element.hidden = !inputs.some(input => stateOf(input) === 'include' && filters.includes(`${input.name}=${input.value}`));
       counter.textContent = `Знайдено: ${count} із ${cards.length}${pages > 1 ? ` · сторінка ${page} з ${pages}` : ''}`;
       if (titleCounter) titleCounter.textContent = `(${count})`;
       empty.hidden = count !== 0;
@@ -268,6 +280,14 @@ const groups = facetGroups(facets, cards.map(card => card.facets), tagGroups, { 
   .mobile-filters { display: none; }
   .result-count { font-size: .8rem; color: var(--muted); margin: 12px 0 10px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 16px 14px; margin: 0; padding: 0; min-width: 0; }
+  .corner-hint {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; margin: 12px 0 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px;
+    background: radial-gradient(circle at 100% 0%, var(--glow) 0, transparent 60%), var(--panel); color: var(--text-soft); font-size: .86rem; line-height: 1.45; text-decoration: none;
+  }
+  .corner-hint[hidden] { display: none; }
+  .corner-hint strong { color: var(--text); }
+  .corner-hint .go { color: var(--accent-soft); white-space: nowrap; }
+  .corner-hint:hover { border-color: var(--active-line); }
   .note { margin: -4px 0 10px; font-size: .85rem; color: var(--text-soft); }
   .result-count:focus { outline: none; }
   /* Floats over the list and stops under it, where the list ends. */
@@ -314,6 +334,7 @@ const groups = facetGroups(facets, cards.map(card => card.facets), tagGroups, { 
     .sort-wrap { width: 175px; }
   }
   @media (max-width: 475px) {
+    .corner-hint { flex-direction: column; align-items: flex-start; }
     .toolbar { flex-wrap: wrap; }
     .search-wrap { flex-basis: 100%; }
     .sort-wrap { flex: 1; }

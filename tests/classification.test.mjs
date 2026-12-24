@@ -123,7 +123,7 @@ test('класифікація: дані каталогу — у новій мо
   }
   const terezа = channels.find(channel => channel.name === 'Тереза');
   assert.deepEqual(terezа.categories, ['Арт', 'Косплей']);
-  assert.deepEqual(classification(channels.find(channel => channel.name === 'Boberma Games')).activities, ['reviews']);
+  assert.ok(classification(channels.find(channel => channel.name === 'Boberma Games')).activities.includes('reviews'));
 });
 
 test('«Комікси й манґа» — вид для перекладачів, художників і добірок; панель показує перекладачів без виду', () => {

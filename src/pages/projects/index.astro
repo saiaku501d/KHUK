@@ -1,11 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogList from '../../components/CatalogList.astro';
+import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
+import type { Author } from '../../lib/authors';
 import { publishedChannels, type Channel } from '../../lib/channels';
+import { cornerFilters, cornerPath, livingCorners } from '../../lib/corners';
 import { suggestionsOpen, suggestProjectPath } from '../../lib/suggestions-setup';
 
 const channels = publishedChannels(rawChannels as Channel[]);
+const corners = livingCorners(channels, rawAuthors as Author[]).map(({ corner }) => ({ name: corner.name, href: cornerPath(corner), lead: corner.lead, filters: cornerFilters(corner) }));
 ---
 
 <BaseLayout title="Проєкти" description="Усі проєкти Хтивого каталогу: пошук, сортування та фільтри за категоріями, платформами й відвертістю.">
@@ -16,7 +20,7 @@ const channels = publishedChannels(rawChannels as Channel[]);
         {suggestionsOpen && <>Чогось немає? <a href={suggestProjectPath}>Запропонуйте проєкт</a>.</>}</p>
     </header>
 
-    <CatalogList projects={channels} />
+    <CatalogList projects={channels} corners={corners} />
   </main>
 </BaseLayout>
 

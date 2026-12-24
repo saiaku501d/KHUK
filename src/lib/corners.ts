@@ -28,7 +28,7 @@ export type Corner = {
   rule: CornerRule;
   /** Ids of projects the rule does not know about; those it takes in vain are marked in the panel (`notInCorners`). */
   add?: string[];
-  /** The filters of its list, in this order: those that tell the projects of this theme apart. */
+  /** The main filters of its list, in this order: those that matter for this theme. Any other that tells its projects apart comes by itself under «Ще фільтри». */
   facets: FacetName[];
   links?: CornerLink[];
   /** A block of the projects that do one of these: who to read and watch about the theme. */
@@ -41,7 +41,7 @@ export const corners: Corner[] = [
     name: 'Ігровий куток',
     lead: 'Хтиві ігри українською: огляди й новини, переклади, вікі, проєкти розробників і добірки за персонажами ігор.',
     rule: { tags: ['Ігри', 'Ґача-ігри', 'HoYoverse', 'Blue Archive'], gameDevelopers: true },
-    facets: ['activity', 'kind', 'tag', 'platform', 'status'],
+    facets: ['category', 'activity', 'kind', 'tag', 'platform', 'status'],
     links: [
       {
         title: 'Хтива ігротека', label: 'Сусідній каталог', action: 'До ігротеки', url: 'https://khtyva-ihroteka.saik0.workers.dev/',
@@ -80,7 +80,7 @@ export const corners: Corner[] = [
     name: 'Косплей',
     lead: 'Косплеєри, їхні фото й відео, добірки та все для образів.',
     rule: { categories: ['Косплей'], tags: ['Косплей'] },
-    facets: ['category', 'kind', 'activity', 'platform', 'paywall', 'level', 'status'],
+    facets: ['origin', 'category', 'kind', 'activity', 'platform', 'paywall', 'level', 'status'],
   },
 ];
 
@@ -109,6 +109,12 @@ export const cornerProjects = (corner: Corner, channels: readonly Channel[], aut
 
 /** The facets of the corner's list; none while it is short. */
 export const cornerFacets = (corner: Corner, projects: readonly Channel[]): FacetName[] => (projects.length < filtersFrom ? [] : corner.facets);
+
+/** The filters of the catalog that mean the theme of a corner, `<facet>=<value>`: choosing one, a visitor is told of the corner. */
+export function cornerFilters({ rule }: Pick<Corner, 'rule'>): string[] {
+  const values: Partial<Record<FacetName, string[]>> = { category: rule.categories, tag: rule.tags, activity: rule.activities, platform: rule.youtube ? ['youtube'] : [] };
+  return Object.entries(values).flatMap(([facet, list]) => (list ?? []).map(value => `${facet}=${value}`));
+}
 
 /** Whether a material chosen for corners is of this one: by its themes; the corner of YouTube takes every video. */
 export const takesMaterial = (corner: Corner, material: Pick<Material, 'show' | 'tags' | 'url'>) => material.show === 'corners'
