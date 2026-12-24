@@ -156,6 +156,11 @@ test('«Просвіта» означає власне й просвітницт
   assert.deepEqual(validateChannels([{ ...base, categories: ['Спільнота'], activities: ['education'] }], tagGroups, []), []);
 });
 
+test('Добірка «Без «Хто зображений»»: за рівня «Без відвертого» поле порожнє навмисно', () => {
+  const missing = changes => listViews.nodepicted.test({ ...base, ...changes });
+  assert.deepEqual([missing({ level: 'none' }), missing({ level: 'light' }), missing({ level: null }), missing({ level: 'light', depicted: ['women'] })], [false, true, true, false]);
+});
+
 test('«Огляди» — власне слово, «Новини» — чуже: ігри й аніме каже тег, а не категорія', () => {
   const of = changes => classification({ ...base, ...changes });
   const review = of({ categories: ['Огляди'], kinds: ['video'], tags: ['Аніме'] });

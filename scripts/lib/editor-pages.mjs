@@ -52,7 +52,8 @@ export const listViews = {
   untagged: { label: 'Без тегів', test: channel => channel.tags.length === 0 },
   nolevel: { label: 'Без рівня відвертості', test: channel => channel.level === null },
   nomaxlevel: { label: 'Без «Найвідвертіше»', test: channel => channel.level !== 'none' && maxLevelOf(channel) === null },
-  nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.depicted.length === 0 },
+  // Nothing erotic is shown: the field stays empty on purpose (docs/classification.md).
+  nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.level !== 'none' && channel.depicted.length === 0 },
   nokind: { label: 'Без виду вмісту', test: channel => classification(channel).kinds.length === 0 },
   transnokind: { label: 'Перекладачі без виду вмісту', test: channel => {
     const full = classification(channel);
@@ -455,7 +456,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           [['', 'Не вказано'], ...explicitnessValues.map(value => [value, explicitnessLabels[value], explicitnessDescriptions[value]])], record.explicitness)}</div></fieldset>
         <fieldset><legend>Платний доступ — вміст закрито оплатою; донати, замовлення й мерч не рахуються</legend><div class="choices">${radioList('paywall',
           [['', 'Немає'], ...paywallValues.map(value => [value, paywallLabels[value], paywallDescriptions[value]])], record.paywall)}</div></fieldset>
-        <fieldset><legend>Хто зображений</legend><div class="choices">${choiceList('depicted', depictedValues, depictedLabels, record.depicted, depictedDescriptions)}</div></fieldset>
+        <fieldset><legend>Хто зображений — на еротичному й відвертому; ведучий, який просто розповідає, — це «Автор у кадрі»</legend><div class="choices">${choiceList('depicted', depictedValues, depictedLabels, record.depicted, depictedDescriptions)}</div></fieldset>
         <fieldset><legend>Взаємодії</legend><div class="choices">${choiceList('interactions', interactionValues, interactionLabels, record.interactions, interactionDescriptions)}</div></fieldset>`)}
 
       ${block('tags', 'Теги', `<p class="hint">Що означає кожен тег — у підказці й у <a href="${siteBase}/guide/#tags" target="_blank" rel="noopener">довіднику</a>. Новий тег спершу додають із поясненням у групу в <code>src/data/tags.json</code>.</p>
