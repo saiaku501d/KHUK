@@ -4,18 +4,21 @@ import ChannelCover from '../../components/ChannelCover.astro';
 import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
 import EditHistory from '../../components/EditHistory.astro';
+import MaterialBlocks from '../../components/MaterialBlocks.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
 import {
-  activityLabels, classification, kindLabels, originDescriptions, originsText, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
+  activityLabels, classification, commissionsNote, kindLabels, originDescriptions, originsText, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
 } from '../../lib/classification';
 import { descriptionTabs } from '../../lib/descriptions';
 import rawChannels from '../../data/channels.json';
+import rawMaterials from '../../data/materials.json';
 import {
   channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, explicitnessDescriptions, explicitnessLabels, interactionLabels, privacyDescriptions, privacyLabels, privacyOf, privateLinkLabel, privateLinkNote, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
   subscribersBadge, subscribersLabel, type Channel,
   formatDate, levelDescriptions, levelLabels, levelNote, maxLevelNote, maxLevelOf, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
 import { isWorking } from '../../lib/activity';
+import { materialsOf, type Material } from '../../lib/materials';
 import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 import { readableQuery } from '../../lib/catalog-filter';
 import { categoryDescriptions, categoryTone } from '../../lib/categories';
@@ -32,6 +35,7 @@ export function getStaticPaths() {
 
 interface Props { channel: Channel; history: HistoryRow[] }
 const { channel, history } = Astro.props;
+const materials = materialsOf([channel], rawMaterials as Material[]);
 
 const links = channelLinks(channel).filter(isWorking);
 const deadLinks = channelLinks(channel).filter(link => !isWorking(link));
@@ -60,7 +64,7 @@ const silence = silenceLabel(channel);
 // card shows as badges over the cover, come first and last here.
 const maxLevel = maxLevelOf(channel);
 const privacy = privacyOf(channel);
-const facts: { term: string; value: string | null; note?: string; detail?: string; tone?: string }[] = [
+const facts: { term: string; value: string | null; note?: string; detail?: string; tone?: string; link?: { href: string; label: string } }[] = [
   { term: 'Рівень відвертості', value: channel.level ? levelLabels[channel.level] : null, tone: channel.level ? `level-${channel.level}` : undefined,
     note: channel.level ? [levelDescriptions[channel.level], levelNote, resourceLevelNote(channel)].filter(Boolean).join(' ') : undefined },
   { term: 'Найвідвертіше', value: maxLevel ? levelLabels[maxLevel] : null, tone: maxLevel ? `level-${maxLevel}` : undefined,
@@ -69,6 +73,8 @@ const facts: { term: string; value: string | null; note?: string; detail?: strin
     note: channel.explicitness ? explicitnessDescriptions[channel.explicitness] : undefined },
   { term: 'Платний доступ', value: channel.paywall ? paywallLabels[channel.paywall] : null,
     note: channel.paywall ? paywallDescriptions[channel.paywall] : undefined },
+  { term: 'Замовлення', value: full.activities.includes('commissions') ? 'Автор бере замовлення' : null, detail: commissionsNote,
+    link: channel.commissionsUrl ? { href: channel.commissionsUrl, label: 'Умови замовлення' } : undefined },
   { term: 'Приватність', value: privacy ? privacyLabels[privacy] : null, note: privacy ? privacyDescriptions[privacy] : undefined },
   { term: 'Хто зображений', value: channel.depicted.length ? channel.depicted.map(value => depictedLabels[value]).join(', ') : null },
   { term: 'Взаємодії', value: channel.interactions.length ? channel.interactions.map(value => interactionLabels[value]).join(', ') : null },
@@ -112,6 +118,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
                 <div title={fact.note}>
                   <dt>{fact.term}</dt>
                   <dd>{fact.tone ? <span class={`pill ${fact.tone}`}>{fact.value}</span> : fact.value}</dd>
+                  {fact.link && <dd><a href={fact.link.href} target="_blank" rel="noopener noreferrer nofollow" title={shortUrl(fact.link.href)}>{fact.link.label} ↗</a></dd>}
                   {fact.detail && <dd class="detail">{fact.detail}</dd>}
                 </div>
               ))}
@@ -174,6 +181,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
         )}
       </div>
     </article>
+    <MaterialBlocks materials={materials} own />
     <EditHistory id={channel.id} suggest={suggestionsOpen ? suggestPath(channel) : undefined} rows={history} />
   </main>
 </BaseLayout>
@@ -245,6 +253,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .facts div + div { border-top: 1px solid var(--line); }
   dt { font-size: .76rem; color: var(--muted); }
   dd { margin: 3px 0 0; }
+  dd a { color: var(--link); }
   dd.detail { color: var(--muted); font-size: .85rem; }
   /* The same colours as the badges over the cover in the catalog's card (BadgedCover.astro). */
   .pill { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: .88rem; font-weight: 700; }

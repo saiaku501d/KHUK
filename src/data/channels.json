@@ -1028,7 +1028,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://liyeol.carrd.co/",
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1054,7 +1057,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-11-14T20:07:01+02:00",
-    "updatedAt": "2026-11-14T20:07:01+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-20bb0969",
@@ -1179,6 +1182,7 @@
       }
     ],
     "categories": [
+      "Переклад",
       "Спільнота"
     ],
     "kinds": [],
@@ -1188,13 +1192,20 @@
     "styles": [],
     "selfDepicted": false,
     "activities": [
-      "translations"
+      "official"
     ],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
     "tags": [
+      "Аніме",
       "Ігри"
     ],
     "comment": null,
@@ -1211,7 +1222,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-11-14T19:56:19+02:00",
-    "updatedAt": "2026-11-14T19:56:19+02:00"
+    "updatedAt": "2026-12-24T19:21:42+02:00"
   },
   {
     "id": "ch-ec4e64b8",
@@ -1305,7 +1316,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://0yum1.carrd.co/",
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1327,7 +1341,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-30T19:12:22+02:00",
-    "updatedAt": "2026-10-30T19:12:22+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-d7b466b2",
@@ -1453,7 +1467,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://alxk2kcommissioninfoua.carrd.co/",
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1473,7 +1490,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-25T01:45:39+03:00",
-    "updatedAt": "2026-10-25T01:45:39+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-dd48d8fd",
@@ -3374,7 +3391,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/nastadebil",
     "explicitness": "partial",
     "level": null,
     "depicted": [
@@ -3398,7 +3418,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-01T22:36:36+03:00",
-    "updatedAt": "2026-12-22T22:45:50+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-d5243c78",
@@ -5116,7 +5136,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/lulanchik",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -5138,7 +5161,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T23:59:54+03:00",
-    "updatedAt": "2026-09-05T23:59:54+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-6eef7a1b",
@@ -5288,8 +5311,10 @@
     "styles": [],
     "selfDepicted": false,
     "activities": [
+      "commissions",
       "vtubing"
     ],
+    "commissionsUrl": "https://vgen.co/Ari_Des",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -5309,7 +5334,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T23:46:16+03:00",
-    "updatedAt": "2026-09-05T23:46:16+03:00"
+    "updatedAt": "2026-12-23T21:33:54+02:00"
   },
   {
     "id": "ch-f2ac38f0",
@@ -5546,7 +5571,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://roadfoster.carrd.co/",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -5584,7 +5612,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T22:03:25+03:00",
-    "updatedAt": "2026-12-22T04:59:46+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-7ddf8724",
@@ -5785,7 +5813,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://shegumyket.carrd.co/",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -5805,7 +5836,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T20:46:47+03:00",
-    "updatedAt": "2026-09-05T20:46:47+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-abac6539",
@@ -6027,7 +6058,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/dukolux/139",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -6047,7 +6081,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T20:30:00+03:00",
-    "updatedAt": "2026-09-05T20:30:00+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-d0099150",
@@ -6288,7 +6322,9 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      "Сайти"
+    ],
     "kinds": [
       "comics"
     ],
@@ -6319,7 +6355,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:55:43+03:00",
-    "updatedAt": "2026-12-22T22:45:50+02:00"
+    "updatedAt": "2026-12-24T17:56:59+02:00"
   },
   {
     "id": "ch-cc42821f",
@@ -6341,7 +6377,9 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      "Сайти"
+    ],
     "kinds": [
       "comics"
     ],
@@ -6372,7 +6410,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:54:20+03:00",
-    "updatedAt": "2026-12-22T22:45:50+02:00"
+    "updatedAt": "2026-12-24T17:56:59+02:00"
   },
   {
     "id": "ch-05772df7",
@@ -6392,9 +6430,19 @@
           "date": "2026-12-22",
           "checkedAt": "2026-12-22"
         }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@hentaiukr",
+        "subscribers": {
+          "count": 1800,
+          "checkedAt": "2026-12-24"
+        }
       }
     ],
-    "categories": [],
+    "categories": [
+      "Сайти"
+    ],
     "kinds": [
       "video"
     ],
@@ -6421,13 +6469,19 @@
         "language": "uk",
         "observedOn": "2026-12-18",
         "text": "Правила спільноти:\nhttps://telegra.ph/Pravila-sp%D1%96lnoti-12-16\n\nОфіційний канал сайту:\nHentaiukr.com\n\nЧат де всі спілкуються в бульці\n\nЯкщо у вас є питання, хочете добавити манґу, аніме, веб, ероґе чи рекламу пишіть\n@zumogi"
+      },
+      {
+        "url": "https://www.youtube.com/@hentaiukr",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Відкрийте світ українського хентай-контенту з Хенною! 🍭🇺🇦\nПривіт, мої любі карамельки! Я, Хенна, розкажу вам все про хентай в Україні: що дивляться, що читають, і як розвивається наша улюблена еротична культура. Ми не будемо занурюватися в історію хентаю.\n \nЯк наш сайт виріс з маленького проекту до місця, де збирається 90 тисяч людей щомісяця.\nІ не забувайте: ваша активність, коментарі та підтримка дуже важливі для нас! Тож підписуйтесь, ставте вподобайки та долучайтеся до нашої спільноти в Telegram, щоб бути в курсі всіх новинок і обговорень.\n\n🔗 Посилання на сайт: пишіть в ґуґл \"хентайукр\"\nНаш тг\nhttps://t.me/hentaiukr\n\nДякую, що підтримуєте нас і наших перекладачів. Без вас це все було б неможливо. Бережіть себе та залишайтесь з нами!\n#хентай #аніме #манґа #українськахтива #hentaiukr #Хенна"
       }
     ],
     "cover": "/covers/khentaiukr-84a9ff2999.jpg",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:52:46+03:00",
-    "updatedAt": "2026-09-05T13:52:46+03:00"
+    "updatedAt": "2026-12-24T17:56:59+02:00"
   },
   {
     "id": "ch-21e40a5b",
@@ -6825,8 +6879,10 @@
     "styles": [],
     "selfDepicted": false,
     "activities": [
+      "commissions",
       "vtubing"
     ],
+    "commissionsUrl": "https://t.me/dove_house/3019",
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [
@@ -6856,7 +6912,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T20:26:09+03:00",
-    "updatedAt": "2026-12-21T21:50:12+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-a0a689be",
@@ -6892,7 +6948,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/frafrya/373",
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -6912,7 +6971,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T20:02:15+03:00",
-    "updatedAt": "2026-12-22T23:07:36+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-d510b88a",
@@ -7105,7 +7164,9 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -7127,7 +7188,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T19:17:14+03:00",
-    "updatedAt": "2026-12-21T21:11:27+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-891b01d8",
@@ -7418,7 +7479,9 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -7438,7 +7501,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T19:08:43+03:00",
-    "updatedAt": "2026-12-21T21:15:02+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-69865326",
@@ -8025,7 +8088,10 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/archirai",
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -8045,7 +8111,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:04:44+03:00",
-    "updatedAt": "2026-09-04T18:04:44+03:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-7b98b1f6",
@@ -8371,20 +8437,28 @@
     "id": "ch-2a512ff7",
     "slug": "boberma-games",
     "name": "Boberma Games",
-    "authorIds": [],
+    "authorIds": [
+      "au-bc28de41"
+    ],
     "links": [
       {
         "platform": "telegram",
         "url": "https://t.me/BobermaGames",
+        "role": "announcements",
         "subscribers": {
           "count": 372,
           "checkedAt": "2026-12-23"
         }
       },
       {
+        "platform": "telegram",
+        "url": "https://t.me/BobermaGamesChat",
+        "label": "Чат"
+      },
+      {
         "platform": "youtube",
         "url": "https://www.youtube.com/@Bobermaa",
-        "level": "light",
+        "level": "erotic",
         "subscribers": {
           "below": 3000,
           "count": 1260,
@@ -8393,7 +8467,8 @@
       }
     ],
     "categories": [
-      "Огляди"
+      "Огляди",
+      "Спільнота"
     ],
     "kinds": [
       "drawn",
@@ -8437,7 +8512,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T17:54:00+03:00",
-    "updatedAt": "2026-12-23T11:37:24+02:00"
+    "updatedAt": "2026-12-24T19:00:11+02:00"
   },
   {
     "id": "ch-17cb25ce",
@@ -8588,7 +8663,8 @@
       },
       {
         "platform": "youtube",
-        "url": "https://www.youtube.com/@pinji8166"
+        "url": "https://www.youtube.com/@pinji8166",
+        "skipVideos": true
       },
       {
         "platform": "tiktok",
@@ -8626,7 +8702,10 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://linktr.ee/pinji8166",
     "explicitness": null,
     "paywall": "full",
     "level": null,
@@ -8650,8 +8729,11 @@
     "cover": "/covers/pinji8166-3ac60dd46a.jpg",
     "coverNsfw": false,
     "verified": true,
+    "notInCorners": [
+      "video"
+    ],
     "submittedAt": "2026-12-22T17:00:54+02:00",
-    "updatedAt": "2026-12-22T17:00:54+02:00"
+    "updatedAt": "2026-12-24T17:15:15+02:00"
   },
   {
     "id": "ch-09957d1a",
@@ -9172,7 +9254,10 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/churchkhelapon",
     "explicitness": "partial",
     "level": "erotic",
     "depicted": [
@@ -9198,7 +9283,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T18:36:27+02:00",
-    "updatedAt": "2026-12-22T18:36:27+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-de448291",
@@ -9226,7 +9311,10 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://ayanobraun.carrd.co/",
     "explicitness": "full",
     "level": "erotic",
     "depicted": [
@@ -9252,7 +9340,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T18:39:19+02:00",
-    "updatedAt": "2026-12-22T18:39:19+02:00"
+    "updatedAt": "2026-12-23T21:33:39+02:00"
   },
   {
     "id": "ch-5489b9a4",
@@ -9394,7 +9482,8 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": "explicit",
+    "level": "nude",
+    "maxLevel": "explicit",
     "depicted": [
       "women",
       "men"
@@ -9403,7 +9492,11 @@
       "solo",
       "mf"
     ],
-    "tags": [],
+    "tags": [
+      "Косплей",
+      "Аніме",
+      "Ґача-ігри"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -9418,7 +9511,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T18:50:24+02:00",
-    "updatedAt": "2026-12-22T22:23:33+02:00"
+    "updatedAt": "2026-12-23T21:40:11+02:00"
   },
   {
     "id": "ch-af23e93b",
@@ -9487,5 +9580,772 @@
     "verified": true,
     "submittedAt": "2026-12-23T16:41:19+02:00",
     "updatedAt": "2026-12-23T16:41:19+02:00"
+  },
+  {
+    "id": "ch-657f7d00",
+    "slug": "mistse-bez-nazvy",
+    "name": "Місце без назви",
+    "authorIds": [
+      "au-b37b8998"
+    ],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/name26626",
+        "subscribers": {
+          "count": 11,
+          "checkedAt": "2026-12-23"
+        },
+        "lastPost": {
+          "date": "2026-12-12",
+          "checkedAt": "2026-12-23"
+        }
+      }
+    ],
+    "categories": [
+      "Огляди",
+      "Спільнота"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": "erotic",
+    "maxLevel": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "mf"
+    ],
+    "tags": [
+      "Ігри"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [],
+    "cover": "/covers/name26626-8d57beacf8.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-23T21:47:34+02:00",
+    "updatedAt": "2026-12-24T18:54:03+02:00"
+  },
+  {
+    "id": "ch-1bde80ee",
+    "slug": "ihry-kosmic91",
+    "name": "Ігри Kosmic91 Вікі",
+    "authorIds": [
+      "au-b37b8998"
+    ],
+    "links": [
+      {
+        "platform": "website",
+        "url": "https://kosmic91games.miraheze.org/",
+        "label": "Вікі"
+      }
+    ],
+    "categories": [
+      "Сайти"
+    ],
+    "kinds": [
+      "animation",
+      "text"
+    ],
+    "origin": "both",
+    "sources": "with",
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "partial",
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Ігри"
+    ],
+    "comment": null,
+    "description": "Українськомовна вікі про ігри розробника Kosmic91: майже пів тисячі статей. Найдокладніше описано Vivid Dead — метроїдванію з відвертим вмістом: локації, вороги, предмети, здібності. Анімації з гри зібрано при статтях про персонажів.",
+    "sourceDescriptions": [],
+    "cover": "/covers/ihry-kosmic91-086bb3d277.png",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-23T22:00:57+02:00",
+    "updatedAt": "2026-12-24T18:53:46+02:00"
+  },
+  {
+    "id": "ch-f5b6e8b2",
+    "slug": "anime-ukrainian",
+    "name": "Anime Ukrainian",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/AniUkr_channel",
+        "lastPost": {
+          "date": "2026-12-23",
+          "checkedAt": "2026-12-24"
+        },
+        "subscribers": {
+          "count": 888,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@AnimeUkrainian",
+        "subscribers": {
+          "count": 17900,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Огляди"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": null,
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Аніме"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@AnimeUkrainian",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "У мене є мета, і це популяризація україномовного аніме контенту:3 Тут вас чекає багато чого цікавого)\nhttps://tydyvy.com/channel/DylAXlw?key=85"
+      },
+      {
+        "url": "https://t.me/AniUkr_channel",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Це фан канал ютубера знаного як\nАніУкр (Anime Ukrainian)\n\nПосилання на канал: https://www.youtube.com/channel/UCml3TMYSPkys0Xiq8-ox4YA"
+      }
+    ],
+    "cover": "https://yt3.ggpht.com/IYwC8zBQfrnXkf1QWjZLGx5R7Fhky_kzOfjulRj1Ok9jdFrOLCCPzCpUQyuaTtZ4L9y6DdvqXA=s800-c-k-c0x00ffffff-no-rj",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T04:55:27+02:00",
+    "updatedAt": "2026-12-24T04:55:27+02:00"
+  },
+  {
+    "id": "ch-6118669b",
+    "slug": "farenheit",
+    "name": "Фаренгейт",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/termo_fahrenheit",
+        "lastPost": {
+          "date": "2026-12-23",
+          "checkedAt": "2026-12-24"
+        },
+        "subscribers": {
+          "count": 75,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@fahren_212",
+        "subscribers": {
+          "count": 1200,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Огляди"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": null,
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Аніме"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@fahren_212",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "про аніме розповідаю, наче \n\nціль – 20 тис підписників"
+      },
+      {
+        "url": "https://t.me/termo_fahrenheit",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "блог наче\n\nВірші\nhttps://t.me/wirshi_i\nБанка\nhttps://send.monobank.ua/jar/AH3g256g5q\nАнон питання\nhttp://t.me/LetsAskBot?start=HORXmw\n\nарт на аві https://www.instagram.com/leaillex/"
+      }
+    ],
+    "cover": "https://yt3.ggpht.com/d7nqTzb5tqr7VAzfMj43o8rxjvP_wLuTznOnu5M9mkC5dyX8fiX3zV7rbbqHt2yajW9pUv1WxQ=s800-c-k-c0x00ffffff-no-rj",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T04:55:27+02:00",
+    "updatedAt": "2026-12-24T04:55:27+02:00"
+  },
+  {
+    "id": "ch-175da8e7",
+    "slug": "anita-pi",
+    "name": "Anita Pi",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/anitepii"
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/anitepi/",
+        "subscribers": {
+          "count": 2096,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@anitepi",
+        "skipVideos": true,
+        "subscribers": {
+          "count": 7050,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Просвіта"
+    ],
+    "kinds": [
+      "photo",
+      "video",
+      "text"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": true,
+    "activities": [],
+    "explicitness": null,
+    "level": "none",
+    "depicted": [],
+    "interactions": [],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@anitepi",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "В момент, коли ти усвідомлюєш, що заслуговуєш на найкраще – тебе вже не зупинити! \n\nВітаю, сексуальне панство! Мене звати Аніта Пі. Я дипломована практикуюча психолог, сексолог. \n\nНа цьому каналі я розповідаю про секс, стосунки, самооцінку, про любов до себе і гармонію зі світом. \nНадаю Індивідуальне та парне консультування.\nЗапис на консультацію: anitaserhienko@gmail.com або\nhttps://t.me/Anitepi"
+      }
+    ],
+    "cover": "/covers/anitepi-79e05c4d8f.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T14:05:55+02:00",
+    "updatedAt": "2026-12-24T14:24:41+02:00"
+  },
+  {
+    "id": "ch-67e44232",
+    "slug": "pitiatko",
+    "name": "Пітятко",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/pityatk0",
+        "subscribers": {
+          "count": 726,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "website",
+        "url": "https://www.twitch.tv/tsip_ka",
+        "label": "Twitch",
+        "subscribers": {
+          "count": 298,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/pityatk0/",
+        "subscribers": {
+          "count": 2992,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@pityatko_",
+        "skipVideos": true,
+        "subscribers": {
+          "count": 96400,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "patreon",
+        "url": "https://www.patreon.com/cw/pityatko",
+        "subscribers": {
+          "count": 98,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Просвіта"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": true,
+    "activities": [],
+    "explicitness": null,
+    "level": "none",
+    "depicted": [],
+    "interactions": [],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@pityatko_",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Шукаю разом із вами відповіді на хвилюючі питання \n\nСпівпраця: ilo.remych@gmail.com"
+      }
+    ],
+    "cover": "/covers/pityatko-5c6156f950.jpg",
+    "coverNsfw": false,
+    "inactive": {
+      "since": "2025-05-13"
+    },
+    "verified": true,
+    "submittedAt": "2026-12-24T14:12:11+02:00",
+    "updatedAt": "2026-12-24T14:23:59+02:00"
+  },
+  {
+    "id": "ch-9773b1be",
+    "slug": "uroloh-naumchuk",
+    "name": "УРОЛОГ НАУМЧУК",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/firstmanclub",
+        "subscribers": {
+          "count": 20173,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/naumchuk_urolog/",
+        "subscribers": {
+          "count": 92400,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@naumchukurolog",
+        "skipVideos": true,
+        "subscribers": {
+          "count": 91000,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "tiktok",
+        "url": "https://www.tiktok.com/@urolog_tiktoka",
+        "subscribers": {
+          "count": 210200,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Просвіта"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": true,
+    "activities": [],
+    "explicitness": null,
+    "level": "none",
+    "depicted": [],
+    "interactions": [],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@naumchukurolog",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "✅Привіт усім, я Олександр Наумчук, оперуючий лікар-уролог.\n\nПриймаю пацієнтів, як онлайн, так і в Києві. \n\n🌐Щодо консультацій писати на мій інстаграм:\nhttps://www.instagram.com/naumchuk_urolog\n\n🌐 Для співпраці або реклами: dr.naumchuk@gmail.com"
+      }
+    ],
+    "cover": "/covers/naumchukurolog-fd228b4941.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T14:15:02+02:00",
+    "updatedAt": "2026-12-24T14:24:09+02:00"
+  },
+  {
+    "id": "ch-37ec954a",
+    "slug": "normalna-praktyka",
+    "name": "Нормальна практика",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@%D0%9D%D0%BE%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B0",
+        "skipVideos": true,
+        "subscribers": {
+          "count": 8900,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Просвіта"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": true,
+    "activities": [],
+    "explicitness": null,
+    "level": "none",
+    "depicted": [],
+    "interactions": [],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@%D0%9D%D0%BE%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B0",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Нормальна практика — це освітній канал про секс та стосунки.\nТут немає сцен сексуального характеру. Проте є багато корисного про відносини, здоров'я та задоволення.\n\nПідписуйтесь на канал, щоб нормально практикувати з LOVESPACE."
+      }
+    ],
+    "cover": "/covers/cover-f260a26092.jpg",
+    "coverNsfw": false,
+    "inactive": {
+      "since": "2020-10-09"
+    },
+    "verified": true,
+    "submittedAt": "2026-12-24T14:16:46+02:00",
+    "updatedAt": "2026-12-24T14:23:44+02:00"
+  },
+  {
+    "id": "ch-5aff6901",
+    "slug": "tse-mizh-namy",
+    "name": "ЦЕ МІЖ НАМИ",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "website",
+        "url": "https://tsemizhnamy.com/",
+        "label": "Крамниця",
+        "role": "sales"
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/tse.mizh.namy"
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@tse.mizhnamy",
+        "skipVideos": true,
+        "subscribers": {
+          "count": 42000,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "tiktok",
+        "url": "https://www.tiktok.com/@tse.mizhnamy"
+      }
+    ],
+    "categories": [
+      "Просвіта"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": null,
+    "level": "none",
+    "depicted": [],
+    "interactions": [],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@tse.mizhnamy",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Що ми обговорюємо між собою і не виносимо назовні? Проблеми у стосунках, питання в сексі, поганий ментальний стан. Ми боїмося про це говорити, бо... (і тут знайдеться мільярд причин: від осуду в суспільстві до страху здатися слабкими).\n\nОднак, говорити про секс вголос - можна. Говорити про стосунки вголос - можна. Говорити про болісне вголос - можна.\n\nЦей канал допоможе розібратися в тому, як екологічно будувати стосунки, правильно виховувати дітей, покращувати ментальне здоров'я та прокачувати секс. Він про теми, про які не заведено говорити назовні. І якщо ви хочете це змінити - ви у правильному місці.\n\nПроте спершу -- все залишиться МІЖ НАМИ.\n\nПошта для зв'язку -- tse.mizhnamy@gmail.com"
+      }
+    ],
+    "cover": "/covers/tse-mizhnamy-497115a38c.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T16:16:37+02:00",
+    "updatedAt": "2026-12-24T18:25:07+02:00"
+  },
+  {
+    "id": "ch-06b3ee41",
+    "slug": "kefirnyi",
+    "name": "Кефірний",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/kefirnuy",
+        "lastPost": {
+          "date": "2026-12-22",
+          "checkedAt": "2026-12-24"
+        },
+        "subscribers": {
+          "count": 1165,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/kxher/"
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@kefirnuy",
+        "subscribers": {
+          "count": 67000,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "discord",
+        "url": "https://discord.com/invite/dRBdEgsTy2",
+        "role": "community"
+      }
+    ],
+    "categories": [
+      "Огляди"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": null,
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Аніме"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@kefirnuy",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Огляди, розбір та аналітика - те, що важко знайти на цьому каналі, але я намагаюсь.."
+      },
+      {
+        "url": "https://t.me/kefirnuy",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Все що відбувається на каналі та за каналом\nhttps://www.youtube.com/c/Кефірний\n\nЧат🤹 : https://t.me/+9WPKBAOa5TY1MzIy\n\nБот для фідбеку (меми і тд.): @kefirnuy_feed_bot"
+      }
+    ],
+    "cover": "https://yt3.ggpht.com/J72y-tAhbT0smcWpDNCwFDLBUo2Pt3_Cl_P1WrsANcS8JwDav61kTD7lbPxTGMFZ3q0Tzm-lbg=s800-c-k-c0x00ffffff-no-rj",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T17:37:21+02:00",
+    "updatedAt": "2026-12-24T17:37:21+02:00"
+  },
+  {
+    "id": "ch-fb58b7e6",
+    "slug": "khochu-hratysia",
+    "name": "Хочу гратися",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@hochuhratysya",
+        "skipVideos": true,
+        "subscribers": {
+          "count": 33400,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Просвіта"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": false,
+    "activities": [
+      "merch"
+    ],
+    "explicitness": null,
+    "level": "none",
+    "depicted": [],
+    "interactions": [],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@hochuhratysya",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Привіт, я Поліна і я розповідаю про теми 18+"
+      }
+    ],
+    "cover": "/covers/hochuhratysya-2762dd3a1d.jpg",
+    "coverNsfw": false,
+    "inactive": {
+      "since": "2026-02-11",
+      "note": "Останнє відео"
+    },
+    "verified": true,
+    "submittedAt": "2026-12-24T17:47:01+02:00",
+    "updatedAt": "2026-12-24T17:47:01+02:00"
+  },
+  {
+    "id": "ch-3725e245",
+    "slug": "khtyva-ihroteka",
+    "name": "Хтива ігротека",
+    "authorIds": [
+      "au-b37b8998"
+    ],
+    "links": [
+      {
+        "platform": "website",
+        "url": "https://khtyva-ihroteka.saik0.workers.dev/",
+        "label": "Хтива ігротека"
+      }
+    ],
+    "categories": [
+      "Сайти",
+      "Спільнота",
+      "Новини",
+      "Добірки"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": "with",
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "light",
+    "maxLevel": "light",
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Ігри"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [],
+    "cover": null,
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T18:41:16+02:00",
+    "updatedAt": "2026-12-24T18:53:08+02:00"
   }
 ]

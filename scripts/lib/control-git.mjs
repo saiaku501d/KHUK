@@ -1,7 +1,8 @@
 // Git for the page with buttons (scripts/control.mjs): what is new on GitHub, to take it, to send one's own data. Only
-// what is safe without looking: the data alone is committed (src/data/), a merge with conflicts is undone, main is
-// never written to. No history is rewritten, nothing is stashed.
+// what is safe without looking: the data alone is committed (src/data/), a merge with conflicts is undone (but for
+// the lists of materials, which are put together), main is never written to. No history is rewritten, nothing is stashed.
 import { spawn } from 'node:child_process';
+import { settleMaterials } from '../merge-materials.mjs';
 
 /** What the person is told instead of a trace. */
 export class ControlProblem extends Error {}
@@ -88,7 +89,16 @@ export function repository(cwd, { say = () => {}, validate = async () => {} } = 
   async function merge() {
     const result = await git('merge', '--no-edit', '@{upstream}');
     if (!result.code) return;
-    const conflicts = (await line('diff', '--name-only', '--diff-filter=U'))?.split('\n').filter(Boolean) ?? [];
+    // A failure here leaves the conflict to be told below.
+    const root = await line('rev-parse', '--show-toplevel');
+    const settled = await settleMaterials(git, root).catch(() => null);
+    if (settled && !settled.left.length) {
+      await must('Не вдалося завершити злиття.', 'commit', '--no-edit');
+      say('Матеріали змінено і тут, і на GitHub: списки обʼєднано.\n');
+      if (settled.clashes.length) say(`Лишився ваш варіант: ${settled.clashes.join('; ')}.\n`);
+      return;
+    }
+    const conflicts = settled?.left ?? (await line('diff', '--name-only', '--diff-filter=U'))?.split('\n').filter(Boolean) ?? [];
     if (await line('rev-parse', '-q', '--verify', 'MERGE_HEAD')) await must('Не вдалося скасувати злиття.', 'merge', '--abort');
     throw new ControlProblem(conflicts.length
       ? `Ваші зміни й зміни з GitHub суперечать одна одній: ${conflicts.join(', ')}. Злиття скасовано, ваші дані на місці. Попросіть Claude злити гілку або зробіть це вручну: git pull.`

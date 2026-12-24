@@ -1,0 +1,89 @@
+---
+/**
+ * A corner: its theme in a line, the blocks it has (src/lib/corners.ts) and the list of its projects with the filters
+ * that make sense there. A block without anything to show is left out.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogList from '../../components/CatalogList.astro';
+import ChannelCover from '../../components/ChannelCover.astro';
+import MaterialBlocks from '../../components/MaterialBlocks.astro';
+import rawAuthors from '../../data/authors.json';
+import rawChannels from '../../data/channels.json';
+import rawMaterials from '../../data/materials.json';
+import type { Author } from '../../lib/authors';
+import { projectsCount, type Channel } from '../../lib/channels';
+import { cornerFacets, cornerLinks, cornersPath, cornerMaterials, livingCorners } from '../../lib/corners';
+import type { Material } from '../../lib/materials';
+
+export function getStaticPaths() {
+  return livingCorners(rawChannels as Channel[], rawAuthors as Author[]).map(item => ({ params: { corner: item.corner.id }, props: item }));
+}
+
+const { corner, projects } = Astro.props;
+const materials = cornerMaterials(corner, rawChannels as Channel[], rawMaterials as Material[]);
+const links = cornerLinks(corner, projects);
+---
+
+<BaseLayout title={corner.name} description={corner.lead}>
+  <main class="corner-page">
+    <header>
+      <p class="path"><a href={cornersPath}>Кутки</a></p>
+      <h1>{corner.name}</h1>
+      <p class="lead">{corner.lead}</p>
+    </header>
+
+    {links.length > 0 && (
+      <ul class="links" aria-label="Варто знати">
+        {links.map(link => (
+          <li>
+            <a class="link-cover" href={`/projects/${link.channel.slug}/`} tabindex="-1" aria-hidden="true"><ChannelCover channel={link.channel} eager /></a>
+            <div>
+              <span class="link-label">{link.label}</span>
+              <strong>{link.title}</strong>
+              {link.text && <p>{link.text}</p>}
+              <span class="actions">
+                <a href={link.url} target="_blank" rel="noopener noreferrer">{link.action} ↗</a>
+                <a class="quiet" href={`/projects/${link.channel.slug}/`}>Сторінка в каталозі</a>
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <MaterialBlocks materials={materials} />
+
+    <section class="projects">
+      <CatalogList projects={projects} facets={cornerFacets(corner, projects)} bar eager={links.length || materials.length ? 0 : 6}>
+        <h2 slot="title">Проєкти <span class="count" title={projectsCount(projects.length)}>{projects.length}</span></h2>
+      </CatalogList>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .corner-page { --block-gap: 56px; box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 16px 24px 40px; }
+  .path { margin: 0 0 4px; font-size: .85rem; }
+  .path a { color: var(--accent-soft); text-decoration: none; }
+  .path a:hover { text-decoration: underline; }
+  h1 { margin: 0; font-size: 2rem; }
+  .lead { margin: 6px 0 0; max-width: 760px; color: var(--text-soft); line-height: 1.55; }
+  section { margin-top: var(--block-gap); }
+  h2 { margin: 0 0 12px; font-size: 1.3rem; }
+  .projects h2 { margin: 0; }
+  .count { color: var(--muted); font-size: .8em; font-weight: 500; }
+  .links { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; margin: 20px 0 0; padding: 0; }
+  .links li {
+    display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: start; padding: 16px; border: 1px solid var(--line); border-radius: 12px;
+    background: radial-gradient(circle at 100% 0%, var(--glow) 0, transparent 60%), var(--panel);
+  }
+  .links div { display: flex; flex-direction: column; }
+  .link-label { color: var(--muted); font-size: .78rem; }
+  .links strong { font-size: 1.12rem; }
+  .links p { margin: 6px 0 12px; color: var(--text-soft); font-size: .9rem; line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .88rem; }
+  .actions a { color: var(--accent-soft); text-decoration: none; }
+  .actions a:hover { text-decoration: underline; }
+  .actions a.quiet { color: var(--muted); }
+  @media (max-width: 600px) { .corner-page { --block-gap: 48px; padding: 14px 14px 32px; } .links li { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 14px; } h1 { font-size: 1.7rem; } }
+</style>

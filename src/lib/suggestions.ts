@@ -6,7 +6,7 @@
 // Whether the values fit the project (its links, the dictionary of tags) is the panel's to know, not the Worker's.
 import {
   activityDescriptions, activityLabels, categoryDescriptions, categoryOrder, kindDescriptions, kindLabels, originDescriptions, originLabels, sourcesDescriptions, sourcesLabels,
-  styleDescriptions, styleLabels, traitDescriptions, traitLabels,
+  commissionsNote, styleDescriptions, styleLabels, traitDescriptions, traitLabels,
 } from './classification.ts';
 import {
   depictedDescriptions, depictedLabels, explicitnessDescriptions, explicitnessLabels, interactionDescriptions, interactionLabels, levelDescriptions, levelLabels, levelNote,
@@ -30,9 +30,9 @@ export type SuggestionField = {
   label: string;
   /**
    * text — a line; names — other names, a list of the visitor's own; list — several of `options` (tags: of the dictionary
-   * src/data/tags.json); choice — one of `options` or null; links; description — the catalog's own text; sources — texts of resources.
+   * src/data/tags.json); choice — one of `options` or null; links; address — one address of the author's own; description — the catalog's own text; sources — texts of resources.
    */
-  kind: 'text' | 'names' | 'list' | 'choice' | 'links' | 'description' | 'sources';
+  kind: 'text' | 'names' | 'list' | 'choice' | 'links' | 'address' | 'description' | 'sources';
   options?: SuggestionOption[];
   /** The name of «no value» of a choice. */
   none?: string;
@@ -63,6 +63,7 @@ export const suggestionFields: Record<string, SuggestionField> = {
   styles: { label: 'Стиль', kind: 'list', options: options(styleLabels, styleDescriptions), guide: 'style' },
   traits: { label: 'Особливості', kind: 'list', options: options(traitLabels, traitDescriptions), guide: 'trait' },
   activities: { label: 'Діяльність', kind: 'list', options: options(activityLabels, activityDescriptions), guide: 'activity', hint: 'Що проєкт робить, крім самого вмісту.' },
+  commissionsUrl: { label: 'Умови замовлення', kind: 'address', hint: `Необовʼязково: сторінка з умовами й цінами, допис або контакт автора. ${commissionsNote}` },
   tags: { label: 'Теги', kind: 'list', guide: 'tags' },
   description: { label: 'Опис каталогу', kind: 'description', hint: 'Власними словами, українською. Абзаци — через порожній рядок.' },
   sourceDescriptions: { label: 'Описи з ресурсів', kind: 'sources' },
@@ -76,7 +77,7 @@ export const suggestionGroups: { id: string; title: string; open: boolean; field
   { id: 'main', title: 'Основне', open: true, fields: ['name', 'aliases', 'categories'] },
   { id: 'links', title: 'Посилання', open: true, fields: ['links'] },
   { id: 'level', title: 'Відвертість і хто зображений', open: true, fields: ['level', 'maxLevel', 'explicitness', 'paywall', 'depicted', 'interactions'] },
-  { id: 'content', title: 'Що публікує й чиє це', open: false, fields: ['kinds', 'origin', 'sources', 'styles', 'traits', 'activities'] },
+  { id: 'content', title: 'Що публікує й чиє це', open: false, fields: ['kinds', 'origin', 'sources', 'styles', 'traits', 'activities', 'commissionsUrl'] },
   { id: 'tags', title: 'Теги', open: false, fields: ['tags'] },
   { id: 'descriptions', title: 'Описи', open: false, fields: ['description', 'sourceDescriptions'] },
 ];
@@ -200,6 +201,12 @@ function checkField(key: string, raw: unknown): Checked<SuggestionChanges[string
     case 'choice': return raw === null || field.options!.some(option => option.value === raw) ? { value: raw as string | null } : wrong;
     case 'links': return checkLinks(raw);
     case 'sources': return checkSources(field, raw);
+    case 'address': {
+      if (raw === null) return { value: null };
+      const value = cleanLine(raw);
+      const issue = value.length > suggestionLimits.url ? 'адреса задовга' : linkIssue(value);
+      return issue ? { error: `${field.label}: ${issue}.` } : { value };
+    }
     case 'description': {
       if (typeof raw !== 'string') return wrong;
       const value = cleanText(raw);

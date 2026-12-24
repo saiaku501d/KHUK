@@ -40,10 +40,10 @@ export function guideParts(tagGroups: readonly TagGroup[]): GuidePart[] {
       list('explicitness', 'Скільки відвертого поміж усього вмісту.', explicitnessLabels, explicitnessDescriptions),
       list('paywall', 'Донати, замовлення й мерч платним доступом не вважаються.', paywallLabels, paywallDescriptions),
       list('privacy', 'Рахується з позначок окремих посилань.', privacyLabels, privacyDescriptions),
-      list('depicted', 'Можна кілька.', depictedLabels, depictedDescriptions),
-      list('interactions', 'Можна кілька. Ч — чоловік, Ж — жінка.', interactionLabels, interactionDescriptions),
+      list('depicted', 'Можна кілька. Лише про еротичні й відверті зображення: коли людина просто розповідає на камеру (просвіта, огляди), поле порожнє, а про ведучого каже «Автор у кадрі».', depictedLabels, depictedDescriptions),
+      list('interactions', 'Можна кілька. Ч — чоловік, Ж — жінка. Як і «Хто зображений», лише про еротичні й відверті зображення.', interactionLabels, interactionDescriptions),
     ] },
-    { id: 'tags', title: 'Теги', note: 'Тег ставлять, коли тема помітна в проєкті, а не через поодинокі дописи.', lists: tagGroups.map(group => ({
+    { id: 'tags', title: 'Теги', note: 'Тег ставлять, коли тема помітна в проєкті, а не через поодинокі дописи. В оглядачів теги, стиль, рівень і «Хто зображений» — про те, що регулярно показує сам канал, а не про окрему гру чи аніме, про які він розповідає; коли цього не видно, поле лишають порожнім.', lists: tagGroups.map(group => ({
       id: `tag-${group.id}`, facet: 'tag' as const, title: group.label, note: group.description ?? '',
       values: group.tags.map(tag => ({ value: tag, label: tag, description: group.descriptions?.[tag] ?? '' })),
     })) },

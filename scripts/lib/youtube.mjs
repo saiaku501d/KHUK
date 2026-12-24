@@ -1,6 +1,6 @@
 // Reading YouTube channels through the official YouTube Data API v3 (channels.list, one unit of the daily quota per
-// link): the number of subscribers, the channel's description and its avatar. Used by scripts/sync-youtube.mjs and the
-// panel; no network here.
+// link): the number of subscribers, the channel's description and its avatar; and the videos of a channel. Used by
+// scripts/sync-youtube.mjs, scripts/sync-videos.mjs and the panel; no network here.
 // The API, not the youtube.com page: the page hides behind a cookie consent and changes its markup often.
 
 // First parts of youtube.com addresses that are not a channel.
@@ -64,3 +64,57 @@ export function parseYoutubeResponse(json) {
 
 /** What a YouTube link says; `fetchJson` is the network. */
 export const readYoutube = async (target, fetchJson) => parseYoutubeResponse(await fetchJson(youtubeRequest(target)));
+
+const api = (method, params) => `https://www.googleapis.com/youtube/v3/${method}?${new URLSearchParams(params)}`;
+
+/** «PT1H6M34S» → 3994; 0 for a stream that has not ended. */
+export function videoSeconds(duration) {
+  const parts = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(duration ?? '');
+  if (!parts) return 0;
+  const [days, hours, minutes, seconds] = parts.slice(1).map(part => Number(part ?? 0));
+  return ((days * 24 + hours) * 60 + minutes) * 60 + seconds;
+}
+
+/** What videos.list says of a video that is public and can be watched; null for the rest. */
+const videoOf = video => (video?.status?.privacyStatus === 'public' && video.snippet?.liveBroadcastContent === 'none' && videoSeconds(video.contentDetails?.duration)
+  ? { id: video.id, title: video.snippet.title, publishedAt: video.snippet.publishedAt, seconds: videoSeconds(video.contentDetails.duration) } : null);
+
+/**
+ * All the public videos of a channel, the newest first: what is ended and can be watched. One unit of the quota for the
+ * channel and two for every 50 videos (the search method, which finds the same, costs a hundred). null — there is no
+ * such channel.
+ */
+export async function readVideos(target, fetchJson) {
+  const channel = (await fetchJson(api('channels', { part: 'contentDetails,statistics', [target.by]: target.value })))?.items?.[0];
+  if (!channel) return null;
+  const uploads = channel.contentDetails?.relatedPlaylists?.uploads;
+  // The playlist of a channel without videos is not found (404), like one that is gone.
+  if (!uploads || channel.statistics?.videoCount === '0') return [];
+  const videos = [];
+  for (let page = ''; page !== null;) {
+    const list = await fetchJson(api('playlistItems', { part: 'contentDetails', playlistId: uploads, maxResults: '50', ...(page ? { pageToken: page } : {}) }));
+    const ids = (list?.items ?? []).map(item => item.contentDetails?.videoId).filter(Boolean);
+    if (ids.length) videos.push(...(await fetchJson(api('videos', { part: 'snippet,contentDetails,status', id: ids.join(',') })))?.items ?? []);
+    page = list?.nextPageToken ?? null;
+  }
+  return videos.map(videoOf).filter(Boolean).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+}
+
+/** Some videos by their ids: id → what is known of it, null for one that is gone or closed. */
+export async function readVideosById(ids, fetchJson) {
+  const found = new Map(ids.map(id => [id, null]));
+  for (let start = 0; start < ids.length; start += 50) {
+    const answer = await fetchJson(api('videos', { part: 'snippet,contentDetails,status', id: ids.slice(start, start + 50).join(',') }));
+    for (const item of answer?.items ?? []) found.set(item.id, videoOf(item));
+  }
+  return found;
+}
+
+/** One video by its id, with the addresses of its channel (`pages`). */
+export async function readVideo(id, fetchJson) {
+  const item = (await fetchJson(api('videos', { part: 'snippet,contentDetails,status', id })))?.items?.[0];
+  const video = videoOf(item);
+  if (!video) throw new Error('відео немає, воно закрите або ще триває.');
+  const channel = parseYoutubeResponse(await fetchJson(youtubeRequest({ by: 'id', value: item.snippet.channelId })));
+  return { ...video, channel: channel.title, pages: channel.pages ?? [] };
+}

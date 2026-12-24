@@ -123,7 +123,7 @@ test('класифікація: дані каталогу — у новій мо
   }
   const terezа = channels.find(channel => channel.name === 'Тереза');
   assert.deepEqual(terezа.categories, ['Арт', 'Косплей']);
-  assert.deepEqual(classification(channels.find(channel => channel.name === 'Boberma Games')).activities, ['reviews']);
+  assert.ok(classification(channels.find(channel => channel.name === 'Boberma Games')).activities.includes('reviews'));
 });
 
 test('«Комікси й манґа» — вид для перекладачів, художників і добірок; панель показує перекладачів без виду', () => {
@@ -146,6 +146,25 @@ test('походження: художник, який ще й переклад�
   assert.deepEqual(channelFacets(both).origin, ['own', 'others']);
   assert.deepEqual(classification({ ...base, categories: ['Арт'], origin: 'others' }).origins, ['own', 'others'], 'чуже — без другої категорії');
   assert.deepEqual(classification({ ...base, origin: 'both' }).origins, ['own', 'others']);
+});
+
+test('«Сайти» нічого не означають самі: вид, походження й діяльність стоять окремо', () => {
+  const wiki = { ...base, categories: ['Сайти'], kinds: ['text'], origin: 'both' };
+  assert.deepEqual([classification(wiki).kinds, classification(wiki).origins, classification(wiki).activities], [['text'], ['own', 'others'], []]);
+  assert.deepEqual(validateChannels([wiki], tagGroups, []), []);
+});
+
+test('«Просвіта» означає власне й просвітництво; поруч з іншим головним — лише діяльність', () => {
+  const of = more => classification({ ...base, ...more });
+  const main = of({ categories: ['Просвіта'], kinds: ['video'] });
+  assert.deepEqual([main.origins, main.activities, main.kinds], [['own'], ['education'], ['video']]);
+  assert.match(validateChannels([{ ...base, categories: ['Просвіта'], activities: ['education'] }], tagGroups, []).join(), /зайве/);
+  assert.deepEqual(validateChannels([{ ...base, categories: ['Спільнота'], activities: ['education'] }], tagGroups, []), []);
+});
+
+test('Добірка «Без «Хто зображений»»: за рівня «Без відвертого» поле порожнє навмисно', () => {
+  const missing = changes => listViews.nodepicted.test({ ...base, ...changes });
+  assert.deepEqual([missing({ level: 'none' }), missing({ level: 'light' }), missing({ level: null }), missing({ level: 'light', depicted: ['women'] })], [false, true, true, false]);
 });
 
 test('«Огляди» — власне слово, «Новини» — чуже: ігри й аніме каже тег, а не категорія', () => {

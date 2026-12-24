@@ -2,8 +2,10 @@
 // developer's own resources, descriptions, other names and avatar that the author does not have yet
 // (scripts/lib/kkhui-sync.mjs); the author's projects get the descriptions of their own links that they lack.
 // Nothing is removed or rewritten: projects, categories, levels and what the author already has stay ours.
+// And the devlogs: the news of games KKHUI's editors picked from the developers' channels go to src/data/materials.json
+// when the channel is of a project here (scripts/lib/materials.mjs) — the title, the day and the game, not the text.
 //
-//   npm run sync:kkhui                               # KKHUI's data from GitHub, writes src/data/authors.json
+//   npm run sync:kkhui                               # KKHUI's data from GitHub, writes authors, projects and materials
 //   npm run sync:kkhui -- --dry-run                  # shows what would be added, writes nothing
 //   npm run sync:kkhui -- --kkhui ../KKHUI           # a local KKHUI folder: its data and its avatars
 //
@@ -21,13 +23,14 @@ import { keepImage, saveCover } from './lib/covers.mjs';
 import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { kkhuiDevelopersUrl, reportLines, syncAuthors } from './lib/kkhui-sync.mjs';
+import { materialsFile, readMaterials, readRemoved, withKkhuiNews } from './lib/materials.mjs';
 import { validateChannels } from './validate-data.mjs';
 
 const dataDir = fileURLToPath(new URL('../src/data/', import.meta.url));
 
-async function developersFrom(dir) {
-  if (dir) return JSON.parse(await readFile(join(dir, 'src/data/developers.json'), 'utf8'));
-  const response = await fetch(kkhuiDevelopersUrl, { signal: AbortSignal.timeout(30000) });
+async function kkhuiData(name, dir) {
+  if (dir) return JSON.parse(await readFile(join(dir, `src/data/${name}.json`), 'utf8'));
+  const response = await fetch(new URL(`${name}.json`, kkhuiDevelopersUrl), { signal: AbortSignal.timeout(30000) });
   if (!response.ok) throw new Error(`Дані KKHUI не завантажилися: HTTP ${response.status}`);
   return response.json();
 }
@@ -43,10 +46,25 @@ async function keepAvatar(avatar, { name, dir }) {
   return { path: `/covers/${await keepImage(bytes, { name })}` };
 }
 
+async function syncDevlogs(dir, dryRun) {
+  const [news, games, channels] = [await kkhuiData('game-news-manual', dir), await kkhuiData('games', dir), await readChannels(join(dataDir, 'channels.json'))];
+  const before = await readMaterials();
+  const { materials, added } = withKkhuiNews(before, news, games, channels, await readRemoved());
+  console.log(added.length ? `\nНових девлоґів з KKHUI: ${added.length} — ${added.join('; ')}.` : '\nНових девлоґів у KKHUI немає.');
+  if (dryRun || JSON.stringify(materials) === JSON.stringify(before)) return;
+  await writeChannels(materialsFile, materials);
+  console.log('Записано src/data/materials.json.');
+}
+
 async function main() {
   const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false }, kkhui: { type: 'string' } } });
   const dir = values.kkhui ? resolve(values.kkhui) : null;
-  const developers = await developersFrom(dir);
+  await syncAuthorsOf(dir, values['dry-run']);
+  await syncDevlogs(dir, values['dry-run']);
+}
+
+async function syncAuthorsOf(dir, dryRun) {
+  const developers = await kkhuiData('developers', dir);
   const read = async () => [await readAuthors(join(dataDir, 'authors.json')), await readChannels(join(dataDir, 'channels.json'))];
   const [authors, channels] = await read();
   const now = kyivNow();
@@ -74,7 +92,7 @@ async function main() {
     return;
   }
   if (!changed && !channelsChanged) console.log('\nНічого нового: дані не змінено.');
-  else if (values['dry-run']) console.log('\nПробний запуск: дані не змінено.');
+  else if (dryRun) console.log('\nПробний запуск: дані не змінено.');
   else {
     // The history is read first: a file broken by a merge stops the sync before anything is written.
     await readHistory();

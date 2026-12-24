@@ -68,7 +68,8 @@ export async function checkUrl(plan, { fetcher = fetch, timeout = 15000 } = {}) 
 /** The links not yet marked «не працює», each with its project or author. */
 export function linkTargets(channels, authors) {
   const of = (kind, list) => list.flatMap(record => record.links.filter(link => !link.inactive).map(link => ({ url: link.url, kind, id: record.id, name: record.name })));
-  return [...of('channel', channels), ...of('author', authors)];
+  const commissions = channels.filter(record => record.commissionsUrl).map(record => ({ url: record.commissionsUrl, kind: 'channel', id: record.id, name: `${record.name} (умови замовлення)` }));
+  return [...of('channel', channels), ...commissions, ...of('author', authors)];
 }
 
 /** Checks the targets: one request at a time per site with a pause, a few sites at once. */

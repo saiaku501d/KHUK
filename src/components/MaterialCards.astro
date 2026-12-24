@@ -1,0 +1,72 @@
+---
+/**
+ * Materials that lead to their own place: videos as cards with YouTube's own picture, posts and articles as lines.
+ * Nothing is played here and nothing is kept but the title. `own`: on the page of the project, whose name is left out.
+ */
+import { formatDate, shortDate } from '../lib/channels';
+import { materialTitle, materialTypeLabels, uncheckedHint, uncheckedLabel, videoLength, videoThumbnail, youtubeId, type ShownMaterial } from '../lib/materials';
+
+interface Props {
+  list: ShownMaterial[];
+  video: boolean;
+  own?: boolean;
+}
+
+const { list, video, own = false } = Astro.props;
+---
+
+<ul class={video ? 'videos' : 'posts'}>
+  {list.map(material => (
+    <li>
+      <a class="material" href={material.url} target="_blank" rel="noopener noreferrer">
+        {video && (
+          <span class="frame">
+            <span class="play" aria-hidden="true">▶</span>
+            <img src={videoThumbnail(youtubeId(material.url)!)} alt="" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />
+            {material.unchecked && <span class="unchecked" title={uncheckedHint}>{uncheckedLabel}</span>}
+            {material.seconds && <span class="length">{videoLength(material.seconds)}</span>}
+          </span>
+        )}
+        <span class="title" title={material.title}>{material.featured && <span class="star" title="Обране">★ </span>}{materialTitle(material.title)}{!video && <span class="out" aria-hidden="true"> ↗&#xFE0E;</span>}</span>
+      </a>
+      <span class="meta">
+        {!own && material.channel && <><a href={`/projects/${material.channel.slug}/`}>{material.channel.name}</a> · </>}
+        {material.author && <><a href={material.author.url} target="_blank" rel="noopener noreferrer" title="Канал автора: у каталозі його немає">{material.author.name}<span aria-hidden="true"> ↗</span></a> · </>}
+        {material.type && material.type !== 'other' && <>{materialTypeLabels[material.type]} · </>}
+        {material.game && <>{material.kkhui ? <a href={material.kkhui} target="_blank" rel="noopener noreferrer" title="Сторінка гри в Хтивій ігротеці">{material.game}</a> : material.game} · </>}
+        {!video && material.unchecked && <><span title={uncheckedHint}>{uncheckedLabel}</span> · </>}
+        <time datetime={material.publishedAt} title={formatDate(material.publishedAt)}>{shortDate(material.publishedAt)}</time>
+      </span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul { list-style: none; display: grid; margin: 0; padding: 0; }
+  .videos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px 14px; }
+  .posts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px 14px; }
+  li { min-width: 0; }
+  .posts li { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .material { display: block; color: var(--text); text-decoration: none; }
+  .frame {
+    position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 11px;
+    background: radial-gradient(circle at 30% 25%, var(--cover-from), var(--cover-to) 75%); transition: border-color .2s;
+  }
+  .material:hover .frame, .material:focus-visible .frame { border-color: var(--active-line); }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .play { position: absolute; inset: 0; display: grid; place-items: center; color: var(--cover-letter); font-size: 2rem; }
+  .length, .unchecked { position: absolute; padding: 2px 6px; border-radius: 5px; background: color-mix(in srgb, var(--panel) 88%, transparent); color: var(--text); font-size: .74rem; }
+  .length { right: 7px; bottom: 7px; }
+  .unchecked { left: 7px; top: 7px; }
+  .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: .92rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+  /* One line for a video, so that the rows of cards stay even; the whole title is in the hint. */
+  .videos .title { display: block; white-space: nowrap; text-overflow: ellipsis; }
+  /* Windows draws a bold arrow as an emoji: plain weight and the text form (U+FE0E) keep it an arrow. */
+  .out { font-weight: 400; }
+  .star { color: var(--accent); }
+  .material:hover .title { color: var(--accent); }
+  .meta { display: block; margin-top: 3px; color: var(--muted); font-size: .78rem; }
+  .meta a { color: inherit; text-decoration: none; }
+  .meta a:hover { color: var(--accent-soft); text-decoration: underline; }
+  @media (max-width: 475px) { .videos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; } }
+</style>

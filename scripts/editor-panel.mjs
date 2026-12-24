@@ -25,6 +25,11 @@ import {
   candidatesFile as defaultCandidatesFile, createCandidate, deleteCandidate, readCandidates, reviewCandidate, updateCandidate, warnOfCandidate,
   withCandidateLinks, withoutPromoted, writeCandidates,
 } from './lib/candidates.mjs';
+import { isVideo } from '../src/lib/materials.ts';
+import { materialsPage } from './lib/material-pages.mjs';
+import {
+  addMaterial, materialFromForm, outWithoutProject, readMaterials, readRemoved, restoreMaterial, saveChoices, takeShorts, withOwners, withoutProject, withoutUrl,
+} from './lib/materials.mjs';
 import { maintenancePage } from './lib/maintenance-page.mjs';
 import { addPlanned, readMaintenance, removePlanned } from './lib/maintenance.mjs';
 import { suggestionRef } from '../src/lib/community.ts';
@@ -111,6 +116,8 @@ export function createPanelServer(options = {}) {
   // Visitors' suggestions: data/suggestions.json, not in git either.
   const suggestionsFile = options.suggestionsFile ?? (options.dataFile ? join(dirname(dataFile), 'suggestions.json') : defaultSuggestionsFile);
   const maintenanceFile = options.maintenanceFile ?? join(dirname(dataFile), 'maintenance.json');
+  const materialsFile = options.materialsFile ?? join(dirname(dataFile), 'materials.json');
+  const removedFile = options.removedFile ?? join(dirname(dataFile), 'materials-removed.json');
   // What npm run check:links found: links to look at.
   const linkReportFile = options.linkReportFile ?? (options.dataFile ? join(dirname(dataFile), 'link-check.json') : defaultLinkReportFile);
   const suspects = async () => suspectLinks(await readLinkReport(linkReportFile));
@@ -139,8 +146,13 @@ export function createPanelServer(options = {}) {
     const entries = historyEntries(before, edited, {
       ...(suggestion ? { origin: 'community', author: suggestion.author, ref: suggestionRef(suggestion.id) } : { origin: 'editor' }), appliedAt: now, related,
     });
+    const materials = await readMaterials(materialsFile);
     if (after.authors && after.authors !== before.authors) await writeChannels(authorsFile, after.authors);
-    if (after.channels && after.channels !== before.channels) await writeChannels(dataFile, after.channels);
+    if (after.channels && after.channels !== before.channels) {
+      await writeChannels(dataFile, after.channels);
+      const owned = withOwners(materials, after.channels);
+      if (owned !== materials) await writeChannels(materialsFile, owned);
+    }
     await appendHistory(entries, historyFile);
   }
 
@@ -225,6 +237,14 @@ export function createPanelServer(options = {}) {
     await writeSuggestions(suggestionsFile, decided(suggestions, id, decision === 'reject' ? 'rejected' : 'accepted', now));
     return [{ accept: 'Пропозицію прийнято, проєкт змінено.', done: 'Позначено опрацьованою.', reject: 'Пропозицію відхилено.' }[decision], ...said].join(' ');
   }
+
+  /** Both files of materials, each written only when it changed; what is taken out is written down first. */
+  const writeMaterials = async (before, after) => {
+    if (JSON.stringify(before.out) !== JSON.stringify(after.out)) await writeChannels(removedFile, after.out);
+    if (after.materials !== before.materials) await writeChannels(materialsFile, after.materials);
+  };
+  const readAllMaterials = async () => ({ materials: await readMaterials(materialsFile), out: await readRemoved(removedFile) });
+  const materialsView = async options => materialsPage(await readMaterials(materialsFile), await readChannels(dataFile), { token, out: await readRemoved(removedFile), tagGroups: await tagGroups(), ...options });
 
   const candidatesView = async options => candidateListPage(await readCandidates(candidatesFile), {
     token, channels: await readChannels(dataFile), authors: await readAuthors(authorsFile), ...options,
@@ -395,6 +415,58 @@ export function createPanelServer(options = {}) {
         const notice = await serial(() => decideSuggestion(form, readings));
         return redirect(res, `/suggestions?${new URLSearchParams({ notice })}`);
       }
+      if (req.method === 'GET' && url.pathname === '/materials') {
+        return send(res, 200, await materialsView({ query: url.searchParams, notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'POST' && ['/materials', '/materials/add', '/materials/restore', '/materials/shorts'].includes(url.pathname)) {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        if (url.pathname === '/materials/add') {
+          const channels = await readChannels(dataFile);
+          const material = await materialFromForm(form, { channels, candidates: await readCandidates(candidatesFile), fetchPage, fetchJson });
+          await serial(async () => {
+            const before = await readAllMaterials();
+            await writeMaterials(before, { materials: addMaterial(before.materials, material), out: withoutUrl(before.out, material.url) });
+          });
+          if (material.author) return redirect(res, `/materials?${new URLSearchParams({ view: 'guests', q: material.title,
+            notice: `Додано: «${material.title}», автор — ${material.author.name}. Виберіть теми, за якими його показувати${isVideo(material) ? '; у кутку «Відео» воно вже є' : ''}.` })}`);
+          return redirect(res, `/materials?${new URLSearchParams({ project: material.project, view: 'new', notice: `Додано: «${material.title}». Виберіть, що це й де показувати.` })}`);
+        }
+        if (url.pathname === '/materials/restore') {
+          const { material } = await serial(async () => {
+            const before = await readAllMaterials();
+            const after = restoreMaterial(before.materials, before.out, form.get('url'));
+            await writeMaterials(before, after);
+            return after;
+          });
+          return redirect(res, `/materials?${new URLSearchParams({ project: form.get('project') ?? '', view: 'removed', notice: `Повернуто: «${material.title}».` })}`);
+        }
+        if (url.pathname === '/materials/shorts') {
+          const project = (await readChannels(dataFile)).find(channel => channel.id === form.get('project'));
+          if (!project) throw new EditProblem('Такого проєкту немає.', { status: 404 });
+          const take = form.get('take') === '1';
+          const { removed } = await serial(async () => {
+            const before = await readAllMaterials();
+            const after = takeShorts(before.materials, before.out, project.id, take);
+            await writeMaterials(before, after);
+            return after;
+          });
+          return redirect(res, `/materials?${new URLSearchParams({ project: project.id, notice: take
+            ? `Короткі відео «${project.name}» знову братиме npm run sync:videos.` : `Видалено коротких відео: ${removed}. Нових для «${project.name}» скрипт не братиме.` })}`);
+        }
+        const tagOrder = (await tagGroups()).flatMap(group => group.tags);
+        const { changed, removed } = await serial(async () => {
+          const before = await readAllMaterials();
+          const result = saveChoices(before.materials, form, { tagOrder, out: before.out });
+          await writeMaterials(before, result);
+          return result;
+        });
+        // Back to the same list, only within this page of the panel.
+        const back = URL.parse(form.get('back') ?? '', origin);
+        const query = new URLSearchParams(back?.origin === origin && back.pathname === '/materials' ? back.search : '');
+        query.set('notice', [changed && `Збережено матеріалів: ${changed}.`, removed && `Видалено: ${removed} (добірка «Видалені»).`].filter(Boolean).join(' ') || 'Змін немає — нічого не записано.');
+        return redirect(res, `/materials?${query}`);
+      }
       if (req.method === 'GET' && url.pathname === '/maintenance') {
         return send(res, 200, maintenancePage(await readMaintenance(maintenanceFile), { token, notice: url.searchParams.get('notice') ?? '' }));
       }
@@ -425,10 +497,14 @@ export function createPanelServer(options = {}) {
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
         const outcome = await serial(async () => {
           const [channels, now] = [await readChannels(dataFile), kyivNow()];
+          const before = await readAllMaterials();
           const result = deleteChannel(channels, form, { tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now });
           await commit({ channels }, { channels: result.list }, {
             now, related: result.target ? { [result.channel.id]: { movedTo: result.target.id } } : {},
           });
+          const { materials, out } = before;
+          const [id, target] = [result.channel.id, result.target?.id];
+          await writeMaterials(before, { materials: materials.some(item => item.project === id) ? withoutProject(materials, id, target) : materials, out: outWithoutProject(out, id, target) });
           return result;
         });
         if (outcome.target)
@@ -496,6 +572,12 @@ export function createPanelServer(options = {}) {
       if (!form || error.status === 413) return send(res, error.status, error.message, 'text/plain; charset=utf-8');
       // The same form again, with what was entered and what is wrong.
       if (url.pathname === '/suggestions') return send(res, error.status, await suggestionsView({ error, failed: form.get('id') ?? '' }));
+      if (url.pathname.startsWith('/materials')) {
+        const choosing = url.pathname === '/materials';
+        const page = await materialsView({ error, entered: choosing ? form : null, adding: url.pathname === '/materials/add' ? form : null,
+          warned: [...new Set([...form.getAll('candidate'), ...(error.candidate ? [error.candidate.id] : [])])] }).catch(() => null);
+        return page ? send(res, error.status, page) : send(res, error.status, error.message, 'text/plain; charset=utf-8');
+      }
       if (url.pathname === '/maintenance') {
         const data = await readMaintenance(maintenanceFile).catch(() => null);
         return data ? send(res, error.status, maintenancePage(data, { token, error, entered: form })) : send(res, error.status, error.message, 'text/plain; charset=utf-8');

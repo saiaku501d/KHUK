@@ -8,6 +8,7 @@ import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
 import { sortCategories } from '../../src/lib/categories.ts';
+import { corners } from '../../src/lib/corners.ts';
 import { activities, categoryOrder, kinds, origins, sourcesValues, styles, storedOrigin, withoutImplied } from '../../src/lib/classification.ts';
 
 export const levels = levelOrder;
@@ -18,8 +19,8 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 export const channelFields = [
-  'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities',
-  'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'inRussian', 'submittedAt', 'updatedAt',
+  'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities', 'commissionsUrl',
+  'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'notInCorners', 'inRussian', 'submittedAt', 'updatedAt',
 ];
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
@@ -82,6 +83,7 @@ export function linksFromForm(form) {
     const level = text(field('level'));
     if (level && levelOrder.includes(level)) link.level = level;
     if (field('private') === '1') link.private = true;
+    if (field('skipVideos') === '1' && link.platform === 'youtube') link.skipVideos = true;
     const subscribers = { below: whole(field('below')), count: whole(field('count')) };
     const checkedAt = text(field('checkedAt'));
     if (checkedAt) subscribers.checkedAt = checkedAt;
@@ -166,6 +168,7 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     styles: chosen(form, 'styles', styles),
     selfDepicted: form.get('selfDepicted') === '1',
     activities: chosen(form, 'activities', activities),
+    commissionsUrl: text(form.get('commissionsUrl')) ?? undefined,
     explicitness: explicitnessValues.includes(explicitness) ? explicitness : null,
     paywall: one('paywall', paywallValues) ?? undefined,
     level: levels.includes(level) ? level : null,
@@ -180,7 +183,8 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     coverNsfw: form.get('coverNsfw') === '1',
     inactive,
     verified: form.get('verified') === '1',
-    ...(form.get('inRussian') === '1' ? { inRussian: true } : {}),
+    notInCorners: chosen(form, 'notInCorners', corners.map(corner => corner.id)),
+    inRussian: form.get('inRussian') === '1' || undefined,
   };
   return settled(next);
 }
@@ -190,6 +194,9 @@ export function settled(record) {
   const next = { ...record };
   if (!next.inactive) delete next.inactive;
   if (!next.paywall) delete next.paywall;
+  if (!next.notInCorners?.length) delete next.notInCorners;
+  if (!next.inRussian) delete next.inRussian;
+  if (!next.commissionsUrl || !next.activities.includes('commissions')) delete next.commissionsUrl;
   // Nothing goes beyond «explicit»: when it prevails, the boldest is the same (maxLevelOf).
   if (!next.maxLevel || next.level === 'explicit' && next.maxLevel === 'explicit') delete next.maxLevel;
   if (!next.aliases?.length) delete next.aliases;

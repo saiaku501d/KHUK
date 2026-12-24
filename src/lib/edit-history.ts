@@ -10,9 +10,10 @@ import {
   type StoredOrigin,
 } from './classification.ts';
 import {
-  depictedLabels, explicitnessLabels, formatDate, interactionLabels, levelLabels, linkRoles, paywallLabels, privateLinkLabel, subscribersLabel, type Channel,
+  depictedLabels, explicitnessLabels, formatDate, interactionLabels, levelLabels, linkRoles, paywallLabels, privateLinkLabel, skipVideosLabel, subscribersLabel, type Channel,
   type ChannelLink, type Inactive, type SourceDescription,
 } from './channels.ts';
+import { corners } from './corners.ts';
 import { kyivTime, type EditKind } from './community.ts';
 import { descriptionLanguages } from './descriptions.ts';
 import { platformFromUrl, platformName } from './platforms.ts';
@@ -63,11 +64,11 @@ const originLabels: Record<string, string> = { editor: 'Редактор', kkhui
 export const historyFieldLabels: Record<string, string | null> = {
   name: 'Назва', aliases: 'Інші назви', slug: 'Адреса сторінки', links: 'Посилання',
   categories: 'Категорії', kinds: 'Вид вмісту', origin: 'Походження', sources: 'Джерела', ai: traitLabels.ai, styles: 'Стиль',
-  selfDepicted: traitLabels.self, activities: 'Діяльність', tags: 'Теги',
+  selfDepicted: traitLabels.self, activities: 'Діяльність', commissionsUrl: 'Умови замовлення', tags: 'Теги',
   explicitness: 'Частка відвертого', paywall: 'Платний доступ', level: 'Рівень відвертості', maxLevel: 'Найвідвертіше',
   depicted: 'Хто зображений', interactions: 'Взаємодії',
   comment: 'Коментар', description: 'Опис каталогу', sourceDescriptions: 'Описи з ресурсів', cover: 'Обкладинка', coverNsfw: 'Позначка NSFW на обкладинці',
-  inactive: 'Неактивність', verified: 'Перевірено', inRussian: 'Ведеться російською', authorIds: null,
+  inactive: 'Неактивність', verified: 'Перевірено', notInCorners: 'Не в кутках', inRussian: 'Ведеться російською', authorIds: null,
 };
 
 /** The badge of a field in the panel, where its caption is long. */
@@ -101,6 +102,7 @@ function linkValues(before: ChannelLink[], after: ChannelLink[], channel: Channe
     const notes = [
       link.role && linkRoles[link.role].toLocaleLowerCase('uk'),
       link.private && privateLinkLabel.toLocaleLowerCase('uk'),
+      link.skipVideos && skipVideosLabel.toLocaleLowerCase('uk'),
       link.level && levelLabels[link.level].toLocaleLowerCase('uk'),
       link.inactive && `не працює з ${formatDate(link.inactive.since)}`,
       other && JSON.stringify([link.subscribers?.count, link.subscribers?.below]) !== JSON.stringify([other.subscribers?.count, other.subscribers?.below])
@@ -147,6 +149,7 @@ export function changedFields(changes: Change[], channel: Channel, { reveal = fa
       case 'tags': return axis('tags', []);
       case 'depicted': return both(value => named(Object.keys(depictedLabels), depictedLabels, list(value)));
       case 'interactions': return both(value => named(Object.keys(interactionLabels), interactionLabels, list(value)));
+      case 'notInCorners': return both(value => corners.filter(corner => list(value).includes(corner.id)).map(corner => corner.name));
       case 'origin': return both((value, side) => named(origins, ownershipLabels, [...originsOf((value ?? null) as StoredOrigin | null), ...meant[side].origins.keys()]));
       case 'selfDepicted': return both((value, side) => mark(value || meant[side].selfDepicted));
       case 'sources': return both(value => words(sourcesLabels, value));
@@ -156,6 +159,7 @@ export function changedFields(changes: Change[], channel: Channel, { reveal = fa
       case 'ai': case 'coverNsfw': case 'verified': case 'inRussian': return both(mark);
       case 'name': case 'slug': return text(visible([channel.name, channel.slug, ...(channel.aliases ?? [])]));
       case 'aliases': return text(value => list(value).flatMap(visible([channel.name, ...(channel.aliases ?? [])])));
+      case 'commissionsUrl': return text(visible([channel.commissionsUrl]));
       case 'comment': return text(visible([channel.comment]));
       case 'description': return text(visible([channel.description]));
       case 'cover': return text(value => (value ? [value === channel.cover ? 'Нинішня обкладинка' : 'Інша обкладинка'] : []));

@@ -25,8 +25,9 @@ const defaultServices = [
 const defaultTasks = [
   { id: 'telegram', name: 'Telegram', about: 'Підписники, описи й останні дописи; кілька хвилин', args: ['scripts/sync-telegram.mjs'] },
   { id: 'youtube', name: 'YouTube', about: 'Підписники й описи; потрібен ключ у .env', args: ['scripts/sync-youtube.mjs'] },
+  { id: 'videos', name: 'Відео', about: 'Нові відео YouTube; далі їх розібрати в панелі; потрібен ключ у .env', args: ['scripts/sync-videos.mjs'] },
   { id: 'links', name: 'Посилання', about: 'Чи відкриваються; даних проєктів не змінює', args: ['scripts/check-links.mjs'] },
-  { id: 'kkhui', name: 'KKHUI', about: 'Ресурси й описи авторів, повʼязаних із KKHUI', args: ['scripts/sync-kkhui.mjs'] },
+  { id: 'kkhui', name: 'KKHUI', about: 'Ресурси, описи й девлоґи авторів, повʼязаних із KKHUI', args: ['scripts/sync-kkhui.mjs'] },
   { id: 'covers', name: 'Обкладинки', about: 'Перенести решту з postimg.cc на цей компʼютер', args: ['scripts/download-covers.mjs'] },
   { id: 'avatars', name: 'Архів аватарів', about: 'Нові аватари з Telegram для перегляду', args: ['scripts/collect-telegram-avatars.mjs'] },
 ];

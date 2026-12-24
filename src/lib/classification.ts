@@ -65,10 +65,11 @@ export function stylesText(values: readonly Style[]) {
   return values.map((style, i) => i ? styleLabels[style].toLocaleLowerCase('uk') : styleLabels[style]).join(' й ');
 }
 
-export const activities = ['community', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
+export const activities = ['community', 'commissions', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
 export type Activity = typeof activities[number];
 export const activityLabels: Record<Activity, string> = {
   community: 'Спільнота',
+  commissions: 'Замовлення',
   merch: 'Мерч і продаж',
   translations: 'Переклади',
   reviews: 'Огляди',
@@ -80,9 +81,12 @@ export const activityLabels: Record<Activity, string> = {
   events: 'Заходи',
   official: 'Офіційний канал проєкту',
 };
+/** The catalog knows only that an author takes commissions at all: nothing can tell it when they open or close. */
+export const commissionsNote = 'Чи відкриті замовлення зараз, каталог не відстежує: уточнюйте в ресурсах автора.';
 export const activityDescriptions: Record<Activity, string> = {
   community: 'Чат чи група, де спілкуються учасники.',
-  merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Замовлення малюнків в автора — не це.',
+  commissions: `Автор створює роботи на замовлення («комішки»). ${commissionsNote}`,
+  merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Малюнок на замовлення — це «Замовлення».',
   translations: 'Переклад чужих робіт українською.',
   reviews: 'Огляди, відгуки й летсплеї: ігри, аніме, товари.',
   news: 'Новини певної теми: анонси, релізи, оновлення.',
@@ -100,7 +104,7 @@ export type Trait = typeof traits[number];
 export const traitLabels: Record<Trait, string> = { ai: 'ШІ-генерація', self: 'Автор у кадрі' };
 export const traitDescriptions: Record<Trait, string> = {
   ai: 'Помітна частина вмісту згенерована нейромережами.',
-  self: 'Власник сам на своїх фото й відео.',
+  self: 'Власник сам на своїх фото й відео, хай і без відвертого: ведучий у кадрі теж рахується, сам голос — ні.',
 };
 
 /** What a category means. Tags are names of src/data/tags.json. */
@@ -130,8 +134,12 @@ export const categoryMeanings: Record<string, Meaning> = {
   'Відео': { kinds: ['video'], origin: 'own' },
   // One's own word about others' games, anime and the like; retelling and reposting — «Новини».
   'Огляди': { origin: 'own', activities: ['reviews'] },
+  // The main thing of the project; beside something else it is the activity alone.
+  'Просвіта': { origin: 'own', activities: ['education'] },
   'Переклад': { origin: 'others', activities: ['translations'] },
   'Мерч': { activities: ['merch'] },
+  // The site itself is the project; what is on it and whose — apart: a wiki, a library of translations and a catalog differ.
+  'Сайти': {},
   'Спільнота': { activities: ['community'] },
   'Новини': { origin: 'others', activities: ['news'] },
   'Добірки': { origin: 'others' },
@@ -149,8 +157,10 @@ export const categoryDescriptions: Partial<Record<string, string>> = {
   'Приватне': 'Власники викладають власні відверті фото чи відео.',
   'Відео': 'Власні зняті відео. Відеоогляди й летсплеї — «Огляди».',
   'Огляди': 'Автор сам розповідає про ігри, аніме, манґу чи товари: огляди, відгуки, летсплеї.',
+  'Просвіта': 'Автор сам розповідає про сексуальність: здоровʼя, стосунки, згоду, безпеку практик.',
   'Переклад': 'Переклади чужих робіт українською: манґа, комікси, ігри.',
   'Мерч': 'Продаж товарів: наліпки, друк, костюми.',
+  'Сайти': 'Головне — сам сайт: читанка, вікі, каталог, база. Власна сторінка чи крамниця автора сюди не належить.',
   'Спільнота': 'Місце для спілкування: чат, група, сервер.',
   'Новини': 'Переказує чи передруковує новини певної теми: анонси, релізи, оновлення. Власна думка автора — «Огляди».',
   'Добірки': 'Проєкт збирає й публікує чужі роботи.',

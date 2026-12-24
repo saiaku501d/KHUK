@@ -5,7 +5,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { urlKey } from '../../src/lib/addresses.ts';
-import { classification, originsOf, origins, storedOrigin } from '../../src/lib/classification.ts';
+import { activities, classification, originsOf, origins, storedOrigin } from '../../src/lib/classification.ts';
 import { suggestionRef } from '../../src/lib/community.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
 import { platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
@@ -148,6 +148,9 @@ export function withSuggestion(channel, { changes }, { tagGroups, now = kyivNow(
       default: next[key] = order && Array.isArray(next[key]) ? withChange(next[key], value, order) : value;
     }
   }
+  // An address of the terms says by itself that the author takes commissions, unless the same suggestion says they do not.
+  if (changes.commissionsUrl && !changes.activities?.removed.includes('commissions'))
+    next.activities = withChange(next.activities, { added: ['commissions'], removed: [] }, activities);
   if (next.aliases) next.aliases = next.aliases.filter(name => name !== next.name);
   // Texts come after the links: one may be of a link this very suggestion adds.
   for (const { url, text } of changes.sourceDescriptions ?? []) {

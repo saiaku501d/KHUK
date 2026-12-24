@@ -85,6 +85,7 @@ test('«Ведеться російською»: у даних з позначк
   const form = changes => channelFromForm(new URLSearchParams({ name: 'Котики', 'link.0.url': 'https://t.me/kotyky', ...changes }), channel, { tagGroups: [] });
   assert.equal(form({ inRussian: '1' }).inRussian, true);
   assert.equal('inRussian' in form({}), false);
+  assert.equal('inRussian' in channelFromForm(new URLSearchParams({ name: 'Котики' }), russian, { tagGroups: [] }), false, 'знята позначка зникає');
   const html = editorPage(russian, { token: 't', tagGroups: [], known: { categories: [] } });
   assert.match(html, /name="inRussian" value="1" checked/);
   assert.match(html, /не опубліковано: ведеться російською/);
