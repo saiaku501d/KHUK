@@ -1,0 +1,65 @@
+---
+/**
+ * The contents of the corners, on each of their pages. On a wide screen it stands in the free space to the right of the
+ * page, which keeps its place and width; on a narrower one it is a line under the header, on a phone one that scrolls.
+ */
+import rawAuthors from '../data/authors.json';
+import rawChannels from '../data/channels.json';
+import type { Author } from '../lib/authors';
+import type { Channel } from '../lib/channels';
+import { cornerPath, livingCorners } from '../lib/corners';
+
+interface Props {
+  /** The id of the corner that is open. */
+  current?: string;
+}
+
+const { current } = Astro.props;
+const items = livingCorners(rawChannels as Channel[], rawAuthors as Author[]);
+---
+
+<nav class="corner-nav" id="corner-nav" aria-label="Зміст кутків">
+  <p aria-hidden="true">Кутки</p>
+  <ul>
+    {items.map(({ corner, projects }) => (
+      <li><a href={cornerPath(corner)} aria-current={corner.id === current ? 'page' : undefined}><span>{corner.name}</span><span class="count">{projects.length}</span></a></li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  // On a phone the open corner may be beyond the edge of the line.
+  const nav = document.getElementById('corner-nav');
+  const open = nav?.querySelector<HTMLElement>('[aria-current]');
+  if (nav && open && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = open.offsetLeft - (nav.clientWidth - open.offsetWidth) / 2;
+</script>
+
+<style>
+  .corner-nav { position: sticky; top: var(--header-height); z-index: 10; margin: 0 0 14px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  p, .count { display: none; }
+  ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 0 -10px; padding: 0; }
+  a { display: flex; justify-content: space-between; gap: 10px; padding: 5px 10px; border-radius: 7px; color: var(--text-soft); font-size: .86rem; line-height: 1.35; text-decoration: none; }
+  a:hover { background: var(--panel-2); color: var(--text); }
+  a[aria-current] { background: var(--selected-bg); color: var(--selected-text); font-weight: 650; }
+  .count { color: var(--muted); font-weight: 400; }
+  a[aria-current] .count { color: inherit; }
+  /* What an anchor leads to is not left under the line. */
+  :global(:root) { scroll-padding-top: calc(var(--header-height) + 88px); }
+  @media (max-width: 760px) {
+    .corner-nav { position: relative; top: auto; margin: 0 -14px 12px; padding: 6px 14px; overflow-x: auto; }
+    ul { flex-wrap: nowrap; }
+    a { white-space: nowrap; }
+    :global(:root) { scroll-padding-top: calc(var(--header-height) + 12px); }
+  }
+  /* The page is 1420px wide: from here on the space beside it holds the contents. */
+  @media (min-width: 1780px) {
+    .corner-nav {
+      position: fixed; top: calc(var(--header-height) + 20px); left: calc(50% + var(--page-width) / 2); right: 14px; box-sizing: border-box; max-width: 230px; max-height: calc(100vh - var(--header-height) - 40px);
+      overflow-y: auto; margin: 0; padding: 0 0 0 12px; border: 0; border-left: 1px solid var(--line); background: none;
+    }
+    p { display: block; margin: 0 0 6px 10px; color: var(--muted); font-size: .78rem; }
+    ul { flex-direction: column; flex-wrap: nowrap; gap: 2px; margin: 0; }
+    .count { display: inline; }
+    :global(:root) { scroll-padding-top: calc(var(--header-height) + 12px); }
+  }
+</style>

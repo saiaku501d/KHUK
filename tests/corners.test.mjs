@@ -34,6 +34,7 @@ test('куток збирає проєкти за правилом, а ручн�
   const ids = (rule, more = {}) => cornerProjects(corner({ rule, ...more }), list, [{ id: 'au-1', kkhuiDeveloper: 'dev' }, { id: 'au-2', kkhuiDeveloper: null }]).map(item => item.id.at(-1)).join('');
   assert.equal(ids({ tags: ['Ігри'], categories: ['Огляди'], gameDevelopers: true }), '123');
   assert.equal(ids({ youtube: true }), '5', 'канал, що не працює, не рахується');
+  assert.equal(cornerProjects(corner({ rule: { interactions: ['mm'], depicted: ['femboys'] } }), [make(1, { interactions: ['mm'] }), make(2, { depicted: ['femboys'] }), make(3, { depicted: ['men'], interactions: ['solo', 'mf'] })]).length, 2);
   assert.equal(ids({ tags: ['Ігри'] }, { add: ['ch-00000004', 'ch-00000007'] }), '14', 'неперевіреного не додає й ручний список');
   list[0].notInCorners = ['x'];
   list[4].notInCorners = ['games'];
@@ -62,6 +63,11 @@ test('каталог підказує куток за фільтром його 
   for (const real of corners) assert.ok(cornerFilters(real).length > 0, real.id);
   const known = new Set(channels.map(channelFacets).flatMap(facets => Object.entries(facets).flatMap(([name, values]) => values.map(value => `${name}=${value}`))));
   for (const { corner: real } of livingCorners(channels, authors)) assert.ok(cornerFilters(real).some(filter => known.has(filter)), `${real.id}: жодного такого фільтра в каталозі`);
+  assert.deepEqual(cornerFilters(corners.find(item => item.id === 'gay')), ['depicted=femboys', 'interactions=mm']);
+  for (const { corner: real, projects } of livingCorners(channels, authors)) if (real.pick) {
+    assert.ok(projects.some(channel => channelFacets(channel)[real.pick.facet].includes(real.pick.value)), `${real.id}: кнопка фільтра нічого не знаходить`);
+    assert.ok(real.facets.includes(real.pick.facet), `${real.id}: фільтр кнопки — серед головних`);
+  }
   assert.ok(corners.find(item => item.id === 'cosplay').facets.includes('origin'), 'власне й добірки');
   assert.match(file('src/pages/projects/index.astro'), /corners=\{corners\}/);
   assert.match(file('src/components/CatalogFacets.astro'), /Ще фільтри/);
@@ -83,6 +89,8 @@ test('сторінки кутків: у шапці й на головній, к�
   const page = file('src/pages/corners/index.astro');
   assert.match(page, /categorySummary\(channels\)/);
   assert.match(page, /container-type: inline-size/);
+  assert.match(page, /<CornerNav \/>/);
+  assert.match(file('src/pages/corners/[corner].astro'), /<CornerNav current=\{corner\.id\} \/>/);
   // The list and its filters are the catalog's own.
   for (const path of ['src/pages/projects/index.astro', 'src/pages/corners/[corner].astro']) assert.match(file(path), /<CatalogList /, path);
 });

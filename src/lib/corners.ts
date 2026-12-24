@@ -4,7 +4,7 @@
 import { isWorking } from './activity.ts';
 import type { Author } from './authors.ts';
 import { facetNames, type FacetName } from './catalog-filter.ts';
-import { publishedChannels, type Channel } from './channels.ts';
+import { publishedChannels, type Channel, type Depicted, type Interaction } from './channels.ts';
 import { classification, type Activity } from './classification.ts';
 import { shortText } from './descriptions.ts';
 import { byOrder, guestMaterials, hasYoutube, isVideo, materialsOf, type Material, type ShownMaterial } from './materials.ts';
@@ -14,6 +14,8 @@ type CornerRule = {
   categories?: string[];
   tags?: string[];
   activities?: Activity[];
+  depicted?: Depicted[];
+  interactions?: Interaction[];
   /** With a YouTube channel that works. */
   youtube?: boolean;
   /** Of an author who makes games and is in the KKHUI catalog. */
@@ -33,6 +35,8 @@ export type Corner = {
   /** The main filters of its list, in this order: those that matter for this theme. Any other that tells its projects apart comes by itself under «Ще фільтри». */
   facets: FacetName[];
   links?: CornerLink[];
+  /** One filter of its list worth a line of its own at the top: the question it answers and the button with their number. */
+  pick?: { facet: FacetName; value: string; text: string; action: string };
 };
 
 export const corners: Corner[] = [
@@ -60,6 +64,21 @@ export const corners: Corner[] = [
     facets: ['category', 'kind', 'activity', 'tag', 'level', 'status'],
   },
   {
+    id: 'art',
+    name: 'Арт',
+    lead: 'Українські художники й художниці: малюнки, комікси, персонажі.',
+    rule: { categories: ['Арт'] },
+    facets: ['activity', 'kind', 'tag', 'depicted', 'level', 'platform', 'paywall', 'status'],
+    pick: { facet: 'activity', value: 'commissions', text: 'Потрібен малюнок на замовлення?', action: 'Хто бере замовлення' },
+  },
+  {
+    id: 'translations',
+    name: 'Переклади',
+    lead: 'Хтиве українською: перекладачі манґи, коміксів, ігор і відео.',
+    rule: { categories: ['Переклад'], activities: ['translations'] },
+    facets: ['kind', 'category', 'tag', 'interactions', 'level', 'platform', 'status'],
+  },
+  {
     id: 'furry',
     name: 'Фурі',
     lead: 'Художники, аніматори й добірки, де фурі — помітна частина вмісту.',
@@ -80,6 +99,41 @@ export const corners: Corner[] = [
     rule: { categories: ['Косплей'], tags: ['Косплей'] },
     facets: ['origin', 'category', 'kind', 'activity', 'platform', 'paywall', 'level', 'status'],
   },
+  {
+    id: 'lesbian',
+    name: 'Лезбійство',
+    lead: 'Проєкти, де є жінки з жінками.',
+    rule: { interactions: ['ff'] },
+    facets: ['category', 'kind', 'origin', 'style', 'level', 'status'],
+  },
+  {
+    id: 'gay',
+    name: 'Ґеї та фембої',
+    lead: 'Чоловіки з чоловіками й фембої: арт, переклади й добірки.',
+    rule: { interactions: ['mm'], depicted: ['femboys'] },
+    facets: ['depicted', 'category', 'kind', 'origin', 'style', 'level', 'status'],
+  },
+  {
+    id: 'collections',
+    name: 'Добірки',
+    lead: 'Канали, що збирають чужі роботи: арт, фото й відео за темою чи настроєм.',
+    rule: { categories: ['Добірки'] },
+    facets: ['style', 'kind', 'tag', 'depicted', 'interactions', 'level', 'status'],
+  },
+  {
+    id: 'education',
+    name: 'Просвіта',
+    lead: 'Сексуальна освіта українською: здоровʼя, стосунки, практики.',
+    rule: { categories: ['Просвіта'] },
+    facets: ['kind', 'activity', 'platform', 'status'],
+  },
+  {
+    id: 'sites',
+    name: 'Сайти',
+    lead: 'Читанки манґи, вікі й каталоги: проєкти, де головне — сам сайт, а не канал.',
+    rule: { categories: ['Сайти'] },
+    facets: ['kind', 'origin', 'tag', 'activity', 'level'],
+  },
 ];
 
 export const cornersPath = '/corners/';
@@ -91,12 +145,14 @@ export const filtersFrom = 4;
 type Developers = readonly Pick<Author, 'id' | 'kkhuiDeveloper'>[];
 /** Whether the corner takes the project in, by its rule or by hand; what is marked on the project itself aside. */
 export function fitsCorner(corner: Corner, channel: Channel, authors: Developers = []): boolean {
-  const { categories = [], tags = [], activities = [], youtube = false, gameDevelopers = false } = corner.rule;
+  const { categories = [], tags = [], activities = [], depicted = [], interactions = [], youtube = false, gameDevelopers = false } = corner.rule;
   const full = classification(channel);
   return Boolean(corner.add?.includes(channel.id))
     || channel.categories.some(category => categories.includes(category))
     || full.tags.some(tag => tags.includes(tag))
     || full.activities.some(activity => activities.includes(activity))
+    || channel.depicted.some(who => depicted.includes(who))
+    || channel.interactions.some(interaction => interactions.includes(interaction))
     || (youtube && hasYoutube(channel))
     || (gameDevelopers && authors.some(author => author.kkhuiDeveloper && channel.authorIds.includes(author.id)));
 }
@@ -110,7 +166,9 @@ export const cornerFacets = (corner: Corner, projects: readonly Channel[]): Face
 
 /** The filters of the catalog that mean the theme of a corner, `<facet>=<value>`: choosing one, a visitor is told of the corner. */
 export function cornerFilters({ rule }: Pick<Corner, 'rule'>): string[] {
-  const values: Partial<Record<FacetName, string[]>> = { category: rule.categories, tag: rule.tags, activity: rule.activities, platform: rule.youtube ? ['youtube'] : [] };
+  const values: Partial<Record<FacetName, string[]>> = {
+    category: rule.categories, tag: rule.tags, activity: rule.activities, depicted: rule.depicted, interactions: rule.interactions, platform: rule.youtube ? ['youtube'] : [],
+  };
   return Object.entries(values).flatMap(([facet, list]) => (list ?? []).map(value => `${facet}=${value}`));
 }
 

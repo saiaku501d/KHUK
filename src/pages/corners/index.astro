@@ -5,6 +5,7 @@
  * (at most seven): the ones that do not fit are hidden by the width of the block, not cut on the server.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CornerNav from '../../components/CornerNav.astro';
 import ChannelCard from '../../components/ChannelCard.astro';
 import WayList from '../../components/WayList.astro';
 import rawAuthors from '../../data/authors.json';
@@ -19,11 +20,12 @@ const blocks = livingCorners(channels, rawAuthors as Author[]);
 const categories = categorySummary(channels).map(item => ({ name: item.category, href: item.href, count: item.count }));
 ---
 
-<BaseLayout title="Кутки" description="Тематичні кутки Хтивого каталогу: ігри, відео, фурі, кінбаку, косплей — і всі категорії проєктів.">
+<BaseLayout title="Кутки" description={`Тематичні кутки Хтивого каталогу: ${blocks.map(({ corner }) => corner.name).join(', ')} — і всі категорії проєктів.`}>
   <main class="corners-page">
+    <CornerNav />
     <header class="page-head">
       <h1>Кутки</h1>
-      <p class="lead">Сторінки за темами: проєкти, їхні останні відео й корисні посилання. Проєкт може бути в кількох кутках.</p>
+      <p class="lead">Сторінки за темами: проєкти, вибрані відео й корисні посилання. Проєкт може бути в кількох кутках.</p>
     </header>
 
     {blocks.map(({ corner, projects }, index) => (

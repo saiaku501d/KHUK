@@ -5,13 +5,14 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogList from '../../components/CatalogList.astro';
+import CornerNav from '../../components/CornerNav.astro';
 import ChannelCover from '../../components/ChannelCover.astro';
 import MaterialBlocks from '../../components/MaterialBlocks.astro';
 import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
 import rawMaterials from '../../data/materials.json';
 import type { Author } from '../../lib/authors';
-import { projectsCount, type Channel } from '../../lib/channels';
+import { channelFacets, projectsCount, type Channel } from '../../lib/channels';
 import { cornerFacets, cornerLinks, cornersPath, cornerMaterials, livingCorners } from '../../lib/corners';
 import type { Material } from '../../lib/materials';
 
@@ -22,14 +23,18 @@ export function getStaticPaths() {
 const { corner, projects } = Astro.props;
 const materials = cornerMaterials(corner, rawChannels as Channel[], rawMaterials as Material[]);
 const links = cornerLinks(corner, projects);
+const { pick } = corner;
+const picked = pick ? projects.filter(channel => (channelFacets(channel)[pick.facet] as string[]).includes(pick.value)).length : 0;
 ---
 
 <BaseLayout title={corner.name} description={corner.lead}>
   <main class="corner-page">
+    <CornerNav current={corner.id} />
     <header>
       <p class="path"><a href={cornersPath}>Кутки</a></p>
       <h1>{corner.name}</h1>
       <p class="lead">{corner.lead}</p>
+      {pick && picked > 0 && <p class="pick">{pick.text} <a href={`?${pick.facet}=${pick.value}#catalog`}>{pick.action} ({picked})</a></p>}
     </header>
 
     {links.length > 0 && (
@@ -68,6 +73,9 @@ const links = cornerLinks(corner, projects);
   .path a:hover { text-decoration: underline; }
   h1 { margin: 0; font-size: 2rem; }
   .lead { margin: 6px 0 0; max-width: 760px; color: var(--text-soft); line-height: 1.55; }
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; color: var(--text-soft); }
+  .pick a { padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: .92rem; font-weight: 700; text-decoration: none; }
+  .pick a:hover { background: var(--accent-hover); }
   section { margin-top: var(--block-gap); }
   h2 { margin: 0 0 12px; font-size: 1.3rem; }
   .projects h2 { margin: 0; }
