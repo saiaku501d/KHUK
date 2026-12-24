@@ -8,9 +8,10 @@ export type PlatformGroup = 'channel' | 'hub' | 'site' | 'social' | 'art' | 'sup
 
 /**
  * icon: a file in public/platform-icons (Simple Icons, CC0); color: the brand colour, lightened where it is too dark
- * for the site's dark background. Platforms without an icon show their first letter in that colour.
+ * for the site's dark background. Platforms without an icon show their first letter in that colour. foreign: nobody runs
+ * a page of their own there, so its links are always unofficial resources.
  */
-type Platform = { name: string; group: PlatformGroup; icon?: string; color?: string; hosts?: string[] };
+type Platform = { name: string; group: PlatformGroup; icon?: string; color?: string; hosts?: string[]; foreign?: true };
 
 const groupOrder: PlatformGroup[] = ['channel', 'hub', 'site', 'social', 'art', 'support', 'community', 'other'];
 
@@ -42,6 +43,7 @@ const platforms: Record<string, Platform> = {
   discord: { name: 'Discord', group: 'community', icon: 'discord', color: '#7984f5', hosts: ['discord.gg', 'discord.com'] },
   github: { name: 'GitHub', group: 'other', icon: 'github', color: '#e6edf3', hosts: ['github.com'] },
   redbubble: { name: 'Redbubble', group: 'other', icon: 'redbubble', color: '#ff4b4b', hosts: ['redbubble.com'] },
+  danbooru: { name: 'Danbooru', group: 'other', color: '#4fa3ff', hosts: ['donmai.us'], foreign: true },
   other: { name: 'Інший ресурс', group: 'other' },
 };
 
@@ -86,6 +88,12 @@ export function platformList() {
 export function platformGroup(platform: string | null | undefined): PlatformGroup {
   const key = platformKey(platform);
   return Object.hasOwn(platforms, key) ? platforms[key].group : 'other';
+}
+
+/** Whether links of the platform always have the role `foreign`. */
+export function isForeignPlatform(platform: string | null | undefined) {
+  const key = platformKey(platform);
+  return Object.hasOwn(platforms, key) && platforms[key].foreign === true;
 }
 
 export function isKnownPlatform(platform: string | null | undefined) {

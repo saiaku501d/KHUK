@@ -2,7 +2,7 @@
 // checking the whole catalog with the same rules as the build, and writing the file. No HTTP or HTML here.
 import { createHash } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
-import { isKnownPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
+import { isForeignPlatform, isKnownPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
 import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../../src/lib/channels.ts';
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
@@ -79,7 +79,8 @@ export function linksFromForm(form) {
     const label = text(field('label'));
     if (label && label !== platformName(link.platform)) link.label = label;
     const role = text(field('role'));
-    if (role && Object.hasOwn(linkRoles, role)) link.role = role;
+    if (isForeignPlatform(link.platform)) link.role = 'foreign';
+    else if (role && Object.hasOwn(linkRoles, role)) link.role = role;
     const level = text(field('level'));
     if (level && levelOrder.includes(level)) link.level = level;
     if (field('private') === '1') link.private = true;

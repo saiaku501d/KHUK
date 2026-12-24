@@ -8,7 +8,7 @@ import { urlKey } from '../../src/lib/addresses.ts';
 import { activities, classification, originsOf, origins, storedOrigin } from '../../src/lib/classification.ts';
 import { suggestionRef } from '../../src/lib/community.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
-import { platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
+import { isForeignPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
 import { checkSuggestion, suggestionFields } from '../../src/lib/suggestions.ts';
 import { channelAt, mainChannelLink } from './channel-readers.mjs';
 import { EditProblem, emptyChannel, kyivNow, settled, writeChannels } from './channel-editor.mjs';
@@ -121,7 +121,7 @@ function withLinks(links, { added, changed, removed }, now) {
   for (const { url, label, ...rest } of added) {
     if (next.some(link => urlKey(link.url) === urlKey(url))) continue;
     const platform = platformFromUrl(url);
-    next.push({ platform, url, ...(label && label !== platformName(platform) ? { label } : {}), ...rest });
+    next.push({ platform, url, ...(label && label !== platformName(platform) ? { label } : {}), ...(isForeignPlatform(platform) ? { role: 'foreign' } : rest) });
   }
   return sortLinks(next);
 }

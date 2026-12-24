@@ -3,6 +3,7 @@
  * The resources of a project on its page, in two blocks as in KKHUI: its own as tiles (Telegram, the main one, across the
  * whole row; the rest in two columns), and under them the pages others keep about it, a row each with its address.
  */
+import { shortAddress } from '../lib/addresses';
 import PlatformLabel from './PlatformLabel.astro';
 import { isOwn, isWorking } from '../lib/activity';
 import {
@@ -21,10 +22,6 @@ const all = channelLinks(channel);
 const own = all.filter(link => isWorking(link) && isOwn(link));
 const others = [...all.filter(link => isWorking(link) && !isOwn(link)), ...known.map(page => ({ ...page, platform: 'website' }))];
 const dead = all.filter(link => !isWorking(link));
-const shortUrl = (url: string) => {
-  const parsed = URL.parse(url);
-  return parsed ? `${parsed.host.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}` : url;
-};
 // Under the name only what tells the resource apart: what it is for, how it differs; the address — when the names repeat.
 const tiles = own.map(link => ({
   ...link,
@@ -34,9 +31,9 @@ const tiles = own.map(link => ({
     link.role && linkRoles[link.role],
     link.private && privateLinkLabel,
     link.level && levelLabels[link.level],
-    !link.role && own.some(other => other !== link && other.name === link.name) && shortUrl(link.url),
+    !link.role && own.some(other => other !== link && other.name === link.name) && shortAddress(link.url),
   ].filter(Boolean).join(' · '),
-  hint: [shortUrl(link.url), link.role && linkRoleDescriptions[link.role], link.private && privateLinkNote, link.level && levelDescriptions[link.level]].filter(Boolean).join('. '),
+  hint: [shortAddress(link.url), link.role && linkRoleDescriptions[link.role], link.private && privateLinkNote, link.level && levelDescriptions[link.level]].filter(Boolean).join('. '),
 }));
 ---
 
@@ -60,7 +57,7 @@ const tiles = own.map(link => ({
     <ul class="dead-links">
       {dead.map(link => (
         <li title={link.inactive!.note}>
-          <span>{link.name} · {shortUrl(link.url)}</span>
+          <span>{link.name} · {shortAddress(link.url)}</span>
           <span class="dead-since">з {formatDate(link.inactive!.since)}{link.inactive!.note && ` · ${link.inactive!.note}`}</span>
         </li>
       ))}
@@ -69,7 +66,10 @@ const tiles = own.map(link => ({
 )}
 {others.length > 0 && (
   <>
-    <h2 class="others-title" title={linkRoleDescriptions.foreign}>Неофіційні ресурси</h2>
+    <div class="others-title">
+      <h2 title={linkRoleDescriptions.foreign}>Неофіційні ресурси</h2>
+      <a href="/guide/#resources">Що це?</a>
+    </div>
     <ul class="links">
       {others.map(link => (
         <li>
@@ -79,7 +79,7 @@ const tiles = own.map(link => ({
               : <span class="link-letter" aria-hidden="true">{link.name.charAt(0)}</span>}
             <span class="link-text">
               <span class="link-name">{link.name}</span>
-              <span class="link-host">{shortUrl(link.url)}</span>
+              <span class="link-host">{shortAddress(link.url)}</span>
             </span>
           </a>
         </li>
@@ -90,7 +90,8 @@ const tiles = own.map(link => ({
 
 <style>
   h2 { font-size: 1.05rem; margin: 0 0 10px; }
-  .others-title { margin-top: 22px; }
+  .others-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 22px; }
+  .others-title a { color: var(--muted); font-size: .8rem; }
   ul { list-style: none; margin: 0; padding: 0; }
   .own { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .own li { min-width: 0; font-size: .86rem; }
