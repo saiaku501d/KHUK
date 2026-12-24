@@ -78,7 +78,8 @@ for (const form of document.querySelectorAll('form[data-editor]')) {
 /**
  * A pasted or typed address picks its platform (as platformFromUrl in src/lib/platforms.ts does: by the host, an
  * unknown one is a site) and the caption — the platform's name. A platform chosen by hand and a caption written by
- * hand stay as they are.
+ * hand stay as they are. So do the role and the level of the resource the platform gives by itself (linkDefaults): an
+ * unofficial resource, a link hub.
  */
 function linkAutofill(form) {
   const table = form.querySelector('[data-platforms]');
@@ -97,11 +98,16 @@ function linkAutofill(form) {
     platform: row.querySelector('select[name$=".platform"]'),
     label: row.querySelector('input[name$=".label"]'),
   });
-  // The caption follows the platform while it is empty or still the name of the previous platform.
+  // The caption follows the platform while it is empty or still the name of the previous platform; so do the defaults.
   const follow = (row, before, after) => {
     const { label } = parts(row);
     const caption = label.value.trim();
     if (!caption || caption === nameOf(before)) label.value = nameOf(after);
+    for (const name of ['role', 'level']) {
+      const select = row.querySelector(`select[name$=".${name}"]`);
+      const given = key => list.find(platform => platform.key === key)?.[name] ?? '';
+      if (select?.value === given(before)) select.value = given(after);
+    }
   };
   const remember = () => {
     for (const row of form.querySelectorAll('[data-link]')) {

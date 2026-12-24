@@ -122,7 +122,7 @@ test('канал: платформи, посилання, обкладинка �
     { platform: 'telegram', url: 'https://t.me/a' }, { platform: 'twitter', url: 'https://x.com/a', subscribers: { below: 3000 } },
     { platform: 'patreon', url: 'https://www.patreon.com/a' },
   ] };
-  assert.deepEqual(channelLinks(channel).map(link => link.name), ['Telegram', 'X (Twitter)', 'Patreon']);
+  assert.deepEqual(channelLinks(channel).map(link => link.name), ['Telegram', 'Twitter', 'Patreon']);
   assert.deepEqual(channelFacets(channel).platform, ['telegram', 'twitter', 'patreon']);
   assert.deepEqual(channelFacets(channel).subscribers, ['3000'], 'підписники — того посилання, де вони є');
   assert.equal(primarySubscribers(channel).link.platform, 'twitter');
@@ -234,9 +234,9 @@ test('описи: вкладки — опис каталогу, далі рес�
     source('https://t.me/a', 'ru', 'Привет'),
     source('https://t.me/gone', 'uk', 'Посилання вже немає'),
   ] });
-  assert.deepEqual(tabs.map(tab => [tab.label, tab.language]), [['Patreon автора', 'uk'], ['X (Twitter)', 'en']]);
+  assert.deepEqual(tabs.map(tab => [tab.label, tab.language]), [['Patreon автора', 'uk'], ['Twitter', 'en']]);
   const own = descriptionTabs({ links, description: '  Власний опис  ', sourceDescriptions: [source('https://x.com/a', 'uk', 'Текст')] });
-  assert.deepEqual(own.map(tab => tab.label), ['Опис каталогу', 'X (Twitter)']);
+  assert.deepEqual(own.map(tab => tab.label), ['Опис каталогу', 'Twitter']);
   assert.equal(own[0].text, 'Власний опис');
   assert.deepEqual(descriptionTabs({ links, description: null, sourceDescriptions: [] }), []);
 });

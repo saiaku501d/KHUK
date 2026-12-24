@@ -9,7 +9,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addressKey } from '../../src/lib/addresses.ts';
 import { isPublished } from '../../src/lib/channels.ts';
-import { platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
+import { linkDefaults, platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
 import { EditProblem, kyivNow, linksFromForm, recordVersion, text, writeChannels } from './channel-editor.mjs';
 import { urlHandle } from './sheet-import.mjs';
 import { parseTelegramPage, telegramTarget } from './telegram.mjs';
@@ -146,5 +146,5 @@ export function withoutPromoted(candidates, channel, confirmed) {
 /** A new project's form filled in with what the candidate has; the note stays private and is not copied. */
 export function withCandidateLinks(draft, candidate) {
   const has = new Set(draft.links.map(link => addressKey(link.url)));
-  return { ...draft, name: draft.name || candidate.name, links: sortLinks([...draft.links, ...candidate.links.filter(link => !has.has(addressKey(link.url)))]) };
+  return { ...draft, name: draft.name || candidate.name, links: sortLinks([...draft.links, ...candidate.links.filter(link => !has.has(addressKey(link.url))).map(link => ({ ...link, ...linkDefaults(link.platform) }))]) };
 }

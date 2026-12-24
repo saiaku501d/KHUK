@@ -8,7 +8,7 @@ import { urlKey } from '../../src/lib/addresses.ts';
 import { activities, classification, originsOf, origins, storedOrigin } from '../../src/lib/classification.ts';
 import { suggestionRef } from '../../src/lib/community.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
-import { isForeignPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
+import { linkDefaults, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
 import { checkSuggestion, suggestionFields } from '../../src/lib/suggestions.ts';
 import { channelAt, mainChannelLink } from './channel-readers.mjs';
 import { EditProblem, emptyChannel, kyivNow, settled, writeChannels } from './channel-editor.mjs';
@@ -103,7 +103,7 @@ const withChange = (stored, { added, removed }, order) => {
   return order ? order.filter(value => values.has(value)) : [...values];
 };
 
-function withLinks(links, { added, changed, removed }, now) {
+function withLinks(links, { added, changed, removed }, now, projectLevel) {
   const next = links.filter(link => !removed.includes(link.url)).map(link => {
     const change = changed.find(item => item.url === link.url);
     if (!change) return link;
@@ -121,7 +121,8 @@ function withLinks(links, { added, changed, removed }, now) {
   for (const { url, label, ...rest } of added) {
     if (next.some(link => urlKey(link.url) === urlKey(url))) continue;
     const platform = platformFromUrl(url);
-    next.push({ platform, url, ...(label && label !== platformName(platform) ? { label } : {}), ...(isForeignPlatform(platform) ? { role: 'foreign' } : rest) });
+    const { role, level } = linkDefaults(platform);
+    next.push({ platform, url, ...(label && label !== platformName(platform) ? { label } : {}), ...(role ? { role } : { ...rest, ...(level && level !== projectLevel ? { level } : {}) }) });
   }
   return sortLinks(next);
 }
@@ -142,7 +143,7 @@ export function withSuggestion(channel, { changes }, { tagGroups, now = kyivNow(
         }
         break;
       case 'tags': next.tags = withChange(next.tags, value, tagGroups.flatMap(group => group.tags)); break;
-      case 'links': next.links = withLinks(next.links, value, now); break;
+      case 'links': next.links = withLinks(next.links, value, now, next.level); break;
       case 'description': next.description = value || null; break;
       case 'sourceDescriptions': break;
       default: next[key] = order && Array.isArray(next[key]) ? withChange(next[key], value, order) : value;

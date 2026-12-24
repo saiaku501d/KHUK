@@ -7,7 +7,7 @@ import { platformName } from './platforms.ts';
 import type { SearchTexts } from './catalog-search.ts';
 
 /** What Ukrainians call a platform when its name does not sound as it is written. */
-const spoken: Record<string, string> = { youtube: 'Ютуб', facebook: 'Фейсбук' };
+const spoken: Record<string, string> = { youtube: 'Ютуб', facebook: 'Фейсбук', twitter: 'X (Твіттер)' };
 
 /** Parts of addresses that name no one. */
 const service = new Set(['en', 'uk', 'user', 'users', 'profile', 'group', 'channel', 'company', 'people', 'share', 'artist', 'artists', 'shop']);

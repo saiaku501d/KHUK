@@ -83,6 +83,8 @@
 
 # Link policy
 
+- Platforms are the registry of `src/lib/platforms.ts`; what a new link gets by its platform (the role, the level) is `linkDefaults()`, the same in the panel,
+  accepted suggestions and candidates.
 - Public links point only to the channel's or the author's own resources: channels, social networks, support pages
   (Patreon and similar), link hubs. Pages others keep about a project (a translator's page of a manga library, a wiki, KKHUI)
   are allowed as unofficial resources: the link's role `foreign`; use `isOwn()` (`src/lib/activity.ts`) wherever the project's own resource is needed.

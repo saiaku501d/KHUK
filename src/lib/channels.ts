@@ -246,13 +246,16 @@ export function audienceValue(subscribers: Subscribers | null | undefined) {
   return (subscriberBounds.filter(bound => bound < subscribers.below!).at(-1) ?? 0) + 1;
 }
 
+/** Followers there are gathered much more easily than anywhere else: they say little of a project's audience. */
+const easyAudience = new Set(['tiktok']);
+
 /**
  * The link whose audience the catalog shows (card, filter, sorting): the largest one, wherever it is — an artist may
- * have several times more followers outside Telegram. On a tie the first in the display order.
+ * have several times more followers outside Telegram (TikTok is left out, its number is on the project's page only). On a tie the first in the display order.
  */
 export function primarySubscribers(channel: Pick<Channel, 'links'>) {
   let best: ChannelLink | undefined;
-  for (const link of channel.links.filter(link => isWorking(link) && isOwn(link))) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
+  for (const link of channel.links.filter(link => isWorking(link) && isOwn(link) && !easyAudience.has(link.platform))) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
   return best ? { link: best, ...best.subscribers! } : null;
 }
 
