@@ -6418,6 +6418,14 @@
           "date": "2026-12-22",
           "checkedAt": "2026-12-22"
         }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@hentaiukr",
+        "subscribers": {
+          "count": 1800,
+          "checkedAt": "2026-12-24"
+        }
       }
     ],
     "categories": [],
@@ -6447,13 +6455,19 @@
         "language": "uk",
         "observedOn": "2026-12-18",
         "text": "Правила спільноти:\nhttps://telegra.ph/Pravila-sp%D1%96lnoti-12-16\n\nОфіційний канал сайту:\nHentaiukr.com\n\nЧат де всі спілкуються в бульці\n\nЯкщо у вас є питання, хочете добавити манґу, аніме, веб, ероґе чи рекламу пишіть\n@zumogi"
+      },
+      {
+        "url": "https://www.youtube.com/@hentaiukr",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Відкрийте світ українського хентай-контенту з Хенною! 🍭🇺🇦\nПривіт, мої любі карамельки! Я, Хенна, розкажу вам все про хентай в Україні: що дивляться, що читають, і як розвивається наша улюблена еротична культура. Ми не будемо занурюватися в історію хентаю.\n \nЯк наш сайт виріс з маленького проекту до місця, де збирається 90 тисяч людей щомісяця.\nІ не забувайте: ваша активність, коментарі та підтримка дуже важливі для нас! Тож підписуйтесь, ставте вподобайки та долучайтеся до нашої спільноти в Telegram, щоб бути в курсі всіх новинок і обговорень.\n\n🔗 Посилання на сайт: пишіть в ґуґл \"хентайукр\"\nНаш тг\nhttps://t.me/hentaiukr\n\nДякую, що підтримуєте нас і наших перекладачів. Без вас це все було б неможливо. Бережіть себе та залишайтесь з нами!\n#хентай #аніме #манґа #українськахтива #hentaiukr #Хенна"
       }
     ],
     "cover": "/covers/khentaiukr-84a9ff2999.jpg",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:52:46+03:00",
-    "updatedAt": "2026-09-05T13:52:46+03:00"
+    "updatedAt": "2026-12-24T04:55:27+02:00"
   },
   {
     "id": "ch-21e40a5b",
@@ -9634,5 +9648,145 @@
     "verified": true,
     "submittedAt": "2026-12-23T22:00:57+02:00",
     "updatedAt": "2026-12-23T22:00:57+02:00"
+  },
+  {
+    "id": "ch-f5b6e8b2",
+    "slug": "anime-ukrainian",
+    "name": "Anime Ukrainian",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/AniUkr_channel",
+        "lastPost": {
+          "date": "2026-12-23",
+          "checkedAt": "2026-12-24"
+        },
+        "subscribers": {
+          "count": 888,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@AnimeUkrainian",
+        "subscribers": {
+          "count": 17900,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Огляди"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": null,
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Аніме"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@AnimeUkrainian",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "У мене є мета, і це популяризація україномовного аніме контенту:3 Тут вас чекає багато чого цікавого)\nhttps://tydyvy.com/channel/DylAXlw?key=85"
+      },
+      {
+        "url": "https://t.me/AniUkr_channel",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Це фан канал ютубера знаного як\nАніУкр (Anime Ukrainian)\n\nПосилання на канал: https://www.youtube.com/channel/UCml3TMYSPkys0Xiq8-ox4YA"
+      }
+    ],
+    "cover": "https://yt3.ggpht.com/IYwC8zBQfrnXkf1QWjZLGx5R7Fhky_kzOfjulRj1Ok9jdFrOLCCPzCpUQyuaTtZ4L9y6DdvqXA=s800-c-k-c0x00ffffff-no-rj",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T04:55:27+02:00",
+    "updatedAt": "2026-12-24T04:55:27+02:00"
+  },
+  {
+    "id": "ch-6118669b",
+    "slug": "farenheit",
+    "name": "Фаренгейт",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/termo_fahrenheit",
+        "lastPost": {
+          "date": "2026-12-23",
+          "checkedAt": "2026-12-24"
+        },
+        "subscribers": {
+          "count": 75,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@fahren_212",
+        "subscribers": {
+          "count": 1200,
+          "checkedAt": "2026-12-24"
+        }
+      }
+    ],
+    "categories": [
+      "Огляди"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": null,
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Аніме"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@fahren_212",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "про аніме розповідаю, наче \n\nціль – 20 тис підписників"
+      },
+      {
+        "url": "https://t.me/termo_fahrenheit",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "блог наче\n\nВірші\nhttps://t.me/wirshi_i\nБанка\nhttps://send.monobank.ua/jar/AH3g256g5q\nАнон питання\nhttp://t.me/LetsAskBot?start=HORXmw\n\nарт на аві https://www.instagram.com/leaillex/"
+      }
+    ],
+    "cover": "https://yt3.ggpht.com/d7nqTzb5tqr7VAzfMj43o8rxjvP_wLuTznOnu5M9mkC5dyX8fiX3zV7rbbqHt2yajW9pUv1WxQ=s800-c-k-c0x00ffffff-no-rj",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T04:55:27+02:00",
+    "updatedAt": "2026-12-24T04:55:27+02:00"
   }
 ]
