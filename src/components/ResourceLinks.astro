@@ -1,0 +1,135 @@
+---
+/**
+ * The resources of a project on its page, in two blocks as in KKHUI: its own, a line each (Telegram, the main one,
+ * is larger), and under them the pages others keep about it, a row each with its address.
+ */
+import { shortAddress } from '../lib/addresses';
+import PlatformLabel from './PlatformLabel.astro';
+import { isOwn, isWorking } from '../lib/activity';
+import {
+  channelLinks, formatDate, levelDescriptions, levelLabels, linkRoleDescriptions, linkRoles, privateLinkLabel, privateLinkNote, subscribersBadge, type Channel,
+} from '../lib/channels';
+import { platformColor, platformGroup, platformHasIcon, platformIcon } from '../lib/platforms';
+
+interface Props {
+  channel: Pick<Channel, 'links'>;
+  /** Pages about it known without a link in the data (its author in KKHUI). */
+  known?: { name: string; url: string }[];
+}
+
+const { channel, known = [] } = Astro.props;
+const all = channelLinks(channel);
+const own = all.filter(link => isWorking(link) && isOwn(link));
+const others = [...all.filter(link => isWorking(link) && !isOwn(link)), ...known.map(page => ({ ...page, platform: 'website' }))];
+const dead = all.filter(link => !isWorking(link));
+// Beside the name only what tells the resource apart: what it is for, how it differs; the address — when the names repeat.
+const tiles = own.map(link => ({
+  ...link,
+  badge: subscribersBadge(link.subscribers),
+  main: own.length === 1 || platformGroup(link.platform) === 'channel',
+  note: [
+    link.role && linkRoles[link.role],
+    link.private && privateLinkLabel,
+    link.level && levelLabels[link.level],
+    !link.role && own.some(other => other !== link && other.name === link.name) && shortAddress(link.url),
+  ].filter(Boolean).join(' · '),
+  hint: [shortAddress(link.url), link.role && linkRoleDescriptions[link.role], link.private && privateLinkNote, link.level && levelDescriptions[link.level]].filter(Boolean).join('. '),
+}));
+---
+
+<h2 id="resources-title">Ресурси</h2>
+{tiles.length > 0 && (
+  <div class="tiles"><ul class="own">
+    {tiles.map(link => (
+      <li class:list={{ main: link.main }}>
+        <PlatformLabel platform={link.platform} label={link.name} href={link.url} title={link.hint}>
+          {link.note && <span class="note">{link.note}</span>}
+          {link.badge && <span class="subscribers" title={link.badge.title}><span aria-hidden="true">{link.badge.text}</span><span class="visually-hidden">{link.badge.label}</span></span>}
+        </PlatformLabel>
+      </li>
+    ))}
+  </ul></div>
+)}
+{/* No way there: a freed name in Telegram may belong to anyone by now. */}
+{dead.length > 0 && (
+  <>
+    <h3 class="dead-title">Не працюють</h3>
+    <ul class="dead-links">
+      {dead.map(link => (
+        <li title={link.inactive!.note}>
+          <span>{link.name} · {shortAddress(link.url)}</span>
+          <span class="dead-since">з {formatDate(link.inactive!.since)}{link.inactive!.note && ` · ${link.inactive!.note}`}</span>
+        </li>
+      ))}
+    </ul>
+  </>
+)}
+{/* What the author offers besides (CommissionCard.astro): before what others keep. */}
+<slot />
+{others.length > 0 && (
+  <>
+    <div class="others-title">
+      <h2 title={linkRoleDescriptions.foreign}>Неофіційні ресурси</h2>
+      <a href="/guide/#resources">Що це?</a>
+    </div>
+    <ul class="links">
+      {others.map(link => (
+        <li>
+          <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" class="link" style={`--brand: ${platformColor(link.platform)}`}>
+            {platformHasIcon(link.platform)
+              ? <span class="link-icon" style={`--icon: url('/platform-icons/${platformIcon(link.platform)}.svg')`} aria-hidden="true"></span>
+              : <span class="link-letter" aria-hidden="true">{link.name.charAt(0)}</span>}
+            <span class="link-text">
+              <span class="link-name">{link.name}</span>
+              <span class="link-host">{shortAddress(link.url)}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </>
+)}
+
+<style>
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .others-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 22px; }
+  .others-title a { color: var(--muted); font-size: .8rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .tiles { container-type: inline-size; }
+  /* One line each, the note beside the name: lines with a note and without are equally high. Two columns only where there is room. */
+  .own { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  @container (min-width: 560px) { .own { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .own li { min-width: 0; font-size: .86rem; }
+  .own .main { grid-column: 1 / -1; font-size: .92rem; }
+  .own :global(.platform-label) {
+    display: flex; align-items: center; gap: 7px; box-sizing: border-box; width: 100%; min-height: 34px; padding: 5px 11px;
+    border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); text-decoration: none; transition: border-color .15s, background .15s;
+  }
+  .own .main :global(.platform-label) {
+    min-height: 40px; font-weight: 600;
+    background: color-mix(in srgb, var(--brand) 12%, var(--panel)); border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+  }
+  .own :global(.platform-label:hover), .own :global(.platform-label:focus-visible) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
+  .own :global(.platform-name) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* A long note (an address) gives way before the name does. */
+  .note { flex: 0 100 auto; min-width: 0; overflow: hidden; color: var(--muted); font-size: .78rem; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  .subscribers { flex: none; margin-left: auto; color: var(--text-soft); font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .links { display: flex; flex-direction: column; gap: 8px; }
+  .link {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
+    background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none;
+  }
+  .link:hover, .link:focus-visible { border-color: var(--brand); }
+  .link-icon {
+    width: 18px; height: 18px; flex: none; background: var(--brand);
+    mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat;
+  }
+  .link-letter { width: 18px; text-align: center; font-weight: 800; color: var(--brand); flex: none; }
+  .link-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .link-name, .link-host { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link-host { color: var(--muted); font-size: .8rem; }
+  .dead-title { margin: 16px 0 6px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+  .dead-links { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+  .dead-links li { display: flex; flex-direction: column; }
+  .dead-since { font-size: .76rem; }
+</style>

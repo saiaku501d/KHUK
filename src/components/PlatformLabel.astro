@@ -5,9 +5,11 @@ interface Props {
   platform: string;
   label?: string;
   href?: string;
+  /** The hint, when it says more than the name. */
+  title?: string;
 }
 
-const {platform, label, href} = Astro.props;
+const {platform, label, href, title} = Astro.props;
 const name = label || platformName(platform);
 // The platform's own icon in its brand colour; a platform without one shows its first letter instead.
 const hasIcon = platformHasIcon(platform) || ['website', 'other', ''].includes(String(platform ?? ''));
@@ -15,12 +17,13 @@ const icon = platformIcon(platform);
 const letter = (platformName(platform) || name).trim().charAt(0).toUpperCase();
 const Element = href ? 'a' : 'span';
 ---
-<Element class="platform-label" href={href} title={href ? name : undefined} target={href ? '_blank' : undefined}
-  rel={href ? 'noopener noreferrer' : undefined} style={`--brand:${platformColor(platform)}`}>
+<Element class="platform-label" href={href} title={title ?? (href ? name : undefined)} target={href ? '_blank' : undefined}
+  rel={href ? 'noopener noreferrer nofollow' : undefined} style={`--brand:${platformColor(platform)}`}>
   {hasIcon
     ? <span class="platform-icon" style={`--platform-icon: url('/platform-icons/${icon}.svg')`} aria-hidden="true"></span>
     : <span class="platform-letter" aria-hidden="true">{letter}</span>}
   <span class="platform-name">{name}</span>
+  <slot />
 </Element>
 
 <style>

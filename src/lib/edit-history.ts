@@ -5,6 +5,7 @@
 // names, addresses, descriptions, comments — is shown only while it is still on the page of the project: what an author
 // asked to remove, or a moderator took away, must not come back through the history. Authors are not shown on the site
 // yet, so edits of them are left out; deleted and unpublished projects have no page and so no history.
+import { shortAddress } from './addresses.ts';
 import {
   activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originLabels as ownershipLabels, originsOf, origins, sourcesLabels, styleLabels, styles, traitLabels,
   type StoredOrigin,
@@ -88,10 +89,6 @@ const named = (order: readonly string[], labels: Record<string, string>, values:
   const rank = (value: string) => (order.includes(value) ? order.indexOf(value) : order.length);
   return [...new Set(values)].sort((a, b) => rank(a) - rank(b)).map(value => labels[value] ?? value);
 };
-const address = (url: string) => {
-  const parsed = URL.parse(url);
-  return parsed ? `${parsed.host.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}` : url;
-};
 
 /** The links that differ, each a line; when only their order does, all of them. */
 function linkValues(before: ChannelLink[], after: ChannelLink[], channel: Channel, reveal: boolean) {
@@ -108,7 +105,7 @@ function linkValues(before: ChannelLink[], after: ChannelLink[], channel: Channe
       other && JSON.stringify([link.subscribers?.count, link.subscribers?.below]) !== JSON.stringify([other.subscribers?.count, other.subscribers?.below])
         && (subscribersLabel(link.subscribers) || 'підписників не вказано'),
     ].filter(Boolean);
-    return `${name} — ${reveal ? link.url : now ? address(link.url) : goneText}${notes.length ? ` (${notes.join(', ')})` : ''}`;
+    return `${name} — ${reveal ? link.url : now ? shortAddress(link.url) : goneText}${notes.length ? ` (${notes.join(', ')})` : ''}`;
   };
   const side = (links: ChannelLink[], others: ChannelLink[]) => links.flatMap(link => {
     const other = others.find(item => item.url === link.url);

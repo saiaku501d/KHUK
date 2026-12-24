@@ -1,8 +1,8 @@
 ---
 /**
- * The technical row of an entity page (as in the KKHUI catalog), compact: «↻ 21.12.2026 · Додано: 04.09.2026» — when
- * the record was last changed (only if later than added) and when it was added. The dates are of the record in the catalog, not
- * of the channel's own activity; the full dates are in the hints. `history`: the page has a side panel (EditHistory.astro), and the button opens it.
+ * The technical row of a project's page, at the top right as in the KKHUI catalog: the button of the side panel
+ * (EditHistory.astro) with the day the record was last changed — «Редагувати · Історія змін · 21.12.2026». It is the date of
+ * the record in the catalog, not of the channel's own activity; when the record was added is the last row of the history.
  */
 import { formatDate, recordStamp, shortDate } from '../lib/channels';
 import { suggestionsOpen } from '../lib/suggestions-setup';
@@ -10,42 +10,25 @@ import { suggestionsOpen } from '../lib/suggestions-setup';
 interface Props {
   submittedAt?: string | null;
   updatedAt?: string | null;
-  history?: boolean;
 }
 
-const { submittedAt = null, updatedAt = null, history = false } = Astro.props;
+const { submittedAt = null, updatedAt = null } = Astro.props;
 const stamp = recordStamp({ submittedAt, updatedAt });
+const changed = stamp && (stamp.updated ?? stamp.added);
+const hint = changed ? `${stamp.updated ? 'Запис оновлено' : 'Запис додано й відтоді не змінювано:'} ${formatDate(changed)}. Це дата запису в каталозі, не активності проєкту.` : undefined;
 ---
 
 <div class="page-toolbar" role="group" aria-label="Відомості про запис">
   <slot />
-  {stamp ? (
-    <span class="record-stamp">
-      {stamp.updated && (
-        <span title={`Запис оновлено ${formatDate(stamp.updated)}. Це дата зміни запису в каталозі, не активності проєкту.`}>
-          <span aria-hidden="true">↻</span><span class="visually-hidden">Запис оновлено:</span> <time datetime={stamp.updated}>{shortDate(stamp.updated)}</time>
-        </span>
-      )}
-      {stamp.added && stamp.updated && <span aria-hidden="true">·</span>}
-      {stamp.added && (
-        <span title={`Додано до каталогу ${formatDate(stamp.added)}. Це дата запису в каталозі, не активності проєкту.`}>
-          Додано: <time datetime={stamp.added}>{shortDate(stamp.added)}</time>
-        </span>
-      )}
-    </span>
-  ) : (
-    <span class="record-stamp">Дата запису не зафіксована</span>
-  )}
-  {history && (
-    <button type="button" class="history-button" data-history-open aria-controls="history" aria-haspopup="dialog">{suggestionsOpen ? 'Редагувати · Історія змін' : 'Історія змін'}</button>
-  )}
+  <button type="button" class="history-button" data-history-open aria-controls="history" aria-haspopup="dialog" title={hint}>
+    {suggestionsOpen ? 'Редагувати · Історія змін' : 'Історія змін'}{changed && <span class="changed"> · <time datetime={changed}>{shortDate(changed)}</time></span>}
+  </button>
 </div>
 
 <style>
-  .page-toolbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px 14px; min-width: 0; min-height: 30px; margin: 0 0 6px; }
-  .record-stamp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--muted); font-size: .78rem; line-height: 1.4; }
-  time { color: inherit; }
+  .page-toolbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px 14px; min-width: 0; min-height: 30px; margin: 10px 0 16px; }
   .history-button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--accent-soft); font: inherit; font-size: .78rem; cursor: pointer; }
   .history-button:hover { border-color: var(--accent); }
-  @media (max-width: 670px) { .page-toolbar { justify-content: flex-start; } }
+  .changed { color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (max-width: 670px) { .page-toolbar { justify-content: flex-start; margin: 0 0 14px; } }
 </style>

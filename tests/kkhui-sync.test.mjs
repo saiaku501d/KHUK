@@ -90,7 +90,7 @@ test('синхронізація: автор отримує нові ресур�
   assert.ok(missing.missing);
   assert.deepEqual(result.candidates.map(item => [item.project.name, item.developer.slug]), [['Роад Фостер', 'road-foster']]);
   const lines = reportLines(result).join('\n');
-  for (const text of ['✓ «Сфен»', '+ X (Twitter) (NSFW): https://x.com/sphenodaile', '+ інші імена: Sphenodaile',
+  for (const text of ['✓ «Сфен»', '+ Twitter (NSFW): https://x.com/sphenodaile', '+ інші імена: Sphenodaile',
     '✗ «Зниклий» (KKHUI: gone): такого розробника', '? Проєкт «Роад Фостер»',
     '+ опис (uk, 2026-12-07): https://www.patreon.com/sphenodaile', '! у KKHUI тип «Студія», у нас «Людина»',
     '+ опис для проєкту «Крамничка Сфен» (uk, 2026-12-07): https://t.me/sphenodaileNSFW'])

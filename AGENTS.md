@@ -55,12 +55,12 @@
   («Взяти, NSFW» — marked explicit). `coverNsfw` belongs to that very cover; explicit covers are shown, `censorNsfwCovers`
   (`src/lib/channels.ts`) hides them all at once.
 - The catalog's search looks through `searchTexts()` (`src/lib/search-texts.ts`): a new field shown on the project page goes there too. Spelling and transliteration are in `src/lib/catalog-search.ts`.
-- When a record changes, set its `updatedAt` (the page's technical row shows it as «↻ <date>», before «Додано: <date>»). Links stay in the display order
+- When a record changes, set its `updatedAt` (the page's technical row shows it in the button of the side panel; when the project was added is the last row of its history). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
 - `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`
   the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`
   (counts and texts carry their own dates).
-- Corners (`/corners/<id>/`) are told in `src/lib/corners.ts`: the rule that gathers projects (the catalog's hint «Окрема сторінка теми» follows it: `cornerFilters`), the main filters (the rest come by themselves), the blocks; a new corner is a new entry there. A project the rule takes in vain has `notInCorners` (the panel). Its list is the
+- Corners (`/corners/<id>/`) are told in `src/lib/corners.ts`: the rule that gathers projects (the catalog's hint «Окрема сторінка теми» follows it: `cornerFilters`), the main filters (the rest come by themselves), the blocks, a filter as a button at the top (`pick`); the contents of them all is `CornerNav.astro`; a new corner is a new entry there. A project the rule takes in vain has `notInCorners` (the panel). Its list is the
   catalog's own (`CatalogList.astro`, `facet-values.ts`). They show the sorted materials with their themes.
 - `src/data/materials.json` (`src/lib/materials.ts`) holds the projects' videos, devlogs and reviews: addresses and what is known of them, never the materials or their texts.
   `npm run sync:videos` and `sync:kkhui` fill in the title, the day, the length; `moderatorFields` (where to show, kind, themes, game, featured, not checked) are chosen in the panel («Матеріали») and scripts never change them.
@@ -83,8 +83,12 @@
 
 # Link policy
 
+- Platforms are the registry of `src/lib/platforms.ts`; what a new link gets by its platform (the role, the level) is `linkDefaults()`, the same in the panel,
+  accepted suggestions and candidates.
 - Public links point only to the channel's or the author's own resources: channels, social networks, support pages
-  (Patreon and similar), link hubs. Never file hosts, leaks, forum threads with downloads or Russian resources.
+  (Patreon and similar), link hubs. Pages others keep about a project (a translator's page of a manga library, a wiki, KKHUI)
+  are allowed as unofficial resources: the link's role `foreign`; use `isOwn()` (`src/lib/activity.ts`) wherever the project's own resource is needed.
+  Danbooru is one of them, by an artist's tag only (`danbooruIssue()`), taken away when the artist asks. Never file hosts, leaks, forum threads with downloads or Russian resources.
 - The catalog stores no materials: only information about channels and authors, covers and category tags.
 
 # Decisions and plans

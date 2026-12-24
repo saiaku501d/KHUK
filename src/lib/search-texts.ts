@@ -2,11 +2,12 @@
 import { depictedLabels, levelLabels, maxLevelOf, type Channel } from './channels.ts';
 import { activityLabels, classification, kindLabels, originLabels, styleLabels, traitLabels } from './classification.ts';
 import { materialsOf, materialTitle, type Material } from './materials.ts';
+import { danbooruTag } from './addresses.ts';
 import { platformName } from './platforms.ts';
 import type { SearchTexts } from './catalog-search.ts';
 
 /** What Ukrainians call a platform when its name does not sound as it is written. */
-const spoken: Record<string, string> = { youtube: 'Ютуб', facebook: 'Фейсбук' };
+const spoken: Record<string, string> = { youtube: 'Ютуб', facebook: 'Фейсбук', twitter: 'X (Твіттер)' };
 
 /** Parts of addresses that name no one. */
 const service = new Set(['en', 'uk', 'user', 'users', 'profile', 'group', 'channel', 'company', 'people', 'share', 'artist', 'artists', 'shop']);
@@ -14,6 +15,8 @@ const service = new Set(['en', 'uk', 'user', 'users', 'profile', 'group', 'chann
 export function handlesOf(address: string): string[] {
   const url = URL.parse(address);
   if (!url || url.hostname === 'discord.gg' || /^\/(\+|joinchat\/|invite\/)/.test(url.pathname)) return [];
+  const tag = danbooruTag(address);
+  if (tag) return [tag.replace(/_\(.*\)$/, '')];
   const own = /^(?!www\.)([^.]+)\.[^.]+\.[^.]+$/.exec(url.hostname)?.[1];
   const parts = url.pathname.split('/').map(part => part.replace(/^[@~]/, '').replace(/\.bsky\.social$/, ''));
   return [...(own ? [own] : []), ...parts].filter(part => /^[a-z][\w.-]{2,31}$/i.test(part) && !service.has(part.toLowerCase()));

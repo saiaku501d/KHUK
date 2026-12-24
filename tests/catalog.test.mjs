@@ -1,4 +1,8 @@
 import test from 'node:test';
+import { facetNames } from '../src/lib/catalog-filter.ts';
+import { hasYoutube } from '../src/lib/materials.ts';
+import { kkhuiPagesOf, kkhuiSite } from '../src/lib/authors.ts';
+import { projectActivity } from '../src/lib/activity.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compareItems, emptySelection, findItems, matches, nextState, pageCount, pageNumbers, pageSize, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
@@ -119,7 +123,7 @@ test('канал: платформи, посилання, обкладинка �
     { platform: 'telegram', url: 'https://t.me/a' }, { platform: 'twitter', url: 'https://x.com/a', subscribers: { below: 3000 } },
     { platform: 'patreon', url: 'https://www.patreon.com/a' },
   ] };
-  assert.deepEqual(channelLinks(channel).map(link => link.name), ['Telegram', 'X (Twitter)', 'Patreon']);
+  assert.deepEqual(channelLinks(channel).map(link => link.name), ['Telegram', 'Twitter', 'Patreon']);
   assert.deepEqual(channelFacets(channel).platform, ['telegram', 'twitter', 'patreon']);
   assert.deepEqual(channelFacets(channel).subscribers, ['3000'], 'підписники — того посилання, де вони є');
   assert.equal(primarySubscribers(channel).link.platform, 'twitter');
@@ -151,7 +155,10 @@ test('технічний рядок: «Додано» завжди, «↻» — 
   assert.deepEqual(recordStamp({ submittedAt: null, updatedAt: '2026-12-17T10:00:00+02:00' }), { added: null, updated: '2026-12-17T10:00:00+02:00' });
   assert.equal(recordStamp({ submittedAt: null, updatedAt: null }), null);
   assert.equal(shortDate('2026-09-04T23:30:00Z'), '05.09.2026', 'за київським часом');
-  assert.match(file('src/pages/projects/[slug].astro'), /<PageToolbar /);
+  // The day of the last change is in the button, the day it was added is a row of the history in the side panel.
+  const page = file('src/pages/projects/[slug].astro');
+  assert.match(page, /<PageToolbar submittedAt=\{channel\.submittedAt\} updatedAt=\{channel\.updatedAt\}>/);
+  assert.doesNotMatch(file('src/components/PageToolbar.astro'), />\s*Додано:/);
 });
 
 test('екран 18+ на кожній сторінці і підтвердження на рік', () => {
@@ -231,9 +238,9 @@ test('описи: вкладки — опис каталогу, далі рес�
     source('https://t.me/a', 'ru', 'Привет'),
     source('https://t.me/gone', 'uk', 'Посилання вже немає'),
   ] });
-  assert.deepEqual(tabs.map(tab => [tab.label, tab.language]), [['Patreon автора', 'uk'], ['X (Twitter)', 'en']]);
+  assert.deepEqual(tabs.map(tab => [tab.label, tab.language]), [['Patreon автора', 'uk'], ['Twitter', 'en']]);
   const own = descriptionTabs({ links, description: '  Власний опис  ', sourceDescriptions: [source('https://x.com/a', 'uk', 'Текст')] });
-  assert.deepEqual(own.map(tab => tab.label), ['Опис каталогу', 'X (Twitter)']);
+  assert.deepEqual(own.map(tab => tab.label), ['Опис каталогу', 'Twitter']);
   assert.equal(own[0].text, 'Власний опис');
   assert.deepEqual(descriptionTabs({ links, description: null, sourceDescriptions: [] }), []);
 });
@@ -359,11 +366,30 @@ test('аудиторія каналу — найбільша з його пос�
   assert.equal(primarySubscribers(tie).link.platform, 'telegram', 'за рівності — перше посилання');
   assert.equal(primarySubscribers({ links: [{ platform: 'telegram', url: 'https://t.me/a' }] }), null);
 
-  assert.deepEqual(Object.keys(linkRoles), ['announcements', 'community', 'support', 'sales', 'backup']);
+  assert.deepEqual(Object.keys(linkRoles), ['announcements', 'community', 'support', 'sales', 'backup', 'foreign']);
   const withRole = role => validateChannels([{ ...base, links: [{ platform: 'telegram', url: 'https://t.me/a', role }] }]);
   assert.deepEqual(withRole('announcements'), []);
   assert.match(withRole('official').join(), /links\[0\]\.role/);
-  assert.match(file('src/pages/projects/[slug].astro'), /linkRoles\[link\.role\]/);
+  assert.match(file('src/components/ResourceLinks.astro'), /linkRoles\[link\.role\]/);
+  assert.match(file('src/pages/projects/[slug].astro'), /<ResourceLinks channel=\{channel\}/);
+});
+
+test('неофіційний ресурс: лише адреса й назва, а про проєкт нічого не каже', () => {
+  const foreign = { platform: 'youtube', url: 'https://www.youtube.com/@pro-nykh', role: 'foreign' };
+  const own = { platform: 'telegram', url: 'https://t.me/a', private: true, subscribers: { count: 10 }, lastPost: { date: '2026-12-01', checkedAt: '2026-12-02' } };
+  const channel = { ...base, links: [own, foreign] };
+  assert.deepEqual(validateChannels([channel]), []);
+  assert.match(validateChannels([{ ...channel, links: [foreign] }]).join(), /хоча б одне власне посилання/);
+  assert.match(validateChannels([{ ...channel, links: [own, { ...foreign, subscribers: { count: 900 } }] }]).join(), /links\[1\]\.subscribers: не для неофіційного/);
+  assert.deepEqual(channelFacets(channel).platform, ['telegram']);
+  assert.equal(channelFacets(channel).privacy[0], 'full');
+  assert.equal(subscribersValue({ links: [own, { ...foreign, subscribers: { count: 900 } }] }), 10);
+  assert.equal(projectActivity(channel).state, 'active');
+  assert.equal(projectActivity({ links: [{ ...own, inactive: { since: '2026-12-05' } }, foreign] }).since, '2026-12-05', 'жодне власне не працює');
+  assert.equal(hasYoutube(channel), false);
+  const authors = [{ id: 'au-1', kkhuiDeveloper: 'rozrobnyk' }, { id: 'au-2', kkhuiDeveloper: null }];
+  assert.deepEqual(kkhuiPagesOf({ authorIds: ['au-1', 'au-2'], links: [] }, authors).map(page => page.url), [`${kkhuiSite}/developers/rozrobnyk/`]);
+  assert.deepEqual(kkhuiPagesOf({ authorIds: ['au-1'], links: [{ url: `${kkhuiSite}/developers/rozrobnyk/` }] }, authors), []);
 });
 
 test('рівень ресурсу: мʼякший за проєкт, у підказці бейджа й біля посилання', () => {
@@ -387,28 +413,32 @@ test('рівень ресурсу: мʼякший за проєкт, у підк
     assert.match(validateChannels([{ ...base, level: 'none', ...wrong }]).join(), /explicitness: .*«Без відвертого»/);
   assert.match(validateChannels([{ ...base, level: 'none', maxLevel: 'none' }]).join(), /maxLevel «none»/);
   assert.match(file('src/components/BadgedCover.astro'), /resourceLevelNote\(channel\)/);
-  assert.match(file('src/pages/projects/[slug].astro'), /levelLabels\[link\.level\]/);
+  assert.match(file('src/components/ResourceLinks.astro'), /levelLabels\[link\.level\]/);
 });
 
-test('сторінка каналу: ресурси — у правій колонці, підписники — числом-бейджем', () => {
+test('сторінка проєкту: ліворуч обкладинка й позначки, праворуч ресурси, підписники — числом-бейджем', () => {
   assert.deepEqual(subscribersBadge({ count: 2481, checkedAt: '2026-12-17T10:00:00+02:00' }),
     { text: '2\u00a0481', label: '2\u00a0481 підписник', title: '2\u00a0481 підписник, перевірено 17 грудня 2026' });
   assert.deepEqual(subscribersBadge({ below: 3000 }), { text: '<3\u00a0000', label: 'до 3\u00a0000 підписників', title: 'до 3\u00a0000 підписників (за формою)' });
   assert.equal(subscribersBadge(undefined), null);
   const page = file('src/pages/projects/[slug].astro');
-  assert.match(page, /<aside class="channel-side"/);
-  assert.match(page, /grid-template-areas: 'cover head side' 'cover main side'/);
-  assert.match(page, /'cover head' 'cover side' 'cover main'/, 'вужче — ресурси під назвою');
+  assert.match(page, /<div class="about">[\s\S]*<ChannelCover[\s\S]*<ProjectTags[\s\S]*<aside class="side"[\s\S]*<ResourceLinks[\s\S]*<\/aside>/);
+  assert.match(page, /grid-template-areas: 'about body side'/);
+  assert.match(page, /'cover head' 'text text' 'resources resources' 'tags tags'/, 'на телефоні — одна колонка, ресурси одразу після опису');
+  assert.doesNotMatch(page, /До каталогу/, 'те саме, що «Проєкти» в шапці');
 });
 
-test('рівень і неактивність: у картці — бейджами на обкладинці, на сторінці — лише у «Відомостях»', () => {
+test('рівень і неактивність: у картці — бейджами на обкладинці, на сторінці — лише серед відомостей', () => {
   assert.match(file('src/components/ChannelCard.astro'), /<BadgedCover channel=\{channel\}/);
   assert.match(file('src/components/BadgedCover.astro'), /silenceLabel\(channel\)[\s\S]*title=\{\[`\$\{silence\.text\}/);
   const page = file('src/pages/projects/[slug].astro');
   assert.doesNotMatch(page, /<BadgedCover/, 'аватар на сторінці без бейджів');
   assert.match(page, /<ChannelCover channel=\{channel\} size="page"/);
-  assert.match(page, /term: 'Рівень відвертості'/);
-  assert.match(page, /term: 'Активність', value: silence\?\.text/);
+  const facts = file('src/components/ProjectTags.astro');
+  assert.match(facts, /title: 'Відвертість', values: \[\s*\.\.\.\(channel\.level/);
+  assert.match(facts, /title: 'Активність', values: silence/);
+  // Every facet of the catalog has its place: the category above the name, the platforms and the audience among the resources.
+  for (const facet of facetNames.filter(name => !['category', 'platform', 'subscribers'].includes(name))) assert.match(facts, new RegExp(`'${facet}'`), facet);
 });
 
 test('платний доступ: лише відомі значення, свій фільтр, бейдж і рядок у «Відомостях»', () => {
@@ -417,7 +447,7 @@ test('платний доступ: лише відомі значення, св�
   assert.deepEqual(validateChannels([{ ...base, paywall: 'full' }]), []);
   for (const paywall of ['yes', null, true]) assert.ok(validateChannels([{ ...base, paywall }]).some(line => line.includes('paywall')), String(paywall));
   assert.match(file('src/components/BadgedCover.astro'), /paywallBadges\[channel\.paywall\]/);
-  assert.match(file('src/pages/projects/[slug].astro'), /term: 'Платний доступ'/);
+  assert.match(file('src/components/ProjectTags.astro'), /paywallLabels/);
 });
 
 const rankOf = (names, query, about = '', links = '') => searchRank(searchIndex({ names, about, links }), parseSearch(query));

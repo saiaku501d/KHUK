@@ -82,7 +82,10 @@ export const activityLabels: Record<Activity, string> = {
   official: 'Офіційний канал проєкту',
 };
 /** The catalog knows only that an author takes commissions at all: nothing can tell it when they open or close. */
-export const commissionsNote = 'Чи відкриті замовлення зараз, каталог не відстежує: уточнюйте в ресурсах автора.';
+export const commissionsNote = 'Чи відкриті замовлення зараз, уточнюйте в ресурсах автора.';
+/** What an author of the category makes to order, for «Можна замовити …». */
+const madeToOrder: Partial<Record<string, string>> = { Арт: 'малюнок', '3D моделі та анімації': '3D-модель чи анімацію', Переклад: 'переклад', Косплей: 'косплей' };
+export const orderedWork = (categories: readonly string[]) => categories.map(name => madeToOrder[name]).find(Boolean) ?? 'роботу';
 export const activityDescriptions: Record<Activity, string> = {
   community: 'Чат чи група, де спілкуються учасники.',
   commissions: `Автор створює роботи на замовлення («комішки»). ${commissionsNote}`,

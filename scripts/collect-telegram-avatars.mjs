@@ -11,6 +11,7 @@
 // channel the current picture and every earlier one with the days it was seen — and index.html, a page to look them
 // through. Every version is kept: the name carries the picture's hash, so the same one is stored once and a new
 // avatar is a new file (docs/decisions.md). Outside public/, so nothing of it reaches the site's build.
+import { isOwn } from '../src/lib/activity.ts';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,7 +35,7 @@ async function writeText(file, text) {
 /** Which projects are read: without a cover (the NSFW ones included), or all with --all; `only` limits it to slugs. */
 export function selectProjects(channels, { all = false, only = null } = {}) {
   return channels.filter(channel => (only ? only.has(channel.slug) : all || channel.cover === null)
-    && channel.links.some(link => link.platform === 'telegram'));
+    && channel.links.some(link => link.platform === 'telegram' && isOwn(link)));
 }
 
 /**
@@ -47,7 +48,7 @@ export async function collectAvatars(channels, { archive = {}, dir, fetchPage, f
   const report = { read: 0, added: [], changed: [], unchanged: 0, noAvatar: [], failed: [], skipped: [] };
   let first = true;
   for (const channel of selectProjects(channels, { all, only })) {
-    for (const link of channel.links.filter(item => item.platform === 'telegram' && !item.inactive)) {
+    for (const link of channel.links.filter(item => item.platform === 'telegram' && !item.inactive && isOwn(item))) {
       const target = telegramTarget(link.url);
       if (!target) { report.skipped.push({ channel: channel.name, url: link.url }); continue; }
       if (!first && delay) await sleep(delay);

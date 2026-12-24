@@ -1,12 +1,13 @@
 // Checks src/data/channels.json (projects) and src/data/authors.json before the build (npm run build runs it first) and
 // on its own: npm run validate:data.
 import { readFile } from 'node:fs/promises';
-import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
+import { isForeignPlatform, isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
+import { isOwn } from '../src/lib/activity.ts';
 import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
 import { corners } from '../src/lib/corners.ts';
-import { linkIssue, russianHost } from '../src/lib/link-policy.ts';
+import { danbooruIssue, linkIssue, russianHost } from '../src/lib/link-policy.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
@@ -46,6 +47,11 @@ function checkLinks(links, problem, { level }) {
       problem(`${at}: адреса ${link.url} не з платформи «${link.platform}»`);
     if (link.label !== undefined && !isText(link.label)) problem(`${at}.label: непорожній рядок`);
     if (link.role !== undefined && !Object.hasOwn(linkRoles, link.role)) problem(`${at}.role: ${Object.keys(linkRoles).join(', ')} або без ролі`);
+    if (danbooruIssue(link.url)) problem(`${at}: ${danbooruIssue(link.url)}`);
+    if (isForeignPlatform(platformFromUrl(link.url)) && link.role !== 'foreign') problem(`${at}.role: «${link.platform}» — завжди неофіційний ресурс (foreign)`);
+    // Nothing is said of a page others keep but its address and name.
+    if (link.role === 'foreign') for (const key of ['level', 'private', 'skipVideos', 'subscribers', 'lastPost'])
+      if (link[key] !== undefined) problem(`${at}.${key}: не для неофіційного ресурсу`);
     // A resource's own level is milder than the project's: the project's level is its most explicit resource.
     if (link.level !== undefined) {
       if (level === false) problem(`${at}.level: рівень мають лише ресурси проєкту`);
@@ -151,7 +157,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     if (typeof channel.name !== 'string' || !channel.name.trim()) problem('немає назви');
     if (channel.aliases !== undefined && (!strings(channel.aliases) || !channel.aliases.length || new Set(channel.aliases).size !== channel.aliases.length))
       problem('aliases: непорожній список назв без повторів або без поля');
-    if (Array.isArray(channel.links) && channel.links.length === 0) problem('links: хоча б одне посилання');
+    if (Array.isArray(channel.links) && !channel.links.some(link => link && isOwn(link))) problem('links: хоча б одне власне посилання');
     checkLinks(channel.links, problem, { level: channel.level });
     if (!strings(channel.authorIds) || new Set(channel.authorIds).size !== channel.authorIds.length) problem('authorIds: список id авторів без повторів');
     else for (const id of channel.authorIds) if (!authorIds.has(id)) problem(`authorIds: автора «${id}» немає в authors.json`);

@@ -3,7 +3,7 @@ import { platformFromUrl, platformGroup, platformName, sortLinks } from './platf
 import { compareCategories } from './categories.ts';
 import { classification, type Activity, type Kind, type Sources, type StoredOrigin, type Style } from './classification.ts';
 import { readableQuery } from './catalog-filter.ts';
-import { activityStateLabels, isWorking, projectActivity, type LastPost } from './activity.ts';
+import { activityStateLabels, isOwn, isWorking, projectActivity, type LastPost } from './activity.ts';
 
 /** Share of explicit content in the channel: all of it or a part (memes, aesthetics and the like besides). */
 export type Explicitness = 'full' | 'partial';
@@ -54,8 +54,9 @@ export type ChannelLink = {
 
 /**
  * Roles of a link, shown beside its name. No role means the content itself, the usual case. Taken from the link roles
- * of KKHUI where they fit (community, support); its store, official, hub and reference roles say nothing here: every
- * link is the author's own, link hubs are known by their platform, and the catalog keeps no sources.
+ * of KKHUI where they fit (community, support); its store, official and hub roles say nothing here. `foreign` is the one
+ * that is not the project's own (isOwn() of activity.ts): a page others keep about it. Everything said of a project — its
+ * audience, activity, privacy, platforms, videos — comes from its own links only.
  */
 export const linkRoles = {
   announcements: 'Анонси',
@@ -63,6 +64,7 @@ export const linkRoles = {
   support: 'Підтримка',
   sales: 'Продаж і замовлення',
   backup: 'Резерв',
+  foreign: 'Неофіційний ресурс',
 } as const;
 export type LinkRole = keyof typeof linkRoles;
 export const linkRoleDescriptions: Record<LinkRole, string> = {
@@ -71,6 +73,7 @@ export const linkRoleDescriptions: Record<LinkRole, string> = {
   support: 'Підтримка автора: підписки, донати',
   sales: 'Мерч, замовлення робіт, продаж',
   backup: 'Запасний канал на випадок блокування',
+  foreign: 'Сторінка про проєкт, яку ведуть не його автори: профіль перекладача на читанці, тег художника на Danbooru, стаття у вікі, сторінка в іншому каталозі',
 };
 
 export type Inactive = {
@@ -243,13 +246,16 @@ export function audienceValue(subscribers: Subscribers | null | undefined) {
   return (subscriberBounds.filter(bound => bound < subscribers.below!).at(-1) ?? 0) + 1;
 }
 
+/** Followers there are gathered much more easily than anywhere else: they say little of a project's audience. */
+const easyAudience = new Set(['tiktok']);
+
 /**
  * The link whose audience the catalog shows (card, filter, sorting): the largest one, wherever it is — an artist may
- * have several times more followers outside Telegram. On a tie the first in the display order.
+ * have several times more followers outside Telegram (TikTok is left out, its number is on the project's page only). On a tie the first in the display order.
  */
 export function primarySubscribers(channel: Pick<Channel, 'links'>) {
   let best: ChannelLink | undefined;
-  for (const link of channel.links.filter(isWorking)) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
+  for (const link of channel.links.filter(link => isWorking(link) && isOwn(link) && !easyAudience.has(link.platform))) if (audienceValue(link.subscribers) > audienceValue(best?.subscribers)) best = link;
   return best ? { link: best, ...best.subscribers! } : null;
 }
 
@@ -405,7 +411,7 @@ export function channelFacets(channel: Channel) {
     style: full.styles,
     activity: full.activities,
     trait: full.traits,
-    platform: [...new Set(channel.links.filter(isWorking).map(link => link.platform))],
+    platform: [...new Set(channel.links.filter(link => isWorking(link) && isOwn(link)).map(link => link.platform))],
     subscribers: subscribers ? [subscribers] : [],
     level: channel.level ? [channel.level] : [],
     maxlevel: [maxLevelOf(channel)].filter(level => level !== null),

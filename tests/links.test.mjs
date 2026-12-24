@@ -1,4 +1,13 @@
 import test from 'node:test';
+import { existsSync } from 'node:fs';
+import { linkDefaults, platformFromUrl, platformIcon, platformList, platformName } from '../src/lib/platforms.ts';
+import { withCandidateLinks } from '../scripts/lib/candidates.mjs';
+import { danbooruTag, shortAddress, urlKey } from '../src/lib/addresses.ts';
+import { linkIssue } from '../src/lib/link-policy.ts';
+import { handlesOf } from '../src/lib/search-texts.ts';
+import { checkSuggestion } from '../src/lib/suggestions.ts';
+import { linksFromForm } from '../scripts/lib/channel-editor.mjs';
+import { withSuggestion } from '../scripts/lib/suggestions.mjs';
 import assert from 'node:assert/strict';
 import { projectActivity } from '../src/lib/activity.ts';
 import { channelFacets, primarySubscribers } from '../src/lib/channels.ts';
@@ -94,4 +103,57 @@ test('перевірка посилань: підозра — після дво�
   assert.equal(suspectLinks(nextReport(second, await run(200), '2026-12-23').report).size, 0, 'знову відкрилося');
   const many = new Map(Array.from({ length: 6 }, (_, i) => [`https://a${i}.example`, { result: 'dead' }]));
   assert.deepEqual(nextReport(second, many, '2026-12-23'), { report: second, broken: true });
+});
+
+test('Danbooru: лише тег художника й завжди неофіційний ресурс', () => {
+  const page = 'https://danbooru.donmai.us/posts?tags=kotyk_(artist)';
+  assert.equal(danbooruTag(page), 'kotyk_(artist)');
+  assert.equal(linkIssue(page), null);
+  for (const wrong of ['/posts/12345', '/posts', '/posts?tags=kotyk+1girl', '/posts?tags=rating:e', '/posts?tags=-kotyk', '/'])
+    assert.match(linkIssue(`https://danbooru.donmai.us${wrong}`), /лише тег художника/, wrong);
+  assert.equal(linkIssue('https://example.com/posts/1'), null);
+  // The query is all that tells one artist from another.
+  assert.notEqual(urlKey(page), urlKey('https://danbooru.donmai.us/posts?tags=inshyi'));
+  assert.equal(urlKey(page), urlKey('https://danbooru.donmai.us/posts?tags=Kotyk_(artist)&z=5'));
+  assert.equal(shortAddress(page), 'danbooru.donmai.us · kotyk_(artist)');
+  assert.deepEqual(handlesOf(page), ['kotyk']);
+
+  const form = new FormData();
+  form.set('link.0.url', page);
+  assert.deepEqual(linksFromForm(form), [{ platform: 'danbooru', url: page, role: 'foreign' }]);
+  const with_ = link => validateChannels([{ ...channel, links: [...channel.links, link] }], undefined, []);
+  assert.deepEqual(with_({ platform: 'danbooru', url: page, role: 'foreign' }), []);
+  assert.match(with_({ platform: 'danbooru', url: page }).join(), /завжди неофіційний/);
+  assert.match(with_({ platform: 'danbooru', url: 'https://danbooru.donmai.us/posts/1', role: 'foreign' }).join(), /лише тег художника/);
+
+  const links = { added: [{ url: page, private: true }], changed: [], removed: [] };
+  assert.deepEqual(withSuggestion(channel, { changes: { links } }, { tagGroups: [] }).links.at(-1), { platform: 'danbooru', url: page, role: 'foreign' });
+  assert.match(checkSuggestion({ isNew: true, changes: { name: 'Нові котики', links } }).error, /власний ресурс/);
+});
+
+test('нове посилання: роль і рівень за платформою', () => {
+  assert.deepEqual(['linktree', 'carrd', 'danbooru', 'nnhentai', 'telegram', 'website'].map(linkDefaults), [{ level: 'none' }, { level: 'none' }, { role: 'foreign' }, { role: 'foreign' }, {}, {}]);
+  // The panel's script fills the form in from the same list.
+  assert.equal(platformList().find(item => item.key === 'linktree').level, 'none');
+  assert.equal(platformList().find(item => item.key === 'danbooru').role, 'foreign');
+  const suggested = level => withSuggestion({ ...channel, level }, { changes: { links: { added: [{ url: 'https://linktr.ee/kotyky' }], changed: [], removed: [] } } }, { tagGroups: [] })
+    .links.find(link => link.platform === 'linktree');
+  assert.deepEqual(suggested('erotic'), { platform: 'linktree', url: 'https://linktr.ee/kotyky', level: 'none' });
+  assert.equal(suggested('none').level, undefined, 'як у проєкту');
+  assert.equal(withCandidateLinks({ name: '', links: [] }, { name: 'Котики', links: [{ platform: 'carrd', url: 'https://kotyky.carrd.co/' }] }).links[0].level, 'none');
+});
+
+test('платформи: кожна впізнається за адресою, а її значок є серед файлів', () => {
+  for (const { key, name, hosts } of platformList()) {
+    for (const host of hosts) assert.equal(platformFromUrl(`https://${host}/kotyky`), key, host);
+    assert.ok(name && existsSync(new URL(`../public/platform-icons/${platformIcon(key)}.svg`, import.meta.url)), key);
+  }
+  assert.equal(platformName('twitter'), 'Twitter');
+});
+
+test('TikTok не визначає аудиторії проєкту', () => {
+  const links = [{ platform: 'telegram', url: 'https://t.me/kotyky', subscribers: { count: 500 } }, { platform: 'tiktok', url: 'https://www.tiktok.com/@kotyky', subscribers: { count: 200000 } }];
+  assert.equal(primarySubscribers({ links }).count, 500);
+  assert.equal(primarySubscribers({ links: links.slice(1) }), null);
+  assert.deepEqual(channelFacets({ ...channel, links }).subscribers, channelFacets({ ...channel, links: links.slice(0, 1) }).subscribers);
 });

@@ -8,7 +8,7 @@ import { settled } from '../scripts/lib/channel-editor.mjs';
 import { withSuggestion } from '../scripts/lib/suggestions.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 import { channelFacets } from '../src/lib/channels.ts';
-import { commissionsNote } from '../src/lib/classification.ts';
+import { commissionsNote, orderedWork } from '../src/lib/classification.ts';
 import { changedFields } from '../src/lib/edit-history.ts';
 import { searchTexts } from '../src/lib/search-texts.ts';
 import { checkSuggestion } from '../src/lib/suggestions.ts';
@@ -64,6 +64,8 @@ test('панель: поле у формі й добірка тих, хто зг
 
 test('застереження є скрізь, де видно замовлення', async () => {
   const file = name => readFile(new URL(`../src/${name}`, import.meta.url), 'utf8');
-  for (const name of ['pages/projects/[slug].astro', 'components/CatalogList.astro', 'lib/suggestions.ts']) assert.match(await file(name), /commissionsNote/, name);
+  for (const name of ['components/CommissionCard.astro', 'components/CatalogList.astro', 'lib/suggestions.ts']) assert.match(await file(name), /commissionsNote/, name);
   assert.match(commissionsNote, /уточнюйте в ресурсах автора/);
+  assert.match(await file('pages/projects/[slug].astro'), /commissions && <CommissionCard /);
+  assert.deepEqual([['Арт'], ['Спільнота', 'Переклад'], ['Добірки'], []].map(orderedWork), ['малюнок', 'переклад', 'роботу', 'роботу']);
 });
