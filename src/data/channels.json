@@ -8693,7 +8693,8 @@
       },
       {
         "platform": "linktree",
-        "url": "https://linktr.ee/pinji8166"
+        "url": "https://linktr.ee/pinji8166",
+        "level": "none"
       },
       {
         "platform": "carrd",
@@ -8701,7 +8702,14 @@
       },
       {
         "platform": "website",
-        "url": "https://www.twitch.tv/pinji8166"
+        "url": "https://www.twitch.tv/pinji8166",
+        "label": "Twitch"
+      },
+      {
+        "platform": "website",
+        "url": "https://danbooru.donmai.us/posts?tags=pinji8166",
+        "label": "Danbooru",
+        "role": "foreign"
       },
       {
         "platform": "twitter",
@@ -8718,11 +8726,16 @@
       {
         "platform": "youtube",
         "url": "https://www.youtube.com/@pinji8166",
-        "skipVideos": true
+        "level": "none",
+        "skipVideos": true,
+        "subscribers": {
+          "count": 28
+        }
       },
       {
         "platform": "tiktok",
         "url": "https://www.tiktok.com/@pinji.8166",
+        "level": "none",
         "subscribers": {
           "count": 22200,
           "checkedAt": "2026-12-22"
@@ -8760,9 +8773,10 @@
       "commissions"
     ],
     "commissionsUrl": "https://linktr.ee/pinji8166",
-    "explicitness": null,
+    "explicitness": "partial",
     "paywall": "full",
-    "level": null,
+    "level": "light",
+    "maxLevel": "nude",
     "depicted": [
       "women"
     ],
@@ -8787,7 +8801,7 @@
       "video"
     ],
     "submittedAt": "2026-12-22T17:00:54+02:00",
-    "updatedAt": "2026-12-24T17:15:15+02:00"
+    "updatedAt": "2026-12-24T22:32:23+02:00"
   },
   {
     "id": "ch-09957d1a",
