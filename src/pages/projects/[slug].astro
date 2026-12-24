@@ -5,9 +5,11 @@ import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
 import EditHistory from '../../components/EditHistory.astro';
 import MaterialBlocks from '../../components/MaterialBlocks.astro';
-import ProjectFacts from '../../components/ProjectFacts.astro';
+import ProjectTags from '../../components/ProjectTags.astro';
 import ResourceLinks from '../../components/ResourceLinks.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
+import { shortAddress } from '../../lib/addresses';
+import { classification, commissionsNote } from '../../lib/classification';
 import { descriptionTabs } from '../../lib/descriptions';
 import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
@@ -32,8 +34,9 @@ const { channel, history } = Astro.props;
 const materials = materialsOf([channel], rawMaterials as Material[]);
 
 const kkhuiPages = kkhuiPagesOf(channel, rawAuthors as Author[]);
-// Above the name: the categories, the project's main choice. All the rest it is described with is in ProjectFacts.astro.
+// Above the name: the categories, the project's main choice. All the rest it is described with is in ProjectTags.astro.
 const categoryLinks = channel.categories.map(category => ({ label: category, href: `/projects/?${readableQuery(new URLSearchParams({ category }))}`, tone: categoryTone(category) }));
+const commissions = classification(channel).activities.includes('commissions');
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
   || 'Канал у Хтивому каталозі.';
 ---
@@ -50,8 +53,6 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
           {channel.aliases && <p class="aliases">Також: {channel.aliases.join(', ')}</p>}
         </header>
 
-        <div class="tools"><PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt} history><LocalEditLink id={channel.id} /></PageToolbar></div>
-
         <div class="text">
           <DescriptionTabs tabs={descriptionTabs(channel)} />
           {channel.comment && (
@@ -62,14 +63,26 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
           )}
         </div>
 
-        <div class="facts"><ProjectFacts channel={channel} /></div>
-
         {materials.length > 0 && <div class="materials"><MaterialBlocks materials={materials} own /></div>}
       </div>
 
-      <aside class="side" aria-label="Обкладинка й ресурси">
+      <div class="about">
         <div class="cover-place"><ChannelCover channel={channel} size="page" eager /></div>
-        <div class="resources"><ResourceLinks channel={channel} known={kkhuiPages} /></div>
+        <div class="tags"><ProjectTags channel={channel} /></div>
+      </div>
+
+      <aside class="side" aria-label="Ресурси">
+        <div class="resources">
+          <ResourceLinks channel={channel} known={kkhuiPages} />
+          {commissions && (
+            <section class="commissions">
+              <h2>Замовлення</h2>
+              {channel.commissionsUrl && <a href={channel.commissionsUrl} target="_blank" rel="noopener noreferrer nofollow" title={shortAddress(channel.commissionsUrl)}>Умови замовлення ↗&#xFE0E;</a>}
+              <p>{commissionsNote}</p>
+            </section>
+          )}
+        </div>
+        <div class="tools"><PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt} history><LocalEditLink id={channel.id} /></PageToolbar></div>
       </aside>
     </article>
     <EditHistory id={channel.id} suggest={suggestionsOpen ? suggestPath(channel) : undefined} rows={history} />
@@ -79,18 +92,21 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
 <style>
   .page { max-width: var(--page-width); margin: 0 auto; padding: 24px 24px 28px; box-sizing: border-box; }
   /*
-   * Two columns, a profile: on the left the cover and under it where to go, on the right what the project is. On a phone
-   * both columns dissolve into one: a small cover beside the name, the description, the resources, the rest.
+   * Three columns: the cover with the tags under it, the text and the materials, the links. Narrower, the links go under the
+   * description; on a phone everything is one column with a small cover beside the name.
    */
-  .project { display: grid; grid-template-columns: 320px minmax(0, 1fr); grid-template-areas: 'side body'; gap: 0 30px; align-items: start; }
+  .project { display: grid; grid-template-columns: 200px minmax(0, 1fr) 320px; grid-template-areas: 'about body side'; gap: 0 28px; align-items: start; }
+  .about { grid-area: about; min-width: 0; }
+  .body { grid-area: body; min-width: 0; }
   .side { grid-area: side; min-width: 0; }
-  .resources { margin-top: 20px; }
-  .body { grid-area: body; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); grid-template-areas: 'head tools' 'text text' 'facts facts' 'materials materials'; gap: 0 20px; }
-  .head { grid-area: head; min-width: 0; }
-  .tools { grid-area: tools; min-width: 0; }
-  .text { grid-area: text; min-width: 0; }
-  .facts { grid-area: facts; min-width: 0; margin-top: 22px; }
-  .materials { grid-area: materials; min-width: 0; }
+  .tags { margin-top: 16px; min-width: 0; }
+  .head, .text, .resources, .materials, .tools { min-width: 0; }
+  .commissions { margin-top: 22px; }
+  .commissions h2 { margin: 0 0 6px; font-size: 1.05rem; }
+  .commissions a { color: var(--link); font-size: .92rem; }
+  .commissions p { margin: 4px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+  .tools { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .tools :global(.page-toolbar) { justify-content: flex-start; }
   h1 { margin: 0; font-size: 2.1rem; line-height: 1.2; overflow-wrap: anywhere; }
   .eyebrow { margin: 0 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .eyebrow a { color: var(--link); text-decoration: none; }
@@ -104,16 +120,22 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .comment h2 { font-size: 1rem; margin: 14px 0 6px; }
   .comment p { max-width: 800px; margin: 4px 0; line-height: 1.55; color: var(--text-soft); }
   @media (max-width: 1100px) {
-    .project { grid-template-columns: 230px minmax(0, 1fr); gap: 0 24px; }
-    .body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'text' 'facts' 'materials' 'tools'; }
-    .tools { margin-top: 18px; }
+    .project { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; gap: 0 24px;
+      grid-template-areas: 'about head' 'about text' 'about resources' 'about materials' 'about tools'; }
+    .body, .side { display: contents; }
+    .head { grid-area: head; }
+    .text { grid-area: text; }
+    .resources { grid-area: resources; margin-top: 14px; }
+    .materials { grid-area: materials; }
+    .tools { grid-area: tools; }
   }
   @media (max-width: 700px) {
     .page { padding: 16px 14px; }
-    .project { grid-template-columns: 76px minmax(0, 1fr); grid-template-areas: 'cover head' 'text text' 'resources resources' 'facts facts' 'materials materials' 'tools tools'; gap: 0 14px; }
-    .side, .body { display: contents; }
+    .project { grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: none; gap: 0 14px;
+      grid-template-areas: 'cover head' 'text text' 'resources resources' 'tags tags' 'materials materials' 'tools tools'; }
+    .about { display: contents; }
     .cover-place { grid-area: cover; }
-    .resources { grid-area: resources; min-width: 0; }
+    .tags { grid-area: tags; margin-top: 22px; }
     .head { align-self: center; }
     h1 { font-size: 1.7rem; }
   }

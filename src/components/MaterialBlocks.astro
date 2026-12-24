@@ -12,9 +12,9 @@ interface Props {
 }
 
 const { materials, own = false } = Astro.props;
-/** Five videos fill a row of a wide page, four that of a project's page; six posts fill two or three. */
+/** Five videos fill a row of a wide page, six fill two of a project's page (three on a phone); six posts fill three. */
 const blocks = materialBlocks(materials).map(block => {
-  const first = firstRow(block.list, block.video ? (own ? 4 : 5) : 6);
+  const first = firstRow(block.list, block.video ? (own ? 6 : 5) : 6);
   return { ...block, first, rest: block.list.filter(material => !first.includes(material)) };
 });
 ---
