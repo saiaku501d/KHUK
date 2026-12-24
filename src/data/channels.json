@@ -8640,7 +8640,8 @@
       },
       {
         "platform": "youtube",
-        "url": "https://www.youtube.com/@pinji8166"
+        "url": "https://www.youtube.com/@pinji8166",
+        "skipVideos": true
       },
       {
         "platform": "tiktok",
@@ -8706,7 +8707,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T17:00:54+02:00",
-    "updatedAt": "2026-12-23T21:33:39+02:00"
+    "updatedAt": "2026-12-24T16:17:12+02:00"
   },
   {
     "id": "ch-09957d1a",
@@ -10069,5 +10070,70 @@
     "verified": true,
     "submittedAt": "2026-12-24T14:16:46+02:00",
     "updatedAt": "2026-12-24T14:23:44+02:00"
+  },
+  {
+    "id": "ch-5aff6901",
+    "slug": "tse-mizh-namy",
+    "name": "ЦЕ МІЖ НАМИ",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "website",
+        "url": "https://tsemizhnamy.com/",
+        "label": "Крамниця",
+        "role": "sales"
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@tse.mizhnamy",
+        "skipVideos": true,
+        "subscribers": {
+          "count": 42000,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=QVBBeU1haU1WX09MSVh4Uy1IX1J1ZkVkVmVoUXxBTnNnTVlUSzVMSG9Za0lsdGVZTnBBcEx6WWpiZy1WZkpVNW5DaEZuZHl6b3hWcm82Z0ZSLWNhNm4tTUZtejRHa2tuYzlMbENYLXdQeDJacHBneW0tZzJJdDYxV2hUT05TMlJY&q=https%3A%2F%2Fwww.instagram.com%2Ftse.mizh.namy"
+      },
+      {
+        "platform": "tiktok",
+        "url": "https://www.tiktok.com/@tse.mizhnamy"
+      }
+    ],
+    "categories": [
+      "Просвіта"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "real"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": null,
+    "level": "none",
+    "depicted": [],
+    "interactions": [],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@tse.mizhnamy",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Що ми обговорюємо між собою і не виносимо назовні? Проблеми у стосунках, питання в сексі, поганий ментальний стан. Ми боїмося про це говорити, бо... (і тут знайдеться мільярд причин: від осуду в суспільстві до страху здатися слабкими).\n\nОднак, говорити про секс вголос - можна. Говорити про стосунки вголос - можна. Говорити про болісне вголос - можна.\n\nЦей канал допоможе розібратися в тому, як екологічно будувати стосунки, правильно виховувати дітей, покращувати ментальне здоров'я та прокачувати секс. Він про теми, про які не заведено говорити назовні. І якщо ви хочете це змінити - ви у правильному місці.\n\nПроте спершу -- все залишиться МІЖ НАМИ.\n\nПошта для зв'язку -- tse.mizhnamy@gmail.com"
+      }
+    ],
+    "cover": "/covers/tse-mizhnamy-497115a38c.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T16:16:37+02:00",
+    "updatedAt": "2026-12-24T16:16:37+02:00"
   }
 ]
