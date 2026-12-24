@@ -8706,8 +8706,11 @@
     "cover": "/covers/pinji8166-3ac60dd46a.jpg",
     "coverNsfw": false,
     "verified": true,
+    "notInCorners": [
+      "video"
+    ],
     "submittedAt": "2026-12-22T17:00:54+02:00",
-    "updatedAt": "2026-12-24T16:17:12+02:00"
+    "updatedAt": "2026-12-24T17:15:15+02:00"
   },
   {
     "id": "ch-09957d1a",

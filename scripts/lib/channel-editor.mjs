@@ -8,6 +8,7 @@ import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
 import { sortCategories } from '../../src/lib/categories.ts';
+import { corners } from '../../src/lib/corners.ts';
 import { activities, categoryOrder, kinds, origins, sourcesValues, styles, storedOrigin, withoutImplied } from '../../src/lib/classification.ts';
 
 export const levels = levelOrder;
@@ -19,7 +20,7 @@ export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 export const channelFields = [
   'id', 'slug', 'name', 'aliases', 'authorIds', 'links', 'categories', 'kinds', 'origin', 'sources', 'ai', 'styles', 'selfDepicted', 'activities', 'commissionsUrl',
-  'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'inRussian', 'submittedAt', 'updatedAt',
+  'explicitness', 'paywall', 'level', 'maxLevel', 'depicted', 'interactions', 'tags', 'comment', 'description', 'sourceDescriptions', 'cover', 'coverNsfw', 'inactive', 'verified', 'notInCorners', 'inRussian', 'submittedAt', 'updatedAt',
 ];
 
 /** A mistake the person can fix in the form: shown on the same page, with what was entered kept. */
@@ -182,7 +183,8 @@ export function channelFromForm(form, original, { tagGroups, now = kyivNow() } =
     coverNsfw: form.get('coverNsfw') === '1',
     inactive,
     verified: form.get('verified') === '1',
-    ...(form.get('inRussian') === '1' ? { inRussian: true } : {}),
+    notInCorners: chosen(form, 'notInCorners', corners.map(corner => corner.id)),
+    inRussian: form.get('inRussian') === '1' || undefined,
   };
   return settled(next);
 }
@@ -192,6 +194,8 @@ export function settled(record) {
   const next = { ...record };
   if (!next.inactive) delete next.inactive;
   if (!next.paywall) delete next.paywall;
+  if (!next.notInCorners?.length) delete next.notInCorners;
+  if (!next.inRussian) delete next.inRussian;
   if (!next.commissionsUrl || !next.activities.includes('commissions')) delete next.commissionsUrl;
   // Nothing goes beyond «explicit»: when it prevails, the boldest is the same (maxLevelOf).
   if (!next.maxLevel || next.level === 'explicit' && next.maxLevel === 'explicit') delete next.maxLevel;

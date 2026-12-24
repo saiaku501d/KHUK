@@ -141,6 +141,8 @@ export type Channel = {
   /** The moderator's own mark; what pages show is projectActivity() of activity.ts. */
   inactive?: Inactive;
   verified: boolean;
+  /** Ids of corners (corners.ts) whose rule takes the project in vain: a YouTube channel about something else. */
+  notInCorners?: string[];
   /** Run in Russian: kept in the data and marked, not shown on the site for now. */
   inRussian?: true;
   /** When the channel was added to the catalog. */

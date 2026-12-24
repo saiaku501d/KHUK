@@ -30,7 +30,8 @@ const { list, video, own = false } = Astro.props;
         <span class="title" title={material.title}>{material.featured && <span class="star" title="Обране">★ </span>}{materialTitle(material.title)}{!video && <span aria-hidden="true"> ↗</span>}</span>
       </a>
       <span class="meta">
-        {!own && <><a href={`/projects/${material.channel.slug}/`}>{material.channel.name}</a> · </>}
+        {!own && material.channel && <><a href={`/projects/${material.channel.slug}/`}>{material.channel.name}</a> · </>}
+        {material.author && <><a href={material.author.url} target="_blank" rel="noopener noreferrer" title="Канал автора: у каталозі його немає">{material.author.name}<span aria-hidden="true"> ↗</span></a> · </>}
         {material.type && material.type !== 'other' && <>{materialTypeLabels[material.type]} · </>}
         {material.game && <>{material.kkhui ? <a href={material.kkhui} target="_blank" rel="noopener noreferrer" title="Сторінка гри в Хтивій ігротеці">{material.game}</a> : material.game} · </>}
         {!video && material.unchecked && <><span title={uncheckedHint}>{uncheckedLabel}</span> · </>}

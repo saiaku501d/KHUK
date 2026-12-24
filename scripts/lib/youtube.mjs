@@ -100,6 +100,16 @@ export async function readVideos(target, fetchJson) {
   return videos.map(videoOf).filter(Boolean).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
+/** Some videos by their ids: id → what is known of it, null for one that is gone or closed. */
+export async function readVideosById(ids, fetchJson) {
+  const found = new Map(ids.map(id => [id, null]));
+  for (let start = 0; start < ids.length; start += 50) {
+    const answer = await fetchJson(api('videos', { part: 'snippet,contentDetails,status', id: ids.slice(start, start + 50).join(',') }));
+    for (const item of answer?.items ?? []) found.set(item.id, videoOf(item));
+  }
+  return found;
+}
+
 /** One video by its id, with the addresses of its channel (`pages`). */
 export async function readVideo(id, fetchJson) {
   const item = (await fetchJson(api('videos', { part: 'snippet,contentDetails,status', id })))?.items?.[0];

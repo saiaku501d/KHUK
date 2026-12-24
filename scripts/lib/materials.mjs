@@ -9,7 +9,8 @@ import { cleanLine } from '../../src/lib/suggestions.ts';
 import { sortedMaterials as sorted } from '../merge-materials.mjs';
 import { EditProblem, kyivNow } from './channel-editor.mjs';
 import { urlKey } from './sheet-import.mjs';
-import { htmlText } from './telegram.mjs';
+import { warnOfCandidate } from './candidates.mjs';
+import { htmlText, parseTelegramPage } from './telegram.mjs';
 import { readVideo } from './youtube.mjs';
 
 export const materialsFile = fileURLToPath(new URL('../../src/data/materials.json', import.meta.url));
@@ -47,17 +48,23 @@ const nothingRemoved = { withoutShorts: [], removed: [] };
  * The file after the channels were read. `found`: a project's id → all the videos of its channel; a project that is not
  * there was not read, and its materials stay as they were. What the moderator chose is kept; a video that is no longer
  * on the channel is marked as gone, not deleted, and comes back when it does. What was taken out (`out`) is not added.
+ * `guests`: address → a video of an author out of the catalog as it is now, null when it is gone.
  * `partial`: the projects with a channel that was passed by, where a video that is not found may simply be of that one.
  */
-export function withVideos(materials, found, { today, out = nothingRemoved, partial = new Set() }) {
+export function withVideos(materials, found, { today, out = nothingRemoved, partial = new Set(), guests = new Map() }) {
   const videos = new Map([...found].flatMap(([project, list]) => list.map(({ id, title, publishedAt, seconds }) => [videoUrl(id), { project, title, publishedAt, seconds }])));
   const known = new Set([...materials, ...out.removed].map(material => material.url));
   const taken = (url, video) => !known.has(url) && !(out.withoutShorts.includes(video.project) && isShort({ url, ...video }));
   return sorted([
     ...materials.map(material => {
-      const { gone, ...rest } = material;
+      const { gone, author, ...rest } = material;
       const video = videos.get(material.url);
+      // An author who has come to the catalog since: the material is of the project now.
       if (video) return { ...rest, ...video };
+      if (author) {
+        const { title, publishedAt, seconds } = guests.get(material.url) ?? {};
+        return title ? { ...rest, author, title, publishedAt, seconds } : guests.get(material.url) === null && !gone ? { ...material, gone: today } : material;
+      }
       return isVideo(material) && !material.kkhui && found.has(material.project) && !partial.has(material.project) && !gone ? { ...rest, gone: today } : material;
     }),
     ...[...videos].filter(([url, video]) => taken(url, video)).map(([url, video]) => ({ url, ...video })),
@@ -69,6 +76,23 @@ const projectOfPost = (url, channels) => {
   const page = telegramTarget(url)?.page.toLowerCase();
   return page ? channels.find(channel => channel.links.some(link => telegramTarget(link.url)?.page.toLowerCase() === page)) : undefined;
 };
+
+/** One address of a channel, however it is written. */
+const channelKey = url => telegramTarget(url)?.page.toLowerCase() ?? urlKey(url);
+/** The materials of authors out of the catalog whose channel is a project's resource now: they become the project's. The same list when there are none. */
+export function withOwners(materials, channels) {
+  if (!materials.some(material => material.author)) return materials;
+  const owners = new Map(channels.flatMap(channel => channel.links.map(link => [channelKey(link.url), channel.id])));
+  let found = false;
+  const next = materials.map(material => {
+    const project = material.author && owners.get(channelKey(material.author.url));
+    if (!project) return material;
+    found = true;
+    const { author, ...rest } = material;
+    return { ...rest, project };
+  });
+  return found ? sorted(next) : materials;
+}
 
 /** Where the pages of the KKHUI games are. */
 export const kkhuiSite = 'https://khtyva-ihroteka.saik0.workers.dev';
@@ -85,10 +109,10 @@ export function withKkhuiNews(materials, news, games, channels, out = nothingRem
     const game = games.find(entry => entry.id === item.gameId);
     if (!channel || !game || out.removed.some(material => material.url === item.url)) continue;
     const read = { url: item.url, project: channel.id, title: item.title, publishedAt: item.date, kkhui: `${kkhuiSite}/games/${game.slug}/` };
-    const before = byUrl.get(item.url);
-    if (!before) added.push(item.title);
+    const { author, ...before } = byUrl.get(item.url) ?? {};
+    if (!before.url) added.push(item.title);
     // One found by hand earlier keeps the exact time it has.
-    byUrl.set(item.url, before
+    byUrl.set(item.url, before.url
       ? { ...before, ...read, publishedAt: before.publishedAt.startsWith(item.date) ? before.publishedAt : item.date }
       : { ...read, show: 'corners', type: 'devlog', tags: ['Ігри'], game: game.title || game.originalTitle });
   }
@@ -121,7 +145,9 @@ export function saveChoices(materials, form, { tagOrder, out = nothingRemoved })
     const material = byUrl.get(form.get(`${key}.url`));
     if (!material) throw new EditProblem('Матеріалу вже немає у файлі. Відкрийте список знову.', { status: 409 });
     const choice = rowChoice(form, key, tagOrder);
-    if (form.get('rest') === 'project' && !choice.show) choice.show = 'project';
+    // An author out of the catalog has no page here.
+    if (form.get('rest') === 'project' && !choice.show && !material.author) choice.show = 'project';
+    if (material.author && choice.show === 'project') choice.show = undefined;
     const away = Boolean(form.get(`${key}.delete`)) || (form.get('rest') === 'delete' && choiceOf(choice) === choiceOf({}));
     if (!away && choiceOf(choice) === form.get(`${key}.was`)) continue;
     if (choiceOf(material) !== form.get(`${key}.was`)) throw new EditProblem(`«${material.title}» тим часом змінено в іншому вікні. Відкрийте список знову.`, { status: 409 });
@@ -147,9 +173,11 @@ export function parsePost(html) {
 
 /**
  * A new material by its address: a video of YouTube or a post of a public Telegram channel fills in its title and day
- * itself and is of the project with that channel; anything else has them typed. Read before the queue of writes, not to hold it.
+ * itself and is of the project with that channel; anything else has them typed. With «Автора немає в каталозі» (`guest`)
+ * a video or a post of another channel is taken with the name and the address of that channel, for corners at once;
+ * the first time a candidate (`candidates`) is warned about: their names are not public. Read before the queue of writes, not to hold it.
  */
-export async function materialFromForm(form, { channels, fetchPage, fetchJson }) {
+export async function materialFromForm(form, { channels, candidates = [], fetchPage, fetchJson }) {
   const typed = String(form.get('url') ?? '').trim();
   const [id, telegram] = [youtubeId(typed), telegramTarget(typed)];
   const url = id ? videoUrl(id) : telegram?.kind === 'public' ? `${telegram.page}/${/\/(\d+)\/?$/.exec(URL.parse(typed).pathname)?.[1] ?? ''}` : typed;
@@ -166,12 +194,20 @@ export async function materialFromForm(form, { channels, fetchPage, fetchJson })
   // A video or a post is of the project whose channel it is on: only the authors' own resources are shown.
   const project = id ? channels.find(channel => channel.links.some(link => read?.pages.map(urlKey).includes(urlKey(link.url))))
     : telegram ? projectOfPost(url, channels) : channels.find(channel => channel.id === form.get('project'));
-  if (!project) throw new EditProblem(id || telegram ? `Каналу${read?.channel ? ` «${read.channel}»` : ''} немає серед ресурсів проєктів каталогу.` : 'Виберіть проєкт, чий це матеріал.');
+  if (!project && !id && !telegram) throw new EditProblem('Виберіть проєкт, чий це матеріал.');
+  if (!project && form.get('guest') !== '1')
+    throw new EditProblem(`Каналу${read?.channel ? ` «${read.channel}»` : ''} немає серед ресурсів проєктів каталогу. Щоб додати лише цей матеріал, позначте «Автора немає в каталозі».`);
   const title = cleanLine(form.get('title')) || read?.title;
   const publishedAt = /^\d{4}-\d{2}-\d{2}$/.test(form.get('date') ?? '') ? form.get('date') : read?.publishedAt;
   if (!title) throw new EditProblem('Назви в матеріалу немає: впишіть її.');
   if (!publishedAt) throw new EditProblem('Дату прочитати не вдалося: вкажіть її.');
-  return { url, project: project.id, title, publishedAt, ...(read?.seconds ? { seconds: read.seconds } : {}) };
+  const known = { title, publishedAt, ...(read?.seconds ? { seconds: read.seconds } : {}) };
+  if (project) return { url, project: project.id, ...known };
+  const pages = id ? read.pages : [telegram.page];
+  warnOfCandidate(pages.map(page => ({ url: page })), candidates, form.getAll('candidate'), 'Додати');
+  const name = id ? read.channel : parseTelegramPage(await fetchPage(telegram.page).catch(() => '')).title;
+  if (!pages[0] || (id && !name)) throw new EditProblem('Не вдалося прочитати, чий це канал.');
+  return { url, author: { name: cleanLine(name) || `@${telegram.name}`, url: pages[0] }, ...known, show: 'corners' };
 }
 
 export function addMaterial(materials, material) {

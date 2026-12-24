@@ -11,11 +11,12 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { isWorking } from '../src/lib/activity.ts';
 import { publishedChannels } from '../src/lib/channels.ts';
+import { videoUrl, youtubeId } from '../src/lib/materials.ts';
 import { kyivNow, readChannels, writeChannels } from './lib/channel-editor.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { recordRun } from './lib/maintenance.mjs';
 import { materialsFile, readMaterials, readRemoved, withVideos } from './lib/materials.mjs';
-import { readVideos, youtubeTarget } from './lib/youtube.mjs';
+import { readVideos, readVideosById, youtubeTarget } from './lib/youtube.mjs';
 import { fetchYoutube } from './sync-youtube.mjs';
 
 const dataFile = fileURLToPath(new URL('../src/data/channels.json', import.meta.url));
@@ -50,12 +51,26 @@ export async function readProjectVideos(channels, { fetchJson, log = () => {} })
   return { found, partial, report };
 }
 
+/** The videos of authors out of the catalog, only those that were added: address → the video, null when it is gone. Nothing when YouTube does not answer. */
+export async function readGuestVideos(materials, { fetchJson, log = () => {} }) {
+  const ids = materials.flatMap(material => (material.author && youtubeId(material.url)) || []);
+  try {
+    const guests = new Map([...await readVideosById(ids, fetchJson)].map(([id, video]) => [videoUrl(id), video]));
+    if (ids.length) log(`✓ Автори поза каталогом: перевірено відео — ${ids.length}`);
+    return guests;
+  } catch (error) {
+    log(`✕ Автори поза каталогом: ${error.message}`);
+    return new Map();
+  }
+}
+
 async function main() {
   const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false } } });
   const { found, partial, report } = await readProjectVideos(await readChannels(dataFile), { fetchJson: url => fetchYoutube(url), log: line => console.log(line) });
+  const guests = await readGuestVideos(await readMaterials(), { fetchJson: url => fetchYoutube(url), log: line => console.log(line) });
   // Read after the network: the panel may have saved choices meanwhile.
   const before = await readMaterials();
-  const materials = withVideos(before, found, { today: kyivNow().slice(0, 10), out: await readRemoved(), partial });
+  const materials = withVideos(before, found, { today: kyivNow().slice(0, 10), out: await readRemoved(), partial, guests });
   const gone = materials.filter(item => item.gone && !before.some(old => old.url === item.url && old.gone));
   console.log(`\nПрочитано каналів: ${report.read}, не вдалося: ${report.failed}, пропущено: ${report.skipped}. Нових відео: ${materials.length - before.length}, зникло: ${gone.length}.`);
   for (const item of gone) console.log(`Немає на YouTube: ${item.title} · ${item.url}`);

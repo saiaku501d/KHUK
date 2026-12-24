@@ -5,6 +5,7 @@ import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platform
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
 import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
+import { corners } from '../src/lib/corners.ts';
 import { linkIssue, russianHost } from '../src/lib/link-policy.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
@@ -209,6 +210,9 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
       if (channel.inactive?.note !== undefined && !isText(channel.inactive.note)) problem('inactive.note: непорожній рядок');
     }
     if (typeof channel.verified !== 'boolean') problem('verified: true або false');
+    const off = channel.notInCorners;
+    if (off !== undefined && (!Array.isArray(off) || !off.length || !subset(off, corners.map(corner => corner.id))))
+      problem(`notInCorners: ${corners.map(corner => corner.id).join(', ')} без повторів або без поля`);
     if (channel.inRussian !== undefined && channel.inRussian !== true) problem('inRussian: true або без поля');
     for (const key of ['submittedAt', 'updatedAt']) if (!isDate(channel[key])) problem(`${key}: дата ISO або null`);
   });

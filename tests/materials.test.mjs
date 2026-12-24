@@ -8,12 +8,12 @@ import { cornerMaterials, corners } from '../src/lib/corners.ts';
 import { firstRow, isShort, materialBlocks, materialsOf, materialsProblems, materialTitle, moderatorFields, removedProblems, videoLength, videoUrl, youtubeId } from '../src/lib/materials.ts';
 import { searchTexts } from '../src/lib/search-texts.ts';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
-import { addMaterial, choiceOf, materialFromForm, outWithoutProject, parsePost, restoreMaterial, saveChoices, takeShorts, withKkhuiNews, withoutProject, withVideos } from '../scripts/lib/materials.mjs';
+import { addMaterial, choiceOf, materialFromForm, outWithoutProject, parsePost, restoreMaterial, saveChoices, takeShorts, withKkhuiNews, withOwners, withoutProject, withVideos } from '../scripts/lib/materials.mjs';
 import { materialFields, mergeMaterials } from '../scripts/merge-materials.mjs';
 import { readVideos, videoSeconds } from '../scripts/lib/youtube.mjs';
 import { linksFromForm } from '../scripts/lib/channel-editor.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
-import { readProjectVideos } from '../scripts/sync-videos.mjs';
+import { readGuestVideos, readProjectVideos } from '../scripts/sync-videos.mjs';
 
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const base = {
@@ -156,12 +156,53 @@ test('новий матеріал за адресою: назва, дата й �
     : { items: [{ id: 'UC1', snippet: { title: 'Канал', customUrl: more.handle ?? '@kotyky' } }] }), ...more });
   assert.deepEqual(await read({ url: 'https://t.me/s/Kotyky/15?single' }), { url: 'https://t.me/Kotyky/15', project: 'ch-00000001', title: 'Огляд гри & думки', publishedAt: '2026-07-02T01:30:00+03:00' });
   assert.deepEqual(await read({ url: `https://youtu.be/${id('a')}` }), { url: videoUrl(id('a')), project: 'ch-00000001', title: 'Відео', publishedAt: '2026-12-05T10:00:00Z', seconds: 300 });
-  await assert.rejects(read({ url: `https://youtu.be/${id('a')}`, project: 'ch-00000001' }, { handle: '@chuzhyi' }), /Каналу «Канал» немає/, 'лише власні ресурси авторів');
+  await assert.rejects(read({ url: `https://youtu.be/${id('a')}`, project: 'ch-00000001' }, { handle: '@chuzhyi' }), /Каналу «Канал» немає[\s\S]*Автора немає в каталозі/, 'лише власні ресурси авторів');
   assert.deepEqual(await read({ url: 'https://kotyky.example/post', project: 'ch-00000002', title: 'Стаття', date: '2026-01-02' }), { url: 'https://kotyky.example/post', project: 'ch-00000002', title: 'Стаття', publishedAt: '2026-01-02' });
   for (const [fields, message] of [[{ url: 'https://mega.nz/x' }, /файлообмінники/], [{ url: 'https://t.me/kotyky' }, /адреса самого допису/], [{ url: 'https://t.me/+AbCdEf12345/3' }, /адреса самого допису|немає/], [{ url: 'https://t.me/chuzhi/3' }, /немає серед ресурсів/], [{ url: 'https://kotyky.example/x' }, /Виберіть проєкт/]])
     await assert.rejects(read(fields), message, fields.url);
   assert.throws(() => addMaterial([post(1)], post(1)), /уже є/);
   assert.deepEqual([withoutProject([post(1)], 'ch-00000001', 'ch-00000002')[0].project, withoutProject([post(1)], 'ch-00000001').length], ['ch-00000002', 0]);
+});
+
+test('автор поза каталогом: матеріал з імʼям і каналом, лише в кутках, доки канал не стане ресурсом проєкту', async () => {
+  const fetchJson = async url => (url.includes('/videos')
+    ? { items: [{ id: id('g'), snippet: { title: 'Гість', publishedAt: '2026-12-05T10:00:00Z', liveBroadcastContent: 'none', channelId: 'UC2' }, contentDetails: { duration: 'PT5M' }, status: { privacyStatus: 'public' } }].filter(item => url.includes(item.id)) }
+    : { items: [{ id: 'UC2', snippet: { title: 'Гостьовий канал', customUrl: '@hist' } }] });
+  const post = '<div class="tgme_widget_message_text">Допис</div><a class="tgme_widget_message_date"><time datetime="2026-07-01T10:00:00+00:00">';
+  const fetchPage = async url => (url.includes('/7') ? post : '<div class="tgme_page_title"><span>Гостьовий Telegram</span></div>');
+  const read = (fields, more = {}) => materialFromForm(new URLSearchParams({ guest: '1', ...fields }), { channels: [make(1)], fetchPage, fetchJson, ...more });
+  const guest = await read({ url: `https://youtu.be/${id('g')}` });
+  assert.deepEqual(guest, { url: videoUrl(id('g')), author: { name: 'Гостьовий канал', url: 'https://www.youtube.com/@hist' }, title: 'Гість', publishedAt: '2026-12-05T10:00:00Z', seconds: 300, show: 'corners' });
+  assert.deepEqual((await read({ url: 'https://t.me/hist/7' })).author, { name: 'Гостьовий Telegram', url: 'https://t.me/hist' });
+  assert.equal((await read({ url: 'https://t.me/kotyky/7' })).project, 'ch-00000001', 'канал каталогу — матеріал проєкту');
+  await assert.rejects(read({ url: 'https://kotyky.example/x' }), /Виберіть проєкт/);
+  const candidates = [{ id: 'cd-1', name: 'Гість', links: [{ url: 'https://www.youtube.com/channel/UC2' }] }];
+  await assert.rejects(read({ url: guest.url }, { candidates }), error => error.candidate.id === 'cd-1');
+  assert.equal((await read({ url: guest.url, candidate: 'cd-1' }, { candidates })).author.name, 'Гостьовий канал');
+
+  const rules = { projects, tags };
+  assert.deepEqual(materialsProblems([guest], rules), []);
+  for (const [change, part] of [[{ project: 'ch-00000001' }, 'лише без project'], [{ author: { name: ' ', url: 'https://mega.nz/x' } }, 'author.name'], [{ author: { name: 'x', url: 'https://mega.nz/x' } }, 'author.url'], [{ show: 'project' }, 'сторінки проєкту']])
+    assert.ok(materialsProblems([{ ...guest, ...change }], rules).some(line => line.includes(part)), part);
+  const [videos, games] = ['video', 'games'].map(name => corners.find(item => item.id === name));
+  const all = [guest, { ...guest, url: videoUrl(id('h')), show: 'hidden' }, { ...guest, url: videoUrl(id('i')), gone: '2026-12-01' }];
+  assert.deepEqual([letters(cornerMaterials(videos, [make(1)], all)), letters(cornerMaterials(games, [make(1)], all)), letters(materialsOf([make(1)], all))], ['g', '', '']);
+
+  const old = { ...guest, title: 'Стара назва' };
+  const lost = { ...guest, url: videoUrl(id('z')) };
+  const guests = await readGuestVideos([old, lost, video('a')], { fetchJson });
+  assert.deepEqual([...guests].map(([url, found]) => [youtubeId(url)[0], found?.title ?? null]), [['g', 'Гість'], ['z', null]], 'перевіряються лише відео гостей');
+  const after = withVideos([old, lost], new Map(), { today: '2026-12-06', guests });
+  assert.deepEqual([after.find(item => item.url === guest.url), after.find(item => item.url === lost.url).gone], [guest, '2026-12-06']);
+  assert.deepEqual(withVideos([old, lost], new Map(), { today: '2026-12-06', guests: await readGuestVideos([old], { fetchJson: async () => { throw new Error('HTTP 500'); } }) }), [old, lost], 'без відповіді YouTube нічого не змінюється');
+
+  const joined = make(2, [{ platform: 'youtube', url: 'https://youtube.com/@Hist/' }]);
+  const { author, ...rest } = guest;
+  assert.deepEqual(withOwners([guest], [make(1), joined]), [{ ...rest, project: 'ch-00000002' }]);
+  const list = [guest];
+  assert.equal(withOwners(list, [make(1)]), list);
+  const saved = saveChoices([{ ...rest, author, show: undefined }], new URLSearchParams({ 'm.0.url': guest.url, 'm.0.was': choiceOf({}), 'm.0.show': 'project', rest: 'project' }), { tagOrder: tags });
+  assert.equal(saved.materials[0].show, undefined, 'сторінки проєкту в гостя немає');
 });
 
 test('розбір: змінюються лише змінені рядки, чужа зміна не затирається', () => {

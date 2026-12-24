@@ -10,6 +10,7 @@ import { telegramTarget } from './telegram.mjs';
 import { depictedValues, explicitnessValues, interactionValues, levels, paywallValues, recordVersion } from './channel-editor.mjs';
 import { descriptionLanguages, descriptionLimit } from '../../src/lib/descriptions.ts';
 import { categoryOrder } from '../../src/lib/categories.ts';
+import { corners, fitsCorner } from '../../src/lib/corners.ts';
 import {
   activities, activityDescriptions, activityLabels, categoryDescriptions, categoryMeanings, classification, implied, kindDescriptions, kindLabels, kinds, originDescriptions, originLabels, origins,
   sourcesDescriptions, sourcesLabels, sourcesValues, styleDescriptions, styleLabels, styles as styleValues, traitDescriptions, traitLabels,
@@ -63,6 +64,7 @@ export const listViews = {
   noorigin: { label: 'Без походження', test: channel => classification(channel).origins.length === 0 },
   deadlinks: { label: 'З неробочими посиланнями', test: channel => channel.links.some(link => link.inactive) },
   unverified: { label: 'Неперевірені', test: channel => !channel.verified },
+  notincorners: { label: 'Прибрані з кутків', test: channel => Boolean(channel.notInCorners) },
   russian: { label: 'Ведуться російською', test: channel => Boolean(channel.inRussian) },
   nocover: { label: 'Без обкладинки', test: channel => !channel.cover },
   nsfwcover: { label: 'З позначкою NSFW на обкладинці', test: channel => channel.coverNsfw },
@@ -426,7 +428,10 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
         <fieldset><legend>Категорії — проєкт показується в кожній; що кожна означає — у підказці</legend><div class="choices">${known.categories.map(category =>
           `<label title="${attr(meaningText(category))}"><input type="checkbox" name="categories" value="${attr(category)}"${checked(record.categories.includes(category))} data-means="${attr(JSON.stringify(categoryMeanings[category] ?? {}))}"> ${escapeHtml(category)}</label>`).join('')}</div></fieldset>
         <p><label><input type="checkbox" name="verified" value="1"${checked(record.verified)}> Перевірено — показувати на сайті</label></p>
-        <p><label><input type="checkbox" name="inRussian" value="1"${checked(record.inRussian)}> Ведеться російською — лишити в даних, на сайті не показувати</label></p>`)}
+        <p><label><input type="checkbox" name="inRussian" value="1"${checked(record.inRussian)}> Ведеться російською — лишити в даних, на сайті не показувати</label></p>
+        <fieldset><legend>Не показувати в кутках — коли куток добирає проєкт, а тема не та (напр. YouTube лише про малювання)</legend><div class="choices">${corners.map(corner =>
+          `<label><input type="checkbox" name="notInCorners" value="${corner.id}"${checked(record.notInCorners?.includes(corner.id))}> ${escapeHtml(corner.name)}${
+            fitsCorner(corner, record, authors) ? ' <span class="muted">добирає</span>' : ''}</label>`).join('')}</div></fieldset>`)}
 
       ${linksSection(record.links, { whose: 'проєкту', withLevel: true, suspects })}
 

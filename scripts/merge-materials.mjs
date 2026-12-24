@@ -14,7 +14,7 @@ import { isMain } from './lib/is-main.mjs';
 export const materialFiles = ['src/data/materials.json', 'src/data/materials-removed.json'];
 
 /** The fields of a record in the order they are written; without a value they are left out. */
-export const materialFields = ['url', 'project', 'title', 'publishedAt', 'seconds', 'gone', 'kkhui', 'show', 'type', 'tags', 'game', 'featured', 'unchecked'];
+export const materialFields = ['url', 'project', 'author', 'title', 'publishedAt', 'seconds', 'gone', 'kkhui', 'show', 'type', 'tags', 'game', 'featured', 'unchecked'];
 const ordered = material => Object.fromEntries(materialFields.filter(field => material[field] !== undefined).map(field => [field, material[field]]));
 /** The newest materials first, as both files keep them. */
 export const sortedMaterials = list => list.map(ordered).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.url.localeCompare(b.url));

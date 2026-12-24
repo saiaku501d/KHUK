@@ -25,9 +25,10 @@ import {
   candidatesFile as defaultCandidatesFile, createCandidate, deleteCandidate, readCandidates, reviewCandidate, updateCandidate, warnOfCandidate,
   withCandidateLinks, withoutPromoted, writeCandidates,
 } from './lib/candidates.mjs';
+import { isVideo } from '../src/lib/materials.ts';
 import { materialsPage } from './lib/material-pages.mjs';
 import {
-  addMaterial, materialFromForm, outWithoutProject, readMaterials, readRemoved, restoreMaterial, saveChoices, takeShorts, withoutProject, withoutUrl,
+  addMaterial, materialFromForm, outWithoutProject, readMaterials, readRemoved, restoreMaterial, saveChoices, takeShorts, withOwners, withoutProject, withoutUrl,
 } from './lib/materials.mjs';
 import { maintenancePage } from './lib/maintenance-page.mjs';
 import { addPlanned, readMaintenance, removePlanned } from './lib/maintenance.mjs';
@@ -145,8 +146,13 @@ export function createPanelServer(options = {}) {
     const entries = historyEntries(before, edited, {
       ...(suggestion ? { origin: 'community', author: suggestion.author, ref: suggestionRef(suggestion.id) } : { origin: 'editor' }), appliedAt: now, related,
     });
+    const materials = await readMaterials(materialsFile);
     if (after.authors && after.authors !== before.authors) await writeChannels(authorsFile, after.authors);
-    if (after.channels && after.channels !== before.channels) await writeChannels(dataFile, after.channels);
+    if (after.channels && after.channels !== before.channels) {
+      await writeChannels(dataFile, after.channels);
+      const owned = withOwners(materials, after.channels);
+      if (owned !== materials) await writeChannels(materialsFile, owned);
+    }
     await appendHistory(entries, historyFile);
   }
 
@@ -417,11 +423,13 @@ export function createPanelServer(options = {}) {
         if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
         if (url.pathname === '/materials/add') {
           const channels = await readChannels(dataFile);
-          const material = await materialFromForm(form, { channels, fetchPage, fetchJson });
+          const material = await materialFromForm(form, { channels, candidates: await readCandidates(candidatesFile), fetchPage, fetchJson });
           await serial(async () => {
             const before = await readAllMaterials();
             await writeMaterials(before, { materials: addMaterial(before.materials, material), out: withoutUrl(before.out, material.url) });
           });
+          if (material.author) return redirect(res, `/materials?${new URLSearchParams({ view: 'guests', q: material.title,
+            notice: `Додано: «${material.title}», автор — ${material.author.name}. Виберіть теми, за якими його показувати${isVideo(material) ? '; у кутку «Відео» воно вже є' : ''}.` })}`);
           return redirect(res, `/materials?${new URLSearchParams({ project: material.project, view: 'new', notice: `Додано: «${material.title}». Виберіть, що це й де показувати.` })}`);
         }
         if (url.pathname === '/materials/restore') {
@@ -566,7 +574,8 @@ export function createPanelServer(options = {}) {
       if (url.pathname === '/suggestions') return send(res, error.status, await suggestionsView({ error, failed: form.get('id') ?? '' }));
       if (url.pathname.startsWith('/materials')) {
         const choosing = url.pathname === '/materials';
-        const page = await materialsView({ error, entered: choosing ? form : null, adding: url.pathname === '/materials/add' ? form : null }).catch(() => null);
+        const page = await materialsView({ error, entered: choosing ? form : null, adding: url.pathname === '/materials/add' ? form : null,
+          warned: [...new Set([...form.getAll('candidate'), ...(error.candidate ? [error.candidate.id] : [])])] }).catch(() => null);
         return page ? send(res, error.status, page) : send(res, error.status, error.message, 'text/plain; charset=utf-8');
       }
       if (url.pathname === '/maintenance') {

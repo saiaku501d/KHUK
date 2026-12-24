@@ -5,7 +5,7 @@ import type { Author } from './authors.ts';
 import { facetNames, type FacetName } from './catalog-filter.ts';
 import { publishedChannels, type Channel } from './channels.ts';
 import { activityLabels, classification, type Activity } from './classification.ts';
-import { hasYoutube, isVideo, materialsOf, type Material, type ShownMaterial } from './materials.ts';
+import { byOrder, guestMaterials, hasYoutube, isVideo, materialsOf, type Material, type ShownMaterial } from './materials.ts';
 
 /** Any of these takes a project in. */
 type CornerRule = {
@@ -26,9 +26,8 @@ export type Corner = {
   name: string;
   lead: string;
   rule: CornerRule;
-  /** Ids of projects the rule does not know about, and of those it takes in vain. */
+  /** Ids of projects the rule does not know about; those it takes in vain are marked in the panel (`notInCorners`). */
   add?: string[];
-  without?: string[];
   /** The filters of its list, in this order: those that tell the projects of this theme apart. */
   facets: FacetName[];
   links?: CornerLink[];
@@ -91,20 +90,22 @@ export const cornerPath = (corner: Pick<Corner, 'id'>) => `${cornersPath}${corne
 /** A list of two or three is seen at a glance: filters come with the fourth project. */
 export const filtersFrom = 4;
 
-/** The published projects of a corner. */
-export function cornerProjects(corner: Corner, channels: readonly Channel[], authors: readonly Pick<Author, 'id' | 'kkhuiDeveloper'>[] = []): Channel[] {
+type Developers = readonly Pick<Author, 'id' | 'kkhuiDeveloper'>[];
+/** Whether the corner takes the project in, by its rule or by hand; what is marked on the project itself aside. */
+export function fitsCorner(corner: Corner, channel: Channel, authors: Developers = []): boolean {
   const { categories = [], tags = [], activities = [], youtube = false, gameDevelopers = false } = corner.rule;
-  const developers = new Set(gameDevelopers ? authors.filter(author => author.kkhuiDeveloper).map(author => author.id) : []);
-  const fits = (channel: Channel) => {
-    const full = classification(channel);
-    return channel.categories.some(category => categories.includes(category))
-      || full.tags.some(tag => tags.includes(tag))
-      || full.activities.some(activity => activities.includes(activity))
-      || (youtube && hasYoutube(channel))
-      || channel.authorIds.some(id => developers.has(id));
-  };
-  return publishedChannels([...channels]).filter(channel => corner.add?.includes(channel.id) || (!corner.without?.includes(channel.id) && fits(channel)));
+  const full = classification(channel);
+  return Boolean(corner.add?.includes(channel.id))
+    || channel.categories.some(category => categories.includes(category))
+    || full.tags.some(tag => tags.includes(tag))
+    || full.activities.some(activity => activities.includes(activity))
+    || (youtube && hasYoutube(channel))
+    || (gameDevelopers && authors.some(author => author.kkhuiDeveloper && channel.authorIds.includes(author.id)));
 }
+
+/** The published projects of a corner. */
+export const cornerProjects = (corner: Corner, channels: readonly Channel[], authors: Developers = []): Channel[] =>
+  publishedChannels([...channels]).filter(channel => !channel.notInCorners?.includes(corner.id) && fitsCorner(corner, channel, authors));
 
 /** The facets of the corner's list; none while it is short. */
 export const cornerFacets = (corner: Corner, projects: readonly Channel[]): FacetName[] => (projects.length < filtersFrom ? [] : corner.facets);
@@ -113,9 +114,9 @@ export const cornerFacets = (corner: Corner, projects: readonly Channel[]): Face
 export const takesMaterial = (corner: Corner, material: Pick<Material, 'show' | 'tags' | 'url'>) => material.show === 'corners'
   && (corner.rule.youtube ? isVideo(material) : Boolean(material.tags?.some(tag => corner.rule.tags?.includes(tag))));
 
-/** The materials of a corner, whatever corner their projects are in: the chosen ones first, then the newest. */
+/** The materials of a corner, whatever corner their projects are in, and those of authors out of the catalog: the chosen ones first, then the newest. */
 export const cornerMaterials = (corner: Corner, channels: readonly Channel[], materials: readonly Material[]): ShownMaterial[] =>
-  materialsOf(channels, materials).filter(material => takesMaterial(corner, material));
+  [...materialsOf(channels, materials), ...guestMaterials(materials)].filter(material => takesMaterial(corner, material)).sort(byOrder);
 
 /** Those of the corner's projects who write and film about its theme, and what they do. */
 export function cornerWriters(corner: Corner, projects: readonly Channel[]) {
@@ -127,7 +128,7 @@ export function cornerWriters(corner: Corner, projects: readonly Channel[]) {
 }
 
 /** The corners that have projects, with them. */
-export const livingCorners = (channels: readonly Channel[], authors: readonly Pick<Author, 'id' | 'kkhuiDeveloper'>[] = []) =>
+export const livingCorners = (channels: readonly Channel[], authors: Developers = []) =>
   corners.map(corner => ({ corner, projects: cornerProjects(corner, channels, authors) })).filter(item => item.projects.length > 0);
 
 /** What is wrong with the list of corners; the tests ask. */
@@ -138,7 +139,7 @@ export function cornersProblems(list: readonly Corner[], channels: readonly Chan
     ...(corner.rule.categories ?? []).filter(name => !categories.includes(name)).map(name => `категорії «${name}» немає`),
     ...(corner.rule.tags ?? []).filter(name => !tags.includes(name)).map(name => `тега «${name}» немає`),
     ...corner.facets.filter(name => !facetNames.includes(name)).map(name => `фільтра «${name}» немає`),
-    ...[...(corner.add ?? []), ...(corner.without ?? []), ...(corner.links ?? []).flatMap(link => ('project' in link ? [link.project] : []))]
+    ...[...(corner.add ?? []), ...(corner.links ?? []).flatMap(link => ('project' in link ? [link.project] : []))]
       .filter(id => !ids.has(id)).map(id => `проєкту ${id} немає`),
   ].map(problem => `${corner.id}: ${problem}`));
 }

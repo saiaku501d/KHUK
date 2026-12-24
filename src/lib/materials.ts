@@ -23,8 +23,10 @@ export const materialPlaceLabels: Record<MaterialPlace, string> = {
 export type Material = {
   /** The address is the record's own name: one material, one record. */
   url: string;
-  /** The id of the project whose resource it is on. */
-  project: string;
+  /** The id of the project whose resource it is on; without one — `author`. */
+  project?: string;
+  /** Whose it is when the author is not in the catalog: the name and the address of the very channel it is on. Shown in corners only. */
+  author?: { name: string; url: string };
   title: string;
   publishedAt: string;
   seconds?: number;
@@ -45,7 +47,8 @@ export type Material = {
 export const moderatorFields = ['show', 'type', 'tags', 'game', 'featured', 'unchecked'] as const;
 export const uncheckedLabel = 'Не перевірено';
 export const uncheckedHint = 'Вибрано за назвою й описом: сам матеріал редактори ще не переглянули.';
-export type ShownMaterial = Material & { channel: Channel };
+/** `channel`: its project; none for a guest. */
+export type ShownMaterial = Material & { channel?: Channel };
 
 /** The id of a YouTube video by any of its addresses; null for what is not a video. */
 export function youtubeId(url: string): string | null {
@@ -85,23 +88,27 @@ function reachable(material: Material, channel: Channel) {
 }
 
 /** Those chosen by the moderator first, then the newest. */
-const byOrder = (a: Material, b: Material) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+export const byOrder = (a: Material, b: Material) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
 
 /** The materials of the published projects among the given that may be shown, each with its project. */
 export function materialsOf(channels: readonly Channel[], materials: readonly Material[]): ShownMaterial[] {
   const projects = new Map(publishedChannels([...channels]).map(channel => [channel.id, channel]));
   return materials.flatMap(material => {
-    const channel = projects.get(material.project);
+    const channel = projects.get(material.project ?? '');
     return channel && material.show !== 'hidden' && !material.gone && reachable(material, channel) ? [{ ...material, channel }] : [];
   }).sort(byOrder);
 }
 
-/** The first of a list for a row of `size`: at most three of one project while others have something to show; the chosen ones always. */
-export function firstRow<T extends Pick<Material, 'project' | 'featured'>>(materials: readonly T[], size: number, perProject = 3): T[] {
+/** Those of authors out of the catalog that may be shown. */
+export const guestMaterials = (materials: readonly Material[]): ShownMaterial[] => materials.filter(material => material.author && material.show !== 'hidden' && !material.gone);
+
+/** The first of a list for a row of `size`: at most three of one project or author while others have something to show; the chosen ones always. */
+export function firstRow<T extends Pick<Material, 'project' | 'author' | 'featured'>>(materials: readonly T[], size: number, perProject = 3): T[] {
   const counts = new Map<string, number>();
-  const extra = new Set(materials.filter(({ project, featured }) => {
-    counts.set(project, (counts.get(project) ?? 0) + 1);
-    return !featured && counts.get(project)! > perProject;
+  const extra = new Set(materials.filter(({ project, author, featured }) => {
+    const owner = project ?? author?.url ?? '';
+    counts.set(owner, (counts.get(owner) ?? 0) + 1);
+    return !featured && counts.get(owner)! > perProject;
   }));
   const chosen = new Set([...materials.filter(material => !extra.has(material)), ...extra].slice(0, size));
   return materials.filter(material => chosen.has(material));
@@ -126,14 +133,22 @@ export function materialsProblems(materials: unknown, { projects, tags }: { proj
   return materials.flatMap((material: Partial<Material> | null, index) => {
     if (!material || typeof material !== 'object') return [`materials.json[${index}]: не запис`];
     const problems: string[] = [];
-    const { url = '', project = '', title, publishedAt = '', seconds, gone, kkhui, show, type, game, featured, unchecked } = material;
+    const { url = '', project = '', author, title, publishedAt = '', seconds, gone, kkhui, show, type, game, featured, unchecked } = material;
     const id = youtubeId(url);
     const issue = linkIssue(url);
     if (issue) problems.push(`url: ${issue}`);
     else if (id && url !== videoUrl(id)) problems.push(`url: має бути ${videoUrl(id)}`);
     if (seen.has(url)) problems.push('url двічі');
     seen.add(url);
-    if (!known.has(project)) problems.push(`project: проєкту «${project}» немає`);
+    if (author === undefined) {
+      if (!known.has(project)) problems.push(`project: проєкту «${project}» немає`);
+    } else {
+      if (material.project !== undefined) problems.push('author: лише без project');
+      if (typeof author?.name !== 'string' || !author.name.trim()) problems.push('author.name: порожнє імʼя');
+      const wrong = linkIssue(author?.url ?? '');
+      if (wrong) problems.push(`author.url: ${wrong}`);
+      if (show === 'project') problems.push('show: сторінки проєкту в автора поза каталогом немає');
+    }
     if (typeof title !== 'string' || !title.trim()) problems.push('title: порожня назва');
     if (!/^\d{4}-\d{2}-\d{2}/.test(publishedAt) || Number.isNaN(Date.parse(publishedAt))) problems.push('publishedAt: дата');
     if (seconds !== undefined && (!Number.isInteger(seconds) || seconds <= 0)) problems.push('seconds: ціле число секунд');

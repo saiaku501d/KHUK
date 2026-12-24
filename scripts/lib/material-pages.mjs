@@ -14,6 +14,7 @@ export const materialViews = {
   corners: { label: 'У кутках', test: item => item.show === 'corners' },
   project: { label: 'Лише на сторінці проєкту', test: item => item.show === 'project' },
   unchecked: { label: 'Не перевірені', test: item => Boolean(item.unchecked) },
+  guests: { label: 'Авторів поза каталогом', test: item => Boolean(item.author) },
   hidden: { label: 'Не показуються', test: item => item.show === 'hidden' },
   gone: { label: 'Зниклі', test: item => Boolean(item.gone) },
   all: { label: 'Усі', test: () => true },
@@ -31,10 +32,16 @@ const hidden = (name, value) => `<input type="hidden" name="${name}" value="${at
 const options = (labels, chosen, empty) => [['', empty], ...Object.entries(labels)].map(([value, label]) =>
   `<option value="${value}"${value === (chosen ?? '') ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('');
 
+/** An author out of the catalog has no page here. */
+const guestPlaceLabels = { corners: 'Кутки', hidden: materialPlaceLabels.hidden };
+const ownerLink = (item, projects) => (item.author
+  ? `<a href="${attr(item.author.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.author.name)} ↗</a> (поза каталогом)`
+  : `<a href="/channel?id=${encodeURIComponent(item.project)}">${escapeHtml(projects.get(item.project)?.name ?? item.project)}</a>`);
+
 /** Where the material is seen now, in a word. */
 function placesOf(item, channel) {
   if (item.gone) return `зникло ${formatDate(item.gone)}`;
-  if (!isPublished(channel)) return 'проєкт не опубліковано';
+  if (!item.author && !isPublished(channel)) return 'проєкт не опубліковано';
   if (item.show !== 'corners') return '';
   const names = corners.filter(corner => takesMaterial(corner, item)).map(corner => corner.name);
   return names.length ? `Видно: ${names.join(', ')}` : 'Жоден куток не підходить: додайте тему';
@@ -54,9 +61,9 @@ function row(item, index, { projects, tagGroups, near, entered }) {
     <a class="thumb" href="${attr(item.url)}" target="_blank" rel="noopener noreferrer">${video ? `<img src="${videoThumbnail(video)}" alt="" loading="lazy">` : '<span>Допис ↗</span>'}</a>
     <div>
       <a href="${attr(item.url)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(materialTitle(item.title))}</strong></a>
-      <p class="muted">${[`<a href="/channel?id=${encodeURIComponent(item.project)}">${escapeHtml(channel?.name ?? item.project)}</a>`, escapeHtml(formatDate(item.publishedAt)), item.seconds && videoLength(item.seconds), item.kkhui && 'з KKHUI', escapeHtml(places)].filter(Boolean).join(' · ')}</p>
+      <p class="muted">${[ownerLink(item, projects), escapeHtml(formatDate(item.publishedAt)), item.seconds && videoLength(item.seconds), item.kkhui && 'з KKHUI', escapeHtml(places)].filter(Boolean).join(' · ')}</p>
       <div class="material-fields">
-        <label class="field"><span>Де показувати</span><select name="${name}.show">${options(materialPlaceLabels, value('show'), 'Не розібрано')}</select></label>
+        <label class="field"><span>Де показувати</span><select name="${name}.show">${options(item.author ? guestPlaceLabels : materialPlaceLabels, value('show'), 'Не розібрано')}</select></label>
         <label class="field"><span>Що це</span><select name="${name}.type">${options(materialTypeLabels, value('type'), '—')}</select></label>
         <label class="field"><span>Гра чи твір</span><input type="text" name="${name}.game" value="${attr(value('game'))}" maxlength="120" list="material-games"></label>
         <label class="pin"><input type="checkbox" name="${name}.featured" value="1"${value('featured') ? ' checked' : ''}> ★ Обране</label>
@@ -74,7 +81,7 @@ const removedRow = (item, { projects, token, project }) => `<li class="material"
     <a class="thumb" href="${attr(item.url)}" target="_blank" rel="noopener noreferrer">${youtubeId(item.url) ? `<img src="${videoThumbnail(youtubeId(item.url))}" alt="" loading="lazy">` : '<span>Допис ↗</span>'}</a>
     <div>
       <a href="${attr(item.url)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(materialTitle(item.title))}</strong></a>
-      <p class="muted">${escapeHtml(projects.get(item.project)?.name ?? item.project)} · ${escapeHtml(formatDate(item.publishedAt))}</p>
+      <p class="muted">${ownerLink(item, projects)} · ${escapeHtml(formatDate(item.publishedAt))}</p>
       <form method="post" action="/materials/restore">${hidden('token', token)}${hidden('url', item.url)}${hidden('project', project?.id ?? '')}<button type="submit" class="secondary">Повернути</button></form>
     </div>
   </li>`;
@@ -92,7 +99,7 @@ function shortsForm(materials, project, { token, out }) {
     </form>`;
 }
 
-export function materialsPage(materials, channels, { token, tagGroups, out = { withoutShorts: [], removed: [] }, query = new URLSearchParams(), notice = '', error = null, entered = null, adding = null }) {
+export function materialsPage(materials, channels, { token, tagGroups, out = { withoutShorts: [], removed: [] }, query = new URLSearchParams(), notice = '', error = null, entered = null, adding = null, warned = [] }) {
   const projects = new Map(channels.map(channel => [channel.id, channel]));
   const project = projects.get(query.get('project') ?? '');
   const sort = Object.hasOwn(sorts, query.get('sort') ?? '') ? query.get('sort') ?? '' : '';
@@ -120,9 +127,10 @@ export function materialsPage(materials, channels, { token, tagGroups, out = { w
     ${noticeBlock(notice)}
     ${errorBlock(error)}
     <details class="box"${adding ? ' open' : ''}><summary><h2>Додати за адресою</h2><span class="muted" data-state>допис Telegram, відео чи стаття</span></summary>
-      <form method="post" action="/materials/add">${hidden('token', token)}
+      <form method="post" action="/materials/add">${hidden('token', token)}${warned.map(id => hidden('candidate', id)).join('')}
         <label class="field"><span>Адреса</span><input type="url" name="url" value="${add('url')}" required placeholder="https://t.me/назва/123"></label>
         <p class="muted">Для YouTube й відкритих каналів Telegram проєкт, назва й дата визначаються самі. Не додавайте дописів, що ведуть на файлообмінники.</p>
+        <p><label title="Для одного-двох відео чи дописів автора, якого не заносимо до каталогу. Імʼя й адресу каналу буде видно на сайті"><input type="checkbox" name="guest" value="1"${adding?.get('guest') === '1' ? ' checked' : ''}> Автора немає в каталозі — додати лише цей матеріал: його видно тільки в кутках, з імʼям автора й посиланням на його канал (YouTube чи Telegram)</label></p>
         <div class="grid">
           <label class="field"><span>Проєкт (для інших сайтів)</span><select name="project"><option value="">Визначити за адресою</option>${channels.toSorted((a, b) => a.name.localeCompare(b.name, 'uk')).map(channel =>
             `<option value="${channel.id}"${channel.id === adding?.get('project') ? ' selected' : ''}>${escapeHtml(channel.name)}</option>`).join('')}</select></label>

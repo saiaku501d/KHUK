@@ -13,6 +13,7 @@ import {
   depictedLabels, explicitnessLabels, formatDate, interactionLabels, levelLabels, linkRoles, paywallLabels, privateLinkLabel, skipVideosLabel, subscribersLabel, type Channel,
   type ChannelLink, type Inactive, type SourceDescription,
 } from './channels.ts';
+import { corners } from './corners.ts';
 import { kyivTime, type EditKind } from './community.ts';
 import { descriptionLanguages } from './descriptions.ts';
 import { platformFromUrl, platformName } from './platforms.ts';
@@ -67,7 +68,7 @@ export const historyFieldLabels: Record<string, string | null> = {
   explicitness: 'Частка відвертого', paywall: 'Платний доступ', level: 'Рівень відвертості', maxLevel: 'Найвідвертіше',
   depicted: 'Хто зображений', interactions: 'Взаємодії',
   comment: 'Коментар', description: 'Опис каталогу', sourceDescriptions: 'Описи з ресурсів', cover: 'Обкладинка', coverNsfw: 'Позначка NSFW на обкладинці',
-  inactive: 'Неактивність', verified: 'Перевірено', inRussian: 'Ведеться російською', authorIds: null,
+  inactive: 'Неактивність', verified: 'Перевірено', notInCorners: 'Не в кутках', inRussian: 'Ведеться російською', authorIds: null,
 };
 
 /** The badge of a field in the panel, where its caption is long. */
@@ -148,6 +149,7 @@ export function changedFields(changes: Change[], channel: Channel, { reveal = fa
       case 'tags': return axis('tags', []);
       case 'depicted': return both(value => named(Object.keys(depictedLabels), depictedLabels, list(value)));
       case 'interactions': return both(value => named(Object.keys(interactionLabels), interactionLabels, list(value)));
+      case 'notInCorners': return both(value => corners.filter(corner => list(value).includes(corner.id)).map(corner => corner.name));
       case 'origin': return both((value, side) => named(origins, ownershipLabels, [...originsOf((value ?? null) as StoredOrigin | null), ...meant[side].origins.keys()]));
       case 'selfDepicted': return both((value, side) => mark(value || meant[side].selfDepicted));
       case 'sources': return both(value => words(sourcesLabels, value));

@@ -33,7 +33,10 @@ test('куток збирає проєкти за правилом, а ручн�
   const ids = (rule, more = {}) => cornerProjects(corner({ rule, ...more }), list, [{ id: 'au-1', kkhuiDeveloper: 'dev' }, { id: 'au-2', kkhuiDeveloper: null }]).map(item => item.id.at(-1)).join('');
   assert.equal(ids({ tags: ['Ігри'], categories: ['Огляди'], gameDevelopers: true }), '123');
   assert.equal(ids({ youtube: true }), '5', 'канал, що не працює, не рахується');
-  assert.equal(ids({ tags: ['Ігри'] }, { add: ['ch-00000004', 'ch-00000007'], without: ['ch-00000001'] }), '4', 'неперевіреного не додає й ручний список');
+  assert.equal(ids({ tags: ['Ігри'] }, { add: ['ch-00000004', 'ch-00000007'] }), '14', 'неперевіреного не додає й ручний список');
+  list[0].notInCorners = ['x'];
+  list[4].notInCorners = ['games'];
+  assert.equal(ids({ tags: ['Ігри'], youtube: true }), '5', 'позначка на проєкті прибирає лише з названого кутка');
   assert.equal(ids({}), '');
 });
 
