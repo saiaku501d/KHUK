@@ -5,21 +5,22 @@ import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
 import EditHistory from '../../components/EditHistory.astro';
 import MaterialBlocks from '../../components/MaterialBlocks.astro';
+import ResourceLinks from '../../components/ResourceLinks.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
 import {
   activityLabels, classification, commissionsNote, kindLabels, originDescriptions, originsText, sourcesDescriptions, sourcesLabels, styleLabels, traitLabels,
 } from '../../lib/classification';
 import { descriptionTabs } from '../../lib/descriptions';
+import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
 import rawMaterials from '../../data/materials.json';
 import {
-  channelLinks, depictedLabels, linkRoleDescriptions, linkRoles, explicitnessDescriptions, explicitnessLabels, interactionLabels, privacyDescriptions, privacyLabels, privacyOf, privateLinkLabel, privateLinkNote, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
-  subscribersBadge, subscribersLabel, type Channel,
-  formatDate, levelDescriptions, levelLabels, levelNote, maxLevelNote, maxLevelOf, resourceLevelNote, silenceLabel,
+  depictedLabels, explicitnessDescriptions, explicitnessLabels, interactionLabels, privacyDescriptions, privacyLabels, privacyOf, paywallDescriptions, paywallLabels, primarySubscribers, publishedChannels,
+  subscribersLabel, type Channel,
+  levelDescriptions, levelLabels, levelNote, maxLevelNote, maxLevelOf, resourceLevelNote, silenceLabel,
 } from '../../lib/channels';
-import { isWorking } from '../../lib/activity';
+import { kkhuiPagesOf, type Author } from '../../lib/authors';
 import { materialsOf, type Material } from '../../lib/materials';
-import { platformColor, platformHasIcon, platformIcon } from '../../lib/platforms';
 import { readableQuery } from '../../lib/catalog-filter';
 import { categoryDescriptions, categoryTone } from '../../lib/categories';
 import tagGroups from '../../data/tags.json';
@@ -37,8 +38,7 @@ interface Props { channel: Channel; history: HistoryRow[] }
 const { channel, history } = Astro.props;
 const materials = materialsOf([channel], rawMaterials as Material[]);
 
-const links = channelLinks(channel).filter(isWorking);
-const deadLinks = channelLinks(channel).filter(link => !isWorking(link));
+const kkhuiPages = kkhuiPagesOf(channel, rawAuthors as Author[]);
 // The stored values with those the categories mean (src/lib/classification.ts).
 const full = classification(channel);
 const shortUrl = (url: string) => {
@@ -125,49 +125,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
             </dl>
           </>
         )}
-        <h2 id="resources-title">Ресурси</h2>
-        <ul class="links">
-          {links.map(link => {
-            const badge = subscribersBadge(link.subscribers);
-            return (
-              <li>
-                <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" class="link" style={`--brand: ${platformColor(link.platform)}`}>
-                  {platformHasIcon(link.platform)
-                    ? <span class="link-icon" style={`--icon: url('/platform-icons/${platformIcon(link.platform)}.svg')`} aria-hidden="true"></span>
-                    : <span class="link-letter" aria-hidden="true">{link.name.charAt(0)}</span>}
-                  <span class="link-text">
-                    <span class="link-title">
-                      <span class="link-name">{link.name}</span>
-                      {link.role && <span class="link-role" title={linkRoleDescriptions[link.role]}>{linkRoles[link.role]}</span>}
-                      {link.private && <span class="link-level" title={privateLinkNote}><span aria-hidden="true">🔒 </span>{privateLinkLabel}</span>}
-                      {link.level && <span class={`link-level level-${link.level}`} title={levelDescriptions[link.level]}>{levelLabels[link.level]}</span>}
-                    </span>
-                    <span class="link-host">{shortUrl(link.url)}</span>
-                  </span>
-                  {badge && (
-                    <span class="link-subscribers" title={badge.title}>
-                      <span aria-hidden="true">{badge.text}</span><span class="visually-hidden">{badge.label}</span>
-                    </span>
-                  )}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-        {/* No way there: a freed name in Telegram may belong to anyone by now. */}
-        {deadLinks.length > 0 && (
-          <>
-            <h3 class="dead-title">Не працюють</h3>
-            <ul class="dead-links">
-              {deadLinks.map(link => (
-                <li title={link.inactive!.note}>
-                  <span>{link.name} · {shortUrl(link.url)}</span>
-                  <span class="dead-since">з {formatDate(link.inactive!.since)}{link.inactive!.note && ` · ${link.inactive!.note}`}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        <ResourceLinks channel={channel} known={kkhuiPages} />
       </aside>
 
       <div class="channel-main">
@@ -220,34 +178,8 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .chip-tag { background: var(--tag-bg); color: var(--tag-text); border-color: var(--tag-line); }
   .chip:hover, .chip:focus-visible { border-color: var(--accent); }
   .channel-side h2 { font-size: 1.05rem; margin: 0 0 10px; }
-  .channel-side .facts + h2 { margin-top: 22px; }
-  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .link {
-    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
-    background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none;
-  }
-  .link:hover, .link:focus-visible { border-color: var(--brand); }
+  .channel-side .facts { margin-bottom: 22px; }
   .aliases { margin: 4px 0 0; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
-  .dead-title { margin: 16px 0 6px; font-size: .82rem; font-weight: 600; color: var(--muted); }
-  .dead-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
-  .dead-links li { display: flex; flex-direction: column; }
-  .dead-since { font-size: .76rem; }
-  .link-icon {
-    width: 18px; height: 18px; flex: none; background: var(--brand);
-    mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat;
-  }
-  .link-letter { width: 18px; text-align: center; font-weight: 800; color: var(--brand); flex: none; }
-  .link-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .link-title { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-  .link-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .link-role { flex: none; color: var(--muted); font-size: .74rem; text-transform: lowercase; }
-  .link-level { flex: none; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); color: var(--text-soft); font-size: .7rem; line-height: 1.5; }
-  .link-level.level-none { color: var(--level-none-bg); border-color: var(--level-none-line); }
-  .link-host { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .link-subscribers {
-    flex: none; padding: 2px 8px; border-radius: 999px; background: var(--active-bg); color: var(--active-text);
-    font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
-  }
   .facts { margin: 0; padding: 4px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
   .facts div { padding: 9px 0; }
   .facts div + div { border-top: 1px solid var(--line); }

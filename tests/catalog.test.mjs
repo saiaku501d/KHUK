@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { hasYoutube } from '../src/lib/materials.ts';
+import { kkhuiPagesOf, kkhuiSite } from '../src/lib/authors.ts';
+import { projectActivity } from '../src/lib/activity.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compareItems, emptySelection, findItems, matches, nextState, pageCount, pageNumbers, pageSize, readableQuery, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
@@ -359,11 +362,30 @@ test('аудиторія каналу — найбільша з його пос�
   assert.equal(primarySubscribers(tie).link.platform, 'telegram', 'за рівності — перше посилання');
   assert.equal(primarySubscribers({ links: [{ platform: 'telegram', url: 'https://t.me/a' }] }), null);
 
-  assert.deepEqual(Object.keys(linkRoles), ['announcements', 'community', 'support', 'sales', 'backup']);
+  assert.deepEqual(Object.keys(linkRoles), ['announcements', 'community', 'support', 'sales', 'backup', 'foreign']);
   const withRole = role => validateChannels([{ ...base, links: [{ platform: 'telegram', url: 'https://t.me/a', role }] }]);
   assert.deepEqual(withRole('announcements'), []);
   assert.match(withRole('official').join(), /links\[0\]\.role/);
-  assert.match(file('src/pages/projects/[slug].astro'), /linkRoles\[link\.role\]/);
+  assert.match(file('src/components/ResourceLinks.astro'), /linkRoles\[link\.role\]/);
+  assert.match(file('src/pages/projects/[slug].astro'), /<ResourceLinks channel=\{channel\}/);
+});
+
+test('неофіційний ресурс: лише адреса й назва, а про проєкт нічого не каже', () => {
+  const foreign = { platform: 'youtube', url: 'https://www.youtube.com/@pro-nykh', role: 'foreign' };
+  const own = { platform: 'telegram', url: 'https://t.me/a', private: true, subscribers: { count: 10 }, lastPost: { date: '2026-12-01', checkedAt: '2026-12-02' } };
+  const channel = { ...base, links: [own, foreign] };
+  assert.deepEqual(validateChannels([channel]), []);
+  assert.match(validateChannels([{ ...channel, links: [foreign] }]).join(), /хоча б одне власне посилання/);
+  assert.match(validateChannels([{ ...channel, links: [own, { ...foreign, subscribers: { count: 900 } }] }]).join(), /links\[1\]\.subscribers: не для неофіційного/);
+  assert.deepEqual(channelFacets(channel).platform, ['telegram']);
+  assert.equal(channelFacets(channel).privacy[0], 'full');
+  assert.equal(subscribersValue({ links: [own, { ...foreign, subscribers: { count: 900 } }] }), 10);
+  assert.equal(projectActivity(channel).state, 'active');
+  assert.equal(projectActivity({ links: [{ ...own, inactive: { since: '2026-12-05' } }, foreign] }).since, '2026-12-05', 'жодне власне не працює');
+  assert.equal(hasYoutube(channel), false);
+  const authors = [{ id: 'au-1', kkhuiDeveloper: 'rozrobnyk' }, { id: 'au-2', kkhuiDeveloper: null }];
+  assert.deepEqual(kkhuiPagesOf({ authorIds: ['au-1', 'au-2'], links: [] }, authors).map(page => page.url), [`${kkhuiSite}/developers/rozrobnyk/`]);
+  assert.deepEqual(kkhuiPagesOf({ authorIds: ['au-1'], links: [{ url: `${kkhuiSite}/developers/rozrobnyk/` }] }, authors), []);
 });
 
 test('рівень ресурсу: мʼякший за проєкт, у підказці бейджа й біля посилання', () => {
@@ -387,7 +409,7 @@ test('рівень ресурсу: мʼякший за проєкт, у підк
     assert.match(validateChannels([{ ...base, level: 'none', ...wrong }]).join(), /explicitness: .*«Без відвертого»/);
   assert.match(validateChannels([{ ...base, level: 'none', maxLevel: 'none' }]).join(), /maxLevel «none»/);
   assert.match(file('src/components/BadgedCover.astro'), /resourceLevelNote\(channel\)/);
-  assert.match(file('src/pages/projects/[slug].astro'), /levelLabels\[link\.level\]/);
+  assert.match(file('src/components/ResourceLinks.astro'), /levelLabels\[link\.level\]/);
 });
 
 test('сторінка каналу: ресурси — у правій колонці, підписники — числом-бейджем', () => {

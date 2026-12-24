@@ -3,7 +3,7 @@
 // what the page says: { title, count, description, lastPost? }.
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { activityStateLabels, projectActivity } from '../../src/lib/activity.ts';
+import { activityStateLabels, isOwn, projectActivity } from '../../src/lib/activity.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
 import { kyivNow, readChannels, writeRefreshed } from './channel-editor.mjs';
 import { recordRun } from './maintenance.mjs';
@@ -57,7 +57,7 @@ export async function syncLinks(channels, { platform, target, read, today, descr
   for (const channel of channels) {
     let next = channel;
     if (!only || only.has(channel.slug)) {
-      for (const link of channel.links.filter(item => item.platform === platform && !item.inactive)) {
+      for (const link of channel.links.filter(item => item.platform === platform && !item.inactive && isOwn(item))) {
         const where = target(link.url);
         if (!where) { report.skipped.push({ channel: channel.name, url: link.url }); continue; }
         if (!first && delay) await sleep(delay);

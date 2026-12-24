@@ -9,7 +9,7 @@
 // (src/data/materials-removed.json) is not brought back.
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { isWorking } from '../src/lib/activity.ts';
+import { isOwn, isWorking } from '../src/lib/activity.ts';
 import { publishedChannels } from '../src/lib/channels.ts';
 import { videoUrl, youtubeId } from '../src/lib/materials.ts';
 import { kyivNow, readChannels, writeChannels } from './lib/channel-editor.mjs';
@@ -25,7 +25,7 @@ const dataFile = fileURLToPath(new URL('../src/data/channels.json', import.meta.
 export async function readProjectVideos(channels, { fetchJson, log = () => {} }) {
   const [found, partial, report] = [new Map(), new Set(), { read: 0, failed: 0, skipped: 0 }];
   for (const channel of publishedChannels(channels)) {
-    const own = channel.links.filter(link => link.platform === 'youtube');
+    const own = channel.links.filter(link => link.platform === 'youtube' && isOwn(link));
     const targets = own.filter(link => isWorking(link) && !link.skipVideos).map(link => youtubeTarget(link.url)).filter(Boolean);
     if (own.some(link => link.skipVideos)) {
       report.skipped++;

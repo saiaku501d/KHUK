@@ -70,7 +70,7 @@ npm run dev
 | `name` | Назва; емоджі можна |
 | `aliases` | Інші назви для пошуку, лише коли вони є: стара назва, скорочення. Латинкою писати не треба: пошук сам транслітерує назви |
 | `authorIds` | Автори проєкту: id з `src/data/authors.json`; порожньо, коли окремого автора немає |
-| `links` | Посилання в порядку виводу: `platform`, `url`, за потреби `label`, `role` (`announcements`, `community`, `support`, `sales`, `backup` — коли посилання не сам вміст), `level` (рівень ресурсу, лише коли він мʼякший за проєкт: `none`, `light`, `erotic`) і `subscribers` (`below` — межа з форми, `count` — точне число, `checkedAt`) |
+| `links` | Посилання в порядку виводу: `platform`, `url`, за потреби `label`, `role` (`announcements`, `community`, `support`, `sales`, `backup` — коли посилання не сам вміст; `foreign` — неофіційний ресурс: сторінка про проєкт, яку ведуть не його автори, лише `platform`, `url`, `label`), `level` (рівень ресурсу, лише коли він мʼякший за проєкт: `none`, `light`, `erotic`) і `subscribers` (`below` — межа з форми, `count` — точне число, `checkedAt`) |
 | `categories` | Категорії зі списку `src/lib/classification.ts`, у його порядку; проєкт показується в кожній. Кожна категорія «означає» значення інших полів (напр. «Арт» — мальоване, власне), і їх окремо не зберігають — див. `docs/classification.md` |
 | `kinds` | Вид вмісту: `drawn`, `comics`, `animation`, `3d`, `photo`, `video`, `gif`, `text` — лише те, що не випливає з категорій |
 | `origin` | Походження: `own` — власне, `others` — чуже, `both` — обидва, або `null`; лише якщо не випливає з категорій |

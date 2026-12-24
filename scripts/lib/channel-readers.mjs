@@ -1,6 +1,7 @@
 // Channels whose public page (Telegram) or official API (YouTube) the panel can read: what a new link says of itself —
 // the subscribers, the description, the day of the last post — goes into the record at once, the same way the sync
 // scripts refresh it later. The network is given by the caller: `fetchPage` reads t.me, `fetchJson` — the YouTube API.
+import { isOwn } from '../../src/lib/activity.ts';
 import { platformName } from '../../src/lib/platforms.ts';
 import { applyLinkReading } from './link-sync.mjs';
 import { readTelegram, telegramTarget } from './telegram.mjs';
@@ -47,7 +48,7 @@ export function withReadings(record, readings, { today }) {
   const [read, notes] = [[], []];
   let channel = record;
   for (const { url, page, error } of readings) {
-    const link = channel.links.find(item => item.url === url && !item.inactive);
+    const link = channel.links.find(item => item.url === url && !item.inactive && isOwn(item));
     if (!link) continue;
     if (error) notes.push(`${url} не прочитано: ${error}`);
     else if (!page.title) notes.push(`${url}: каналу за цією адресою не знайдено`);

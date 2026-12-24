@@ -32,3 +32,12 @@ export type Author = {
 export function authorProjects<T extends { authorIds: string[]; name: string }>(author: Pick<Author, 'id'>, projects: readonly T[]) {
   return projects.filter(project => project.authorIds.includes(author.id)).toSorted((a, b) => a.name.localeCompare(b.name, 'uk'));
 }
+
+/** KKHUI, the catalog of games next to this one. */
+export const kkhuiSite = 'https://khtyva-ihroteka.saik0.workers.dev';
+
+/** The pages of the project's authors in KKHUI, which are not kept among its links: the authors' `kkhuiDeveloper` tells them. */
+export const kkhuiPagesOf = (channel: { authorIds: string[]; links: { url: string }[] }, authors: readonly Pick<Author, 'id' | 'kkhuiDeveloper'>[]) =>
+  authors.filter(author => author.kkhuiDeveloper && channel.authorIds.includes(author.id))
+    .map(author => ({ name: 'Хтива ігротека', url: `${kkhuiSite}/developers/${author.kkhuiDeveloper}/` }))
+    .filter(page => !channel.links.some(link => link.url === page.url));

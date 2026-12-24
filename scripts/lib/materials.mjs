@@ -1,5 +1,7 @@
 // src/data/materials.json for the scripts and the panel: putting together what was read with what the moderator chose,
 // the forms of the panel, a new material by its address. No HTML here (scripts/lib/material-pages.mjs).
+import { isOwn } from '../../src/lib/activity.ts';
+import { kkhuiSite } from '../../src/lib/authors.ts';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { telegramTarget } from '../../src/lib/addresses.ts';
@@ -74,7 +76,7 @@ export function withVideos(materials, found, { today, out = nothingRemoved, part
 /** The project a post of a public Telegram channel is of. */
 const projectOfPost = (url, channels) => {
   const page = telegramTarget(url)?.page.toLowerCase();
-  return page ? channels.find(channel => channel.links.some(link => telegramTarget(link.url)?.page.toLowerCase() === page)) : undefined;
+  return page ? channels.find(channel => channel.links.some(link => isOwn(link) && telegramTarget(link.url)?.page.toLowerCase() === page)) : undefined;
 };
 
 /** One address of a channel, however it is written. */
@@ -82,7 +84,7 @@ const channelKey = url => telegramTarget(url)?.page.toLowerCase() ?? urlKey(url)
 /** The materials of authors out of the catalog whose channel is a project's resource now: they become the project's. The same list when there are none. */
 export function withOwners(materials, channels) {
   if (!materials.some(material => material.author)) return materials;
-  const owners = new Map(channels.flatMap(channel => channel.links.map(link => [channelKey(link.url), channel.id])));
+  const owners = new Map(channels.flatMap(channel => channel.links.filter(isOwn).map(link => [channelKey(link.url), channel.id])));
   let found = false;
   const next = materials.map(material => {
     const project = material.author && owners.get(channelKey(material.author.url));
@@ -95,7 +97,7 @@ export function withOwners(materials, channels) {
 }
 
 /** Where the pages of the KKHUI games are. */
-export const kkhuiSite = 'https://khtyva-ihroteka.saik0.workers.dev';
+export { kkhuiSite };
 
 /**
  * The news of games that KKHUI's editors picked from the developers' channels, for the channels that are here. New ones
@@ -192,7 +194,7 @@ export async function materialFromForm(form, { channels, candidates = [], fetchP
     if (id || !cleanLine(form.get('title')) || !form.get('date')) throw new EditProblem(`Не вдалося прочитати: ${error.message}`);
   }
   // A video or a post is of the project whose channel it is on: only the authors' own resources are shown.
-  const project = id ? channels.find(channel => channel.links.some(link => read?.pages.map(urlKey).includes(urlKey(link.url))))
+  const project = id ? channels.find(channel => channel.links.some(link => isOwn(link) && read?.pages.map(urlKey).includes(urlKey(link.url))))
     : telegram ? projectOfPost(url, channels) : channels.find(channel => channel.id === form.get('project'));
   if (!project && !id && !telegram) throw new EditProblem('Виберіть проєкт, чий це матеріал.');
   if (!project && form.get('guest') !== '1')

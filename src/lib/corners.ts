@@ -1,7 +1,7 @@
 // Corners: pages of a theme (/corners/<id>/). A corner is gathered by a rule, so a new project of its theme is there by
 // itself; a project the rule gets wrong is added or left out by hand. What a corner shows besides the list of its
 // projects is told here too, and a block with nothing to show is not shown.
-import { isWorking } from './activity.ts';
+import { isOwn, isWorking } from './activity.ts';
 import type { Author } from './authors.ts';
 import { facetNames, type FacetName } from './catalog-filter.ts';
 import { publishedChannels, type Channel, type Depicted, type Interaction } from './channels.ts';
@@ -183,7 +183,7 @@ export const cornerMaterials = (corner: Corner, channels: readonly Channel[], ma
 /** The projects a corner tells of above the rest: each with a living link of its own, in the words of its description. */
 export const cornerLinks = (corner: Pick<Corner, 'links'>, projects: readonly Channel[]) => (corner.links ?? []).flatMap(link => {
   const channel = projects.find(item => item.id === link.project);
-  const url = channel?.links.find(isWorking)?.url;
+  const url = channel?.links.find(item => isWorking(item) && isOwn(item))?.url;
   return channel && url ? [{ ...link, channel, url, text: shortText(channel.description) || link.text }] : [];
 });
 

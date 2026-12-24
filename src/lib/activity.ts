@@ -33,6 +33,8 @@ export type ProjectActivity = {
 
 /** A link marked «не працює» stays in the data as history: nothing that needs a living resource uses it. */
 export const isWorking = (link: Pick<ChannelLink, 'inactive'>) => !link.inactive;
+/** Of the project or its author, not a page others keep about it. */
+export const isOwn = (link: Pick<ChannelLink, 'role'>) => link.role !== 'foreign';
 
 /** Whole months between two days (YYYY-MM-DD). */
 export function monthsBetween(from: string, to: string) {
@@ -49,7 +51,8 @@ const publishes = (link: ChannelLink) => !link.role && !['hub', 'site', 'support
  * (`inactive`) stands until a post later than its date shows the project active.
  */
 export function projectActivity(channel: Pick<Channel, 'links' | 'inactive'>): ProjectActivity {
-  const links = channel.links.filter(isWorking);
+  const own = channel.links.filter(isOwn);
+  const links = own.filter(isWorking);
   const known = links.flatMap(link => (link.lastPost ? [link.lastPost] : []));
   const last = known.map(post => post.date).sort().at(-1) ?? null;
   const checkedAt = known.map(post => post.checkedAt).sort()[0] ?? null;
@@ -57,8 +60,8 @@ export function projectActivity(channel: Pick<Channel, 'links' | 'inactive'>): P
   const mark = channel.inactive;
   const outdatedMark = Boolean(mark && active && last! > mark.since.slice(0, 10));
   if (mark && !outdatedMark) return { state: 'inactive', since: mark.since, checkedAt: null, ...(mark.note ? { note: mark.note } : {}), outdatedMark };
-  if (channel.links.length && !links.length)
-    return { state: 'inactive', since: channel.links.map(link => link.inactive!.since).sort().at(-1)!, checkedAt: null, note: 'Жодне посилання не працює.', outdatedMark };
+  if (own.length && !links.length)
+    return { state: 'inactive', since: own.map(link => link.inactive!.since).sort().at(-1)!, checkedAt: null, note: 'Жодне посилання не працює.', outdatedMark };
   if (active) return { state: 'active', since: last, checkedAt, outdatedMark };
   if (!last || links.some(link => publishes(link) && !link.lastPost)) return { state: 'unknown', since: last, checkedAt, outdatedMark };
   return { state: monthsBetween(last, checkedAt!) >= inactiveMonths ? 'inactive' : 'quiet', since: last, checkedAt, outdatedMark };

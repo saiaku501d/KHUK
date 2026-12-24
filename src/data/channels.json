@@ -8180,7 +8180,9 @@
       },
       {
         "platform": "website",
-        "url": "https://nb-hentai.com/author/dzio"
+        "url": "https://nb-hentai.com/author/dzio",
+        "label": "NN Hentai",
+        "role": "foreign"
       }
     ],
     "categories": [
@@ -8214,7 +8216,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:03:57+03:00",
-    "updatedAt": "2026-12-22T23:27:37+02:00"
+    "updatedAt": "2026-12-24T21:05:56+02:00"
   },
   {
     "id": "ch-0c586f39",
@@ -8234,12 +8236,14 @@
       {
         "platform": "website",
         "url": "https://nb-hentai.com/author/madsu",
-        "label": "NN Hentai"
+        "label": "NN Hentai",
+        "role": "foreign"
       },
       {
         "platform": "website",
         "url": "https://mangashelter.com/account/translator/12/",
-        "label": "MangaShelter"
+        "label": "MangaShelter",
+        "role": "foreign"
       },
       {
         "platform": "website",
@@ -8283,7 +8287,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:03:27+03:00",
-    "updatedAt": "2026-12-23T00:19:29+02:00"
+    "updatedAt": "2026-12-24T21:05:56+02:00"
   },
   {
     "id": "ch-507fb459",

@@ -2,7 +2,7 @@
 // of it, nothing of the material itself. The title, the day and the length are read by the scripts (npm run sync:videos,
 // npm run sync:kkhui); what it is, its themes and where it is shown is the moderator's (the panel, «Матеріали»), and the
 // scripts never touch that. The page of a project shows its materials, corners (src/lib/corners.ts) the sorted ones.
-import { isWorking } from './activity.ts';
+import { isOwn, isWorking } from './activity.ts';
 import { publishedChannels, type Channel } from './channels.ts';
 import { linkIssue } from './link-policy.ts';
 import { platformFromUrl } from './platforms.ts';
@@ -78,7 +78,7 @@ export function videoLength(seconds: number) {
 }
 
 /** Whether the project has a YouTube channel that works. */
-export const hasYoutube = (channel: Pick<Channel, 'links'>) => channel.links.some(link => link.platform === 'youtube' && isWorking(link));
+export const hasYoutube = (channel: Pick<Channel, 'links'>) => channel.links.some(link => link.platform === 'youtube' && isWorking(link) && isOwn(link));
 
 /** Whether the resource it is on still works: with the channel marked as gone its materials are gone too. */
 function reachable(material: Material, channel: Channel) {

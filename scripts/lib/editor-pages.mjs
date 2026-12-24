@@ -71,6 +71,7 @@ export const listViews = {
   inactive: { label: 'Неактивні', test: channel => projectActivity(channel).state === 'inactive' },
   quiet: { label: 'Затишшя', test: channel => projectActivity(channel).state === 'quiet' },
   paywall: { label: 'З платним доступом', test: channel => Boolean(channel.paywall) },
+  foreign: { label: 'З неофіційними ресурсами', test: channel => channel.links.some(link => link.role === 'foreign') },
   private: { label: 'З приватними ресурсами', test: channel => channel.links.some(link => link.private) },
   invites: { label: 'Telegram за запрошенням, не позначені приватними', test: channel => channel.links.some(link =>
     !link.private && !link.inactive && telegramTarget(link.url)?.kind === 'invite') },
@@ -335,14 +336,14 @@ function sourceRow(source, index, links) {
 
 
 /** The links of a project or an author: a table the panel script fills in from pasted addresses. */
-function linksSection(recordLinks, { whose, withLevel, suspects = new Map() }) {
+function linksSection(recordLinks, { withLevel, suspects = new Map() }) {
   const failing = recordLinks.filter(link => !link.inactive && suspects.has(link.url));
   // Rows are added by the button; only a record without links starts with one.
   const rows = recordLinks.length ? recordLinks : [null];
   const widths = withLevel ? [12, 21, 11, 10, 11, 6, 6, 11, 12] : [14, 30, 14, 13, 8, 8, 13];
-  return block('links', 'Посилання', `<p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв). «Приватний» — коли вміст видно лише після схвалення заявки; посилання-запрошення, за яким заходять одразу, приватним не є.${withLevel
+  return block('links', 'Посилання', `<p class="hint">Порядок на сайті задає платформа (Telegram, збірки посилань, сайт, соцмережі…), тож рядки можна заповнювати як завгодно. Платформа й підпис заповнюються самі з адреси; підпис, що збігається з назвою платформи, не зберігається. Роль — лише коли посилання не сам вміст (анонси, спільнота, підтримка, продаж, резерв). «Неофіційний ресурс» — сторінка про проєкт, яку ведуть не його автори (профіль перекладача на читанці, вікі, інший каталог): на сайті вона окремо, а підписників, активність і платформи з неї не беремо. «Приватний» — коли вміст видно лише після схвалення заявки; посилання-запрошення, за яким заходять одразу, приватним не є.${withLevel
           ? ' Рівень — лише коли ресурс мʼякший за проєкт (цензурований YouTube поруч із відвертим Telegram); рівень проєкту — найвідвертіший із його ресурсів.'
-          : ' Тут — ресурси, спільні для всіх проєктів автора: особисті акаунти, збірки посилань, Patreon і подібні. Посилання, яке вже є в проєкті цього автора, переходить сюди з проєкту.'} Одна адреса — в одному місці. Щоб прибрати посилання, очистьте адресу. Лише власні ресурси ${whose} чи автора: без файлообмінників, злитого вмісту й російських ресурсів.</p>
+          : ' Тут — ресурси, спільні для всіх проєктів автора: особисті акаунти, збірки посилань, Patreon і подібні. Посилання, яке вже є в проєкті цього автора, переходить сюди з проєкту.'} Одна адреса — в одному місці. Щоб прибрати посилання, очистьте адресу. Без файлообмінників, злитого вмісту й російських ресурсів, зокрема серед неофіційних.</p>
         ${failing.length ? `<p class="suspects">Не відкриваються: ${failing.map(link => `${escapeHtml(link.url)} (${escapeHtml(suspects.get(link.url).note)}, з ${escapeHtml(formatDate(suspects.get(link.url).since))})`).join('; ')}. Знайдіть нову адресу або позначте «не працює».</p>` : ''}
         <table class="links" data-rows="link" data-platforms="${attr(JSON.stringify(platformList()))}">
           <colgroup>${widths.map(width => `<col style="width:${width}%">`).join('')}</colgroup>
@@ -433,7 +434,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           `<label><input type="checkbox" name="notInCorners" value="${corner.id}"${checked(record.notInCorners?.includes(corner.id))}> ${escapeHtml(corner.name)}${
             fitsCorner(corner, record, authors) ? ' <span class="muted">добирає</span>' : ''}</label>`).join('')}</div></fieldset>`)}
 
-      ${linksSection(record.links, { whose: 'проєкту', withLevel: true, suspects })}
+      ${linksSection(record.links, { withLevel: true, suspects })}
 
       ${block('content', 'Що публікує й чиє це', `<p class="hint">Те, що означають категорії, позначено й заблоковано: бірюзова плашка з 🔒 і назвою категорії (напр. «Арт» — мальоване, власне); інші значення такої осі притемнено. Окремо воно не зберігається й знімається разом із категорією. Нова категорія з’являється в <code>src/lib/classification.ts</code> разом із тим, що вона означає.</p>
         <fieldset><legend>Вид вмісту</legend><div class="choices">${kinds.map(kind => axisBox('kinds', kind, kindLabels[kind],
@@ -617,7 +618,7 @@ export function authorPage(author, { token, version = '', channels, from = null,
         </div>
         <fieldset><legend>Хто це</legend><div class="choices">${radioList('type', typeChoices, record.type)}</div></fieldset>`)}
 
-      ${linksSection(record.links, { whose: 'автора', withLevel: false, suspects })}
+      ${linksSection(record.links, { withLevel: false, suspects })}
 
       ${descriptionsSection(record, { whose: 'автора', open: Boolean(error) })}
 
