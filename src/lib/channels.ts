@@ -43,6 +43,8 @@ export type ChannelLink = {
   level?: Level;
   /** Seen only after a request is approved (a private Telegram channel, a closed account). See privacyOf(). */
   private?: true;
+  /** A YouTube channel whose videos are not gathered (an old one, kept as a tribute): sync:videos passes it by; its name and figures are still read. */
+  skipVideos?: true;
   subscribers?: Subscribers;
   /** The project's activity is worked out from it (activity.ts). */
   lastPost?: LastPost;
@@ -297,6 +299,8 @@ export function silenceLabel(channel: Pick<Channel, 'links' | 'inactive'>) {
 }
 
 export type Privacy = 'partial' | 'full';
+export const skipVideosLabel = 'Без збору відео';
+export const skipVideosNote = 'npm run sync:videos пропускає відео цього каналу. Підписники й опис оновлюються, окреме відео можна додати за адресою в «Матеріалах».';
 export const privateLinkLabel = 'Приватний';
 export const privateLinkNote = 'Вміст видно лише після схвалення заявки: приватний канал чи закритий акаунт.';
 export const privacyLabels: Record<Privacy, string> = { partial: 'Частково приватний', full: 'Приватний' };

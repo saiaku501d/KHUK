@@ -2,7 +2,7 @@
 // descriptions, offers new links as the source of a description, remembers folded blocks, fills in the platform and caption of a pasted address and keeps drafts (/drafts.js).
 import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
-  isPublished, levelNote, maxLevelNote, maxLevelOf, depictedDescriptions, interactionDescriptions, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, privateLinkNote, levelOrder, maxLevelOrder,
+  isPublished, levelNote, maxLevelNote, maxLevelOf, depictedDescriptions, interactionDescriptions, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, privateLinkNote, skipVideosNote, levelOrder, maxLevelOrder,
 } from '../../src/lib/channels.ts';
 import { activityStateLabels, inactiveMonths, needsActivityCheck, projectActivity, quietMonths } from '../../src/lib/activity.ts';
 import { platformList, platformName } from '../../src/lib/platforms.ts';
@@ -117,6 +117,7 @@ const styles = `
   .links input, .links select { min-width: 0; }
   .links .mark { display:inline-flex; margin-right:10px; align-items:center; gap:5px; margin-top:4px; font-size:.78rem; color:var(--muted); }
   .links .mark input { width:auto; }
+  .links tr:not(:has(option[value="youtube"]:checked)) .youtube-only { display:none; }
   .commissions { display:none; margin-top:10px; max-width:640px; }
   fieldset:has(input[value=commissions]:checked) .commissions { display:block; }
   .links .dead-fields { display:none; gap:4px; margin-top:4px; }
@@ -293,6 +294,7 @@ function linkRow(link, index, { withLevel = true } = {}) {
     <td><select name="${at('platform')}" aria-label="Платформа">${platforms}</select></td>
     <td><input type="url" name="${at('url')}" value="${attr(link?.url)}" placeholder="https://…" aria-label="Адреса">
       <label class="mark" title="${attr(privateLinkNote)}"><input type="checkbox" name="${at('private')}" value="1"${checked(link?.private)}> приватний</label>
+      ${withLevel ? `<label class="mark youtube-only" title="${attr(skipVideosNote)}"><input type="checkbox" name="${at('skipVideos')}" value="1"${checked(link?.skipVideos)}> не збирати відео</label>` : ''}
       <label class="mark dead"><input type="checkbox" name="${at('inactive')}" value="1"${checked(link?.inactive)}> не працює</label>
       <span class="dead-fields"><input type="date" name="${at('inactiveSince')}" value="${attr(link?.inactive?.since)}" aria-label="Не працює з" title="Відколи; порожньо — від сьогодні">
       <input name="${at('inactiveNote')}" value="${attr(link?.inactive?.note)}" placeholder="Причина" aria-label="Чому не працює"></span></td>

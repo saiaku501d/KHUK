@@ -47,8 +47,9 @@ const nothingRemoved = { withoutShorts: [], removed: [] };
  * The file after the channels were read. `found`: a project's id → all the videos of its channel; a project that is not
  * there was not read, and its materials stay as they were. What the moderator chose is kept; a video that is no longer
  * on the channel is marked as gone, not deleted, and comes back when it does. What was taken out (`out`) is not added.
+ * `partial`: the projects with a channel that was passed by, where a video that is not found may simply be of that one.
  */
-export function withVideos(materials, found, { today, out = nothingRemoved }) {
+export function withVideos(materials, found, { today, out = nothingRemoved, partial = new Set() }) {
   const videos = new Map([...found].flatMap(([project, list]) => list.map(({ id, title, publishedAt, seconds }) => [videoUrl(id), { project, title, publishedAt, seconds }])));
   const known = new Set([...materials, ...out.removed].map(material => material.url));
   const taken = (url, video) => !known.has(url) && !(out.withoutShorts.includes(video.project) && isShort({ url, ...video }));
@@ -57,7 +58,7 @@ export function withVideos(materials, found, { today, out = nothingRemoved }) {
       const { gone, ...rest } = material;
       const video = videos.get(material.url);
       if (video) return { ...rest, ...video };
-      return isVideo(material) && !material.kkhui && found.has(material.project) && !gone ? { ...rest, gone: today } : material;
+      return isVideo(material) && !material.kkhui && found.has(material.project) && !partial.has(material.project) && !gone ? { ...rest, gone: today } : material;
     }),
     ...[...videos].filter(([url, video]) => taken(url, video)).map(([url, video]) => ({ url, ...video })),
   ]);

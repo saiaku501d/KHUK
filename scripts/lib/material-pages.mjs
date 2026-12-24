@@ -1,6 +1,7 @@
 // The panel's page of materials (scripts/lib/materials.mjs): the list to sort or to clear out, many rows with one
 // button, a new material by its address, and what was taken out.
 import { corners, takesMaterial } from '../../src/lib/corners.ts';
+import { isWorking } from '../../src/lib/activity.ts';
 import { formatDate, isPublished } from '../../src/lib/channels.ts';
 import {
   hasYoutube, isShort, isVideo, materialPlaceLabels, materialTitle, materialTypeLabels, uncheckedHint, uncheckedLabel, videoLength, videoThumbnail, youtubeId,
@@ -81,6 +82,8 @@ const removedRow = (item, { projects, token, project }) => `<li class="material"
 /** Whether the short videos of the chosen project are taken: channels cut them from the long ones. */
 function shortsForm(materials, project, { token, out }) {
   if (!project || !hasYoutube(project)) return '';
+  if (project.links.filter(link => link.platform === 'youtube' && isWorking(link)).every(link => link.skipVideos))
+    return `<p class="muted">Відео цього каналу скрипт не збирає: так позначено біля посилання <a href="/channel?id=${encodeURIComponent(project.id)}">у проєкті</a>. Окреме можна додати за адресою.</p>`;
   const off = out.withoutShorts.includes(project.id);
   const count = spareShorts(materials, project.id).length;
   return `<form method="post" action="/materials/shorts">${hidden('token', token)}${hidden('project', project.id)}${hidden('take', off ? '1' : '')}

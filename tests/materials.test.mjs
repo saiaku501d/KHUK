@@ -11,6 +11,8 @@ import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { addMaterial, choiceOf, materialFromForm, outWithoutProject, parsePost, restoreMaterial, saveChoices, takeShorts, withKkhuiNews, withoutProject, withVideos } from '../scripts/lib/materials.mjs';
 import { materialFields, mergeMaterials } from '../scripts/merge-materials.mjs';
 import { readVideos, videoSeconds } from '../scripts/lib/youtube.mjs';
+import { linksFromForm } from '../scripts/lib/channel-editor.mjs';
+import { validateChannels } from '../scripts/validate-data.mjs';
 import { readProjectVideos } from '../scripts/sync-videos.mjs';
 
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -98,7 +100,7 @@ test('sync:videos: усі сторінки каналу; вибране реда
 
   const list = [make(1), make(2, [{ ...youtube, url: 'https://www.youtube.com/@zlam' }]), make(3, undefined, { verified: false })];
   const { found, report } = await readProjectVideos(list, { fetchJson });
-  assert.deepEqual([[...found.keys()], report], [['ch-00000001'], { read: 1, failed: 1 }]);
+  assert.deepEqual([[...found.keys()], report], [['ch-00000001'], { read: 1, failed: 1, skipped: 0 }]);
   const before = [
     video('a', { title: 'Стара', show: 'corners', type: 'review', tags: ['Ігри'], game: 'Гра', featured: true, gone: '2026-12-02' }), video('x', { show: 'project' }),
     video('y', { project: 'ch-00000002' }), post(5),
@@ -111,6 +113,28 @@ test('sync:videos: усі сторінки каналу; вибране реда
   assert.deepEqual([of('x').gone, of('x').show], ['2026-12-06', 'project']);
   assert.deepEqual([of('y'), of('5')], [before[2], before[3]], 'не прочитане лишається як було');
   assert.deepEqual(withVideos(after, found, { today: '2026-12-09' }), after, 'другий запуск нічого не змінює');
+});
+
+test('«Не збирати відео»: канал пропускається, наявне лишається; позначка лише для YouTube', async () => {
+  const old = { platform: 'youtube', url: 'https://www.youtube.com/@davnii', skipVideos: true };
+  const asked = [];
+  const fetchJson = async url => {
+    asked.push(url);
+    if (url.includes('/channels')) return { items: [{ contentDetails: { relatedPlaylists: { uploads: 'UU1' } } }] };
+    return url.includes('/videos') ? { items: [] } : { items: [] };
+  };
+  const only = await readProjectVideos([make(1, [old])], { fetchJson });
+  assert.deepEqual([asked.length, only.found.size, only.report], [0, 0, { read: 0, failed: 0, skipped: 1 }]);
+  assert.deepEqual(withVideos([video('a')], only.found, { today: '2026-12-06', partial: only.partial }), [video('a')]);
+  const both = await readProjectVideos([make(1, [youtube, old])], { fetchJson });
+  assert.deepEqual([both.found.has('ch-00000001'), asked.some(url => url.includes('davnii'))], [true, false]);
+  assert.equal(withVideos([video('a')], both.found, { today: '2026-12-06', partial: both.partial })[0].gone, undefined, 'може бути з пропущеного каналу');
+
+  const form = fields => linksFromForm(new URLSearchParams(fields))[0];
+  assert.equal(form({ 'link.0.url': old.url, 'link.0.skipVideos': '1' }).skipVideos, true);
+  assert.equal('skipVideos' in form({ 'link.0.url': 'https://t.me/kotyky', 'link.0.skipVideos': '1' }), false);
+  const problems = link => validateChannels([make(1, [link])], undefined, []).filter(line => line.includes('skipVideos')).length;
+  assert.deepEqual([problems(old), problems({ ...old, skipVideos: false }), problems({ ...telegram, skipVideos: true })], [0, 1, 1]);
 });
 
 test('sync:kkhui: девлоґи з каналів, що є в каталозі; вибір редактора не змінюється', () => {

@@ -4,7 +4,7 @@
 //   npm run sync:videos                # every published project with YouTube
 //   npm run sync:videos -- --dry-run   # only the report
 //
-// The key is the one of sync:youtube (YOUTUBE_API_KEY, see there). A video that is gone from YouTube is marked so, not
+// A link marked «не збирати відео» in the panel (`skipVideos`) is passed by. The key is the one of sync:youtube (YOUTUBE_API_KEY, see there). A video that is gone from YouTube is marked so, not
 // deleted; the videos of a channel that could not be read stay as they were. What was taken out in the panel
 // (src/data/materials-removed.json) is not brought back.
 import { fileURLToPath } from 'node:url';
@@ -20,18 +20,24 @@ import { fetchYoutube } from './sync-youtube.mjs';
 
 const dataFile = fileURLToPath(new URL('../src/data/channels.json', import.meta.url));
 
-/** The videos of the projects' channels: a project's id → its videos. A project whose channel failed is left out. `fetchJson` is the network. */
+/** The videos of the projects' channels: a project's id → its videos. A project whose channel failed is left out; `partial` — the ids of those with a channel passed by. `fetchJson` is the network. */
 export async function readProjectVideos(channels, { fetchJson, log = () => {} }) {
-  const [found, report] = [new Map(), { read: 0, failed: 0 }];
+  const [found, partial, report] = [new Map(), new Set(), { read: 0, failed: 0, skipped: 0 }];
   for (const channel of publishedChannels(channels)) {
-    const targets = channel.links.filter(link => link.platform === 'youtube' && isWorking(link)).map(link => youtubeTarget(link.url)).filter(Boolean);
+    const own = channel.links.filter(link => link.platform === 'youtube');
+    const targets = own.filter(link => isWorking(link) && !link.skipVideos).map(link => youtubeTarget(link.url)).filter(Boolean);
+    if (own.some(link => link.skipVideos)) {
+      report.skipped++;
+      log(`– ${channel.name}: відео не збираємо`);
+    }
+    if (targets.length < own.length) partial.add(channel.id);
     if (!targets.length) continue;
     try {
       const videos = [];
       for (const target of targets) {
-        const own = await readVideos(target, fetchJson);
-        if (!own) throw new Error(`каналу ${target.value} немає`);
-        videos.push(...own);
+        const list = await readVideos(target, fetchJson);
+        if (!list) throw new Error(`каналу ${target.value} немає`);
+        videos.push(...list);
         report.read++;
       }
       found.set(channel.id, videos);
@@ -41,17 +47,17 @@ export async function readProjectVideos(channels, { fetchJson, log = () => {} })
       log(`✕ ${channel.name}: ${error.message}`);
     }
   }
-  return { found, report };
+  return { found, partial, report };
 }
 
 async function main() {
   const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false } } });
-  const { found, report } = await readProjectVideos(await readChannels(dataFile), { fetchJson: url => fetchYoutube(url), log: line => console.log(line) });
+  const { found, partial, report } = await readProjectVideos(await readChannels(dataFile), { fetchJson: url => fetchYoutube(url), log: line => console.log(line) });
   // Read after the network: the panel may have saved choices meanwhile.
   const before = await readMaterials();
-  const materials = withVideos(before, found, { today: kyivNow().slice(0, 10), out: await readRemoved() });
+  const materials = withVideos(before, found, { today: kyivNow().slice(0, 10), out: await readRemoved(), partial });
   const gone = materials.filter(item => item.gone && !before.some(old => old.url === item.url && old.gone));
-  console.log(`\nПрочитано каналів: ${report.read}, не вдалося: ${report.failed}. Нових відео: ${materials.length - before.length}, зникло: ${gone.length}.`);
+  console.log(`\nПрочитано каналів: ${report.read}, не вдалося: ${report.failed}, пропущено: ${report.skipped}. Нових відео: ${materials.length - before.length}, зникло: ${gone.length}.`);
   for (const item of gone) console.log(`Немає на YouTube: ${item.title} · ${item.url}`);
   if (materials.length > before.length) console.log('Нові відео чекають у панелі: «Матеріали» → «Нерозібрані».');
   if (values['dry-run']) console.log('Пробний запуск: файл не змінено.');
