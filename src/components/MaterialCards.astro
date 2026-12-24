@@ -54,6 +54,8 @@ const { list, video, own = false } = Astro.props;
   .play { position: absolute; inset: 0; display: grid; place-items: center; color: var(--cover-letter); font-size: 2rem; }
   .length { position: absolute; right: 7px; bottom: 7px; padding: 2px 6px; border-radius: 5px; background: color-mix(in srgb, var(--panel) 88%, transparent); color: var(--text); font-size: .74rem; }
   .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: .92rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+  /* One line for a video, so that the rows of cards stay even; the whole title is in the hint. */
+  .videos .title { display: block; white-space: nowrap; text-overflow: ellipsis; }
   .star { color: var(--accent); }
   .material:hover .title { color: var(--accent); }
   .meta { display: block; margin-top: 3px; color: var(--muted); font-size: .78rem; }
