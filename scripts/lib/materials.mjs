@@ -6,6 +6,7 @@ import { telegramTarget } from '../../src/lib/addresses.ts';
 import { linkIssue } from '../../src/lib/link-policy.ts';
 import { isShort, isVideo, materialPlaces, materialTypes, moderatorFields, videoUrl, youtubeId } from '../../src/lib/materials.ts';
 import { cleanLine } from '../../src/lib/suggestions.ts';
+import { sortedMaterials as sorted } from '../merge-materials.mjs';
 import { EditProblem, kyivNow } from './channel-editor.mjs';
 import { urlKey } from './sheet-import.mjs';
 import { htmlText } from './telegram.mjs';
@@ -41,11 +42,6 @@ export async function readRemoved(file = removedFile) {
   throw new EditProblem(`Файл ${file} з помилками.`);
 }
 const nothingRemoved = { withoutShorts: [], removed: [] };
-
-const fields = ['url', 'project', 'title', 'publishedAt', 'seconds', 'gone', 'kkhui', ...moderatorFields];
-/** The fields in one order and without the empty ones; the newest materials first. */
-const ordered = material => Object.fromEntries(fields.filter(field => material[field] !== undefined).map(field => [field, material[field]]));
-const sorted = list => list.map(ordered).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.url.localeCompare(b.url));
 
 /**
  * The file after the channels were read. `found`: a project's id → all the videos of its channel; a project that is not

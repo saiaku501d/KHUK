@@ -67,6 +67,34 @@ test('отримати: суперечність скасовується, да�
   assert.deepEqual([(await repo.status()).merging, subjects(mine)[0]], [false, 'Оновлення даних']);
 }));
 
+test('отримати: матеріали, змінені з обох боків, обʼєднуються; з іншим конфліктом злиття скасовується', async () => withFolders(async ({ mine, push }) => {
+  const [file, removedFile] = ['src/data/materials.json', 'src/data/materials-removed.json'];
+  const item = (name, day, more = {}) => ({ url: `https://t.me/kotyky/${name}`, project: 'ch-1', title: name, publishedAt: `2026-12-0${day}`, ...more });
+  const json = value => `${JSON.stringify(value, null, 2)}\n`;
+  const read = async name => JSON.parse(await readFile(join(mine, name), 'utf8'));
+  await push(file, json([item('a', 3), item('b', 2)]), 'Матеріали');
+  await push(removedFile, json({ withoutShorts: ['ch-1'], removed: [] }), 'Видалені');
+  const repo = repository(mine);
+  await repo.take();
+  await push(file, json([item('new', 5), item('b', 2)]), 'Нове');
+  await push(removedFile, json({ withoutShorts: ['ch-1', 'ch-2'], removed: [item('x', 4)] }), 'Чужі видалені');
+  await put(mine, file, json([item('a', 3, { show: 'corners' })]));
+  await put(mine, removedFile, json({ withoutShorts: ['ch-1'], removed: [item('b', 2)] }));
+  assert.equal((await repo.take()).merged, true);
+  assert.deepEqual(await read(file), [item('new', 5), item('a', 3, { show: 'corners' })]);
+  assert.deepEqual(await read(removedFile), { withoutShorts: ['ch-1', 'ch-2'], removed: [item('x', 4), item('b', 2)] });
+  const after = await repo.status();
+  assert.deepEqual([after.merging, after.data, after.behind], [false, [], 0]);
+
+  await push(removedFile, json({ withoutShorts: [], removed: [item('y', 6)] }), 'Ще');
+  await push('src/data/channels.json', '1 чужий\n2\n3\n', 'Чужа правка');
+  const mineNow = json({ withoutShorts: ['ch-1', 'ch-2'], removed: [item('z', 7), item('x', 4), item('b', 2)] });
+  await put(mine, removedFile, mineNow);
+  await put(mine, 'src/data/channels.json', '1 мій\n2\n3\n');
+  await assert.rejects(repo.take(), error => /channels\.json/.test(error.message) && !/materials/.test(error.message));
+  assert.equal(await readFile(join(mine, removedFile), 'utf8'), mineNow);
+}));
+
 test('надіслати: лише дані, перевірені, і ніколи в main', async () => withFolders(async ({ mine, other, push }) => {
   await push('code.js', 'новий\n', 'Новий код');
   await put(mine, 'src/data/channels.json', 'зламано');

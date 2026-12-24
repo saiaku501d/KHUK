@@ -5,10 +5,11 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cornerMaterials, corners } from '../src/lib/corners.ts';
-import { firstRow, isShort, materialBlocks, materialsOf, materialsProblems, materialTitle, removedProblems, videoLength, videoUrl, youtubeId } from '../src/lib/materials.ts';
+import { firstRow, isShort, materialBlocks, materialsOf, materialsProblems, materialTitle, moderatorFields, removedProblems, videoLength, videoUrl, youtubeId } from '../src/lib/materials.ts';
 import { searchTexts } from '../src/lib/search-texts.ts';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
 import { addMaterial, choiceOf, materialFromForm, outWithoutProject, parsePost, restoreMaterial, saveChoices, takeShorts, withKkhuiNews, withoutProject, withVideos } from '../scripts/lib/materials.mjs';
+import { materialFields, mergeMaterials } from '../scripts/merge-materials.mjs';
 import { readVideos, videoSeconds } from '../scripts/lib/youtube.mjs';
 import { readProjectVideos } from '../scripts/sync-videos.mjs';
 
@@ -189,6 +190,18 @@ test('видалення: скрипти видаленого не поверт�
   assert.deepEqual(removedProblems(off.out, off.materials, { projects, tags }), []);
   assert.equal(removedProblems({ withoutShorts: ['ch-нема'], removed: [list[1]] }, list, { projects, tags }).length, 2);
   assert.equal(removedProblems([], list, { projects, tags }).length, 1);
+});
+
+test('злиття двох версій: доповнення, правки й видалення обох сторін; суперечливе — наше', () => {
+  assert.ok(moderatorFields.every(field => materialFields.includes(field)), 'нове поле — і в порядку запису');
+  const state = (materials, removed = [], withoutShorts = []) => ({ materials, out: { withoutShorts, removed } });
+  const base = state([video('a'), video('b'), video('c'), video('d')], [], ['ch-00000001', 'ch-00000002']);
+  const ours = state([video('a', { show: 'corners', type: 'review' }), video('c'), video('e')], [video('b')], ['ch-00000001', 'ch-00000002']);
+  const theirs = state([video('a', { title: 'Нова', type: 'news' }), video('b'), video('d'), video('f')], [video('c')], ['ch-00000001', 'ch-00000003']);
+  const { materials, out, clashes } = mergeMaterials(base, ours, theirs);
+  assert.deepEqual(materials.find(item => item.title === 'Нова'), video('a', { title: 'Нова', show: 'corners', type: 'review' }));
+  assert.deepEqual([letters(materials), letters(out.removed), out.withoutShorts, clashes], ['aef', 'bc', ['ch-00000001', 'ch-00000003'], ['a']]);
+  assert.deepEqual(letters(mergeMaterials(base, state([]), state([video('a', { title: 'Змінено' })])).materials), 'a', 'змінене іншою стороною не зникає');
 });
 
 test('панель: список матеріалів, розбір, додавання; видалення проєкту забирає його матеріали', async () => {
