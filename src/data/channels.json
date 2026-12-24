@@ -9833,9 +9833,8 @@
     ],
     "selfDepicted": true,
     "activities": [],
-    "explicitness": "full",
-    "level": "light",
-    "maxLevel": "light",
+    "explicitness": null,
+    "level": "none",
     "depicted": [],
     "interactions": [],
     "tags": [],
@@ -9853,7 +9852,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-24T14:05:55+02:00",
-    "updatedAt": "2026-12-24T14:06:54+02:00"
+    "updatedAt": "2026-12-24T14:24:41+02:00"
   },
   {
     "id": "ch-67e44232",
@@ -9889,6 +9888,7 @@
       {
         "platform": "youtube",
         "url": "https://www.youtube.com/@pityatko_",
+        "skipVideos": true,
         "subscribers": {
           "count": 96400,
           "checkedAt": "2026-12-24"
@@ -9915,7 +9915,7 @@
     "styles": [
       "real"
     ],
-    "selfDepicted": false,
+    "selfDepicted": true,
     "activities": [],
     "explicitness": null,
     "level": "none",
@@ -9939,7 +9939,7 @@
     },
     "verified": true,
     "submittedAt": "2026-12-24T14:12:11+02:00",
-    "updatedAt": "2026-12-24T14:12:11+02:00"
+    "updatedAt": "2026-12-24T14:23:59+02:00"
   },
   {
     "id": "ch-9773b1be",
@@ -9966,6 +9966,7 @@
       {
         "platform": "youtube",
         "url": "https://www.youtube.com/@naumchukurolog",
+        "skipVideos": true,
         "subscribers": {
           "count": 91000,
           "checkedAt": "2026-12-24"
@@ -9992,7 +9993,7 @@
     "styles": [
       "real"
     ],
-    "selfDepicted": false,
+    "selfDepicted": true,
     "activities": [],
     "explicitness": null,
     "level": "none",
@@ -10013,7 +10014,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-24T14:15:02+02:00",
-    "updatedAt": "2026-12-24T14:15:02+02:00"
+    "updatedAt": "2026-12-24T14:24:09+02:00"
   },
   {
     "id": "ch-37ec954a",
@@ -10024,6 +10025,7 @@
       {
         "platform": "youtube",
         "url": "https://www.youtube.com/@%D0%9D%D0%BE%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B0",
+        "skipVideos": true,
         "subscribers": {
           "count": 8900,
           "checkedAt": "2026-12-24"
@@ -10042,7 +10044,7 @@
     "styles": [
       "real"
     ],
-    "selfDepicted": false,
+    "selfDepicted": true,
     "activities": [],
     "explicitness": null,
     "level": "none",
@@ -10066,6 +10068,6 @@
     },
     "verified": true,
     "submittedAt": "2026-12-24T14:16:46+02:00",
-    "updatedAt": "2026-12-24T14:16:46+02:00"
+    "updatedAt": "2026-12-24T14:23:44+02:00"
   }
 ]
