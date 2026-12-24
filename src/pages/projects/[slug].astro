@@ -7,9 +7,9 @@ import EditHistory from '../../components/EditHistory.astro';
 import MaterialBlocks from '../../components/MaterialBlocks.astro';
 import ProjectTags from '../../components/ProjectTags.astro';
 import ResourceLinks from '../../components/ResourceLinks.astro';
+import CommissionCard from '../../components/CommissionCard.astro';
 import DescriptionTabs from '../../components/DescriptionTabs.astro';
-import { shortAddress } from '../../lib/addresses';
-import { classification, commissionsNote } from '../../lib/classification';
+import { classification } from '../../lib/classification';
 import { descriptionTabs } from '../../lib/descriptions';
 import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
@@ -75,14 +75,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
 
       <aside class="side" aria-label="Ресурси">
         <div class="resources">
-          <ResourceLinks channel={channel} known={kkhuiPages} />
-          {commissions && (
-            <section class="commissions">
-              <h2>Замовлення</h2>
-              {channel.commissionsUrl && <a href={channel.commissionsUrl} target="_blank" rel="noopener noreferrer nofollow" title={shortAddress(channel.commissionsUrl)}>Умови замовлення ↗&#xFE0E;</a>}
-              <p>{commissionsNote}</p>
-            </section>
-          )}
+          <ResourceLinks channel={channel} known={kkhuiPages}>{commissions && <CommissionCard channel={channel} />}</ResourceLinks>
         </div>
       </aside>
     </article>
@@ -102,10 +95,6 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .side { grid-area: side; min-width: 0; }
   .tags { margin-top: 16px; min-width: 0; }
   .head, .text, .resources, .materials { min-width: 0; }
-  .commissions { margin-top: 22px; }
-  .commissions h2 { margin: 0 0 6px; font-size: 1.05rem; }
-  .commissions a { color: var(--link); font-size: .92rem; }
-  .commissions p { margin: 4px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
   h1 { margin: 0; font-size: 2.1rem; line-height: 1.2; overflow-wrap: anywhere; }
   .eyebrow { margin: 0 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .eyebrow a { color: var(--link); text-decoration: none; }
