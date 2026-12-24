@@ -88,13 +88,13 @@ const links = (corner.links ?? []).flatMap((link): (Omit<CornerLink, 'project'> 
 </BaseLayout>
 
 <style>
-  .corner-page { box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 16px 24px 40px; }
+  .corner-page { --block-gap: 56px; box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 16px 24px 40px; }
   .path { margin: 0 0 4px; font-size: .85rem; }
   .path a { color: var(--accent-soft); text-decoration: none; }
   .path a:hover { text-decoration: underline; }
   h1 { margin: 0; font-size: 2rem; }
   .lead { margin: 6px 0 0; max-width: 760px; color: var(--text-soft); line-height: 1.55; }
-  section { margin-top: 30px; }
+  section { margin-top: var(--block-gap); }
   h2 { margin: 0 0 12px; font-size: 1.3rem; }
   .projects h2 { margin: 0; }
   .count { color: var(--muted); font-size: .8em; font-weight: 500; }
@@ -116,5 +116,5 @@ const links = (corner.links ?? []).flatMap((link): (Omit<CornerLink, 'project'> 
   .writer-name { color: var(--text); font-weight: 700; text-decoration: none; }
   .writer-name:hover { color: var(--accent); }
   .writers p { margin: 3px 0 6px; color: var(--muted); font-size: .82rem; }
-  @media (max-width: 600px) { .corner-page { padding: 14px 14px 32px; } h1 { font-size: 1.7rem; } }
+  @media (max-width: 600px) { .corner-page { --block-gap: 48px; padding: 14px 14px 32px; } h1 { font-size: 1.7rem; } }
 </style>

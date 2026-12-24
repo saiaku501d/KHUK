@@ -27,7 +27,7 @@ const { list, video, own = false } = Astro.props;
             {material.seconds && <span class="length">{videoLength(material.seconds)}</span>}
           </span>
         )}
-        <span class="title" title={material.title}>{material.featured && <span class="star" title="Обране">★ </span>}{materialTitle(material.title)}{!video && <span aria-hidden="true"> ↗</span>}</span>
+        <span class="title" title={material.title}>{material.featured && <span class="star" title="Обране">★ </span>}{materialTitle(material.title)}{!video && <span class="out" aria-hidden="true"> ↗&#xFE0E;</span>}</span>
       </a>
       <span class="meta">
         {!own && material.channel && <><a href={`/projects/${material.channel.slug}/`}>{material.channel.name}</a> · </>}
@@ -61,6 +61,8 @@ const { list, video, own = false } = Astro.props;
   .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: .92rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
   /* One line for a video, so that the rows of cards stay even; the whole title is in the hint. */
   .videos .title { display: block; white-space: nowrap; text-overflow: ellipsis; }
+  /* Windows draws a bold arrow as an emoji: plain weight and the text form (U+FE0E) keep it an arrow. */
+  .out { font-weight: 400; }
   .star { color: var(--accent); }
   .material:hover .title { color: var(--accent); }
   .meta { display: block; margin-top: 3px; color: var(--muted); font-size: .78rem; }

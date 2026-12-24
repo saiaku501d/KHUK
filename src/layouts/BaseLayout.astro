@@ -107,6 +107,8 @@ const paletteIds = palettes.map(palette => palette.id);
     --header-height: 52px;
     /* One width for every page, the header and the footer: the width of the catalog. */
     --page-width: 1420px;
+    /* Between the blocks of a page; a page of many different blocks (a corner) sets it wider. */
+    --block-gap: 30px;
     color-scheme: dark;
     scroll-padding-top: calc(var(--header-height) + 12px);
   }

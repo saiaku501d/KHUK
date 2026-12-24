@@ -44,7 +44,7 @@ export const corners: Corner[] = [
     facets: ['category', 'activity', 'kind', 'tag', 'platform', 'status'],
     links: [
       {
-        title: 'Хтива ігротека', label: 'Сусідній каталог', action: 'До ігротеки', url: 'https://khtyva-ihroteka.saik0.workers.dev/',
+        title: 'Хтива ігротека', label: 'Сусідній каталог', action: 'До ігротеки', project: 'ch-3725e245',
         text: 'Каталог хтивих українських ігор: самі ігри та їхні розробники. Тут, у Хтивому каталозі, — канали й спільноти довкола них.',
       },
       {

@@ -70,7 +70,7 @@ test('палітри: кожна змінна, яку беруть компон�
   const sources = ['src/components', 'src/pages', 'src/pages/projects', 'src/pages/corners', 'src/pages/edits', 'src/pages/projects/[slug]', 'src/pages/guide', 'src/layouts']
     .flatMap(dir => readdirSync(new URL(`../${dir}`, import.meta.url)).filter(name => name.endsWith('.astro')).map(name => `${dir}/${name}`));
   // Layout variables and those a component sets itself.
-  const own = ['--brand', '--icon', '--platform-icon', '--header-height', '--page-width', '--cols'];
+  const own = ['--brand', '--icon', '--platform-icon', '--header-height', '--page-width', '--block-gap', '--cols'];
   for (const source of sources) {
     const used = [...file(source).matchAll(/var\((--[a-z0-9-]+)/g)].map(([, name]) => name).filter(name => !own.includes(name));
     assert.deepEqual([...new Set(used)].filter(name => !defined.has(name)), [], source);
