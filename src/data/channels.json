@@ -8429,20 +8429,28 @@
     "id": "ch-2a512ff7",
     "slug": "boberma-games",
     "name": "Boberma Games",
-    "authorIds": [],
+    "authorIds": [
+      "au-bc28de41"
+    ],
     "links": [
       {
         "platform": "telegram",
         "url": "https://t.me/BobermaGames",
+        "role": "announcements",
         "subscribers": {
           "count": 372,
           "checkedAt": "2026-12-23"
         }
       },
       {
+        "platform": "telegram",
+        "url": "https://t.me/BobermaGamesChat",
+        "label": "Чат"
+      },
+      {
         "platform": "youtube",
         "url": "https://www.youtube.com/@Bobermaa",
-        "level": "light",
+        "level": "erotic",
         "subscribers": {
           "below": 3000,
           "count": 1260,
@@ -8451,7 +8459,8 @@
       }
     ],
     "categories": [
-      "Огляди"
+      "Огляди",
+      "Спільнота"
     ],
     "kinds": [
       "drawn",
@@ -8495,7 +8504,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T17:54:00+03:00",
-    "updatedAt": "2026-12-23T11:37:24+02:00"
+    "updatedAt": "2026-12-24T19:00:11+02:00"
   },
   {
     "id": "ch-17cb25ce",
@@ -9568,7 +9577,9 @@
     "id": "ch-657f7d00",
     "slug": "mistse-bez-nazvy",
     "name": "Місце без назви",
-    "authorIds": [],
+    "authorIds": [
+      "au-b37b8998"
+    ],
     "links": [
       {
         "platform": "telegram",
@@ -9616,13 +9627,15 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-23T21:47:34+02:00",
-    "updatedAt": "2026-12-23T21:47:34+02:00"
+    "updatedAt": "2026-12-24T18:54:03+02:00"
   },
   {
     "id": "ch-1bde80ee",
     "slug": "ihry-kosmic91",
-    "name": "Ігри Kosmic91",
-    "authorIds": [],
+    "name": "Ігри Kosmic91 Вікі",
+    "authorIds": [
+      "au-b37b8998"
+    ],
     "links": [
       {
         "platform": "website",
@@ -9655,11 +9668,11 @@
     "comment": null,
     "description": "Українськомовна вікі про ігри розробника Kosmic91: майже пів тисячі статей. Найдокладніше описано Vivid Dead — метроїдванію з відвертим вмістом: локації, вороги, предмети, здібності. Анімації з гри зібрано при статтях про персонажів.",
     "sourceDescriptions": [],
-    "cover": null,
+    "cover": "/covers/ihry-kosmic91-086bb3d277.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-23T22:00:57+02:00",
-    "updatedAt": "2026-12-24T17:56:59+02:00"
+    "updatedAt": "2026-12-24T18:53:46+02:00"
   },
   {
     "id": "ch-f5b6e8b2",
@@ -10095,6 +10108,10 @@
         "role": "sales"
       },
       {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/tse.mizh.namy"
+      },
+      {
         "platform": "youtube",
         "url": "https://www.youtube.com/@tse.mizhnamy",
         "skipVideos": true,
@@ -10102,10 +10119,6 @@
           "count": 42000,
           "checkedAt": "2026-12-24"
         }
-      },
-      {
-        "platform": "youtube",
-        "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=QVBBeU1haU1WX09MSVh4Uy1IX1J1ZkVkVmVoUXxBTnNnTVlUSzVMSG9Za0lsdGVZTnBBcEx6WWpiZy1WZkpVNW5DaEZuZHl6b3hWcm82Z0ZSLWNhNm4tTUZtejRHa2tuYzlMbENYLXdQeDJacHBneW0tZzJJdDYxV2hUT05TMlJY&q=https%3A%2F%2Fwww.instagram.com%2Ftse.mizh.namy"
       },
       {
         "platform": "tiktok",
@@ -10145,7 +10158,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-24T16:16:37+02:00",
-    "updatedAt": "2026-12-24T16:16:37+02:00"
+    "updatedAt": "2026-12-24T18:25:07+02:00"
   },
   {
     "id": "ch-06b3ee41",
@@ -10280,5 +10293,51 @@
     "verified": true,
     "submittedAt": "2026-12-24T17:47:01+02:00",
     "updatedAt": "2026-12-24T17:47:01+02:00"
+  },
+  {
+    "id": "ch-3725e245",
+    "slug": "khtyva-ihroteka",
+    "name": "Хтива ігротека",
+    "authorIds": [
+      "au-b37b8998"
+    ],
+    "links": [
+      {
+        "platform": "website",
+        "url": "https://khtyva-ihroteka.saik0.workers.dev/",
+        "label": "Хтива ігротека"
+      }
+    ],
+    "categories": [
+      "Сайти",
+      "Спільнота",
+      "Новини",
+      "Добірки"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": "with",
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "light",
+    "maxLevel": "light",
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Ігри"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [],
+    "cover": null,
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T18:41:16+02:00",
+    "updatedAt": "2026-12-24T18:53:08+02:00"
   }
 ]

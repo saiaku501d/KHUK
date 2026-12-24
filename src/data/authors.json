@@ -150,5 +150,19 @@
     "kkhuiDeveloper": "road-foster",
     "createdAt": "2026-12-22T04:59:46+02:00",
     "updatedAt": "2026-12-22T05:33:05+02:00"
+  },
+  {
+    "id": "au-b37b8998",
+    "slug": "naihirshyi",
+    "name": "Найгірший",
+    "aliases": [],
+    "type": "person",
+    "links": [],
+    "description": null,
+    "sourceDescriptions": [],
+    "avatar": null,
+    "kkhuiDeveloper": null,
+    "createdAt": "2026-12-24T18:52:39+02:00",
+    "updatedAt": "2026-12-24T18:52:39+02:00"
   }
 ]
