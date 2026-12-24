@@ -1,14 +1,36 @@
 // One resource, whatever form its address is written in: tells whether a link is in the catalog already. Used by the
 // visitors' form, the data validation, the panel and the scripts.
 
+/** Danbooru with its mirrors (safebooru.donmai.us). */
+export const isDanbooru = (url: unknown) => /(^|\.)donmai\.us$/i.test(URL.parse(String(url ?? '').trim())?.hostname ?? '');
+
+/** The one tag a Danbooru search is for («https://danbooru.donmai.us/posts?tags=name» → «name»); null for any other page or search. */
+export function danbooruTag(url: unknown): string | null {
+  if (!isDanbooru(url)) return null;
+  const page = URL.parse(String(url).trim())!;
+  const tag = page.pathname.replace(/\/+$/, '') === '/posts' ? (page.searchParams.get('tags') ?? '').trim() : '';
+  return /^[^\s:*~-][^\s:*]*$/.test(tag) ? tag : null;
+}
+
+/** An address as pages show it: no scheme, no «www.», no query; of Danbooru — the tag. */
+export function shortAddress(url: string): string {
+  const parsed = URL.parse(url);
+  if (!parsed) return url;
+  const tag = danbooruTag(url);
+  const host = parsed.host.replace(/^www\./, '');
+  return tag ? `${host} · ${tag}` : `${host}${parsed.pathname.replace(/\/$/, '')}`;
+}
+
 /**
  * No scheme, no «www.», lowercase host and path (Telegram and most social networks ignore the case of names), no
- * trailing slash, query or fragment.
+ * trailing slash, query or fragment. Of Danbooru the tag stays: it is all that tells one artist from another there.
  */
 export function urlKey(url: unknown): string {
   const value = String(url ?? '').trim();
   const parsed = URL.parse(value);
   if (!parsed) return value.toLowerCase();
+  const tag = danbooruTag(value);
+  if (tag) return `danbooru.donmai.us/posts?tags=${tag.toLowerCase()}`;
   return `${parsed.hostname.toLowerCase().replace(/^www\./, '')}${parsed.pathname.replace(/\/+$/, '').toLowerCase()}`;
 }
 

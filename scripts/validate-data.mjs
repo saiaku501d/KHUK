@@ -1,13 +1,13 @@
 // Checks src/data/channels.json (projects) and src/data/authors.json before the build (npm run build runs it first) and
 // on its own: npm run validate:data.
 import { readFile } from 'node:fs/promises';
-import { isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
+import { isForeignPlatform, isKnownPlatform, platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
 import { isOwn } from '../src/lib/activity.ts';
 import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
 import { corners } from '../src/lib/corners.ts';
-import { linkIssue, russianHost } from '../src/lib/link-policy.ts';
+import { danbooruIssue, linkIssue, russianHost } from '../src/lib/link-policy.ts';
 import { authorTypes } from '../src/lib/authors.ts';
 import { activities, categoryOrder, classificationProblems, kinds, origins, sourcesValues, styles } from '../src/lib/classification.ts';
 import { urlKey } from './lib/sheet-import.mjs';
@@ -47,6 +47,8 @@ function checkLinks(links, problem, { level }) {
       problem(`${at}: адреса ${link.url} не з платформи «${link.platform}»`);
     if (link.label !== undefined && !isText(link.label)) problem(`${at}.label: непорожній рядок`);
     if (link.role !== undefined && !Object.hasOwn(linkRoles, link.role)) problem(`${at}.role: ${Object.keys(linkRoles).join(', ')} або без ролі`);
+    if (danbooruIssue(link.url)) problem(`${at}: ${danbooruIssue(link.url)}`);
+    if (isForeignPlatform(platformFromUrl(link.url)) && link.role !== 'foreign') problem(`${at}.role: «${link.platform}» — завжди неофіційний ресурс (foreign)`);
     // Nothing is said of a page others keep but its address and name.
     if (link.role === 'foreign') for (const key of ['level', 'private', 'skipVideos', 'subscribers', 'lastPost'])
       if (link[key] !== undefined) problem(`${at}.${key}: не для неофіційного ресурсу`);

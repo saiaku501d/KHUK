@@ -1,4 +1,10 @@
 import test from 'node:test';
+import { danbooruTag, shortAddress, urlKey } from '../src/lib/addresses.ts';
+import { linkIssue } from '../src/lib/link-policy.ts';
+import { handlesOf } from '../src/lib/search-texts.ts';
+import { checkSuggestion } from '../src/lib/suggestions.ts';
+import { linksFromForm } from '../scripts/lib/channel-editor.mjs';
+import { withSuggestion } from '../scripts/lib/suggestions.mjs';
 import assert from 'node:assert/strict';
 import { projectActivity } from '../src/lib/activity.ts';
 import { channelFacets, primarySubscribers } from '../src/lib/channels.ts';
@@ -94,4 +100,30 @@ test('перевірка посилань: підозра — після дво�
   assert.equal(suspectLinks(nextReport(second, await run(200), '2026-12-23').report).size, 0, 'знову відкрилося');
   const many = new Map(Array.from({ length: 6 }, (_, i) => [`https://a${i}.example`, { result: 'dead' }]));
   assert.deepEqual(nextReport(second, many, '2026-12-23'), { report: second, broken: true });
+});
+
+test('Danbooru: лише тег художника й завжди неофіційний ресурс', () => {
+  const page = 'https://danbooru.donmai.us/posts?tags=kotyk_(artist)';
+  assert.equal(danbooruTag(page), 'kotyk_(artist)');
+  assert.equal(linkIssue(page), null);
+  for (const wrong of ['/posts/12345', '/posts', '/posts?tags=kotyk+1girl', '/posts?tags=rating:e', '/posts?tags=-kotyk', '/'])
+    assert.match(linkIssue(`https://danbooru.donmai.us${wrong}`), /лише тег художника/, wrong);
+  assert.equal(linkIssue('https://example.com/posts/1'), null);
+  // The query is all that tells one artist from another.
+  assert.notEqual(urlKey(page), urlKey('https://danbooru.donmai.us/posts?tags=inshyi'));
+  assert.equal(urlKey(page), urlKey('https://danbooru.donmai.us/posts?tags=Kotyk_(artist)&z=5'));
+  assert.equal(shortAddress(page), 'danbooru.donmai.us · kotyk_(artist)');
+  assert.deepEqual(handlesOf(page), ['kotyk']);
+
+  const form = new FormData();
+  form.set('link.0.url', page);
+  assert.deepEqual(linksFromForm(form), [{ platform: 'danbooru', url: page, role: 'foreign' }]);
+  const with_ = link => validateChannels([{ ...channel, links: [...channel.links, link] }], undefined, []);
+  assert.deepEqual(with_({ platform: 'danbooru', url: page, role: 'foreign' }), []);
+  assert.match(with_({ platform: 'danbooru', url: page }).join(), /завжди неофіційний/);
+  assert.match(with_({ platform: 'danbooru', url: 'https://danbooru.donmai.us/posts/1', role: 'foreign' }).join(), /лише тег художника/);
+
+  const links = { added: [{ url: page, private: true }], changed: [], removed: [] };
+  assert.deepEqual(withSuggestion(channel, { changes: { links } }, { tagGroups: [] }).links.at(-1), { platform: 'danbooru', url: page, role: 'foreign' });
+  assert.match(checkSuggestion({ isNew: true, changes: { name: 'Нові котики', links } }).error, /власний ресурс/);
 });

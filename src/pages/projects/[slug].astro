@@ -1,4 +1,5 @@
 ---
+import { shortAddress } from '../../lib/addresses';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChannelCover from '../../components/ChannelCover.astro';
 import PageToolbar from '../../components/PageToolbar.astro';
@@ -41,10 +42,6 @@ const materials = materialsOf([channel], rawMaterials as Material[]);
 const kkhuiPages = kkhuiPagesOf(channel, rawAuthors as Author[]);
 // The stored values with those the categories mean (src/lib/classification.ts).
 const full = classification(channel);
-const shortUrl = (url: string) => {
-  const parsed = URL.parse(url);
-  return parsed ? `${parsed.host.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}` : url;
-};
 const filterHref = (facet: string, value: string) => `/projects/?${readableQuery(new URLSearchParams({ [facet]: value }))}`;
 // Above the name: the categories, the project's main choice. Under it, a row of chips as on a KKHUI game page — what
 // the project publishes and is (kind, style, traits, activities), then its themes; each leads to the catalog filtered
@@ -118,7 +115,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
                 <div title={fact.note}>
                   <dt>{fact.term}</dt>
                   <dd>{fact.tone ? <span class={`pill ${fact.tone}`}>{fact.value}</span> : fact.value}</dd>
-                  {fact.link && <dd><a href={fact.link.href} target="_blank" rel="noopener noreferrer nofollow" title={shortUrl(fact.link.href)}>{fact.link.label} ↗</a></dd>}
+                  {fact.link && <dd><a href={fact.link.href} target="_blank" rel="noopener noreferrer nofollow" title={shortAddress(fact.link.href)}>{fact.link.label} ↗</a></dd>}
                   {fact.detail && <dd class="detail">{fact.detail}</dd>}
                 </div>
               ))}

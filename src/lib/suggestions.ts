@@ -14,6 +14,7 @@ import {
 } from './channels.ts';
 import { descriptionLimit, detectLanguage } from './descriptions.ts';
 import { linkIssue } from './link-policy.ts';
+import { isForeignPlatform, platformFromUrl } from './platforms.ts';
 
 export type ListChange = { added: string[]; removed: string[] };
 export type NewLink = { url: string; label?: string; private?: true };
@@ -236,6 +237,7 @@ export function checkSuggestion(input: unknown): { suggestion: Suggestion; error
   if (isNew) {
     if (Object.keys(changes).some(key => notForNew.includes(key))) return wrong;
     if (!(changes.links as LinksChange | undefined)?.added.length) return { error: 'Додайте посилання на проєкт: канал, сторінку чи сайт.' };
+    if ((changes.links as LinksChange).added.every(link => isForeignPlatform(platformFromUrl(link.url)))) return { error: 'Додайте й власний ресурс проєкту: канал, сторінку чи сайт.' };
     // There is nothing to take away or to correct yet.
     if (Object.values(changes).some(value => isObject(value) && ((value.removed as unknown[]).length || (value as LinksChange).changed?.length))) return wrong;
   }

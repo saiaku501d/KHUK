@@ -5,6 +5,7 @@
  * as the local panel; the rarely corrected ones are folded and say in their heading what they hold. It sends only the
  * difference, shown above the button, to the site's Worker (/api/suggestions). What a category means is ticked and locked, as in the panel.
  */
+import { shortAddress } from '../lib/addresses';
 import tagGroups from '../data/tags.json';
 import { isWorking } from '../lib/activity';
 import { channelLinks, type Channel } from '../lib/channels';
@@ -39,11 +40,7 @@ const lists = (key: string): { title?: string; options: SuggestionOption[] }[] =
   ? tagGroups.map(group => ({ title: group.label, options: group.tags.map(tag => ({ value: tag, label: tag, description: (group.descriptions as Partial<Record<string, string>>)[tag] })) }))
   : [{ options: suggestionFields[key].options! }]);
 
-const shortUrl = (url: string) => {
-  const parsed = URL.parse(url);
-  return parsed ? `${parsed.host.replace(/^www\./, '')}${parsed.pathname.replace(/\/$/, '')}` : url;
-};
-const links = channelLinks(channel).map(link => ({ ...link, short: shortUrl(link.url), working: isWorking(link) }));
+const links = channelLinks(channel).map(link => ({ ...link, short: shortAddress(link.url), working: isWorking(link) }));
 // Telegram and YouTube texts are refreshed from the channels themselves (sync:telegram, sync:youtube); a Russian text is not shown here either.
 const textSources = links.filter(link => link.working && !['telegram', 'youtube'].includes(link.platform)).map(link => ({
   ...link, text: channel.sourceDescriptions.find(item => item.url === link.url && item.language !== 'ru')?.text ?? '',

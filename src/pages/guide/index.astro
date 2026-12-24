@@ -9,6 +9,7 @@ import tagGroups from '../../data/tags.json';
 import { readableQuery, type FacetName } from '../../lib/catalog-filter';
 import { channelFacets, publishedChannels, type Channel } from '../../lib/channels';
 import { guideParts } from '../../lib/guide';
+import { suggestionsOpen } from '../../lib/suggestions-setup';
 
 const parts = guideParts(tagGroups);
 const facets = publishedChannels(rawChannels as Channel[]).map(channelFacets);
@@ -24,6 +25,7 @@ const href = (facet: FacetName, value: string) => `/projects/?${readableQuery(ne
       <nav aria-label="Зміст довідника">
         <ul class="contents">
           {parts.map(part => <li><a href={`#${part.id}`}>{part.title}</a></li>)}
+          <li><a href="#resources">Посилання</a></li>
         </ul>
       </nav>
     </header>
@@ -53,6 +55,14 @@ const href = (facet: FacetName, value: string) => `/projects/?${readableQuery(ne
         </div>
       </section>
     ))}
+
+    <section class="resources" aria-labelledby="resources">
+      <h2 id="resources">Посилання</h2>
+      <p><strong>Ресурси</strong> — сторінки, які ведуть самі автори проєкту.</p>
+      <p><strong>Неофіційні ресурси</strong> — сторінки про проєкт, які ведуть інші: профіль перекладача на читанці, стаття у вікі, тег художника на Danbooru.</p>
+      <p><strong>Danbooru</strong> — база ілюстрацій із тегами й фільтрами, яку можна гортати без реєстрації. Роботи туди додають її користувачі, а не каталог; ми посилаємося лише на тег художника.</p>
+      {suggestionsOpen && <p>Ви автор і не хочете такого посилання? Напишіть нам через «Запропонувати правку» на сторінці проєкту — приберемо. Самі роботи може прибрати лише Danbooru.</p>}
+    </section>
   </main>
 </BaseLayout>
 
@@ -78,5 +88,7 @@ const href = (facet: FacetName, value: string) => `/projects/?${readableQuery(ne
   dt a:hover { text-decoration: underline; }
   dd { margin: 2px 0 0; color: var(--text-soft); font-size: .88rem; line-height: 1.5; }
   .count { color: var(--muted); font-weight: 400; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .resources p { margin: 8px 0 0; max-width: 760px; color: var(--text-soft); line-height: 1.55; }
+  .resources strong { color: var(--text); }
   @media (max-width: 600px) { .guide { padding: 18px 14px 28px; } h1 { font-size: 1.6rem; } }
 </style>
