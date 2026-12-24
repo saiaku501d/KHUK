@@ -134,6 +134,8 @@ export const categoryMeanings: Record<string, Meaning> = {
   'Відео': { kinds: ['video'], origin: 'own' },
   // One's own word about others' games, anime and the like; retelling and reposting — «Новини».
   'Огляди': { origin: 'own', activities: ['reviews'] },
+  // The main thing of the project; beside something else it is the activity alone.
+  'Просвіта': { origin: 'own', activities: ['education'] },
   'Переклад': { origin: 'others', activities: ['translations'] },
   'Мерч': { activities: ['merch'] },
   'Спільнота': { activities: ['community'] },
@@ -153,6 +155,7 @@ export const categoryDescriptions: Partial<Record<string, string>> = {
   'Приватне': 'Власники викладають власні відверті фото чи відео.',
   'Відео': 'Власні зняті відео. Відеоогляди й летсплеї — «Огляди».',
   'Огляди': 'Автор сам розповідає про ігри, аніме, манґу чи товари: огляди, відгуки, летсплеї.',
+  'Просвіта': 'Автор сам розповідає про сексуальність: здоровʼя, стосунки, згоду, безпеку практик.',
   'Переклад': 'Переклади чужих робіт українською: манґа, комікси, ігри.',
   'Мерч': 'Продаж товарів: наліпки, друк, костюми.',
   'Спільнота': 'Місце для спілкування: чат, група, сервер.',

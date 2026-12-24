@@ -148,6 +148,14 @@ test('походження: художник, який ще й переклад�
   assert.deepEqual(classification({ ...base, origin: 'both' }).origins, ['own', 'others']);
 });
 
+test('«Просвіта» означає власне й просвітництво; поруч з іншим головним — лише діяльність', () => {
+  const of = more => classification({ ...base, ...more });
+  const main = of({ categories: ['Просвіта'], kinds: ['video'] });
+  assert.deepEqual([main.origins, main.activities, main.kinds], [['own'], ['education'], ['video']]);
+  assert.match(validateChannels([{ ...base, categories: ['Просвіта'], activities: ['education'] }], tagGroups, []).join(), /зайве/);
+  assert.deepEqual(validateChannels([{ ...base, categories: ['Спільнота'], activities: ['education'] }], tagGroups, []), []);
+});
+
 test('«Огляди» — власне слово, «Новини» — чуже: ігри й аніме каже тег, а не категорія', () => {
   const of = changes => classification({ ...base, ...changes });
   const review = of({ categories: ['Огляди'], kinds: ['video'], tags: ['Аніме'] });
