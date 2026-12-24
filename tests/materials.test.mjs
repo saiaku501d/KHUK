@@ -37,12 +37,12 @@ test('матеріали: адреса відео в будь-якому виг�
   assert.deepEqual([video('a', { seconds: 180 }), video('a', { seconds: 181 }), post(1)].map(isShort), [true, false, false]);
   assert.equal(materialTitle('Топ #1 ігор  #shorts #аніме '), 'Топ #1 ігор');
   assert.equal(materialTitle('#shorts'), '#shorts');
-  assert.deepEqual(materialsProblems([video('a', { show: 'corners', type: 'review', tags: ['Ігри'], game: 'Гра', featured: true }), post(1, { gone: '2026-12-02' })], { projects, tags }), []);
+  assert.deepEqual(materialsProblems([video('a', { show: 'corners', type: 'review', tags: ['Ігри'], game: 'Гра', featured: true, unchecked: true }), post(1, { gone: '2026-12-02' })], { projects, tags }), []);
   const problems = materialsProblems([
     video('a'), video('a'), { ...video('b'), url: 'https://youtu.be/bbbbbbbbbbb' }, post(1, { project: 'ch-нема', title: ' ', publishedAt: 'вчора' }),
-    post(2, { show: 'всюди', type: 'x', tags: ['Нема'], game: ' ', featured: false, seconds: 0 }), post(3, { url: 'https://mega.nz/file/1' }),
+    post(2, { show: 'всюди', type: 'x', tags: ['Нема'], game: ' ', featured: false, unchecked: false, seconds: 0 }), post(3, { url: 'https://mega.nz/file/1' }),
   ], { projects, tags });
-  for (const part of ['url двічі', 'url: має бути', 'project:', 'title:', 'publishedAt:', 'show:', 'type:', 'tags:', 'game:', 'featured:', 'seconds:', 'файлообмінники'])
+  for (const part of ['url двічі', 'url: має бути', 'project:', 'title:', 'publishedAt:', 'show:', 'type:', 'tags:', 'game:', 'featured:', 'unchecked:', 'seconds:', 'файлообмінники'])
     assert.ok(problems.some(line => line.includes(part)), part);
 });
 
@@ -151,6 +151,16 @@ test('розбір: змінюються лише змінені рядки, ч�
   assert.deepEqual([rest.changed, rest.materials.map(item => item.show)], [2, ['project', 'corners', 'project']]);
   assert.throws(() => saveChoices(saved.materials, form([row(list[0], { show: 'hidden' })]), { tagOrder: tags }), error => error.status === 409);
   assert.equal(saveChoices(saved.materials, form([row(list[0]), row(list[2], { show: 'hidden' })]), { tagOrder: tags }).changed, 1, 'незмінений рядок зі старого вікна нічого не повертає назад');
+});
+
+test('«Не перевірено»: ставиться й знімається в панелі, лишається після оновлення, рядок не видаляється як порожній', () => {
+  const form = (item, fields) => new URLSearchParams({ 'm.0.url': item.url, 'm.0.was': choiceOf(item), 'm.0.show': item.show ?? '', ...fields });
+  const marked = saveChoices([video('a')], form(video('a'), { 'm.0.show': 'corners', 'm.0.unchecked': '1' }), { tagOrder: tags }).materials;
+  assert.deepEqual(marked, [video('a', { show: 'corners', unchecked: true })]);
+  const found = new Map([['ch-00000001', [{ id: id('a'), title: 'Нова', publishedAt: '2026-12-01T10:00:00Z', seconds: 600 }]]]);
+  assert.equal(withVideos(marked, found, { today: '2026-12-06' })[0].unchecked, true);
+  assert.deepEqual(saveChoices(marked, form(marked[0], {}), { tagOrder: tags }).materials, [video('a', { show: 'corners' })]);
+  assert.equal(saveChoices([video('a')], form(video('a'), { 'm.0.unchecked': '1', rest: 'delete' }), { tagOrder: tags }).removed, 0);
 });
 
 test('видалення: скрипти видаленого не повертають, редактор — може', () => {

@@ -63,7 +63,7 @@
 - Corners (`/corners/<id>/`) are told in `src/lib/corners.ts`: the rule that gathers projects, the filters, the blocks; a new corner is a new entry there. Its list is the
   catalog's own (`CatalogList.astro`, `facet-values.ts`). They show the sorted materials with their themes.
 - `src/data/materials.json` (`src/lib/materials.ts`) holds the projects' videos, devlogs and reviews: addresses and what is known of them, never the materials or their texts.
-  `npm run sync:videos` and `sync:kkhui` fill in the title, the day, the length; `moderatorFields` (where to show, kind, themes, game, featured) are chosen in the panel («Матеріали») and scripts never change them.
+  `npm run sync:videos` and `sync:kkhui` fill in the title, the day, the length; `moderatorFields` (where to show, kind, themes, game, featured, not checked) are chosen in the panel («Матеріали») and scripts never change them.
   Nothing is deleted by scripts: a video gone from YouTube gets `gone`. What the moderator deletes goes to `src/data/materials-removed.json` (with `withoutShorts`, the projects whose
   short videos are not taken): scripts must not bring it back. The page of a project shows all but the hidden, corners only `show: corners`.
 - A link that no longer works keeps its place with `inactive: { since, note? }`; use `isWorking()` (`src/lib/activity.ts`) wherever a living

@@ -41,7 +41,7 @@ export const corners: Corner[] = [
     id: 'games',
     name: 'Ігровий куток',
     lead: 'Хтиві ігри українською: огляди й новини, переклади, вікі, проєкти розробників і добірки за персонажами ігор.',
-    rule: { categories: ['Огляди'], tags: ['Ігри', 'Ґача-ігри', 'HoYoverse', 'Blue Archive'], gameDevelopers: true },
+    rule: { tags: ['Ігри', 'Ґача-ігри', 'HoYoverse', 'Blue Archive'], gameDevelopers: true },
     facets: ['activity', 'kind', 'tag', 'platform', 'status'],
     links: [
       {
@@ -58,7 +58,7 @@ export const corners: Corner[] = [
   {
     id: 'video',
     name: 'Відео',
-    lead: 'Проєкти, що мають канал на YouTube, і їхні останні відео.',
+    lead: 'Проєкти, що мають канал на YouTube, і вибрані відео з них.',
     rule: { youtube: true },
     facets: ['category', 'kind', 'activity', 'tag', 'level', 'status'],
   },

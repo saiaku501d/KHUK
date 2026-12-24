@@ -1,8 +1,40 @@
 {
   "withoutShorts": [
-    "ch-2a512ff7"
+    "ch-05772df7",
+    "ch-2a512ff7",
+    "ch-6118669b",
+    "ch-a0a54c9d",
+    "ch-f5b6e8b2"
   ],
   "removed": [
+    {
+      "url": "https://www.youtube.com/watch?v=47HkQPVnsnw",
+      "project": "ch-f5b6e8b2",
+      "title": "❄️ЦЯ ЗИМА БУДЕ БОЖЕВІЛЬНОЮ! Найочікуваніші аніме 2027",
+      "publishedAt": "2026-12-23T16:12:14Z",
+      "seconds": 733
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=IKPdA95IZu4",
+      "project": "ch-f5b6e8b2",
+      "title": "ЦЕ АНІМЕ, БАТЬКО РЕЗЕРО | Steins;Gate",
+      "publishedAt": "2026-11-11T12:00:12Z",
+      "seconds": 807
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=PbLjqAxqVYw",
+      "project": "ch-6118669b",
+      "title": "Отрута замість Кока-коли | 1й сезон травниці",
+      "publishedAt": "2026-11-05T14:00:11Z",
+      "seconds": 687
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=kpkPFL3y2lQ",
+      "project": "ch-f5b6e8b2",
+      "title": "Артери збожеволіли?! Пандемія фем Малфоя",
+      "publishedAt": "2026-10-14T13:17:33Z",
+      "seconds": 786
+    },
     {
       "url": "https://www.youtube.com/watch?v=b-tMLtLJ97w",
       "project": "ch-2a512ff7",
@@ -11,11 +43,46 @@
       "seconds": 3994
     },
     {
+      "url": "https://www.youtube.com/watch?v=QrmzuWSTv5w",
+      "project": "ch-f5b6e8b2",
+      "title": "🍂ОСІННІЙ СЕЗОН 2026: ЩО ЦЬОГО РАЗУ ПІШЛО НЕ ТАК?",
+      "publishedAt": "2026-09-28T10:14:12Z",
+      "seconds": 769
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=QLptDMtjM_8",
+      "project": "ch-6118669b",
+      "title": "Anime Ukrainian – укрютуб після війни, фембої, три найгірших аніме || Слон в кімнаті ♟️ №1",
+      "publishedAt": "2026-09-27T15:39:57Z",
+      "seconds": 5400
+    },
+    {
       "url": "https://www.youtube.com/watch?v=mlgnf8BAw5A",
       "project": "ch-2a512ff7",
       "title": "Намагаюсю вижити в Project Zomboid",
       "publishedAt": "2026-09-05T06:44:16Z",
       "seconds": 8614
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=JQGtyBZSt6s",
+      "project": "ch-f5b6e8b2",
+      "title": "Її боялись р0сіяни... Таня Дегурчаф — монстр у військовій формі",
+      "publishedAt": "2026-08-25T14:13:40Z",
+      "seconds": 1083
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ydeWZ5Eehco",
+      "project": "ch-f5b6e8b2",
+      "title": "Феномен Реінкарнації безробітного: аніме, що змінило ісекай",
+      "publishedAt": "2026-07-27T13:14:37Z",
+      "seconds": 823
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=711JoRMmw8Q",
+      "project": "ch-f5b6e8b2",
+      "title": "Кінець Аманоґави? Найбільший розкол українського фандабу",
+      "publishedAt": "2026-07-06T12:19:36Z",
+      "seconds": 495
     },
     {
       "url": "https://www.youtube.com/watch?v=M5OU5jjtYDw",
@@ -32,11 +99,32 @@
       "seconds": 759
     },
     {
+      "url": "https://www.youtube.com/watch?v=jRuo0t1Y5XA",
+      "project": "ch-f5b6e8b2",
+      "title": "🔥ТОП АНІМЕ АНОНСІВ ЛІТА 2026 - ШЬОНЕНИ, КЛАСИКА, РОМАНТИКА",
+      "publishedAt": "2026-06-23T15:31:59Z",
+      "seconds": 761
+    },
+    {
       "url": "https://www.youtube.com/watch?v=vLYYBLqsjFE",
       "project": "ch-2a512ff7",
       "title": "В ЩО ГРАТИ? Правда про Isle Legacy та Isle Evrima",
       "publishedAt": "2026-05-28T13:30:22Z",
       "seconds": 793
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=7bsFz71JuPU",
+      "project": "ch-f5b6e8b2",
+      "title": "Чому АНІМАТОРИ п0миrauть від перевтоми?",
+      "publishedAt": "2026-05-24T12:35:02Z",
+      "seconds": 581
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=14LrF4McyPU",
+      "project": "ch-6118669b",
+      "title": "УСПІХ фільму: Людина-бензопила арка Резе (в чому секрет?)",
+      "publishedAt": "2026-05-15T11:55:06Z",
+      "seconds": 576
     },
     {
       "url": "https://www.youtube.com/watch?v=Ufvkvbjjy1c",
@@ -46,6 +134,20 @@
       "seconds": 532
     },
     {
+      "url": "https://www.youtube.com/watch?v=3R1cLX1QAcU",
+      "project": "ch-f5b6e8b2",
+      "title": "🌺АНІМЕ ВЕСНИ 2026 ЯКІ ВАРТО ГЛЯНУТИ! | ft. Yaroslav86",
+      "publishedAt": "2026-04-12T12:51:06Z",
+      "seconds": 634
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=jEYIfYWe5Ho",
+      "project": "ch-6118669b",
+      "title": "Стагнація чи розвиток? | Укранімеютуб |",
+      "publishedAt": "2026-03-25T13:00:06Z",
+      "seconds": 750
+    },
+    {
       "url": "https://www.youtube.com/watch?v=xKIGVS7g_WA",
       "project": "ch-2a512ff7",
       "title": "Виживаю в Long Dark.Вовк вкусив мене за Сраку",
@@ -53,11 +155,32 @@
       "seconds": 905
     },
     {
+      "url": "https://www.youtube.com/watch?v=nFq78256V7E",
+      "project": "ch-f5b6e8b2",
+      "title": "😳ТОП 10 АНІМЕ ЯКІ ВИ ПРОПУСТИЛИ",
+      "publishedAt": "2026-02-23T14:07:40Z",
+      "seconds": 601
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=vQFGTSIXjkU",
+      "project": "ch-6118669b",
+      "title": "Як працює час в Фрірен? (і трішки про Бога)",
+      "publishedAt": "2026-02-22T14:00:06Z",
+      "seconds": 729
+    },
+    {
       "url": "https://www.youtube.com/watch?v=FieTI-3rYd8",
       "project": "ch-2a512ff7",
       "title": "Albion Online незмінний ШЛАК",
       "publishedAt": "2026-02-21T07:00:13Z",
       "seconds": 463
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=XHIyOKAjh64",
+      "project": "ch-6118669b",
+      "title": "ЩО Ж ЦЕ КОЇТЬСЯ?? | Дивимося аніме вочмена",
+      "publishedAt": "2026-02-07T02:12:15Z",
+      "seconds": 7176
     },
     {
       "url": "https://www.youtube.com/watch?v=eCce-cFSs6E",
@@ -81,6 +204,20 @@
       "seconds": 368
     },
     {
+      "url": "https://www.youtube.com/watch?v=VWg7XpS7H2s",
+      "project": "ch-6118669b",
+      "title": "найкращий дебют БОЖЕВІЛЬНОГО автора | Фуджімото 17-26",
+      "publishedAt": "2026-01-18T08:30:30Z",
+      "seconds": 531
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ga4Nqrd0Q2Q",
+      "project": "ch-f5b6e8b2",
+      "title": "🔥ФРІРЕН КОРОТКО | Що треба знати перед 2 сезоном?",
+      "publishedAt": "2026-01-11T14:40:50Z",
+      "seconds": 732
+    },
+    {
       "url": "https://www.youtube.com/watch?v=YJxlfE0CruY",
       "project": "ch-2a512ff7",
       "title": "Шаленство Кобил, ЩО ТАКЕ UMA MUSUME?",
@@ -88,11 +225,137 @@
       "seconds": 448
     },
     {
+      "url": "https://www.youtube.com/watch?v=9_NS547LU2w",
+      "project": "ch-6118669b",
+      "title": "НЕЙМОВІРНІ ПРИГОДИ РОХАНА | Переказ ОВИ |",
+      "publishedAt": "2025-12-24T12:30:26Z",
+      "seconds": 617
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=JrrcDihKNTg",
+      "project": "ch-f5b6e8b2",
+      "title": "🎄НАЙОЧІКУВАНІШІ АНІМЕ ЗИМИ 2026 | ft. Yaroslav86",
+      "publishedAt": "2025-12-19T13:00:48Z",
+      "seconds": 821
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Nd-xmlQRiQU",
+      "project": "ch-6118669b",
+      "title": "Північний потік",
+      "publishedAt": "2025-12-16T11:31:13Z",
+      "seconds": 7422
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ou2Ua27bMQ8",
+      "project": "ch-6118669b",
+      "title": "Північний потік 2 (дивимося перші відео аніме блогерів)",
+      "publishedAt": "2025-12-16T11:31:04Z",
+      "seconds": 4544
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=tD8JeY67Ndg",
+      "project": "ch-f5b6e8b2",
+      "title": "😳Я купив підписку на аніме, і побачене мене здивувало...",
+      "publishedAt": "2025-11-28T13:15:20Z",
+      "seconds": 557
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=dcVrFlSGgC4",
+      "project": "ch-6118669b",
+      "title": "Огляд-анотація до першої частини ДжоДжо",
+      "publishedAt": "2025-11-19T12:55:53Z",
+      "seconds": 727
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=wLlGrUaK_oQ",
+      "project": "ch-f5b6e8b2",
+      "title": "❤️ВАМПІРИ ДОБРЯКИ І ХЛОПЧИК В ТРУСІКАХ",
+      "publishedAt": "2025-11-08T14:16:45Z",
+      "seconds": 601
+    },
+    {
       "url": "https://www.youtube.com/watch?v=9A_jSDZkQn0",
       "project": "ch-2a512ff7",
       "title": "ЯК Я ВИЖИВ В THE ISLE EVRIMA?",
       "publishedAt": "2025-11-08T10:30:05Z",
       "seconds": 705
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=1MyTKwG3v9w",
+      "project": "ch-f5b6e8b2",
+      "title": "🍂НАЙЦІКАВІШІ АНІМЕ АНОНСИ ОСЕНІ 2025",
+      "publishedAt": "2025-10-18T13:17:30Z",
+      "seconds": 497
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Loe-iRqTlq0",
+      "project": "ch-f5b6e8b2",
+      "title": "🤡РЕВАНШ р0СІЙСЬКОГО АНІМЕ КОМ'ЮНІТІ В УКРАЇНІ",
+      "publishedAt": "2025-09-07T13:17:09Z",
+      "seconds": 495
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=7ZkyvYCsEwg",
+      "project": "ch-6118669b",
+      "title": "ANIME WATCHMAN - Слон в кімнаті [Пілотний випуск]",
+      "publishedAt": "2025-08-28T09:00:11Z",
+      "seconds": 1671
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=LJRjqG4b_oE",
+      "project": "ch-f5b6e8b2",
+      "title": "ПЕРЕВІРИВ ЧИ АКТУАЛЬНІ АНІМЕ 90-Х ЗАРАЗ | ТОП 10 ОЛДОТИ",
+      "publishedAt": "2025-08-24T12:59:55Z",
+      "seconds": 622
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=lbTHDBqP2HM",
+      "project": "ch-6118669b",
+      "title": "в Акане H2O | Oshi no ko 2",
+      "publishedAt": "2025-08-13T09:01:13Z",
+      "seconds": 642
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=NsN6-HQqJOk",
+      "project": "ch-f5b6e8b2",
+      "title": "💋ЧОМУ В ЯПОНІЇ БОЯЛИСЯ ҐЯРУ?",
+      "publishedAt": "2025-07-31T13:21:33Z",
+      "seconds": 503
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=zlwhVyOa3Qo",
+      "project": "ch-6118669b",
+      "title": "МІРЯЄМО ОЧІ ВАШИХ ВАЙФУ! [Людина-Бензопила]",
+      "publishedAt": "2025-07-30T09:01:26Z",
+      "seconds": 679
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=4Pxm9oCHqek",
+      "project": "ch-f5b6e8b2",
+      "title": "🔥ЦІ 10 АНІМЕ ЛІТА 2025 ТЕБЕ ЗДИВУЮТЬ!",
+      "publishedAt": "2025-07-16T14:39:03Z",
+      "seconds": 572
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=CP_PXPenoqg",
+      "project": "ch-6118669b",
+      "title": "Пуш-апи зло!!",
+      "publishedAt": "2025-06-23T09:00:14Z",
+      "seconds": 660
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=fLx97LQbCVA",
+      "project": "ch-f5b6e8b2",
+      "title": "😳НЕПРИСТОЙНО ХТИВЕ АНІМЕ",
+      "publishedAt": "2025-06-21T13:49:49Z",
+      "seconds": 541
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=-KjTIHKp6KI",
+      "project": "ch-6118669b",
+      "title": "оголений майор ;)",
+      "publishedAt": "2025-06-09T10:00:00Z",
+      "seconds": 555
     },
     {
       "url": "https://www.youtube.com/watch?v=27zcZ5ov6L4",
@@ -109,6 +372,13 @@
       "seconds": 316
     },
     {
+      "url": "https://www.youtube.com/watch?v=oorhGrwWL3I",
+      "project": "ch-6118669b",
+      "title": "в Рубі вода | Oshi no ko",
+      "publishedAt": "2025-05-25T10:15:05Z",
+      "seconds": 672
+    },
+    {
       "url": "https://www.youtube.com/watch?v=7y7kuQnH5Tw",
       "project": "ch-2a512ff7",
       "title": "Ця ГРА змогла мене НАЛЯКАТИ (Huntsman)",
@@ -123,6 +393,20 @@
       "seconds": 243
     },
     {
+      "url": "https://www.youtube.com/watch?v=-DGWrAkOY9Y",
+      "project": "ch-f5b6e8b2",
+      "title": "😳АЙСБЕРГ ФРІРЕН: ТАЄМНІ ТЕОРІЇ, ФАКТИ, ДУМКИ",
+      "publishedAt": "2025-05-11T13:54:16Z",
+      "seconds": 601
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=GOYPXbyVZCs",
+      "project": "ch-6118669b",
+      "title": "боччі зе кок",
+      "publishedAt": "2025-05-11T09:32:00Z",
+      "seconds": 667
+    },
+    {
       "url": "https://www.youtube.com/watch?v=0E04E-EB-ZA",
       "project": "ch-2a512ff7",
       "title": "Ця гра ЗНИЩИЛА мою психіку… Spooky’s Jump Scare Mansion Українською",
@@ -130,11 +414,25 @@
       "seconds": 422
     },
     {
+      "url": "https://www.youtube.com/watch?v=WHSfJfkQUL0",
+      "project": "ch-6118669b",
+      "title": "Сесбіан лекс",
+      "publishedAt": "2025-04-28T09:00:50Z",
+      "seconds": 577
+    },
+    {
       "url": "https://www.youtube.com/watch?v=i69oSZwnlRQ",
       "project": "ch-2a512ff7",
       "title": "Що сталось з Mortal ONLINE 2? Гра для МАЗОХИСТІВ",
       "publishedAt": "2025-04-27T06:45:03Z",
       "seconds": 532
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=EwjBkOiqKsY",
+      "project": "ch-6118669b",
+      "title": "Хuлі тобі не спиться?",
+      "publishedAt": "2025-04-13T09:11:00Z",
+      "seconds": 503
     },
     {
       "url": "https://www.youtube.com/watch?v=TbwYzWVq74Y",
@@ -151,11 +449,564 @@
       "seconds": 1581
     },
     {
+      "url": "https://www.youtube.com/watch?v=ooA9btK0O6Y",
+      "project": "ch-6118669b",
+      "title": "Тільки НЕГІДНИК не заплаче!",
+      "publishedAt": "2025-03-18T14:00:06Z",
+      "seconds": 311
+    },
+    {
       "url": "https://www.youtube.com/watch?v=RPpXFeuiNUM",
       "project": "ch-2a512ff7",
       "title": "Чому я більше ніколи не повернусь до цієї гри.Albion Online",
       "publishedAt": "2025-03-16T20:55:35Z",
       "seconds": 714
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=QI6OQBAMaWI",
+      "project": "ch-f5b6e8b2",
+      "title": "🤬Укр. блогінг ДНО, але...",
+      "publishedAt": "2025-03-05T14:46:15Z",
+      "seconds": 506
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=UTL6URP_rVg",
+      "project": "ch-6118669b",
+      "title": "Мій перший раз... з ТАКИМ 👀",
+      "publishedAt": "2025-02-21T14:45:06Z",
+      "seconds": 319
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=KRUKRI24WTY",
+      "project": "ch-f5b6e8b2",
+      "title": "🥶АЙСБЕРГ МОНОЛОГ ТРАВНИЦІ : АС&КСУАЛЬНІСТЬ, СИН ІМПЕРАТОРА, ПАЛАЦОВІ ІНТРИГИ",
+      "publishedAt": "2025-02-16T13:32:07Z",
+      "seconds": 646
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ETTnnMqgMjQ",
+      "project": "ch-6118669b",
+      "title": "ШІ ВБИВАЄ АНІМЕ чи ні?",
+      "publishedAt": "2025-02-04T15:00:06Z",
+      "seconds": 398
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ERiWAL3LjLw",
+      "project": "ch-f5b6e8b2",
+      "title": "🔥ТИ СПРАВЖНІЙ АНІМЕШНИК ЯКЩО ВИКУПАЄШ ЗА ЦІ АНІМЕ МЕМИ",
+      "publishedAt": "2025-01-28T14:22:55Z",
+      "seconds": 656
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=_gLRnr32c1U",
+      "project": "ch-6118669b",
+      "title": "ЦЕ АНІМЕ зробило з мене САДИСТА!!!",
+      "publishedAt": "2025-01-17T15:00:06Z",
+      "seconds": 304
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=na_zYk9W92w",
+      "project": "ch-6118669b",
+      "title": "КАПІТУЛЯЦІЯ КОХАННЯ | Каґуя хоче, щоб їй зізналися",
+      "publishedAt": "2025-01-03T13:30:06Z",
+      "seconds": 359
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=TLEmfXV4skA",
+      "project": "ch-f5b6e8b2",
+      "title": "🥶ЧОМУ БЕРСЕРК НІКОЛИ НЕ ЕКРАНІЗУЮТЬ?",
+      "publishedAt": "2024-12-20T14:38:28Z",
+      "seconds": 500
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=W62--av30AI",
+      "project": "ch-f5b6e8b2",
+      "title": "🤡Я ненавиджу ЦИХ блогерів",
+      "publishedAt": "2024-12-03T14:24:15Z",
+      "seconds": 426
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=L6hs1e_HlG4",
+      "project": "ch-6118669b",
+      "title": "ТИ НЕ ЗРОЗУМІВ ФАНСЕРВІС!! (в аніме)",
+      "publishedAt": "2024-11-26T14:00:22Z",
+      "seconds": 377
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=HamF0vtNFjw",
+      "project": "ch-6118669b",
+      "title": "ЦЬОГО ФІЛЬМУ НЕ ІСНУЄ! | ДжоДжо (2007)",
+      "publishedAt": "2024-11-16T11:00:06Z",
+      "seconds": 318
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Rb1mXEIFjOI",
+      "project": "ch-f5b6e8b2",
+      "title": "🤬АНІМЕ зробило ЦЕ зі МНОЮ! ЯК АНІМЕ ВПЛИВАЄ НА ТЕБЕ?",
+      "publishedAt": "2024-11-15T14:28:00Z",
+      "seconds": 601
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=3YzTm-R81i4",
+      "project": "ch-6118669b",
+      "title": "НАЙГІРШИЙ Айсберг Самітниці-рокер 🤘 [1 частина]",
+      "publishedAt": "2024-11-01T15:00:06Z",
+      "seconds": 285
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=96MTGeR0gMM",
+      "project": "ch-f5b6e8b2",
+      "title": "⚡️ТОП 10 АНІМЕ ЯКІ ВИ ПРОПУСТИЛИ | ТИ ПОВИНЕН ЇХ ГЛЯНУТИ!",
+      "publishedAt": "2024-10-24T13:17:24Z",
+      "seconds": 713
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=gRR2tOyjWVE",
+      "project": "ch-f5b6e8b2",
+      "title": "🦊ХТО ТАКІ КВАДРОБЕРИ? | ВІД МЕМУ ДО РЕАЛЬНОСТІ",
+      "publishedAt": "2024-10-04T11:07:07Z",
+      "seconds": 430
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=iEtHpBZwO58",
+      "project": "ch-f5b6e8b2",
+      "title": "💔Я ПОДИВИВСЯ НАЙГІРШЕ ЮРІ АНІМЕ",
+      "publishedAt": "2024-09-19T12:22:02Z",
+      "seconds": 581
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=B0h2BtR7-4I",
+      "project": "ch-f5b6e8b2",
+      "title": "🤡р0осійські БЛОГЕРИ НЕ ЗНИКНУТЬ, І ОТ ЧОМУ... | ПОПУЛІЗМ УКР. ЮТУБУ",
+      "publishedAt": "2024-08-30T10:50:04Z",
+      "seconds": 514
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ahe_jK7iAbQ",
+      "project": "ch-f5b6e8b2",
+      "title": "🔥ТОП 10 СМІШНИХ АНІМЕ ЯКІ ВАМ ВАРТО ГЛЯНУТИ",
+      "publishedAt": "2024-08-08T12:12:18Z",
+      "seconds": 661
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=r74fVYlmuvI",
+      "project": "ch-05772df7",
+      "title": "Трейлер яою \"Так, ні, можливо... / Yes ka No ka Hanbun ka\"  озвучена повнометражка 18+",
+      "publishedAt": "2024-07-16T10:58:00Z",
+      "seconds": 214
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=tj2M8xvhYFM",
+      "project": "ch-f5b6e8b2",
+      "title": "🤬ДНО ДЕМОН СЛЕЄРА | Чому так все погано?",
+      "publishedAt": "2024-07-02T13:56:06Z",
+      "seconds": 454
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Qu2Ar4bmQk4",
+      "project": "ch-f5b6e8b2",
+      "title": "😳ТОП 10 АНІМЕ ЯКИХ ВИ ЩЕ НЕ БАЧИЛИ",
+      "publishedAt": "2024-06-18T14:04:09Z",
+      "seconds": 643
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=qBbuOvP1u-g",
+      "project": "ch-f5b6e8b2",
+      "title": "🔥ЖИТОМИРСЬКІ ПРИГОДИ ШАЛЕНОГО БДЖІЛА",
+      "publishedAt": "2024-06-01T16:44:11Z",
+      "seconds": 606
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=eOqRiVlF1GM",
+      "project": "ch-f5b6e8b2",
+      "title": "😡ЧОМУ В АНІМЕ УСІ ВОЛАЮТЬ? ЯПОНСЬКИЙ КРІНЖ",
+      "publishedAt": "2024-05-09T14:27:44Z",
+      "seconds": 486
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=0Kgrq6dgYhg",
+      "project": "ch-f5b6e8b2",
+      "title": "🤯ТОП ПРОБЛЕМА НАШОГО АНІМЕ ЮТУБУ | КОГО ПОДИВИТИСЯ?",
+      "publishedAt": "2024-04-15T14:53:36Z",
+      "seconds": 501
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=jF2EGtuPdNU",
+      "project": "ch-f5b6e8b2",
+      "title": "🔥ТОП 10 АНІМЕ ЯКІ ВИ ПРОҐАВИЛИ",
+      "publishedAt": "2024-03-29T15:02:06Z",
+      "seconds": 785
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=HD3ZHnnOvbk",
+      "project": "ch-f5b6e8b2",
+      "title": "🤯ПЕРЕЛОМНИЙ МОМЕНТ В НАШОМУ ДИТИНСТВІ",
+      "publishedAt": "2024-03-10T14:42:06Z",
+      "seconds": 452
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ew-bm26s1Hg",
+      "project": "ch-6118669b",
+      "title": "ОСКАР у світі АНІМЕ? | Результати Anime Awards 2024",
+      "publishedAt": "2024-03-07T12:49:19Z",
+      "seconds": 226
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=FZZgSMTf7Ig",
+      "project": "ch-05772df7",
+      "title": "Дівоча Секта ~Невинні Коханці~",
+      "publishedAt": "2024-03-02T10:04:42Z",
+      "seconds": 232
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=etrTno2v2qw",
+      "project": "ch-f5b6e8b2",
+      "title": "⚡️ФРІРЕН НЕЙМОВІРНА, АЛЕ Є ПРОБЛЕМИ... | ОГЛЯД ФРІРЕН",
+      "publishedAt": "2024-02-22T14:15:21Z",
+      "seconds": 463
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=O_PWAD51ZSo",
+      "project": "ch-f5b6e8b2",
+      "title": "🤡р0СІЙСЬКИЙ АНІМЕ  СЕГМЕНТ  -  ЗЛО",
+      "publishedAt": "2024-01-12T13:21:53Z",
+      "seconds": 361
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=-ur9rhSVNF4",
+      "project": "ch-f5b6e8b2",
+      "title": "❄️УКРАЇНСЬКІ АНІМЕ МЕМИ | НОВОРІЧНИЙ РОЗІГРАШ | Tik Tok та інші🎄",
+      "publishedAt": "2023-12-24T12:31:28Z",
+      "seconds": 701
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ByIYW5ba3ls",
+      "project": "ch-f5b6e8b2",
+      "title": "🤩АНІМЕ УКРАЇНСЬКОЮ МОЖНА ПОДИВИТИСЯ ТУТ! 🇺🇦",
+      "publishedAt": "2023-11-06T14:54:10Z",
+      "seconds": 421
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=IC0YEDlMFoQ",
+      "project": "ch-f5b6e8b2",
+      "title": "ПСИХОЛОГІЯ АНІМЕ☠️",
+      "publishedAt": "2023-09-25T14:18:56Z",
+      "seconds": 337
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=TQHkmCbPCxw",
+      "project": "ch-f5b6e8b2",
+      "title": "🤯РЕІНКАРНАЦІЯ БЕЗРОБІТНОГО ЦЕ ЖАХ? СЕЗОН 2",
+      "publishedAt": "2023-09-06T13:30:16Z",
+      "seconds": 428
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=DmB4H8qFDCQ",
+      "project": "ch-f5b6e8b2",
+      "title": "Дарую РАДІСТЬ за 11 ХВИЛИН 🤯🤣",
+      "publishedAt": "2023-08-15T12:42:52Z",
+      "seconds": 663
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=HhUHGhSycFo",
+      "project": "ch-f5b6e8b2",
+      "title": "ОТОЧЕННЯ ВАС ХЕЙТИТЬ ЗА ЦЕ?🤯",
+      "publishedAt": "2023-07-27T13:39:08Z",
+      "seconds": 543
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=LuQf7yliE7s",
+      "project": "ch-f5b6e8b2",
+      "title": "ЧОМУ АНІМЕ НАБРИДАЄ?🤔( ft. @kefirnuy   @MikeTVUA   @palyanitsia   @MangUA  та інші)",
+      "publishedAt": "2023-07-05T14:32:20Z",
+      "seconds": 615
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=RAwNsJfZFNQ",
+      "project": "ch-f5b6e8b2",
+      "title": "ТИ не справжній АНІМЕШНИК, якщо не засміявся з ЦЬОГО💔",
+      "publishedAt": "2023-06-14T14:27:46Z",
+      "seconds": 685
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Vv1vx8psb4I",
+      "project": "ch-f5b6e8b2",
+      "title": "ТОП 8 АНІМЕ ЖАХІВ",
+      "publishedAt": "2023-05-26T15:21:52Z",
+      "seconds": 421
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ggoKqE6jVUE",
+      "project": "ch-f5b6e8b2",
+      "title": "ТОП 9 ВАРТОВИХ ГРОБНИЦІ НАЗАРІК | АНІМЕ OVERLORD",
+      "publishedAt": "2023-05-12T14:50:31Z",
+      "seconds": 666
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=eNph0SRD0aE",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ МЕМИ УКРАЇНСЬКОЮ | ТікТок, Інстаграм, Телеграм та інші",
+      "publishedAt": "2023-04-16T13:31:38Z",
+      "seconds": 578
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=wDe9ywz-3LQ",
+      "project": "ch-f5b6e8b2",
+      "title": "🤯АНІМЕ ЗМУШУЄ ДЕГРАДУВАТИ? | РЕТРООГЛЯД КРІНЖОВИХ НОВИН ПРО АНІМЕ",
+      "publishedAt": "2023-04-02T14:02:23Z",
+      "seconds": 523
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=-hyagp4BlOU",
+      "project": "ch-f5b6e8b2",
+      "title": "\"ЖІНОЧА БІЛИЗНА\" ГАРЯЧЕ АНІМЕ ЗА 12 ХВИЛИН | Френдлі фемелі версія",
+      "publishedAt": "2023-03-22T13:37:51Z",
+      "seconds": 720
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Ea3WTPlJybY",
+      "project": "ch-f5b6e8b2",
+      "title": "УКРАЇНСЬКІ АНІМЕ МЕМИ | ТікТок та інші",
+      "publishedAt": "2023-03-06T15:40:03Z",
+      "seconds": 619
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ZDJZxWshq1k",
+      "project": "ch-f5b6e8b2",
+      "title": "ЦЕ АНІМЕ ПЕРЕВЕРНЕ ВАШ МОЗОК | САМІТНИЦЯ РОКЕР ОГЛЯД",
+      "publishedAt": "2023-02-17T15:56:17Z",
+      "seconds": 443
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=bXMC0CMi228",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ знищує р0СІЯН?",
+      "publishedAt": "2023-02-03T15:54:37Z",
+      "seconds": 649
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=JtukamcA03A",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ про яке ВСІ ЗАБУЛИ | Devil May Cry | Огляд українською",
+      "publishedAt": "2023-01-20T16:50:56Z",
+      "seconds": 557
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=R-v6AmGlk2M",
+      "project": "ch-f5b6e8b2",
+      "title": "ЦЕ ВІДЕО тебе РОЗСМІШИТЬ | АНІМЕ МЕМИ УКРАЇНСЬКОЮ",
+      "publishedAt": "2022-12-29T16:50:35Z",
+      "seconds": 566
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=oAw0HMwaZqE",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ ЯКІ НЕ ВАРТІ ТВОЄЇ УВАГИ | ТОП 5 ПЕРЕОЦІНЕНИХ МНОЮ АНІМЕ",
+      "publishedAt": "2022-12-02T16:48:52Z",
+      "seconds": 662
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Gj6ZB-2_Yto",
+      "project": "ch-f5b6e8b2",
+      "title": "АІНЗ ТУПИЙ? ЗАРАЗ РОЗБЕРЕМОСЯ / OVERLORD",
+      "publishedAt": "2022-11-04T16:51:04Z",
+      "seconds": 571
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=7XHXypDuhWE",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ ЯКІ ДОПОМОЖУТЬ УКРАЇНЦЯМ ВІДВОЛІКТИСЯ / ТОП 8 / ЗБІР НА ЗСУ",
+      "publishedAt": "2022-10-20T15:40:14Z",
+      "seconds": 541
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=F4gP3TGJw5s",
+      "project": "ch-f5b6e8b2",
+      "title": "ЧИ ВАРТО ДИВИТИСЯ ПОКЛИК НОЧІ? ХЕНТАЙ? ФАНСЕРВІС? ВАЙБ? / ОГЛЯД АНІМЕ УКРАЇНСЬКОЮ (Без спойлерів)",
+      "publishedAt": "2022-09-30T15:56:03Z",
+      "seconds": 422
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ipNy_L30nVU",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ ПЕРЕОЗВУЧКА, ДЯДЕЧКО З ІНШОГО СВІТУ 2 СЕРІЇ ЗА 7 ХВИЛИН /  Isekai Ojisan",
+      "publishedAt": "2022-09-16T16:11:22Z",
+      "seconds": 323
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ku171b0QOr0",
+      "project": "ch-f5b6e8b2",
+      "title": "ДВОРФИ СВІТУ OVERLORD, ІСТОРІЯ, УСТРІЙ, РУННА МАГІЯ ТА ЧОМУ АІНЗ НЕЮ ЗАЦІКАВИВСЯ? 4 СЕЗОН",
+      "publishedAt": "2022-09-02T15:59:37Z",
+      "seconds": 532
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=4mjN6L1cdqw",
+      "project": "ch-f5b6e8b2",
+      "title": "ФЛОК ЦЕ НОВИЙ ЕРВІН? ПАТРІОТ ЕЛДІЇ ЧИ ТИРАН? РОЗБІР ПЕРСОНАЖА // АТАКА ТИТАНІВ // 3й ТА 4й СЕЗОН",
+      "publishedAt": "2022-08-19T15:59:30Z",
+      "seconds": 611
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=fBp4bRT0KK0",
+      "project": "ch-f5b6e8b2",
+      "title": "OVERLORD ІСТОРІЯ СВІТУ ДО ПРИБУТТЯ АІНЗА / ПОДІЇ В АНІМЕ / ІНШІ ГРАВЦІ ТА ЛОР (Без спойлерів)",
+      "publishedAt": "2022-08-04T16:13:28Z",
+      "seconds": 664
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=3MBtxXsnC28",
+      "project": "ch-f5b6e8b2",
+      "title": "ТОП 5 ФАНДАБ КОМАНД ВІД АНІУКРА//АНІМЕ УКРАЇНСЬКОЮ//ОЗВУЧКА",
+      "publishedAt": "2022-07-22T16:10:35Z",
+      "seconds": 508
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=eLATB9z91BQ",
+      "project": "ch-f5b6e8b2",
+      "title": "ВАНПАНЧМЕН МАЛОВІДОМІ ДЕТАЛІ ТА ФАКТИ В АНІМЕ, АБО КОРОТКО ПРО ТЕ ПРИЧОМУ ТУТ ГРУДИ",
+      "publishedAt": "2022-07-08T15:55:07Z",
+      "seconds": 383
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=pBdccJPgT2A",
+      "project": "ch-f5b6e8b2",
+      "title": "[ВІДЕО-МАНГА] ТАРАС ШЕВЧЕНКО: НЕВІДОМА ІСТОРІЯ РОЗДІЛ: 1 \"Твоє лице\" (Озвучка) // Аніме українською",
+      "publishedAt": "2022-06-21T16:21:47Z",
+      "seconds": 619
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=j6m7I8u2dLA",
+      "project": "ch-f5b6e8b2",
+      "title": "ПРОПАГАНДА В АНІМЕ? ПОРІВНЮЮ АНІМЕ З 40х ТА МУЛЬТ СВЄРХДЕРЖАВИ",
+      "publishedAt": "2022-06-02T16:21:28Z",
+      "seconds": 373
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ibUWdjbXoIE",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ НОВИНИ, СІМ'Я ШПИГУНА ТА МОЇ ДУМКИ НА РАХУНОК УКРАЇНСЬКОГО ДАБЕРСТВА (Без сценарію)",
+      "publishedAt": "2022-05-08T10:39:32Z",
+      "seconds": 559
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=kvXG_ZmIOYI",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ ПЕРЕОЗВУЧКА, ЗЛА ТЕТЯНКА ЇДЕ В ЧОРНОБАЇВКУ 🇺🇦",
+      "publishedAt": "2022-04-03T14:05:27Z",
+      "seconds": 491
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=45RxJ1wUseU",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ НОВИНИ, КАНАЛ, FanVoxUA, ВАКАНІМ, Я ЖИВИЙ",
+      "publishedAt": "2022-03-18T18:49:10Z",
+      "seconds": 334
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=TRgKek4HhGU",
+      "project": "ch-f5b6e8b2",
+      "title": "Добірка аніме приколів №40 AMV,GIF,COUB",
+      "publishedAt": "2021-09-02T14:20:28Z",
+      "seconds": 305
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=onU-BIcdlfk",
+      "project": "ch-f5b6e8b2",
+      "title": "НЕВЖЕ АНІМЕ ЗНОВУ ХОЧУТЬ ЗАБОРОНИТИ В УКРАЇНІ? АБО НАВІЩО ПОТРІБНІ ПЕТИЦІЇ",
+      "publishedAt": "2021-06-11T11:58:33Z",
+      "seconds": 301
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=CfugzzsGjAI",
+      "project": "ch-f5b6e8b2",
+      "title": "ВНЕСОК QTV?? ІСТОРІЯ ПОЯВИ НАРУТО В УКРАЇНІ ТА ЙОГО ВПЛИВ НА СУСПІЛЬСТВО",
+      "publishedAt": "2021-04-17T10:35:28Z",
+      "seconds": 301
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=pjuOHxxp4RI",
+      "project": "ch-f5b6e8b2",
+      "title": "ТОП 5 АНІМЕ ПРО ПОСТАПОКАЛІПСИС #2",
+      "publishedAt": "2021-03-26T11:14:46Z",
+      "seconds": 350
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=9oojnP0sCdU",
+      "project": "ch-f5b6e8b2",
+      "title": "ТИ ШО? ДИВИШСЯ АНІМЕ МЕМИ?",
+      "publishedAt": "2021-03-19T11:21:47Z",
+      "seconds": 259
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=hda1Xy1WQLc",
+      "project": "ch-f5b6e8b2",
+      "title": "АНІМЕ ЗАБОРОНЯТЬ В УКРАЇНІ? І ДО ЧОГО ТУТ КуйТВ?",
+      "publishedAt": "2021-02-05T13:51:51Z",
+      "seconds": 287
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=oYUb4jUTUvM",
+      "project": "ch-f5b6e8b2",
+      "title": "РЕЗЕРО 2 ЗА 8 ХВИЛИН УКРАЇНСЬКОЮ / ВІТАННЯ З НОВИМ РОКОМ",
+      "publishedAt": "2020-12-25T11:07:53Z",
+      "seconds": 499
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=3H61sZHz5_o",
+      "project": "ch-f5b6e8b2",
+      "title": "РЕАКЦІЯ АМЕРЕКАНЦІВ НА СМЕРТЬ ЕРВІНА І АРМІНА, АТАКА ТИТАНІВ УКРАЇНСЬКОЮ",
+      "publishedAt": "2020-12-18T13:29:13Z",
+      "seconds": 386
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=t8fr2FoTMQU",
+      "project": "ch-f5b6e8b2",
+      "title": "ОГЛЯД НА ОЛДОВИЙ ХЕНТАЙ PANCHIRA TEACHER/ПІД СПІДНИЦЕЮ ВЧИТЕЛЬКИ",
+      "publishedAt": "2020-07-18T10:39:38Z",
+      "seconds": 267
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=591pC7urWMU",
+      "project": "ch-f5b6e8b2",
+      "title": "ОЦЕ ТАК АНІМЕ МЕМИ",
+      "publishedAt": "2020-06-05T08:56:31Z",
+      "seconds": 277
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=UEf9PXTW7tI",
+      "project": "ch-f5b6e8b2",
+      "title": "МОЯ НЕЙМОВІРНА ІСТОРІЯ ПЕРЕРОДЖЕННЯ В АНІМЕШНИКА (#MyAnimeStory)",
+      "publishedAt": "2020-04-24T11:13:24Z",
+      "seconds": 303
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=xyZ7GVHWINk",
+      "project": "ch-f5b6e8b2",
+      "title": "НЕТФЛІКС І АНІМЕ, ТАЙВАНСЬКІ ХЕНТАЙ РОЗРОБКИ, СЛИЗ, ВАМПІРИ, ТА ОБЬЄДНАННЯ//АНІМЕ І НЕ ТІЛЬКИ НОВИНИ",
+      "publishedAt": "2020-02-28T12:39:02Z",
+      "seconds": 261
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=V_tg9T6mqcs",
+      "project": "ch-f5b6e8b2",
+      "title": "「AMV」 (UkrTrashDub)  Mistmorn – Сподіваюсь, з тобою все гаразд",
+      "publishedAt": "2019-10-30T18:48:58Z",
+      "seconds": 181
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=5dqMWhVU6UI",
+      "project": "ch-f5b6e8b2",
+      "title": "ОЛДОВІ АНІМЕ МЕМИ",
+      "publishedAt": "2019-10-25T13:58:58Z",
+      "seconds": 303
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=lkx-fqBZnyw",
+      "project": "ch-f5b6e8b2",
+      "title": "「AMV」(UkrTrashDub) Did'Ko -  Neverland",
+      "publishedAt": "2019-10-02T10:03:08Z",
+      "seconds": 241
     }
   ]
 }
