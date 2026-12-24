@@ -155,7 +155,10 @@ test('технічний рядок: «Додано» завжди, «↻» — 
   assert.deepEqual(recordStamp({ submittedAt: null, updatedAt: '2026-12-17T10:00:00+02:00' }), { added: null, updated: '2026-12-17T10:00:00+02:00' });
   assert.equal(recordStamp({ submittedAt: null, updatedAt: null }), null);
   assert.equal(shortDate('2026-09-04T23:30:00Z'), '05.09.2026', 'за київським часом');
-  assert.match(file('src/pages/projects/[slug].astro'), /<PageToolbar /);
+  // The day of the last change is in the button, the day it was added is a row of the history in the side panel.
+  const page = file('src/pages/projects/[slug].astro');
+  assert.match(page, /<PageToolbar submittedAt=\{channel\.submittedAt\} updatedAt=\{channel\.updatedAt\}>/);
+  assert.doesNotMatch(file('src/components/PageToolbar.astro'), />\s*Додано:/);
 });
 
 test('екран 18+ на кожній сторінці і підтвердження на рік', () => {

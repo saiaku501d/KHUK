@@ -55,7 +55,7 @@
   («Взяти, NSFW» — marked explicit). `coverNsfw` belongs to that very cover; explicit covers are shown, `censorNsfwCovers`
   (`src/lib/channels.ts`) hides them all at once.
 - The catalog's search looks through `searchTexts()` (`src/lib/search-texts.ts`): a new field shown on the project page goes there too. Spelling and transliteration are in `src/lib/catalog-search.ts`.
-- When a record changes, set its `updatedAt` (the page's technical row shows it as «↻ <date>», before «Додано: <date>»). Links stay in the display order
+- When a record changes, set its `updatedAt` (the page's technical row shows it in the button of the side panel; when the project was added is the last row of its history). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
 - `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`
   the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`

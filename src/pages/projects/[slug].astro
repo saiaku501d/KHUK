@@ -43,6 +43,8 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
 
 <BaseLayout title={channel.name} description={`${channel.name}: ${description}`}>
   <main class="page">
+    <PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt}><LocalEditLink id={channel.id} /></PageToolbar>
+
     <article class="project">
       <div class="body">
         <header class="head">
@@ -82,7 +84,6 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
             </section>
           )}
         </div>
-        <div class="tools"><PageToolbar submittedAt={channel.submittedAt} updatedAt={channel.updatedAt} history><LocalEditLink id={channel.id} /></PageToolbar></div>
       </aside>
     </article>
     <EditHistory id={channel.id} suggest={suggestionsOpen ? suggestPath(channel) : undefined} rows={history} />
@@ -90,7 +91,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
 </BaseLayout>
 
 <style>
-  .page { max-width: var(--page-width); margin: 0 auto; padding: 24px 24px 28px; box-sizing: border-box; }
+  .page { max-width: var(--page-width); margin: 0 auto; padding: 14px 24px 28px; box-sizing: border-box; }
   /*
    * Three columns: the cover with the tags under it, the text and the materials, the links. Narrower, the links go under the
    * description; on a phone everything is one column with a small cover beside the name.
@@ -100,13 +101,11 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .body { grid-area: body; min-width: 0; }
   .side { grid-area: side; min-width: 0; }
   .tags { margin-top: 16px; min-width: 0; }
-  .head, .text, .resources, .materials, .tools { min-width: 0; }
+  .head, .text, .resources, .materials { min-width: 0; }
   .commissions { margin-top: 22px; }
   .commissions h2 { margin: 0 0 6px; font-size: 1.05rem; }
   .commissions a { color: var(--link); font-size: .92rem; }
   .commissions p { margin: 4px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
-  .tools { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .tools :global(.page-toolbar) { justify-content: flex-start; }
   h1 { margin: 0; font-size: 2.1rem; line-height: 1.2; overflow-wrap: anywhere; }
   .eyebrow { margin: 0 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .eyebrow a { color: var(--link); text-decoration: none; }
@@ -120,19 +119,18 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .comment h2 { font-size: 1rem; margin: 14px 0 6px; }
   .comment p { max-width: 800px; margin: 4px 0; line-height: 1.55; color: var(--text-soft); }
   @media (max-width: 1100px) {
-    .project { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; gap: 0 24px;
-      grid-template-areas: 'about head' 'about text' 'about resources' 'about materials' 'about tools'; }
+    .project { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 24px;
+      grid-template-areas: 'about head' 'about text' 'about resources' 'about materials'; }
     .body, .side { display: contents; }
     .head { grid-area: head; }
     .text { grid-area: text; }
     .resources { grid-area: resources; margin-top: 14px; }
     .materials { grid-area: materials; }
-    .tools { grid-area: tools; }
   }
   @media (max-width: 700px) {
     .page { padding: 16px 14px; }
     .project { grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: none; gap: 0 14px;
-      grid-template-areas: 'cover head' 'text text' 'resources resources' 'tags tags' 'materials materials' 'tools tools'; }
+      grid-template-areas: 'cover head' 'text text' 'resources resources' 'tags tags' 'materials materials'; }
     .about { display: contents; }
     .cover-place { grid-area: cover; }
     .tags { grid-area: tags; margin-top: 22px; }
