@@ -10138,5 +10138,82 @@
     "verified": true,
     "submittedAt": "2026-12-24T16:16:37+02:00",
     "updatedAt": "2026-12-24T16:16:37+02:00"
+  },
+  {
+    "id": "ch-06b3ee41",
+    "slug": "kefirnyi",
+    "name": "Кефірний",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/kefirnuy",
+        "lastPost": {
+          "date": "2026-12-22",
+          "checkedAt": "2026-12-24"
+        },
+        "subscribers": {
+          "count": 1165,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "instagram",
+        "url": "https://www.instagram.com/kxher/"
+      },
+      {
+        "platform": "youtube",
+        "url": "https://www.youtube.com/@kefirnuy",
+        "subscribers": {
+          "count": 67000,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "discord",
+        "url": "https://discord.com/invite/dRBdEgsTy2",
+        "role": "community"
+      }
+    ],
+    "categories": [
+      "Огляди"
+    ],
+    "kinds": [
+      "video"
+    ],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": null,
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Аніме"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://www.youtube.com/@kefirnuy",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Огляди, розбір та аналітика - те, що важко знайти на цьому каналі, але я намагаюсь.."
+      },
+      {
+        "url": "https://t.me/kefirnuy",
+        "language": "uk",
+        "observedOn": "2026-12-24",
+        "text": "Все що відбувається на каналі та за каналом\nhttps://www.youtube.com/c/Кефірний\n\nЧат🤹 : https://t.me/+9WPKBAOa5TY1MzIy\n\nБот для фідбеку (меми і тд.): @kefirnuy_feed_bot"
+      }
+    ],
+    "cover": "https://yt3.ggpht.com/J72y-tAhbT0smcWpDNCwFDLBUo2Pt3_Cl_P1WrsANcS8JwDav61kTD7lbPxTGMFZ3q0Tzm-lbg=s800-c-k-c0x00ffffff-no-rj",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-24T17:37:21+02:00",
+    "updatedAt": "2026-12-24T17:37:21+02:00"
   }
 ]
