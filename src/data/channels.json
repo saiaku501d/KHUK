@@ -240,7 +240,7 @@
       "photo"
     ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "real"
@@ -249,10 +249,15 @@
     "activities": [],
     "explicitness": "partial",
     "level": "erotic",
+    "maxLevel": "nude",
     "depicted": [
+      "women",
       "men"
     ],
-    "interactions": [],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
     "tags": [
       "Меми",
       "Політика"
@@ -271,7 +276,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-14T15:09:10+02:00",
-    "updatedAt": "2026-12-14T15:09:10+02:00"
+    "updatedAt": "2026-12-24T20:47:41+02:00"
   },
   {
     "id": "ch-0b55c851",
@@ -6733,11 +6738,18 @@
       },
       {
         "platform": "twitter",
-        "url": "https://x.com/korzynka_persyk"
+        "url": "https://x.com/korzynka_persyk",
+        "subscribers": {
+          "count": 909
+        }
       },
       {
         "platform": "pixiv",
         "url": "https://www.pixiv.net/en/users/28707701"
+      },
+      {
+        "platform": "vgen",
+        "url": "https://vgen.co/Marta_ch1"
       }
     ],
     "categories": [
@@ -6747,14 +6759,27 @@
     "origin": null,
     "sources": null,
     "ai": false,
-    "styles": [],
+    "styles": [
+      "anime"
+    ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://vgen.co/Marta_ch1",
     "explicitness": "partial",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "level": "light",
+    "maxLevel": "erotic",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [
+      "Аніме",
+      "Mariverse"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6769,7 +6794,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T22:33:21+03:00",
-    "updatedAt": "2026-09-04T22:33:21+03:00"
+    "updatedAt": "2026-12-24T20:59:45+02:00"
   },
   {
     "id": "ch-47b913ca",
@@ -8076,6 +8101,22 @@
           "date": "2026-12-17",
           "checkedAt": "2026-12-22"
         }
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/archiraiii",
+        "subscribers": {
+          "count": 7669,
+          "checkedAt": "2026-12-24"
+        }
+      },
+      {
+        "platform": "patreon",
+        "url": "https://www.patreon.com/cw/Archirai",
+        "subscribers": {
+          "count": 228,
+          "checkedAt": "2026-12-24"
+        }
       }
     ],
     "categories": [
@@ -8092,10 +8133,20 @@
     ],
     "commissionsUrl": "https://t.me/archirai",
     "explicitness": "partial",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "paywall": "full",
+    "level": "erotic",
+    "maxLevel": "explicit",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [
+      "Аніме",
+      "Mariverse"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -8110,7 +8161,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:04:44+03:00",
-    "updatedAt": "2026-12-23T21:33:39+02:00"
+    "updatedAt": "2026-12-24T20:54:10+02:00"
   },
   {
     "id": "ch-7b98b1f6",
@@ -9036,7 +9087,8 @@
     "explicitness": "full",
     "level": "erotic",
     "depicted": [
-      "men"
+      "men",
+      "femboys"
     ],
     "interactions": [
       "solo"
@@ -9056,7 +9108,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-22T18:04:14+02:00",
-    "updatedAt": "2026-12-22T18:04:14+02:00"
+    "updatedAt": "2026-12-24T20:34:56+02:00"
   },
   {
     "id": "ch-12b8d757",
