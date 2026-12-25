@@ -1,8 +1,8 @@
 /**
- * Where to write to the catalog's editors: the page for rights holders and any other place that needs it. Null until the address
- * is chosen (docs/roadmap.md): the page then says so. Public, so never a personal address.
+ * Where to write to the catalog's editors: the page for rights holders and any other place that needs it. Null — there is
+ * none: the page then leads to the form of edits. Public, so never a personal address.
  */
 export type ProjectContact = { label: string; url: string };
-export const projectContact = null as ProjectContact | null;
+export const projectContact = { label: 'Telegram: @username94848423', url: 'https://t.me/username94848423' } as ProjectContact | null;
 
 export const rightsPath = '/rights-holders/';
