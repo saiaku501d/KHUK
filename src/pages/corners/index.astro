@@ -4,41 +4,67 @@
  * corner's own page. Under them all the categories, leading to the filtered catalog. A row holds as many cards as fit
  * (at most seven): the ones that do not fit are hidden by the width of the block, not cut on the server.
  */
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import CornerNav from '../../components/CornerNav.astro';
-import ChannelCard from '../../components/ChannelCard.astro';
-import WayList from '../../components/WayList.astro';
-import rawAuthors from '../../data/authors.json';
-import rawChannels from '../../data/channels.json';
-import type { Author } from '../../lib/authors';
-import { categorySummary, channelFacets, projectsCount, publishedChannels, topChannels, type Channel } from '../../lib/channels';
-import { cornerPath, livingCorners } from '../../lib/corners';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CornerNav from "../../components/CornerNav.astro";
+import ChannelCard from "../../components/ChannelCard.astro";
+import WayList from "../../components/WayList.astro";
+import rawAuthors from "../../data/authors.json";
+import rawChannels from "../../data/channels.json";
+import type { Author } from "../../lib/authors";
+import {
+  categorySummary,
+  channelFacets,
+  projectsCount,
+  publishedChannels,
+  topChannels,
+  type Channel,
+} from "../../lib/channels";
+import { cornerPath, livingCorners } from "../../lib/corners";
 
 const perRow = 7;
 const channels = publishedChannels(rawChannels as Channel[]);
 const blocks = livingCorners(channels, rawAuthors as Author[]);
-const categories = categorySummary(channels).map(item => ({ name: item.category, href: item.href, count: item.count }));
+const categories = categorySummary(channels).map((item) => ({
+  name: item.category,
+  href: item.href,
+  count: item.count,
+}));
 ---
 
-<BaseLayout title="Кутки" description={`Тематичні кутки Хтивого каталогу: ${blocks.map(({ corner }) => corner.name).join(', ')} — і всі категорії проєктів.`}>
+<BaseLayout
+  title="Кутки"
+  description={`Тематичні кутки Хтивого каталогу: ${blocks.map(({ corner }) => corner.name).join(", ")} — і всі категорії проєктів.`}
+>
   <main class="corners-page">
     <CornerNav />
     <header class="page-head">
       <h1>Кутки</h1>
-      <p class="lead">Сторінки за темами: проєкти, вибрані відео й корисні посилання. Проєкт може бути в кількох кутках.</p>
+      <p class="lead">Окремі тематичні сторінки.</p>
     </header>
 
     {blocks.map(({ corner, projects }, index) => (
       <section class="corner" aria-labelledby={`corner-${corner.id}`}>
         <div class="corner-head">
-          <h2 id={`corner-${corner.id}`}><a href={cornerPath(corner)}>{corner.name}</a></h2>
+          <h2 id={`corner-${corner.id}`}>
+            <a href={cornerPath(corner)}>{corner.name}</a>
+          </h2>
           <span class="corner-count">{projectsCount(projects.length)}</span>
-          <a class="more" href={cornerPath(corner)}>До кутка →</a>
+          <a class="more" href={cornerPath(corner)}>
+            До кутка →
+          </a>
         </div>
         <p class="corner-lead">{corner.lead}</p>
         <div class="row">
           <ul class="cards">
-            {topChannels(projects).slice(0, perRow).map((channel, n) => <ChannelCard channel={channel} facets={channelFacets(channel)} eager={index < 2 && n < 4} />)}
+            {topChannels(projects)
+              .slice(0, perRow)
+              .map((channel, n) => (
+                <ChannelCard
+                  channel={channel}
+                  facets={channelFacets(channel)}
+                  eager={index < 2 && n < 4}
+                />
+              ))}
           </ul>
         </div>
       </section>
@@ -53,32 +79,136 @@ const categories = categorySummary(channels).map(item => ({ name: item.category,
 </BaseLayout>
 
 <style>
-  .corners-page { box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 24px 24px 40px; }
-  .page-head h1 { margin: 0; font-size: 2rem; }
-  .lead { margin: 8px 0 0; max-width: 760px; color: var(--text-soft); line-height: 1.55; }
-  .corner { margin-top: 32px; }
-  .corner-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 4px; }
-  .corner-head h2 { margin: 0; font-size: 1.3rem; }
-  .corner-head h2 a { color: var(--text); text-decoration: none; }
-  .corner-head h2 a:hover { color: var(--accent-soft); }
-  .corner-lead { margin: 0 0 12px; color: var(--text-soft); font-size: .92rem; line-height: 1.5; }
-  .corner-count { color: var(--muted); font-size: .9rem; }
-  .more { margin-left: auto; color: var(--link); text-decoration: none; font-size: .92rem; white-space: nowrap; }
-  .more:hover { text-decoration: underline; }
-  .all-categories { margin-top: 44px; }
-  .all-categories h2 { margin: 0; font-size: 1.3rem; }
-  .all-categories p { margin: 4px 0 12px; color: var(--muted); font-size: .9rem; }
+  .corners-page {
+    box-sizing: border-box;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 24px 24px 40px;
+  }
+  .page-head h1 {
+    margin: 0;
+    font-size: 2rem;
+  }
+  .lead {
+    margin: 8px 0 0;
+    max-width: 760px;
+    color: var(--text-soft);
+    line-height: 1.55;
+  }
+  .corner {
+    margin-top: 32px;
+  }
+  .corner-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-bottom: 4px;
+  }
+  .corner-head h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  .corner-head h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .corner-head h2 a:hover {
+    color: var(--accent-soft);
+  }
+  .corner-lead {
+    margin: 0 0 12px;
+    color: var(--text-soft);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .corner-count {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .more {
+    margin-left: auto;
+    color: var(--link);
+    text-decoration: none;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+  .more:hover {
+    text-decoration: underline;
+  }
+  .all-categories {
+    margin-top: 44px;
+  }
+  .all-categories h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  .all-categories p {
+    margin: 4px 0 12px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
   /* One row of cards: the number of columns follows the width of the block, and cards beyond the row are hidden. */
-  .row { container-type: inline-size; }
-  .cards { --cols: 2; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; }
-  .cards > :global(li:nth-child(n + 3)) { display: none; }
-  @container (min-width: 480px) { .cards { --cols: 3; } .cards > :global(li:nth-child(3)) { display: block; } }
-  @container (min-width: 700px) { .cards { --cols: 4; } .cards > :global(li:nth-child(4)) { display: block; } }
-  @container (min-width: 900px) { .cards { --cols: 5; } .cards > :global(li:nth-child(5)) { display: block; } }
-  @container (min-width: 1100px) { .cards { --cols: 6; } .cards > :global(li:nth-child(6)) { display: block; } }
-  @container (min-width: 1300px) { .cards { --cols: 7; } .cards > :global(li:nth-child(7)) { display: block; } }
+  .row {
+    container-type: inline-size;
+  }
+  .cards {
+    --cols: 2;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+  }
+  .cards > :global(li:nth-child(n + 3)) {
+    display: none;
+  }
+  @container (min-width: 480px) {
+    .cards {
+      --cols: 3;
+    }
+    .cards > :global(li:nth-child(3)) {
+      display: block;
+    }
+  }
+  @container (min-width: 700px) {
+    .cards {
+      --cols: 4;
+    }
+    .cards > :global(li:nth-child(4)) {
+      display: block;
+    }
+  }
+  @container (min-width: 900px) {
+    .cards {
+      --cols: 5;
+    }
+    .cards > :global(li:nth-child(5)) {
+      display: block;
+    }
+  }
+  @container (min-width: 1100px) {
+    .cards {
+      --cols: 6;
+    }
+    .cards > :global(li:nth-child(6)) {
+      display: block;
+    }
+  }
+  @container (min-width: 1300px) {
+    .cards {
+      --cols: 7;
+    }
+    .cards > :global(li:nth-child(7)) {
+      display: block;
+    }
+  }
   @media (max-width: 600px) {
-    .corners-page { padding: 16px 14px 32px; }
-    .cards { gap: 10px; }
+    .corners-page {
+      padding: 16px 14px 32px;
+    }
+    .cards {
+      gap: 10px;
+    }
   }
 </style>

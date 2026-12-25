@@ -43,7 +43,7 @@ export const corners: Corner[] = [
   {
     id: 'games',
     name: 'Ігровий куток',
-    lead: 'Хтиві ігри українською: огляди й новини, переклади, вікі, проєкти розробників і добірки за персонажами ігор.',
+    lead: 'Хтиві ігри, огляди й новини, переклади, вікі та інші проєкти...',
     rule: { tags: ['Ігри', 'Ґача-ігри', 'HoYoverse', 'Blue Archive'], gameDevelopers: true },
     facets: ['category', 'activity', 'kind', 'tag', 'platform', 'status'],
     links: [
@@ -66,7 +66,7 @@ export const corners: Corner[] = [
   {
     id: 'art',
     name: 'Арт',
-    lead: 'Українські художники й художниці: малюнки, комікси, персонажі.',
+    lead: 'Художники та художниці',
     rule: { categories: ['Арт'] },
     facets: ['activity', 'kind', 'tag', 'depicted', 'level', 'platform', 'paywall', 'status'],
     pick: { facet: 'activity', value: 'commissions', text: 'Потрібен малюнок на замовлення?', action: 'Хто бере замовлення' },
