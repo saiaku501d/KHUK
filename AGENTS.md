@@ -49,7 +49,8 @@
 - The panel reads channels (`scripts/lib/channel-readers.mjs`: Telegram, YouTube with `YOUTUBE_API_KEY` from `.env`) to fill in a new project and the new links of an accepted suggestion;
   what is read is not an edit and does not go into the history.
 - Covers downloaded by the panel («Заповнити з Telegram чи YouTube») live in `public/covers/` (not in git); the data holds
-  `/covers/<name>-<hash>.<ext>`. They are to be uploaded to R2 before publishing (`docs/roadmap.md`).
+  `/covers/<name>-<hash>.<ext>`. `npm run covers:upload` (`scripts/lib/cover-storage.mjs`) makes the private R2 bucket the same as the data: only covers the site shows
+  (`coverKey()`); the site takes them at `/images/covers/…` through `worker/images.js` (`coverUrl()`, `src/lib/covers.ts`). Nothing is put there or deleted by hand.
   `npm run covers:download` brings the remaining postimg.cc covers there the same way (it does not touch `updatedAt`).
 - `npm run avatars:telegram` keeps Telegram avatars in a local archive (`data/avatars/telegram/`, not in git) for review;
   it never changes the data or the NSFW mark. The panel's «Взяти обкладинкою» copies an archived avatar to `public/covers/`

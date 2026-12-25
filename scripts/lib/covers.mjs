@@ -1,6 +1,6 @@
 // The catalog's own images: covers downloaded by the panel (a Telegram avatar and the like) are kept in public/covers/
 // (not in git) and the data holds their path, «/covers/<name>-<hash>.<ext>». Locally Astro serves them from public/;
-// for the published site they are to be uploaded to R2 in a batch (docs/roadmap.md), as in KKHUI.
+// for the published site npm run covers:upload puts them into the R2 bucket (cover-storage.mjs).
 import { createHash } from 'node:crypto';
 import { access, mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -9,8 +9,7 @@ import { EditProblem } from './channel-editor.mjs';
 
 export const coversDir = fileURLToPath(new URL('../../public/covers/', import.meta.url));
 export const maxCoverBytes = 5 * 1024 * 1024;
-/** A local cover's path as the data holds it. */
-export const localCoverPattern = /^\/covers\/[a-z0-9][a-z0-9_-]*\.(jpg|png|webp|gif)$/;
+export { localCoverPattern } from '../../src/lib/covers.ts';
 
 /** The kind of an image by its first bytes (not by what the server says): jpg, png, webp, gif or null. */
 export function imageTypeOf(bytes) {

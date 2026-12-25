@@ -1,4 +1,4 @@
-// The site's Worker on Cloudflare: pages are static files, only /api/… comes here (README, «Пропозиції відвідувачів»).
+// The site's Worker on Cloudflare: pages are static files, only /images/… (covers, images.js) and /api/… come here (README, «Пропозиції відвідувачів»).
 // A visitor's suggestion waits in D1 (binding SUGGESTIONS) until the moderator's local panel takes it; then it is deleted
 // here, and only what everybody may see is left: which project, which fields, how it stands (table suggestion_states,
 // src/lib/community.ts), for the page /edits/. The panel tells the decisions. Protected by Turnstile (secret TURNSTILE_SECRET) and by a limit per visitor, counted by a hash of the address with
@@ -6,6 +6,7 @@
 import { decidedDays, suggestionRef, waitingDays } from '../src/lib/community.ts';
 import { platformFromUrl } from '../src/lib/platforms.ts';
 import { checkSuggestion, suggestionSizeLimit } from '../src/lib/suggestions.ts';
+import { serveImage } from './images.js';
 
 export const rateLimits = { hour: 10, day: 30 };
 /** How many suggestions the panel takes at once. */
@@ -21,6 +22,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/images/')) return serveImage(request, env);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
       return await handleApi(request, env);

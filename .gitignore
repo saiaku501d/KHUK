@@ -25,8 +25,9 @@ data/raw/
 # Cloudflare wrangler cache
 .wrangler/
 
-# Covers downloaded by the panel (scripts/lib/covers.mjs); uploaded to R2 later, never committed
+# Covers downloaded by the panel (scripts/lib/covers.mjs); uploaded to R2 (npm run covers:upload), never committed
 public/covers/
+data/r2-covers.json
 # Channels looked at and not in the catalog (scripts/lib/candidates.mjs): the repository is public, so they stay local
 data/candidates.json
 data/candidates.json.tmp

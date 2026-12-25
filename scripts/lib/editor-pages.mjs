@@ -1,5 +1,6 @@
 // The pages of the local editing panel (scripts/editor-panel.mjs): plain HTML forms; /panel.js adds rows of links and
 // descriptions, offers new links as the source of a description, remembers folded blocks, fills in the platform and caption of a pasted address and keeps drafts (/drafts.js).
+import { coverKey } from './cover-storage.mjs';
 import {
   depictedLabels, explicitnessDescriptions, explicitnessLabels, formatDate, interactionLabels, levelDescriptions, levelLabels,
   isPublished, levelNote, maxLevelNote, maxLevelOf, depictedDescriptions, interactionDescriptions, linkRoleDescriptions, linkRoles, paywallDescriptions, paywallLabels, privateLinkNote, skipVideosNote, levelOrder, maxLevelOrder,
@@ -244,8 +245,10 @@ const block = (id, title, body, { open = true, state = '' } = {}) => `<details c
       </details>`;
 
 /** The list of channels with a search and the moderator's views. */
-export function listPage(channels, { query = '', view = 'all', notice = '', suspects = new Map() } = {}) {
-  const views = { ...listViews, suspects: { label: 'Перевірити посилання', test: channel => channel.links.some(link => !link.inactive && suspects.has(link.url)) || suspects.has(channel.commissionsUrl) } };
+export function listPage(channels, { query = '', view = 'all', notice = '', suspects = new Map(), stored = null } = {}) {
+  // Known only after the first npm run covers:upload on this computer.
+  const unstored = channel => Boolean(stored && coverKey(channel) && !stored.has(coverKey(channel)));
+  const views = { ...listViews, ...(stored ? { unstored: { label: 'Обкладинку ще не викладено', test: unstored } } : {}), suspects: { label: 'Перевірити посилання', test: channel => channel.links.some(link => !link.inactive && suspects.has(link.url)) || suspects.has(channel.commissionsUrl) } };
   const words = query.toLocaleLowerCase('uk').split(/\s+/).filter(Boolean);
   const current = Object.hasOwn(views, view) ? view : 'all';
   const haystack = channel => [channel.name, ...(channel.aliases ?? []), channel.slug, ...channel.categories, channel.comment,
@@ -268,6 +271,7 @@ export function listPage(channels, { query = '', view = 'all', notice = '', susp
     <h1>Проєкти</h1>
     <p class="muted">Зміни одразу записуються в <code>src/data/channels.json</code> і проходять ту саму перевірку, що й збірка. Комітьте їх, як звичайно.</p>
     ${noticeBlock(notice)}
+    ${channels.some(unstored) ? `<p class="muted"><a href="/?show=unstored">Обкладинок, яких ще немає в сховищі: ${channels.filter(unstored).length}</a>. До злиття в main виконайте <code>npm run covers:upload</code>, інакше на сайті буде літера.</p>` : ''}
     <div data-drafts="channel"></div>
     <form class="filters" method="get" action="/">
       <label class="field"><span>Пошук</span><input type="search" name="q" value="${attr(query)}" placeholder="Назва, адреса, тег…"></label>

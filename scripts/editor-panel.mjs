@@ -13,6 +13,7 @@ import {
 } from './lib/channel-editor.mjs';
 import { archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, readArchive, useArchiveAvatar } from './lib/avatar-archive.mjs';
 import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
+import { readStoredCovers, storedCoversFile } from './lib/cover-storage.mjs';
 import { coversDir as defaultCoversDir, imageTypeOf, keepImage, maxCoverBytes } from './lib/covers.mjs';
 import { lookupChannel } from './lib/project-lookup.mjs';
 import { readLinks, withReadings } from './lib/channel-readers.mjs';
@@ -120,6 +121,8 @@ export function createPanelServer(options = {}) {
   const removedFile = options.removedFile ?? join(dirname(dataFile), 'materials-removed.json');
   // What npm run check:links found: links to look at.
   const linkReportFile = options.linkReportFile ?? (options.dataFile ? join(dirname(dataFile), 'link-check.json') : defaultLinkReportFile);
+  // What npm run covers:upload left in the bucket: covers still to be put there.
+  const storedFile = options.storedCoversFile ?? (options.dataFile ? join(dirname(dataFile), 'r2-covers.json') : storedCoversFile);
   const suspects = async () => suspectLinks(await readLinkReport(linkReportFile));
   const token = randomBytes(32).toString('hex');
   const serial = queue();
@@ -345,7 +348,7 @@ export function createPanelServer(options = {}) {
       if (req.method === 'GET' && url.pathname === '/') {
         const channels = await readChannels(dataFile);
         return send(res, 200, listPage(channels, {
-          query: url.searchParams.get('q') ?? '', view: url.searchParams.get('show') ?? 'all', notice: url.searchParams.get('notice') ?? '', suspects: await suspects(),
+          query: url.searchParams.get('q') ?? '', view: url.searchParams.get('show') ?? 'all', notice: url.searchParams.get('notice') ?? '', suspects: await suspects(), stored: await readStoredCovers(storedFile),
         }));
       }
       if (req.method === 'GET' && (url.pathname === '/channel' || url.pathname === '/new')) {
