@@ -311,9 +311,9 @@ npm run covers:upload -- --now        # прибрати одразу все, ч
 Файли в `public/covers/` не в git і є єдиною копією поза R2: зберігайте її.
 
 **Налаштування (один раз):**
-1. Cloudflare → R2 → Create bucket: **окремий порожній бакет** `khuk-images` (Automatic, Standard). Публічний доступ (r2.dev, Custom Domains) не вмикайте.
+1. Cloudflare → R2 → Create bucket: **окремий порожній бакет** `khuk-images` (Location — Automatic, Standard; юрисдикцію, як-от EU, не вибирайте: у таких бакетів інша адреса, і скрипт його не знайде). Публічний доступ (r2.dev, Custom Domains) не вмикайте.
 2. R2 → Manage API Tokens → Create API token: «Object Read & Write», **лише цей бакет**. Secret Access Key показують один раз.
-3. `.env` (зразок — `.env.example`): `R2_ACCOUNT_ID` (на головній сторінці R2), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Ключі нікому не надсилайте.
+3. `.env` (зразок — `.env.example`): `R2_ACCOUNT_ID` (на головній сторінці R2; той самий, що в `.env` KKHUI), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Ключі нікому не надсилайте.
 4. `npm run covers:download` (обкладинки, що ще на чужих сайтах), потім `npm run covers:upload -- --dry-run` і `npm run covers:upload`.
 
 Скрипт кладе в бакет мітку `khtyvyi-kataloh.txt`. Бакет, де вже щось є, а мітки немає, він не чіпає: у бакеті KKHUI
