@@ -8016,6 +8016,11 @@
           "date": "2026-12-18",
           "checkedAt": "2026-12-22"
         }
+      },
+      {
+        "platform": "danbooru",
+        "url": "https://danbooru.donmai.us/posts?tags=sphenodaile",
+        "role": "foreign"
       }
     ],
     "categories": [
@@ -8025,14 +8030,27 @@
     "origin": null,
     "sources": null,
     "ai": false,
-    "styles": [],
+    "styles": [
+      "anime"
+    ],
     "selfDepicted": false,
     "activities": [],
     "explicitness": "partial",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "level": "nude",
+    "maxLevel": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [
+      "Аніме",
+      "Mariverse",
+      "Ігри"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -8047,7 +8065,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:05:53+03:00",
-    "updatedAt": "2026-12-22T04:59:46+02:00"
+    "updatedAt": "2026-12-25T02:43:35+02:00"
   },
   {
     "id": "ch-05cc6dd2",
