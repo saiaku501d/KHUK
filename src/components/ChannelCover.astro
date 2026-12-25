@@ -1,10 +1,11 @@
 ---
 /**
- * A channel's cover in a square frame: the image (postimg.cc for now), the NSFW placeholder, or the first letter of
+ * A channel's cover in a square frame: the image (from the bucket on the published site, src/lib/covers.ts), the NSFW placeholder, or the first letter of
  * the name. When an image does not load, the letter shows in its place. The placeholder is drawn in the page, not
  * loaded, so that it takes the palette's colours.
  */
 import { coverView, type Channel } from '../lib/channels';
+import { coverUrl } from '../lib/covers';
 
 interface Props {
   channel: Pick<Channel, 'cover' | 'coverNsfw' | 'name'>;
@@ -41,7 +42,7 @@ const letter = coverView({ ...channel, cover: null, coverNsfw: false });
   )}
   {view.kind === 'image' && (
     <img
-      src={view.src}
+      src={coverUrl(view.src)}
       alt=""
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"

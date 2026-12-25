@@ -29,6 +29,7 @@ const defaultTasks = [
   { id: 'links', name: 'Посилання', about: 'Чи відкриваються; даних проєктів не змінює', args: ['scripts/check-links.mjs'] },
   { id: 'kkhui', name: 'KKHUI', about: 'Ресурси, описи й девлоґи авторів, повʼязаних із KKHUI', args: ['scripts/sync-kkhui.mjs'] },
   { id: 'covers', name: 'Обкладинки', about: 'Перенести решту з postimg.cc на цей компʼютер', args: ['scripts/download-covers.mjs'] },
+  { id: 'upload', name: 'Сховище обкладинок', about: 'Викласти нові на Cloudflare R2 і прибрати зайві; перед злиттям у main; потрібні ключі в .env', args: ['scripts/upload-covers.mjs'] },
   { id: 'avatars', name: 'Архів аватарів', about: 'Нові аватари з Telegram для перегляду', args: ['scripts/collect-telegram-avatars.mjs'] },
 ];
 

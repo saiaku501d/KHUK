@@ -1,0 +1,68 @@
+---
+/**
+ * The project's cover on its page and, by a click on it, the same picture over the whole screen with whose it is: the
+ * catalog does not own it, so the way to the project's own resource stands under it.
+ */
+import ChannelCover from './ChannelCover.astro';
+import PlatformLabel from './PlatformLabel.astro';
+import { isOwn, isWorking } from '../lib/activity';
+import { shortAddress } from '../lib/addresses';
+import { channelLinks, coverView, type Channel } from '../lib/channels';
+import { coverUrl } from '../lib/covers';
+import { platformGroup } from '../lib/platforms';
+
+interface Props { channel: Pick<Channel, 'name' | 'cover' | 'coverNsfw' | 'links'> }
+const { channel } = Astro.props;
+const view = coverView(channel);
+const own = channelLinks(channel).filter(link => isWorking(link) && isOwn(link) && !link.private);
+const source = own.find(link => platformGroup(link.platform) === 'channel') ?? own[0];
+---
+
+<div class="viewer">
+  <ChannelCover channel={channel} size="page" eager />
+  {view.kind === 'image' && (
+    <>
+      <button type="button" class="open" data-cover-open aria-haspopup="dialog" aria-label="Відкрити обкладинку на весь екран" hidden></button>
+      <dialog id="cover-viewer" aria-label={`Обкладинка: ${channel.name}`}>
+        <button type="button" class="close" data-cover-close aria-label="Закрити">×</button>
+        <figure>
+          <img src={coverUrl(view.src)} alt={`Обкладинка: ${channel.name}`} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+          <figcaption>
+            <p>Зображення не належить каталогу: права на нього має його автор.</p>
+            {source && <PlatformLabel platform={source.platform} label={source.name} href={source.url}><span class="address">{shortAddress(source.url)}</span></PlatformLabel>}
+          </figcaption>
+        </figure>
+      </dialog>
+    </>
+  )}
+</div>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#cover-viewer');
+  const button = document.querySelector<HTMLButtonElement>('[data-cover-open]');
+  if (dialog && button) {
+    button.hidden = false;
+    button.addEventListener('click', () => dialog.showModal());
+    // A click anywhere but on the way to the author closes it.
+    dialog.addEventListener('click', event => { if (!(event.target as Element).closest('figcaption')) dialog.close(); });
+  }
+</script>
+
+<style>
+  .viewer { position: relative; }
+  .open { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: zoom-in; }
+  .open:hover { box-shadow: inset 0 0 0 2px var(--active-line); }
+  /* A cover that has not loaded leaves its letter: nothing to open. */
+  .viewer:not(:has(:global(.cover img))) .open { display: none; }
+  dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; box-sizing: border-box; margin: 0; padding: 16px; border: 0; background: transparent; color: var(--text); cursor: zoom-out; }
+  dialog[open] { display: grid; place-items: center; }
+  dialog::backdrop { background: color-mix(in srgb, var(--shade) 92%, transparent); }
+  figure { display: grid; justify-items: center; gap: 14px; margin: 0; min-width: 0; }
+  /* Avatars are small: larger than this they only blur. */
+  img { width: min(720px, calc(100vw - 32px), calc(100dvh - 150px)); aspect-ratio: 1; object-fit: contain; border-radius: 10px; }
+  figcaption { display: grid; justify-items: center; gap: 8px; max-width: 100%; font-size: .92rem; text-align: center; cursor: auto; }
+  figcaption p { margin: 0; color: var(--text-soft); }
+  .address { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+  .close { position: absolute; top: 10px; right: 14px; min-width: 44px; min-height: 44px; border: 0; border-radius: 7px; background: transparent; color: var(--text-soft); font-size: 2rem; line-height: 1; cursor: pointer; }
+  .close:hover { background: var(--panel-2); color: var(--text); }
+</style>

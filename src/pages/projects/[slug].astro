@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ChannelCover from '../../components/ChannelCover.astro';
+import CoverViewer from '../../components/CoverViewer.astro';
 import PageToolbar from '../../components/PageToolbar.astro';
 import LocalEditLink from '../../components/LocalEditLink.astro';
 import EditHistory from '../../components/EditHistory.astro';
@@ -71,7 +71,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
       </div>
 
       <div class="about">
-        <div class="cover-place"><ChannelCover channel={channel} size="page" eager /></div>
+        <div class="cover-place"><CoverViewer channel={channel} /></div>
         <div class="tags"><ProjectTags channel={channel} /></div>
       </div>
 
