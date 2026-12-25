@@ -1,4 +1,4 @@
-// The site's Worker (worker/index.js) under `npm run dev`: /api/… answers from this computer, so the whole way of a
+// The site's Worker (worker/suggestions.js) under `npm run dev`: /api/… answers from this computer, so the whole way of a
 // suggestion — the form, the store, the panel's queue — can be tried without Cloudflare. Turnstile is not asked, the
 // token is `local`, the store is data/local-suggestions.sqlite (not in git).
 import { mkdirSync } from 'node:fs';
@@ -31,7 +31,7 @@ export function localDatabase(file = ':memory:') {
  * A handler for the dev server: answers /api/…, passes on the rest. `worker` gives the Worker's module as it is now.
  * @param {{ file?: string, worker?: () => Promise<any> }} [options]
  */
-export function localSuggestions({ file = localFile, worker = () => import('../../worker/index.js') } = {}) {
+export function localSuggestions({ file = localFile, worker = () => import('../../worker/suggestions.js') } = {}) {
   const env = { SUGGESTIONS: localDatabase(file), TURNSTILE_SECRET: localToken, SUGGESTIONS_TOKEN: localToken };
   const fetcher = async () => Response.json({ success: true });
   return async (req, res, next) => {

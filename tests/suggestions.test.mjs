@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { batchSize, handleApi, rateLimits } from '../worker/index.js';
+import { batchSize, handleApi, rateLimits } from '../worker/suggestions.js';
 import { checkSuggestion, newProjectGroups, suggestionFields, suggestionGroups, suggestionLimits } from '../src/lib/suggestions.ts';
 import { historyFieldLabels, projectHistory } from '../src/lib/edit-history.ts';
 import { addressKey } from '../src/lib/addresses.ts';

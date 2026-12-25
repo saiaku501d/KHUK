@@ -60,6 +60,22 @@ npm run dev
 | `npm run import:sheet` | Імпорт таблиці «Сирі дані» (див. нижче) |
 | `node scripts/render-tags-proposal.mjs` | Пропозиція тегів `docs/tags-proposal.md` з чернетки `data/review/tags-draft.json` (після занесення тегів у дані не перезаписує її) |
 
+## Публікація
+
+Сайт — Cloudflare Workers, безкоштовний план: Cloudflare збирає його з `main` після кожного злиття й сам віддає сторінки. Worker
+(`worker/index.js`) працює лише для обкладинок і пропозицій: безкоштовно до 100 тис. таких запитів на день. Налаштування — `wrangler.jsonc`.
+
+**Створення (один раз),** коли бакет `khuk-images` уже є, обкладинки викладено (нижче), а `wrangler.jsonc` — у `main`:
+1. Workers & Pages → Create application → репозиторій `KHUK` (GitHub-застосунку Cloudflare може знадобитися доступ до нього).
+2. Project name — `khtyvyi-kataloh`, як `name` у `wrangler.jsonc`. Build command — `npm run build`, Deploy command — `npx wrangler deploy`.
+3. Змінна збірки `SITE_URL` = `https://khtyvyi-kataloh.<субдомен акаунта>.workers.dev`: канонічні адреси й карта сайту.
+4. Deploy. Перевірити: екран 18+, каталог з обкладинками (адреса — `/images/covers/…`), сторінку проєкту, `/rights-holders/`, `/sitemap.xml`, неіснуючу адресу.
+
+**Далі:** нові обкладинки (`npm run covers:upload`) → злиття в `main` → за кілька хвилин сайт оновиться. Якщо збірка впала, лишається попередня
+версія. Відкат — Worker → Deployments → попередня версія → Rollback.
+
+**Перевірити на своєму компʼютері:** `npm run build`, потім `npx wrangler deploy --dry-run` — прочитає налаштування, нічого не публікуючи.
+
 ## Дані
 
 Усі проєкти (на сайті — `/projects/`) — у `src/data/channels.json`. Один запис — один рядок таблиці «Сирі дані»:
@@ -221,7 +237,7 @@ JSON, сюди не потрапляють. Записи з полем `commit` 
 ### Пропозиції відвідувачів
 
 «Запропонувати правку» в бічному меню проєкту відкриває форму `/projects/<адреса>/suggest/`: ті самі блоки, що й у панелі, рідше
-змінювані згорнуто. Форма надсилає лише різницю; приймає її Worker сайту (`worker/index.js`, `POST /api/suggestions`), а панель
+змінювані згорнуто. Форма надсилає лише різницю; приймає її Worker сайту (`worker/suggestions.js`, `POST /api/suggestions`), а панель
 забирає на сторінці [«Пропозиції»](http://127.0.0.1:4311/suggestions). Там кожну можна прийняти, відкрити в редакторі, щоб
 підправити, або відхилити. Для нових посилань Telegram і YouTube панель одразу підтягує підписників, опис і дату останнього
 допису (Telegram); якщо канал не відкрився, посилання однаково додається, а панель каже про це. Прийнята стає правкою з джерелом `community` і підписом відвідувача в історії. Поля й правила —
@@ -239,10 +255,14 @@ JSON, сюди не потрапляють. Записи з полем `commit` 
 Обидва файли не в git: це неперевірені слова сторонніх людей.
 Після `git pull` dev-сервер підхоплює нові поля сам (якщо форма каже, що сервер старий, — `npx astro dev stop` і знову `npm run dev`), а панель треба перезапустити; доти незрозумілі їй пропозиції лишаються на сайті.
 
-**На сайті** (під час публікації на Cloudflare Workers, ще не налаштовано):
-1. `wrangler.jsonc`: `main` — `worker/index.js`, статика `dist` з привʼязкою `ASSETS` і `run_worker_first: ["/api/*", "/images/*"]`, база D1 з привʼязкою `SUGGESTIONS`, бакет R2 з привʼязкою `IMAGES`. Таблиці Worker створює сам.
-2. Turnstile: віджет для адреси сайту. Site key — змінна збірки `PUBLIC_TURNSTILE_SITE_KEY` (без неї у збірці немає ні форми, ні кнопки), secret key — секрет Worker `TURNSTILE_SECRET`.
-3. `SUGGESTIONS_TOKEN` — довгий випадковий рядок: секрет Worker і той самий рядок у `.env` поруч із `SUGGESTIONS_URL` (адреса сайту).
+**На сайті** (один раз; доти форми на сайті немає, решта працює):
+1. **База.** Cloudflare → Storage & Databases → D1 → Create: назва `khtyvyi-kataloh-suggestions`. Її ID (не секретний) — у `wrangler.jsonc`:
+   `"d1_databases": [{ "binding": "SUGGESTIONS", "database_name": "khtyvyi-kataloh-suggestions", "database_id": "…" }]`, і те саме в `previews`. Таблиці Worker створює сам.
+2. **Turnstile** → Add widget, адреса сайту без `https://`, режим Managed. Site key — змінна збірки `PUBLIC_TURNSTILE_SITE_KEY` (без неї у збірці немає ні форми, ні кнопки),
+   Secret key — секрет Worker'а `TURNSTILE_SECRET` (Worker → Settings → Variables and Secrets, тип Secret; не змінні збірки).
+3. **Ключ панелі** — довгий випадковий рядок: `node -e "console.log(crypto.randomBytes(32).toString('hex'))"`. Секрет Worker'а `SUGGESTIONS_TOKEN` і той
+   самий рядок у `.env` поруч із `SUGGESTIONS_URL` (адреса сайту).
+4. Нове розгортання.
 
 ### Сторінка «Долучитися»
 
