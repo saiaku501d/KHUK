@@ -10,10 +10,9 @@ import ChannelCard from "../../components/ChannelCard.astro";
 import WayList from "../../components/WayList.astro";
 import rawAuthors from "../../data/authors.json";
 import rawChannels from "../../data/channels.json";
-import type { Author } from "../../lib/authors";
+import { projectFacets, type Author } from "../../lib/authors";
 import {
   categorySummary,
-  channelFacets,
   projectsCount,
   publishedChannels,
   topChannels,
@@ -61,7 +60,7 @@ const categories = categorySummary(channels).map((item) => ({
               .map((channel, n) => (
                 <ChannelCard
                   channel={channel}
-                  facets={channelFacets(channel)}
+                  facets={projectFacets(channel, rawAuthors as Author[])}
                   eager={index < 2 && n < 4}
                 />
               ))}

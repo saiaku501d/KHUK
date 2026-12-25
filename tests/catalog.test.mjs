@@ -371,7 +371,7 @@ test('аудиторія каналу — найбільша з його пос�
   assert.deepEqual(withRole('announcements'), []);
   assert.match(withRole('official').join(), /links\[0\]\.role/);
   assert.match(file('src/components/ResourceLinks.astro'), /linkRoles\[link\.role\]/);
-  assert.match(file('src/pages/projects/[slug].astro'), /<ResourceLinks channel=\{channel\}/);
+  assert.match(file('src/pages/projects/[slug].astro'), /<ResourceLinks channel=\{shown\}/);
 });
 
 test('неофіційний ресурс: лише адреса й назва, а про проєкт нічого не каже', () => {

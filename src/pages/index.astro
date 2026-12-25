@@ -8,8 +8,8 @@ import ChannelCard from '../components/ChannelCard.astro';
 import WayList from '../components/WayList.astro';
 import rawAuthors from '../data/authors.json';
 import rawChannels from '../data/channels.json';
-import { categorySummary, channelFacets, formatDate, latestChannels, publishedChannels, type Channel } from '../lib/channels';
-import type { Author } from '../lib/authors';
+import { categorySummary, formatDate, latestChannels, publishedChannels, type Channel } from '../lib/channels';
+import { projectFacets, type Author } from '../lib/authors';
 import { cornerPath, cornersPath, livingCorners } from '../lib/corners';
 import { siteName } from '../lib/site';
 import { suggestionsOpen, suggestProjectPath } from '../lib/suggestions-setup';
@@ -18,7 +18,7 @@ const channels = publishedChannels(rawChannels as Channel[]);
 const latest = latestChannels(channels, 12);
 const categories = categorySummary(channels);
 const corners = livingCorners(channels, rawAuthors as Author[]).map(({ corner, projects }) => ({ name: corner.name, href: cornerPath(corner), count: projects.length }));
-const platforms = new Set(channels.flatMap(channel => channelFacets(channel).platform));
+const platforms = new Set(channels.flatMap(channel => projectFacets(channel, rawAuthors as Author[]).platform));
 const lastUpdate = formatDate(latest[0]?.updatedAt);
 const stats = [
   { value: channels.length, label: 'проєктів' },
@@ -54,7 +54,7 @@ const stats = [
         <a class="more" href="/projects/">Усі проєкти →</a>
       </div>
       <ul class="grid">
-        {latest.map((channel, index) => <ChannelCard channel={channel} facets={channelFacets(channel)} eager={index < 5} />)}
+        {latest.map((channel, index) => <ChannelCard channel={channel} facets={projectFacets(channel, rawAuthors as Author[])} eager={index < 5} />)}
       </ul>
     </section>
 

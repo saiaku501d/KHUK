@@ -28,7 +28,8 @@
 - Every value a project can have is explained on `/guide/` (`src/lib/guide.ts`): a new value or tag comes with its description
   (`*Descriptions` beside the labels, `descriptions` in `src/data/tags.json`).
 - `src/data/authors.json` holds authors; projects reference them by `authorIds`. One address belongs to one project or one
-  author only (`npm run validate:data` checks it). Authors are not shown on the site yet.
+  author only (`npm run validate:data` checks it). Authors have no pages yet, but all their links (explicit or not) and texts are shown on the pages of their projects:
+  `withAuthorResources` (`src/lib/authors.ts`), for the page, the search and the platform filter only.
   `npm run sync:kkhui` adds to authors with `kkhuiDeveloper` the KKHUI developer's resources, descriptions, names and avatar they lack,
   and their projects the descriptions of their own links (never removes or rewrites); devlogs go to the materials.
 - It was filled once by `npm run import:sheet` (config: `config/sheet-import.json`). A new import replaces the file,

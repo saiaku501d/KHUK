@@ -8,7 +8,9 @@ import CatalogFacets from './CatalogFacets.astro';
 import ChannelCard from './ChannelCard.astro';
 import tagGroups from '../data/tags.json';
 import { compareItems, defaultSort, facetNames, pageSize, sortName, sortOptions, type FacetName } from '../lib/catalog-filter';
-import { channelFacets, subscribersValue, type Channel } from '../lib/channels';
+import { projectFacets, type Author } from '../lib/authors';
+import authors from '../data/authors.json';
+import { subscribersValue, type Channel } from '../lib/channels';
 import { commissionsNote } from '../lib/classification';
 import { facetGroups } from '../lib/facet-values';
 import { suggestionsOpen, suggestProjectPath } from '../lib/suggestions-setup';
@@ -27,7 +29,7 @@ interface Props {
 const { projects, facets = facetNames, bar = false, corners = [], eager = 8 } = Astro.props;
 /** A list seen at a glance needs no search. */
 const searchFrom = 13;
-const cards = projects.map(channel => ({ channel, facets: channelFacets(channel) }));
+const cards = projects.map(channel => ({ channel, facets: projectFacets(channel, authors as Author[]) }));
 // The default order is the one the page is built in, so the list looks right before the script runs.
 const sorted = cards
   .map(card => ({ card, item: {

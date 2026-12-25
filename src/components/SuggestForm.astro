@@ -7,7 +7,9 @@
  */
 import { shortAddress } from '../lib/addresses';
 import tagGroups from '../data/tags.json';
+import rawAuthors from '../data/authors.json';
 import { isWorking } from '../lib/activity';
+import type { Author } from '../lib/authors';
 import { channelLinks, type Channel } from '../lib/channels';
 import { originsOf } from '../lib/classification';
 import { descriptionLimit } from '../lib/descriptions';
@@ -40,6 +42,8 @@ const lists = (key: string): { title?: string; options: SuggestionOption[] }[] =
   ? tagGroups.map(group => ({ title: group.label, options: group.tags.map(tag => ({ value: tag, label: tag, description: (group.descriptions as Partial<Record<string, string>>)[tag] })) }))
   : [{ options: suggestionFields[key].options! }]);
 
+/** Resources of its authors: on its page, but not among its own links, so there is nothing to change here. */
+const shared = (rawAuthors as Author[]).filter(author => channel.authorIds.includes(author.id)).flatMap(author => author.links);
 const links = channelLinks(channel).map(link => ({ ...link, short: shortAddress(link.url), working: isWorking(link) }));
 // Telegram and YouTube texts are refreshed from the channels themselves (sync:telegram, sync:youtube); a Russian text is not shown here either.
 const textSources = links.filter(link => link.working && !['telegram', 'youtube'].includes(link.platform)).map(link => ({
@@ -121,6 +125,7 @@ const states: Record<string, string> = {
                   </li>
                 ))}
               </ul>
+              {shared.length > 0 && <p class="hint">Уже є на сторінці як спільні ресурси автора: {shared.map(link => shortAddress(link.url)).join(', ')}. Якщо з ними щось не так, напишіть у коментарі.</p>}
               <div data-new-links></div>
               <template data-new-link>
                 <div class="new-link">

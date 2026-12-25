@@ -7,12 +7,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawChannels from '../../data/channels.json';
 import tagGroups from '../../data/tags.json';
 import { readableQuery, type FacetName } from '../../lib/catalog-filter';
-import { channelFacets, publishedChannels, type Channel } from '../../lib/channels';
+import rawAuthors from '../../data/authors.json';
+import { projectFacets, type Author } from '../../lib/authors';
+import { publishedChannels, type Channel } from '../../lib/channels';
 import { guideParts } from '../../lib/guide';
 import { suggestionsOpen } from '../../lib/suggestions-setup';
 
 const parts = guideParts(tagGroups);
-const facets = publishedChannels(rawChannels as Channel[]).map(channelFacets);
+const facets = publishedChannels(rawChannels as Channel[]).map(channel => projectFacets(channel, rawAuthors as Author[]));
 const count = (facet: FacetName, value: string) => facets.filter(item => (item[facet] as string[]).includes(value)).length;
 const href = (facet: FacetName, value: string) => `/projects/?${readableQuery(new URLSearchParams({ [facet]: value }))}`;
 ---

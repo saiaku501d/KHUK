@@ -15,7 +15,7 @@ import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
 import rawMaterials from '../../data/materials.json';
 import { primarySubscribers, publishedChannels, subscribersLabel, type Channel } from '../../lib/channels';
-import { kkhuiPagesOf, type Author } from '../../lib/authors';
+import { kkhuiPagesOf, withAuthorResources, type Author } from '../../lib/authors';
 import { materialsOf, type Material } from '../../lib/materials';
 import { readableQuery } from '../../lib/catalog-filter';
 import { categoryDescriptions, categoryTone } from '../../lib/categories';
@@ -33,6 +33,8 @@ interface Props { channel: Channel; history: HistoryRow[] }
 const { channel, history } = Astro.props;
 const materials = materialsOf([channel], rawMaterials as Material[]);
 
+// With the resources of its authors: the page leads to all of them.
+const shown = withAuthorResources(channel, rawAuthors as Author[]);
 const kkhuiPages = kkhuiPagesOf(channel, rawAuthors as Author[]);
 // Above the name: the categories, the project's main choice. All the rest it is described with is in ProjectTags.astro.
 const categoryLinks = channel.categories.map(category => ({ label: category, href: `/projects/?${readableQuery(new URLSearchParams({ category }))}`, tone: categoryTone(category) }));
@@ -56,7 +58,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
         </header>
 
         <div class="text">
-          <DescriptionTabs tabs={descriptionTabs(channel)} />
+          <DescriptionTabs tabs={descriptionTabs(shown)} />
           {channel.comment && (
             <section class="comment">
               <h2>Коментар</h2>
@@ -75,7 +77,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
 
       <aside class="side" aria-label="Ресурси">
         <div class="resources">
-          <ResourceLinks channel={channel} known={kkhuiPages}>{commissions && <CommissionCard channel={channel} />}</ResourceLinks>
+          <ResourceLinks channel={shown} known={kkhuiPages}>{commissions && <CommissionCard channel={channel} />}</ResourceLinks>
         </div>
       </aside>
     </article>
