@@ -53,7 +53,7 @@
   (`coverKey()`); the site takes them at `/images/covers/…` through `worker/images.js` (`coverUrl()`, `src/lib/covers.ts`). Nothing is put there or deleted by hand.
   `npm run covers:download` brings the remaining postimg.cc covers there the same way (it does not touch `updatedAt`).
 - `npm run avatars:telegram` keeps Telegram avatars in a local archive (`data/avatars/telegram/`, not in git) for review;
-  it never changes the data or the NSFW mark. The panel's «Взяти обкладинкою» copies an archived avatar to `public/covers/`
+  it never changes the data or the NSFW mark. The panel's page «Аватари» (`avatarReview`, `applyAvatars`) goes through all covers at once; the same picture in a better quality is not an edit. The panel's «Взяти обкладинкою» copies an archived avatar to `public/covers/`
   («Взяти, NSFW» — marked explicit). `coverNsfw` belongs to that very cover; explicit covers are shown, `censorNsfwCovers`
   (`src/lib/channels.ts`) hides them all at once.
 - The catalog's search looks through `searchTexts()` (`src/lib/search-texts.ts`): a new field shown on the project page goes there too. Spelling and transliteration are in `src/lib/catalog-search.ts`.

@@ -11,7 +11,8 @@ import {
   createChannel, deleteChannel, EditProblem, emptyChannel, kyivNow, readChannels, recordVersion, replaceChannel, splitChannel, updateChannel, writeChannels, channelFromForm,
   linksFromForm,
 } from './lib/channel-editor.mjs';
-import { archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, readArchive, useArchiveAvatar } from './lib/avatar-archive.mjs';
+import { applyAvatars, archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, avatarReview, readArchive, readKept, useArchiveAvatar, writeKept } from './lib/avatar-archive.mjs';
+import { avatarsPage } from './lib/avatar-pages.mjs';
 import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
 import { readStoredCovers, storedCoversFile } from './lib/cover-storage.mjs';
 import { coversDir as defaultCoversDir, imageTypeOf, keepImage, maxCoverBytes } from './lib/covers.mjs';
@@ -469,6 +470,24 @@ export function createPanelServer(options = {}) {
         const query = new URLSearchParams(back?.origin === origin && back.pathname === '/materials' ? back.search : '');
         query.set('notice', [changed && `Збережено матеріалів: ${changed}.`, removed && `Видалено: ${removed} (добірка «Видалені»).`].filter(Boolean).join(' ') || 'Змін немає — нічого не записано.');
         return redirect(res, `/materials?${query}`);
+      }
+      if (req.method === 'GET' && url.pathname === '/avatars') {
+        const review = avatarReview(await readChannels(dataFile), await readArchive(archiveDir), await readKept(archiveDir));
+        return send(res, 200, avatarsPage(review, { token, notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'POST' && url.pathname === '/avatars') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const { taken, left } = await serial(async () => {
+          const [channels, now] = [await readChannels(dataFile), kyivNow()];
+          const result = await applyAvatars(channels, form, {
+            archive: await readArchive(archiveDir), kept: await readKept(archiveDir), dir: archiveDir, coversDir, tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now,
+          });
+          if (result.taken) await commit({ channels }, { channels: result.list }, { now, edited: { channels: result.edited } });
+          if (result.taken || result.left) await writeKept(result.kept, archiveDir);
+          return result;
+        });
+        return redirect(res, `/avatars?${new URLSearchParams({ notice: taken || left ? `Нових обкладинок: ${taken}, лишено як є: ${left}.` : 'Нічого не вибрано.' })}`);
       }
       if (req.method === 'GET' && url.pathname === '/maintenance') {
         return send(res, 200, maintenancePage(await readMaintenance(maintenanceFile), { token, notice: url.searchParams.get('notice') ?? '' }));

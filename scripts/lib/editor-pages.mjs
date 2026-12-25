@@ -88,7 +88,7 @@ const styles = `
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 'Country Flags', system-ui, sans-serif; }
   a { color: var(--accent-soft); }
-  header.top { display:flex; gap:16px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header.top { display:flex; flex-wrap:wrap; gap:16px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); background:var(--panel); }
   header.top strong { margin-right:auto; }
   main { max-width: 1420px; margin: 0 auto; padding: 20px 24px 60px; }
   h1 { font-size: 1.5rem; margin: 0 0 6px; }
@@ -156,6 +156,18 @@ const styles = `
   .archive h3 { font-size:1rem; margin:16px 0 4px; }
   .archive-grid { display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
   .archive-grid figure { margin:0; width:120px; display:flex; flex-direction:column; gap:6px; }
+  .avatar-cards { display:flex; flex-wrap:wrap; gap:12px; }
+  .avatar-card { margin:0; padding:8px 12px 10px; border:1px solid var(--line); border-radius:8px; min-width:0; }
+  .avatar-card .options { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+  .avatar-card .option { position:relative; display:flex; flex-direction:column; width:148px; padding:4px; border:2px solid transparent; border-radius:8px; font-size:.82rem; cursor:pointer; }
+  .avatar-card .option:hover { border-color:var(--line); }
+  .avatar-card .option:has(:checked) { border-color:var(--accent); }
+  .avatar-card .option:focus-within { outline:2px solid var(--accent); }
+  .avatar-card .option input { position:absolute; opacity:0; width:auto; }
+  .avatar-card img, .avatar-card .none, [data-rest] img { width:140px; height:140px; object-fit:cover; border-radius:6px; }
+  .avatar-card .none { display:grid; place-items:center; border:1px dashed var(--line); box-sizing:border-box; }
+  [data-rest] { width:140px; margin:0; font-size:.82rem; }
+  .apply { position:sticky; bottom:0; margin:16px 0 0; padding:10px 0; background:var(--bg); }
   .archive-grid img { width:120px; height:120px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
   .archive-grid figure.taken img { border-color: var(--ok); }
   .archive-grid figcaption { font-size:.8rem; color:var(--muted); overflow-wrap:anywhere; }
@@ -206,7 +218,7 @@ export function layout(title, body) {
 <script type="module" src="/panel.js"></script>
 </head>
 <body>
-<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/materials">Матеріали</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="/maintenance">Обслуговування</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a>${process.env.KHUK_CONTROL ? `<a href="${attr(process.env.KHUK_CONTROL)}">Керування</a>` : ''}</header>
+<header class="top"><strong>Панель Хтивого каталогу</strong><a href="/">Проєкти</a><a href="/new">Додати проєкт</a><a href="/authors">Автори</a><a href="/authors/new">Додати автора</a><a href="/materials">Матеріали</a><a href="/avatars">Аватари</a><a href="/candidates">Кандидати</a><a href="/suggestions">Пропозиції</a><a href="/maintenance">Обслуговування</a><a href="${siteBase}/" target="_blank" rel="noopener">Сайт (npm run dev)</a>${process.env.KHUK_CONTROL ? `<a href="${attr(process.env.KHUK_CONTROL)}">Керування</a>` : ''}</header>
 <main>${body}</main>
 </body>
 </html>`;

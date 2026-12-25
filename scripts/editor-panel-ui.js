@@ -388,3 +388,83 @@ function categoryMeanings(form) {
   form.addEventListener('draft-restored', apply);
   apply();
 }
+
+/** The page of avatars: how large the pictures are, which are the same one, and what to take by that. */
+const avatarForm = document.querySelector('form[data-avatars]');
+const small = document.querySelector('[data-small]');
+const ready = image => image.decode().then(() => image, () => null);
+const widthOf = image => Math.min(image.naturalWidth, image.naturalHeight);
+const showSize = (image, place) => { if (place) place.textContent = image ? `${image.naturalWidth}×${image.naturalHeight}` : 'не відкрилося'; };
+
+/** A picture as 16×16 colours; null when the page may not read it (another site's). */
+function thumbprint(image) {
+  const side = 16;
+  const canvas = Object.assign(document.createElement('canvas'), { width: side, height: side });
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const width = widthOf(image);
+  context.imageSmoothingQuality = 'high';
+  context.fillRect(0, 0, side, side);
+  context.drawImage(image, (image.naturalWidth - width) / 2, (image.naturalHeight - width) / 2, width, width, 0, 0, side, side);
+  try { return context.getImageData(0, 0, side, side).data; } catch { return null; }
+}
+/** The same picture in another size or quality: close on the whole and nowhere really different. */
+function samePicture(a, b) {
+  const [one, two] = [thumbprint(a), thumbprint(b)];
+  if (!one || !two) return false;
+  let [sum, far] = [0, 0];
+  for (let i = 0; i < one.length; i += 4) {
+    const difference = (Math.abs(one[i] - two[i]) + Math.abs(one[i + 1] - two[i + 1]) + Math.abs(one[i + 2] - two[i + 2])) / 3;
+    sum += difference;
+    if (difference > 40) far += 1;
+  }
+  return sum / 256 < 9 && far <= 6;
+}
+
+async function reviewCard(card) {
+  const cover = card.querySelector('[data-cover]');
+  const old = cover && await ready(cover);
+  if (cover) showSize(old, cover.closest('.option').querySelector('[data-size]'));
+  const choices = await Promise.all([...card.querySelectorAll('[data-choice]')].map(async image => {
+    const option = image.closest('.option');
+    const loaded = await ready(image);
+    showSize(loaded, option.querySelector('[data-size]'));
+    return { input: option.querySelector('input'), width: loaded ? widthOf(loaded) : 0, same: Boolean(old && loaded && samePicture(old, loaded)) };
+  }));
+  const better = choices.filter(choice => choice.same && choice.width > widthOf(old)).sort((a, b) => b.width - a.width)[0];
+  const group = better ? 'better' : choices.every(choice => choice.same) ? 'same' : 'other';
+  // A choice made while the pictures were loading stays.
+  if (group !== 'other' && !card.querySelector('.option :checked')) (better?.input ?? card.querySelector('[value="keep"]')).checked = true;
+  if (better) card.querySelector('[data-same]').value = better.input.value;
+  return group;
+}
+
+if (avatarForm) {
+  const count = () => {
+    const chosen = [...avatarForm.querySelectorAll('.option :checked')];
+    const taken = chosen.filter(input => input.value !== 'keep').length;
+    avatarForm.querySelector('[data-chosen]').textContent = `Взяти: ${taken}, лишити: ${chosen.length - taken}.`;
+  };
+  avatarForm.addEventListener('change', count);
+  void (async () => {
+    const cards = [...avatarForm.querySelectorAll('[data-card]')];
+    const groups = await Promise.all(cards.map(reviewCard));
+    cards.forEach((card, i) => { if (groups[i] !== 'other') avatarForm.querySelector(`[data-group="${groups[i]}"] .avatar-cards`).append(card); });
+    for (const section of avatarForm.querySelectorAll('[data-group]')) {
+      const { length } = section.querySelectorAll('[data-card]');
+      section.hidden = !length;
+      section.querySelector('[data-count]').textContent = length;
+    }
+    count();
+  })();
+}
+if (small) void (async () => {
+  let shown = 0;
+  await Promise.all([...small.querySelectorAll('[data-rest]')].map(async item => {
+    const image = await ready(item.querySelector('img'));
+    showSize(image, item.querySelector('[data-size]'));
+    if (image && widthOf(image) >= 300) item.remove();
+    else shown += 1;
+  }));
+  small.hidden = !shown;
+  small.querySelector('[data-count]').textContent = shown;
+})();
