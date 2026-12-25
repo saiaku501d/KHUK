@@ -10,6 +10,7 @@ import { shortAddress } from '../lib/addresses';
 import { channelLinks, coverView, type Channel } from '../lib/channels';
 import { coverUrl } from '../lib/covers';
 import { platformGroup } from '../lib/platforms';
+import { rightsPath } from '../lib/project-contact';
 
 interface Props { channel: Pick<Channel, 'name' | 'cover' | 'coverNsfw' | 'links'> }
 const { channel } = Astro.props;
@@ -28,7 +29,7 @@ const source = own.find(link => platformGroup(link.platform) === 'channel') ?? o
         <figure>
           <img src={coverUrl(view.src)} alt={`Обкладинка: ${channel.name}`} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <figcaption>
-            <p>Зображення не належить каталогу: права на нього має його автор.</p>
+            <p>Зображення не належить каталогу: права на нього має його автор. <a href={rightsPath}>Правовласникам</a></p>
             {source && <PlatformLabel platform={source.platform} label={source.name} href={source.url}><span class="address">{shortAddress(source.url)}</span></PlatformLabel>}
           </figcaption>
         </figure>
@@ -62,6 +63,7 @@ const source = own.find(link => platformGroup(link.platform) === 'channel') ?? o
   img { width: min(720px, calc(100vw - 32px), calc(100dvh - 150px)); aspect-ratio: 1; object-fit: contain; border-radius: 10px; }
   figcaption { display: grid; justify-items: center; gap: 8px; max-width: 100%; font-size: .92rem; text-align: center; cursor: auto; }
   figcaption p { margin: 0; color: var(--text-soft); }
+  figcaption p a { color: inherit; }
   .address { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
   .close { position: absolute; top: 10px; right: 14px; min-width: 44px; min-height: 44px; border: 0; border-radius: 7px; background: transparent; color: var(--text-soft); font-size: 2rem; line-height: 1; cursor: pointer; }
   .close:hover { background: var(--panel-2); color: var(--text); }

@@ -11,7 +11,7 @@ import rawAuthors from '../../data/authors.json';
 import { projectFacets, type Author } from '../../lib/authors';
 import { publishedChannels, type Channel } from '../../lib/channels';
 import { guideParts } from '../../lib/guide';
-import { suggestionsOpen } from '../../lib/suggestions-setup';
+import { rightsPath } from '../../lib/project-contact';
 
 const parts = guideParts(tagGroups);
 const facets = publishedChannels(rawChannels as Channel[]).map(channel => projectFacets(channel, rawAuthors as Author[]));
@@ -63,7 +63,7 @@ const href = (facet: FacetName, value: string) => `/projects/?${readableQuery(ne
       <p><strong>Ресурси</strong> — сторінки, які ведуть самі автори проєкту.</p>
       <p><strong>Неофіційні ресурси</strong> — сторінки про проєкт, які ведуть інші: профіль перекладача на читанці, стаття у вікі, тег художника на Danbooru.</p>
       <p><strong>Danbooru</strong> — база ілюстрацій із тегами й фільтрами, яку можна гортати без реєстрації. Роботи туди додають її користувачі, а не каталог; ми посилаємося лише на тег художника.</p>
-      {suggestionsOpen && <p>Ви автор і не хочете такого посилання? Напишіть нам через «Запропонувати правку» на сторінці проєкту — приберемо. Самі роботи може прибрати лише Danbooru.</p>}
+      <p>Ви автор і не хочете такого посилання? <a href={rightsPath}>Напишіть нам</a> — приберемо. Самі роботи може прибрати лише Danbooru.</p>
     </section>
   </main>
 </BaseLayout>
