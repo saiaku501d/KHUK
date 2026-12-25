@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -118,4 +118,10 @@ test('адреса обкладинки: локально — файл, на с�
   assert.match(listPage(channels, { stored: new Set(['covers/a.png']) }), /немає в сховищі: 1</);
   assert.doesNotMatch(listPage(channels, { stored: new Set(['covers/a.png', 'covers/b.png']) }), /немає в сховищі/);
   assert.doesNotMatch(listPage(channels), /сховищ/, 'до першого викладання — без нагадувань');
+});
+
+test('обкладинка на весь екран: чия вона, з дорогою до ресурсу проєкту, а не до чужих сторінок', async () => {
+  const viewer = await readFile(new URL('../src/components/CoverViewer.astro', import.meta.url), 'utf8');
+  assert.match(viewer, /isWorking\(link\) && isOwn\(link\) && !link\.private/);
+  assert.match(viewer, /<figcaption>[\s\S]*не належить каталогу[\s\S]*href=\{source\.url\}[\s\S]*<\/figcaption>/);
 });

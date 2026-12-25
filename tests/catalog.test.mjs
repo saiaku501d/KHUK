@@ -422,7 +422,7 @@ test('сторінка проєкту: ліворуч обкладинка й п
   assert.deepEqual(subscribersBadge({ below: 3000 }), { text: '<3\u00a0000', label: 'до 3\u00a0000 підписників', title: 'до 3\u00a0000 підписників (за формою)' });
   assert.equal(subscribersBadge(undefined), null);
   const page = file('src/pages/projects/[slug].astro');
-  assert.match(page, /<div class="about">[\s\S]*<ChannelCover[\s\S]*<ProjectTags[\s\S]*<aside class="side"[\s\S]*<ResourceLinks[\s\S]*<\/aside>/);
+  assert.match(page, /<div class="about">[\s\S]*<CoverViewer[\s\S]*<ProjectTags[\s\S]*<aside class="side"[\s\S]*<ResourceLinks[\s\S]*<\/aside>/);
   assert.match(page, /grid-template-areas: 'about body side'/);
   assert.match(page, /'cover head' 'text text' 'resources resources' 'tags tags'/, 'на телефоні — одна колонка, ресурси одразу після опису');
   assert.doesNotMatch(page, /До каталогу/, 'те саме, що «Проєкти» в шапці');
@@ -433,7 +433,7 @@ test('рівень і неактивність: у картці — бейджа
   assert.match(file('src/components/BadgedCover.astro'), /silenceLabel\(channel\)[\s\S]*title=\{\[`\$\{silence\.text\}/);
   const page = file('src/pages/projects/[slug].astro');
   assert.doesNotMatch(page, /<BadgedCover/, 'аватар на сторінці без бейджів');
-  assert.match(page, /<ChannelCover channel=\{channel\} size="page"/);
+  assert.match(page, /<CoverViewer channel=\{channel\}/);
   const facts = file('src/components/ProjectTags.astro');
   assert.match(facts, /title: 'Відвертість', values: \[\s*\.\.\.\(channel\.level/);
   assert.match(facts, /title: 'Активність', values: silence/);
