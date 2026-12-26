@@ -15,8 +15,8 @@ const corners = livingCorners(channels, rawAuthors as Author[]).map(({ corner })
 <BaseLayout title="Проєкти" description="Усі проєкти Хтивого каталогу: пошук, сортування та фільтри за категоріями, платформами й відвертістю.">
   <main class="catalog-page">
     <header class="catalog-header">
-      <h1>Канали <span class="title-count" id="catalog-title-count">({channels.length})</span></h1>
-      <p class="lead">Проєкти українських авторів і спільнот з відвертим контентом: канали, сайти, сторінки на платформах.{' '}
+      <h1>Проєкти <span class="title-count" id="catalog-title-count">({channels.length})</span></h1>
+      <p class="lead">Українські автори й спільноти з хтивим вмістом: канали, сайти, сторінки в соцмережах.{' '}
         {suggestionsOpen && <>Чогось немає? <a href={suggestProjectPath}>Запропонуйте проєкт</a>.</>}</p>
     </header>
 

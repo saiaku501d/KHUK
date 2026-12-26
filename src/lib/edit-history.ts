@@ -80,7 +80,7 @@ export const historyBadge = ({ field, label }: Pick<HistoryField, 'field' | 'lab
 
 const historyFieldsOrder = Object.keys(historyFieldLabels);
 /** Instead of a text that is not on the page any more. */
-export const goneText = 'на сторінці цього вже немає, тому не показуємо';
+export const goneText = 'на сторінці цього вже немає, тому не показано';
 
 const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
 const words = (labels: Record<string, string>, value: unknown) => (value === null || value === undefined ? [] : [labels[String(value)] ?? String(value)]);

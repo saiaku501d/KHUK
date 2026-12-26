@@ -182,7 +182,7 @@ function checkSources(field: SuggestionField, raw: unknown): Checked<SourceText[
     const text = cleanText(item.text);
     if (!text) return { error: `${field.label}: порожній текст. Якщо опис треба прибрати, напишіть про це в коментарі.` };
     if (text.length > descriptionLimit) return { error: `${field.label}: не довше ${descriptionLimit} символів.` };
-    if (detectLanguage(text) === 'ru') return { error: `${field.label}: російськомовних текстів не додаємо.` };
+    if (detectLanguage(text) === 'ru') return { error: `${field.label}: російськомовні тексти не приймаються.` };
     result.push({ url: item.url, text });
   }
   return { value: result };

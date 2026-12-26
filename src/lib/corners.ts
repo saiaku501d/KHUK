@@ -43,13 +43,13 @@ export const corners: Corner[] = [
   {
     id: 'games',
     name: 'Ігровий куток',
-    lead: 'Хтиві ігри, огляди й новини, переклади, вікі та інші проєкти...',
+    lead: 'Хтиві ігри, огляди, новини, переклади й вікі.',
     rule: { tags: ['Ігри', 'Ґача-ігри', 'HoYoverse', 'Blue Archive'], gameDevelopers: true },
     facets: ['category', 'activity', 'kind', 'tag', 'platform', 'status'],
     links: [
       {
         title: 'Хтива ігротека', label: 'Сусідній каталог', action: 'До ігротеки', project: 'ch-3725e245',
-        text: 'Каталог хтивих українських ігор: самі ігри та їхні розробники. Тут, у Хтивому каталозі, — канали й спільноти довкола них.',
+        text: 'Каталог хтивих українських ігор та їхніх розробників.',
       },
       {
         title: 'Вікі «Ігри Kosmic91»', label: 'Вікі', action: 'Відкрити вікі', project: 'ch-1bde80ee',
@@ -59,14 +59,14 @@ export const corners: Corner[] = [
   {
     id: 'video',
     name: 'Відео',
-    lead: 'Проєкти, що мають канал на YouTube, і вибрані відео з них.',
+    lead: 'Проєкти з каналом на YouTube і вибрані відео.',
     rule: { youtube: true },
     facets: ['category', 'kind', 'activity', 'tag', 'level', 'status'],
   },
   {
     id: 'art',
     name: 'Арт',
-    lead: 'Художники та художниці',
+    lead: 'Художники та художниці.',
     rule: { categories: ['Арт'] },
     facets: ['activity', 'kind', 'tag', 'depicted', 'level', 'platform', 'paywall', 'status'],
     pick: { facet: 'activity', value: 'commissions', text: 'Потрібен малюнок на замовлення?', action: 'Хто бере замовлення' },

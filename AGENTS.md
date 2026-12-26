@@ -83,6 +83,11 @@
 - Colours are only the variables of `src/styles/palettes.css`; a new variable goes into every palette
   (`tests/palettes.test.mjs` checks it and the contrast of text on its background).
 
+# Texts
+
+- The site's own texts are short and impersonal: never «ми», «наш», «додаємо» — the catalog itself or a passive («не показуються»); the visitor is «ви».
+  `tests/texts.test.mjs` checks it. A thing is told once, where it is needed.
+
 # Link policy
 
 - Platforms are the registry of `src/lib/platforms.ts`; what a new link gets by its platform (the role, the level) is `linkDefaults()`, the same in the panel,

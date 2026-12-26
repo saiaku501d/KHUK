@@ -40,7 +40,7 @@ const kkhuiPages = kkhuiPagesOf(channel, rawAuthors as Author[]);
 const categoryLinks = channel.categories.map(category => ({ label: category, href: `/projects/?${readableQuery(new URLSearchParams({ category }))}`, tone: categoryTone(category) }));
 const commissions = classification(channel).activities.includes('commissions');
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
-  || 'Канал у Хтивому каталозі.';
+  || 'Проєкт у Хтивому каталозі.';
 ---
 
 <BaseLayout title={channel.name} description={`${channel.name}: ${description}`}>

@@ -29,7 +29,7 @@ const source = own.find(link => platformGroup(link.platform) === 'channel') ?? o
         <figure>
           <img src={coverUrl(view.src)} alt={`Обкладинка: ${channel.name}`} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <figcaption>
-            <p>Зображення не належить каталогу: права на нього має його автор. <a href={rightsPath}>Правовласникам</a></p>
+            <p>Права на зображення має його автор. <a href={rightsPath}>Правовласникам</a></p>
             {source && <PlatformLabel platform={source.platform} label={source.name} href={source.url}><span class="address">{shortAddress(source.url)}</span></PlatformLabel>}
           </figcaption>
         </figure>

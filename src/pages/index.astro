@@ -29,8 +29,7 @@ const lastUpdate = formatDate(latestChannels(channels, 1)[0]?.updatedAt);
     <section class="intro">
       <h1>{siteName}</h1>
       <p class="lead">
-        Каталог українського хтивого контенту: проєкти авторів і спільнот у Telegram, на YouTube та інших платформах —
-        арт, переклади, косплей та інше.
+        Українські автори й спільноти з хтивим вмістом: арт, переклади, косплей та інше — у Telegram, на YouTube й інших платформах.
       </p>
       <div class="find"><SearchForm id="home-search" /></div>
       <p class="stats">
@@ -55,7 +54,7 @@ const lastUpdate = formatDate(latestChannels(channels, 1)[0]?.updatedAt);
         <h2 id="corners-title">Кутки</h2>
         <a class="more" href={cornersPath}>Усі кутки →</a>
       </div>
-      <p class="about">Сторінки за темами: проєкти, відео й дописи про одне в одному місці.</p>
+      <p class="about">Проєкти, відео й дописи за темами.</p>
       <WayList items={corners} />
     </section>
 

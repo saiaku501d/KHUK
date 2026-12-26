@@ -123,5 +123,5 @@ test('адреса обкладинки: локально — файл, на с�
 test('обкладинка на весь екран: чия вона, з дорогою до ресурсу проєкту, а не до чужих сторінок', async () => {
   const viewer = await readFile(new URL('../src/components/CoverViewer.astro', import.meta.url), 'utf8');
   assert.match(viewer, /isWorking\(link\) && isOwn\(link\) && !link\.private/);
-  assert.match(viewer, /<figcaption>[\s\S]*не належить каталогу[\s\S]*href=\{source\.url\}[\s\S]*<\/figcaption>/);
+  assert.match(viewer, /<figcaption>[\s\S]*Права на зображення має його автор[\s\S]*href=\{source\.url\}[\s\S]*<\/figcaption>/);
 });

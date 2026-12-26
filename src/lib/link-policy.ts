@@ -21,9 +21,9 @@ export const danbooruIssue = (url: string) =>
 export function linkIssue(value: string): string | null {
   const url = URL.parse(value);
   if (!url || url.protocol !== 'https:' || url.username || url.password || !url.hostname.includes('.')) return 'потрібна адреса, що починається з https://';
-  if (russianHost(value)) return 'російські ресурси не додаємо';
+  if (russianHost(value)) return 'російські ресурси не додаються';
   const host = url.hostname.toLowerCase();
   if (/torrent|crack|leak/.test(host) || blockedHosts.some(item => host === item || host.endsWith(`.${item}`)))
-    return 'файлообмінники, зливи й сторінки із завантаженнями не додаємо';
+    return 'файлообмінники, зливи й сторінки із завантаженнями не додаються';
   return danbooruIssue(value);
 }

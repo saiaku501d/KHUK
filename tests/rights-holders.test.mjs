@@ -13,7 +13,7 @@ test('правовласникам: сторінка є, до неї ведут�
 
 test('про каталог: сторінка є, до неї й до ресурсів каталогу ведуть підвал і сама сторінка; пошук — у шапці, на головній і на 404', async () => {
   const [layout, about, home, missing] = await Promise.all(['src/layouts/BaseLayout.astro', `src/pages${aboutPath.slice(0, -1)}.astro`, 'src/pages/index.astro', 'src/pages/404.astro'].map(file));
-  for (const [name, page] of Object.entries({ layout, about })) assert.ok(page.includes('projectGroup.url') && page.includes('projectRepository.url'), name);
+  for (const [name, page] of Object.entries({ layout, about })) assert.ok(page.includes('projectGroup') && page.includes('projectRepository'), name);
   for (const [name, page] of Object.entries({ layout, home })) assert.match(page, /href=\{aboutPath\}/, name);
   for (const [name, page] of Object.entries({ layout, home, missing })) assert.match(page, /<SearchForm id=/, name);
   for (const { url } of [projectGroup, projectRepository]) assert.match(url, /^https:\/\//);

@@ -1,6 +1,5 @@
 ---
 import AgeGate from '../components/AgeGate.astro';
-import PlatformLabel from '../components/PlatformLabel.astro';
 import SearchForm from '../components/SearchForm.astro';
 import { aboutPath, projectGroup, projectRepository, rightsPath } from '../lib/project-contact';
 import SettingsMenu from '../components/SettingsMenu.astro';
@@ -90,7 +89,6 @@ const paletteIds = palettes.map(palette => palette.id);
       <div class="footer-inner">
         <div>
           <p><strong>{siteName}</strong> · 18+</p>
-          <p>Каталог не зберігає й не поширює матеріалів: лише відомості про проєкти й авторів та посилання на їхні сторінки.</p>
           <nav aria-label="Про каталог і правила">
             <a href={aboutPath} aria-current={currentPath === aboutPath ? 'page' : undefined}>Про каталог</a>
             <a href="/guide/" aria-current={currentPath === '/guide/' ? 'page' : undefined}>Довідник</a>
@@ -98,8 +96,9 @@ const paletteIds = palettes.map(palette => palette.id);
           </nav>
         </div>
         <nav class="elsewhere" aria-label="Каталог у мережі">
-          <PlatformLabel platform="telegram" label={projectGroup.label} href={projectGroup.url} />
-          <PlatformLabel platform="github" label={projectRepository.label} href={projectRepository.url} />
+          {[{ ...projectGroup, icon: 'telegram' }, { ...projectRepository, icon: 'github' }].map(({ label, url, icon }) => (
+            <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><span style={`--icon: url('/platform-icons/${icon}.svg')`} aria-hidden="true"></span></a>
+          ))}
         </nav>
       </div>
     </footer>
@@ -170,12 +169,15 @@ const paletteIds = palettes.map(palette => palette.id);
   .menus a:hover { background: var(--panel-2); color: var(--text); }
   .menus a[aria-current='page'] { color: var(--text); font-weight: 600; }
   .site-footer { margin-top: 32px; background: var(--panel); border-top: 1px solid var(--line); }
-  .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; max-width: var(--page-width); margin: 0 auto; padding: 18px 24px; box-sizing: border-box; color: var(--muted); font-size: .88rem; }
+  .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 40px; max-width: var(--page-width); margin: 0 auto; padding: 18px 24px; box-sizing: border-box; color: var(--muted); font-size: .88rem; }
   .footer-inner p { margin: 4px 0; }
   .footer-inner nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
-  .footer-inner .elsewhere { align-self: center; margin: 0; }
-  .footer-inner nav :global(a) { color: var(--text-soft); text-decoration: none; }
-  .footer-inner nav :global(a:hover) { color: var(--text); text-decoration: underline; }
+  .footer-inner .elsewhere { gap: 6px; margin: 0 -9px; }
+  .elsewhere a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; }
+  .elsewhere a:hover { background: var(--panel-2); }
+  .elsewhere span { width: 22px; height: 22px; background: currentColor; mask: var(--icon) center / contain no-repeat; }
+  .footer-inner nav a { color: var(--text-soft); text-decoration: none; }
+  .footer-inner nav a:hover { color: var(--text); text-decoration: underline; }
   .footer-inner a { color: var(--text-soft); }
   .footer-inner a:hover { color: var(--text); }
   .footer-inner strong { color: var(--text); }

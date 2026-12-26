@@ -57,11 +57,11 @@ const states: Record<string, string> = {
 ---
 
 {isNew ? <p class="lead">
-  Знаєте український проєкт із відвертим вмістом, якого тут немає? Досить посилання: решту модератор перевірить і доповнить, а назву, опис і аватар каналу
-  Telegram каталог візьме сам. Проєктів, що ведуться російською, зараз не показуємо. Що означають позначки — у <a href="/guide/" target="_blank">довіднику</a>.
+  Досить посилання на український проєкт із хтивим вмістом: решту перевірить і доповнить модератор, а назву, опис і аватар із Telegram каталог візьме сам.
+  Проєкти, що ведуться російською, не показуються. Значення позначок — у <a href="/guide/" target="_blank">довіднику</a>.
 </p> : <p class="lead">
-  Поля вже заповнені тим, що є в каталозі: виправте потрібне. Пропозицію перегляне модератор; прийнята зʼявиться в історії змін проєкту.
-  Що означають позначки — у <a href="/guide/" target="_blank">довіднику</a>.
+  Поля заповнено тим, що є в каталозі: виправте потрібне. Пропозицію перегляне модератор; прийнята зʼявиться в історії змін проєкту.
+  Значення позначок — у <a href="/guide/" target="_blank">довіднику</a>.
 </p>}
 
 <div class="draft" data-draft role="status" hidden>
@@ -190,17 +190,17 @@ const states: Record<string, string> = {
   <button type="submit" class="submit">Надіслати пропозицію</button>
   <p class="status" data-status role="status"></p>
   <p class="hint" data-draft-state></p>
-  <p class="hint">IP-адресу не зберігаємо: лише її незворотний відбиток, щоб обмежити кількість пропозицій поспіль. На сторінці «Долучитися» всі бачать лише, якого проєкту й полів стосується пропозиція та чи її прийнято.</p>
+  <p class="hint">IP-адреса не зберігається: лише її незворотний відбиток, щоб обмежити кількість пропозицій. На сторінці «Долучитися» видно тільки проєкт, назви змінених полів і рішення.</p>
   {known && <script is:inline type="application/json" data-known set:html={JSON.stringify(known).replaceAll('<', '\\u003c')} />}
 </form>
 
 <section class="thanks" data-thanks tabindex="-1" hidden>
-  <h2>Дякуємо!</h2>
+  <h2>Пропозицію надіслано</h2>
   {isNew ? <>
-    <p>Пропозицію надіслано. Модератор перегляне проєкт; якщо він підходить, його сторінка зʼявиться в каталозі.</p>
+    <p>Модератор перегляне проєкт; якщо він підходить, його сторінка зʼявиться в каталозі.</p>
     <p><a href={suggestProjectPath}>Запропонувати ще один</a> · <a href="/projects/">До каталогу</a></p>
   </> : <>
-    <p>Пропозицію надіслано. Її перегляне модератор; якщо приймуть, вона зʼявиться в історії змін проєкту.</p>
+    <p>Її перегляне модератор; прийнята зʼявиться в історії змін проєкту.</p>
     <p><a href={`/projects/${channel.slug}/`}>Повернутися до проєкту</a></p>
   </>}
   <p data-follow hidden>Номер пропозиції — <strong data-ref></strong>. <a data-follow-link>Стежити за нею на сторінці «Долучитися»</a></p>
@@ -562,7 +562,7 @@ const states: Record<string, string> = {
       if (form.querySelector('.cf-turnstile') && !token) return say('Зачекайте, доки завершиться перевірка, що ви людина.');
       const button = one<HTMLButtonElement>('.submit');
       button.disabled = true;
-      say('Надсилаємо…');
+      say('Надсилання…');
       try {
         const response = await fetch('/api/suggestions', {
           method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...input, website: data.get('website'), turnstileToken: token ?? 'local' }),
