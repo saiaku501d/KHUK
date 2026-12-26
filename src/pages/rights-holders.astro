@@ -1,0 +1,75 @@
+---
+/** For the owners of projects and pictures: what of theirs is here, what they may ask for and how. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projectContact } from '../lib/project-contact';
+import { suggestionsOpen } from '../lib/suggestions-setup';
+---
+
+<BaseLayout title="Правовласникам" description="Як попросити виправити чи прибрати відомості, зображення, посилання або сторінку проєкту.">
+  <main class="rights">
+    <h1>Правовласникам</h1>
+    <p class="lead">Каталог — незалежний довідник, не повʼязаний з авторами проєктів. Якщо тут є щось ваше, ви можете попросити це виправити або прибрати.</p>
+
+    <div class="blocks">
+      <section>
+        <h2>Що є в каталозі</h2>
+        <ul>
+          <li><strong>Відомості</strong> з відкритих джерел: назви, посилання, підписники, позначки.</li>
+          <li><strong>Обкладинки</strong> — аватари каналів. Права на них мають їхні автори.</li>
+          <li><strong>Описи каналів</strong> з посиланням на джерело.</li>
+          <li><strong>Відео й дописи</strong> — лише назва, мініатюра з YouTube і посилання.</li>
+        </ul>
+        <p>Самих робіт — малюнків, фото, відео, перекладів, ігор — каталог не зберігає.</p>
+      </section>
+
+      <section>
+        <h2>Що можна попросити</h2>
+        <ul>
+          <li>Прибрати або замінити обкладинку.</li>
+          <li>Прибрати опис, відео чи посилання, зокрема неофіційне.</li>
+          <li>Виправити відомості.</li>
+          <li>Прибрати сторінку проєкту.</li>
+        </ul>
+        <p>Роботи на інших сайтах, як-от Danbooru чи YouTube, можуть прибрати лише ці сайти.</p>
+      </section>
+
+      <section>
+        <h2>Що вказати</h2>
+        <ul>
+          <li>Адресу сторінки в каталозі.</li>
+          <li>Що саме виправити чи прибрати.</li>
+          <li>Підтвердження, що ви власник: напишіть з акаунта, вказаного в каналі, або надішліть посилання на свій допис про це.</li>
+        </ul>
+        <p>Щоб повідомити про помилку, підтвердження не потрібне.</p>
+      </section>
+
+      <section class="contact">
+        <h2>Куди писати</h2>
+        {projectContact ? (
+          <>
+            <p><a href={projectContact.url} target="_blank" rel="noopener noreferrer">{projectContact.label}</a> — з позначкою «Правовласнику».</p>
+            <p>Відповімо там само. На час розгляду спірне можемо приховати.</p>
+          </>
+        ) : suggestionsOpen ? (
+          <p>На сторінці проєкту відкрийте «Редагувати» → «Запропонувати правку» і напишіть у коментарі, як з вами звʼязатися. Коментар бачить лише модератор.</p>
+        ) : <p>Контакт зʼявиться тут найближчим часом.</p>}
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .rights { box-sizing: border-box; max-width: 1000px; margin: 0 auto; padding: 24px 24px 40px; }
+  h1 { margin: 0; font-size: 2rem; }
+  .lead { margin: 8px 0 0; max-width: 760px; color: var(--text-soft); line-height: 1.55; }
+  .blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+  section { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .contact { border-color: var(--active-line); }
+  h2 { margin: 0; font-size: 1.1rem; }
+  ul { margin: 10px 0 0; padding-left: 19px; }
+  li, section p { color: var(--text-soft); font-size: .94rem; line-height: 1.5; }
+  li + li { margin-top: 5px; }
+  li strong { color: var(--text); }
+  section p { margin: 10px 0 0; }
+  @media (max-width: 700px) { .rights { padding: 18px 14px 28px; } h1 { font-size: 1.6rem; } .blocks { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+</style>

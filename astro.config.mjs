@@ -15,7 +15,7 @@ const suggestionsInDev = () => ({
       const { localSuggestions } = await import('./scripts/lib/local-suggestions.mjs');
       // The Worker through Vite, fresh on every request: after a `git pull` the form is new at once, and the rules it is
       // checked by must not stay those of the day the server was started.
-      server.middlewares.use(localSuggestions({ worker: () => server.ssrLoadModule('/worker/index.js') }));
+      server.middlewares.use(localSuggestions({ worker: () => server.ssrLoadModule('/worker/suggestions.js') }));
     },
   },
 });

@@ -1,0 +1,27 @@
+// The site on Cloudflare Workers (README, «Публікація»). `name` must be the same as the project's name in the dashboard; it is
+// the first part of the address too.
+{
+  "name": "khtyvyi-kataloh",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // The built pages are served directly; only the covers and the suggestions run the Worker.
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/images/*", "/api/*"]
+  },
+  // The private bucket of covers (npm run covers:upload): the same name as R2_BUCKET in .env.
+  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "khuk-images" }],
+  // Visitors' suggestions need a D1 database bound as SUGGESTIONS (README, «Пропозиції відвідувачів»); without it the Worker says
+  // that they are not taken.
+  // Errors of the Worker in the dashboard (Worker → Logs).
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true,
+  // Test versions of branches show the same covers.
+  "previews": {
+    "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "khuk-images" }]
+  }
+}

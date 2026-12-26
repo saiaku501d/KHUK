@@ -1,5 +1,5 @@
 // The page of the community (src/pages/edits/index.astro): what of a visitor's suggestion everybody may see. The Worker
-// (worker/index.js) gives it, the page shows it, so the rules are here once. Never public: the suggested values, the
+// (worker/suggestions.js) gives it, the page shows it, so the rules are here once. Never public: the suggested values, the
 // comment, the signature and the address of a new project — those are for the moderator. Imported by the page's script: keep it light.
 
 export const communityPath = '/edits/';

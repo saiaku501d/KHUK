@@ -1,5 +1,6 @@
 ---
 import AgeGate from '../components/AgeGate.astro';
+import { rightsPath } from '../lib/project-contact';
 import SettingsMenu from '../components/SettingsMenu.astro';
 import { ageGateDays, ageGateKey } from '../lib/age-gate';
 import { paletteKey, palettes } from '../lib/palettes';
@@ -88,6 +89,7 @@ const paletteIds = palettes.map(palette => palette.id);
         <p class="footer-note">
           Каталог не зберігає й не поширює матеріалів: лише відомості про проєкти й авторів та посилання на їхні сторінки.
         </p>
+        <p><a href={rightsPath} aria-current={currentPath === rightsPath ? 'page' : undefined}>Правовласникам</a></p>
       </div>
     </footer>
   </body>
@@ -158,6 +160,8 @@ const paletteIds = palettes.map(palette => palette.id);
   .site-footer { margin-top: 32px; background: var(--panel); border-top: 1px solid var(--line); }
   .footer-inner { max-width: var(--page-width); margin: 0 auto; padding: 18px 24px; box-sizing: border-box; color: var(--muted); font-size: .88rem; }
   .footer-inner p { margin: 4px 0; }
+  .footer-inner a { color: var(--text-soft); }
+  .footer-inner a:hover { color: var(--text); }
   .footer-inner strong { color: var(--text); }
   @media (max-width: 680px) {
     /* The links go under the name: they do not fit beside it. */

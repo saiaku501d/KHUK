@@ -1,4 +1,4 @@
-// Visitors' suggestions in the panel: taken from the site's Worker (worker/index.js) into a local file, applied to a
+// Visitors' suggestions in the panel: taken from the site's Worker (worker/suggestions.js) into a local file, applied to a
 // project the way the editor would. The file (data/suggestions.json) is not in git: these are unchecked words of other
 // people. No HTML here.
 import { mkdir, readFile } from 'node:fs/promises';

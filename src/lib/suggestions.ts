@@ -1,5 +1,5 @@
 // Visitors' suggestions of edits and of new projects: which fields can be suggested and how a suggestion is checked. The same
-// rules run in the form (components/SuggestForm.astro), in the site's Worker (worker/index.js) and in the local
+// rules run in the form (components/SuggestForm.astro), in the site's Worker (worker/suggestions.js) and in the local
 // panel when it takes the suggestions. Nothing a visitor sends changes the catalog by itself: the moderator decides.
 //
 // A list goes as what to add and what to remove, not whole: the catalog may have changed since the page was built.
