@@ -125,26 +125,30 @@ export function pageNumbers(page: number, pages: number): (number | null)[] {
 
 /**
  * The selection and search in the page address: «name=value» for ✓, «not-name=value» for ✕, e.g.
- * «?category=Арт&not-platform=instagram&q=фурі&sort=name&page=2».
+ * «?category=Арт&not-platform=instagram&q=фурі&sort=name&page=2». `usual` — what a list leaves out until asked otherwise: the
+ * address does not repeat it, and says «all=1» when the visitor has taken it back.
  */
-export function readQuery(params: URLSearchParams) {
+export function readQuery(params: URLSearchParams, usual: Selection['exclude'] = {}) {
   const selection = emptySelection();
   for (const name of facetNames) {
     const include = params.getAll(name).filter(Boolean);
-    const exclude = params.getAll(`not-${name}`).filter(value => value && !include.includes(value));
+    const left = params.has('all') ? [] : usual[name] ?? [];
+    const exclude = [...new Set([...params.getAll(`not-${name}`), ...left])].filter(value => value && !include.includes(value));
     if (include.length) selection.include[name] = include;
     if (exclude.length) selection.exclude[name] = exclude;
   }
   return { selection, query: params.get('q') ?? '', sort: getSort(params.get('sort')), page: Math.max(1, Math.trunc(Number(params.get('page'))) || 1) };
 }
 
-export function writeQuery(selection: Selection, query: string, sort: SortKey, page = 1) {
+export function writeQuery(selection: Selection, query: string, sort: SortKey, page = 1, usual: Selection['exclude'] = {}) {
   const params = new URLSearchParams();
+  const asUsual = facetNames.every(name => (usual[name] ?? []).every(value => selection.exclude[name]?.includes(value) || selection.include[name]?.includes(value)));
   if (query.trim()) params.set('q', query.trim());
   for (const name of facetNames) {
     for (const value of selection.include[name] ?? []) params.append(name, value);
-    for (const value of selection.exclude[name] ?? []) params.append(`not-${name}`, value);
+    for (const value of selection.exclude[name] ?? []) if (!asUsual || !usual[name]?.includes(value)) params.append(`not-${name}`, value);
   }
+  if (!asUsual) params.set('all', '1');
   if (sort !== defaultSort) params.set('sort', sort);
   if (page > 1) params.set('page', String(page));
   return params;

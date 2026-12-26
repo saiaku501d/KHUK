@@ -18,7 +18,7 @@ import {
   topChannels,
   type Channel,
 } from "../../lib/channels";
-import { cornerPath, livingCorners } from "../../lib/corners";
+import { cornerFirst, cornerPath, livingCorners } from "../../lib/corners";
 
 const perRow = 7;
 const channels = publishedChannels(rawChannels as Channel[]);
@@ -55,7 +55,7 @@ const categories = categorySummary(channels).map((item) => ({
         <p class="corner-lead">{corner.lead}</p>
         <div class="row">
           <ul class="cards">
-            {topChannels(projects)
+            {topChannels(cornerFirst(corner, projects))
               .slice(0, perRow)
               .map((channel, n) => (
                 <ChannelCard
@@ -83,6 +83,7 @@ const categories = categorySummary(channels).map((item) => ({
     max-width: var(--page-width);
     margin: 0 auto;
     padding: 24px 24px 40px;
+    --first-gap: 32px;
   }
   .page-head h1 {
     margin: 0;

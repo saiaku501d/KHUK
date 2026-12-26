@@ -13,7 +13,7 @@ import rawChannels from '../../data/channels.json';
 import rawMaterials from '../../data/materials.json';
 import type { Author } from '../../lib/authors';
 import { channelFacets, projectsCount, type Channel } from '../../lib/channels';
-import { cornerFacets, cornerLinks, cornersPath, cornerMaterials, livingCorners } from '../../lib/corners';
+import { cornerExclusions, cornerFacets, cornerLinks, cornersPath, cornerMaterials, livingCorners } from '../../lib/corners';
 import type { Material } from '../../lib/materials';
 
 export function getStaticPaths() {
@@ -59,7 +59,7 @@ const picked = pick ? projects.filter(channel => (channelFacets(channel)[pick.fa
     <MaterialBlocks materials={materials} />
 
     <section class="projects">
-      <CatalogList projects={projects} facets={cornerFacets(corner, projects)} bar eager={links.length || materials.length ? 0 : 6}>
+      <CatalogList projects={projects} facets={cornerFacets(corner, projects)} without={cornerExclusions(corner, projects)} bar eager={links.length || materials.length ? 0 : 6}>
         <h2 slot="title">Проєкти <span class="count" title={projectsCount(projects.length)}>{projects.length}</span></h2>
       </CatalogList>
     </section>
@@ -67,7 +67,9 @@ const picked = pick ? projects.filter(channel => (channelFacets(channel)[pick.fa
 </BaseLayout>
 
 <style>
-  .corner-page { --block-gap: 56px; box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 16px 24px 40px; }
+  .corner-page { --block-gap: 56px; --first-gap: var(--block-gap); box-sizing: border-box; max-width: var(--page-width); margin: 0 auto; padding: 16px 24px 40px; }
+  /* How far under the title the first block is: the contents stand level with it (CornerNav.astro). */
+  .corner-page:has(> .links) { --first-gap: 20px; }
   .path { margin: 0 0 4px; font-size: .85rem; }
   .path a { color: var(--accent-soft); text-decoration: none; }
   .path a:hover { text-decoration: underline; }

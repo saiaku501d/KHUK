@@ -3,7 +3,7 @@
 // projects is told here too, and a block with nothing to show is not shown.
 import { isOwn, isWorking } from './activity.ts';
 import type { Author } from './authors.ts';
-import { facetNames, type FacetName } from './catalog-filter.ts';
+import { facetNames, type FacetName, type Selection } from './catalog-filter.ts';
 import { publishedChannels, type Channel, type Depicted, type Interaction } from './channels.ts';
 import { classification, type Activity } from './classification.ts';
 import { shortText } from './descriptions.ts';
@@ -163,6 +163,24 @@ export const cornerProjects = (corner: Corner, channels: readonly Channel[], aut
 
 /** The facets of the corner's list; none while it is short. */
 export const cornerFacets = (corner: Corner, projects: readonly Channel[]): FacetName[] => (projects.length < filtersFrom ? [] : corner.facets);
+
+const collections = 'Добірки';
+const isCollection = (channel: Pick<Channel, 'categories'>) => channel.categories.includes(collections);
+/**
+ * What the corner's list leaves out until the visitor asks for it: channels that collect others' work. They get into a corner
+ * gathered by a theme (a tag, who is depicted, the activity) along with those who make it, and there are more of them. A corner of
+ * categories alone has only what was put there on purpose, so nothing is left out.
+ */
+export function cornerExclusions(corner: Pick<Corner, 'rule'>, projects: readonly Channel[]): Selection['exclude'] {
+  const byTheme = Object.keys(corner.rule).some(axis => axis !== 'categories');
+  // A short list has no filters to bring them back with.
+  const some = projects.length >= filtersFrom && projects.some(isCollection) && !projects.every(isCollection);
+  return byTheme && !corner.rule.categories?.includes(collections) && some ? { category: [collections] } : {};
+}
+/** The projects for the preview of a corner: the same, and those it tells of above the rest stay. */
+export const cornerFirst = (corner: Pick<Corner, 'rule' | 'links'>, projects: readonly Channel[]) =>
+  (cornerExclusions(corner, projects).category
+    ? projects.filter(channel => !isCollection(channel) || corner.links?.some(link => link.project === channel.id)) : [...projects]);
 
 /** The filters of the catalog that mean the theme of a corner, `<facet>=<value>`: choosing one, a visitor is told of the corner. */
 export function cornerFilters({ rule }: Pick<Corner, 'rule'>): string[] {
