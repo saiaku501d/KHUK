@@ -5,4 +5,9 @@
 export type ProjectContact = { label: string; url: string };
 export const projectContact = { label: 'Telegram: @username94848423', url: 'https://t.me/username94848423' } as ProjectContact | null;
 
+/** Where the catalog itself is on the web: the footer and «Про каталог». The group is shared with the KKHUI catalog. */
+export const projectGroup = { label: 'Група в Telegram', url: 'https://t.me/name26626' };
+export const projectRepository = { label: 'GitHub', url: 'https://github.com/saiaku501d/KHUK' };
+
+export const aboutPath = '/about/';
 export const rightsPath = '/rights-holders/';

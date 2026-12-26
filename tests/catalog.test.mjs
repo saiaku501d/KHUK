@@ -190,7 +190,7 @@ test('головна: останні додані й оновлені, кате�
   // The catalog lives at /projects/, next to the project pages; the header leads there.
   const layout = file('src/layouts/BaseLayout.astro');
   assert.match(layout, /<a href="\/projects\/"[^>]*>Проєкти<\/a>/);
-  assert.match(file('src/pages/index.astro'), /latestChannels\(channels, 12\)/);
+  assert.match(file('src/pages/index.astro'), /isCollection\(channel\)\), 7\)/, 'один рядок, без добірок');
 });
 
 test('теги: словник без повторів, канали — лише з тегами словника, фільтр «tag» у адресі', () => {

@@ -165,7 +165,8 @@ export const cornerProjects = (corner: Corner, channels: readonly Channel[], aut
 export const cornerFacets = (corner: Corner, projects: readonly Channel[]): FacetName[] => (projects.length < filtersFrom ? [] : corner.facets);
 
 const collections = 'Добірки';
-const isCollection = (channel: Pick<Channel, 'categories'>) => channel.categories.includes(collections);
+/** A channel that collects others' work. */
+export const isCollection = (channel: Pick<Channel, 'categories'>) => channel.categories.includes(collections);
 /**
  * What the corner's list leaves out until the visitor asks for it: channels that collect others' work. They get into a corner
  * gathered by a theme (a tag, who is depicted, the activity) along with those who make it, and there are more of them. A corner of

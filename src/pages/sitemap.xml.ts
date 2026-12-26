@@ -5,11 +5,11 @@ import rawChannels from '../data/channels.json';
 import type { Author } from '../lib/authors';
 import { publishedChannels, type Channel } from '../lib/channels';
 import { cornerPath, cornersPath, livingCorners } from '../lib/corners';
-import { rightsPath } from '../lib/project-contact';
+import { aboutPath, rightsPath } from '../lib/project-contact';
 
 export const GET: APIRoute = ({ site }) => {
   const pages: { path: string; changed?: string | null }[] = [
-    ...['/', '/projects/', cornersPath, '/guide/', rightsPath].map(path => ({ path })),
+    ...['/', '/projects/', cornersPath, '/guide/', aboutPath, rightsPath].map(path => ({ path })),
     ...livingCorners(rawChannels as Channel[], rawAuthors as Author[]).map(({ corner }) => ({ path: cornerPath(corner) })),
     ...publishedChannels(rawChannels as Channel[]).map(channel => ({ path: `/projects/${channel.slug}/`, changed: channel.updatedAt })),
   ];

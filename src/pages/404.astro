@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchForm from '../components/SearchForm.astro';
 ---
 
 <BaseLayout title="Сторінку не знайдено" description="Такої сторінки в каталозі немає." noindex>
@@ -8,11 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p class="code">404</p>
       <h1>Сторінку не знайдено</h1>
       <p>Можливо, адреса змінилася або проєкт прибрали з каталогу. Спробуйте знайти його за назвою:</p>
-      <form class="search" action="/projects/" method="get" role="search">
-        <label class="visually-hidden" for="not-found-search">Пошук проєкту</label>
-        <input id="not-found-search" name="q" type="search" autocomplete="off" placeholder="Назва проєкту…" />
-        <button type="submit">Знайти</button>
-      </form>
+      <div class="find"><SearchForm id="not-found-search" /></div>
     </div>
   </main>
 </BaseLayout>
@@ -24,7 +21,5 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .code { margin: 0; font-size: 3rem; font-weight: 800; color: var(--accent); line-height: 1; }
   h1 { margin: 8px 0 12px; }
   p { color: var(--muted); line-height: 1.6; }
-  .search { display: flex; gap: 8px; margin: 18px 0; }
-  .search input { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 14px; font: inherit; }
-  .search button { height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .find { margin: 18px 0; }
 </style>

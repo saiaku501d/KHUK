@@ -1,0 +1,89 @@
+---
+/**
+ * One row of projects, the first of those given. It holds as many cards as fit (at most seven): the ones that do not fit
+ * are hidden by the width of the block, not cut on the server.
+ */
+import ChannelCard from './ChannelCard.astro';
+import rawAuthors from '../data/authors.json';
+import { projectFacets, type Author } from '../lib/authors';
+import type { Channel } from '../lib/channels';
+
+interface Props {
+  channels: readonly Channel[];
+  /** How many first covers load at once. */
+  eager?: number;
+}
+
+const { channels, eager = 0 } = Astro.props;
+---
+
+<div class="row">
+  <ul class="cards">
+    {channels.slice(0, 7).map((channel, index) => (
+      <ChannelCard channel={channel} facets={projectFacets(channel, rawAuthors as Author[])} eager={index < eager} />
+    ))}
+  </ul>
+</div>
+
+<style>
+  /* One row of cards: the number of columns follows the width of the block, and cards beyond the row are hidden. */
+  .row {
+    container-type: inline-size;
+  }
+  .cards {
+    --cols: 2;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+  }
+  .cards > :global(li:nth-child(n + 3)) {
+    display: none;
+  }
+  @container (min-width: 480px) {
+    .cards {
+      --cols: 3;
+    }
+    .cards > :global(li:nth-child(3)) {
+      display: block;
+    }
+  }
+  @container (min-width: 700px) {
+    .cards {
+      --cols: 4;
+    }
+    .cards > :global(li:nth-child(4)) {
+      display: block;
+    }
+  }
+  @container (min-width: 900px) {
+    .cards {
+      --cols: 5;
+    }
+    .cards > :global(li:nth-child(5)) {
+      display: block;
+    }
+  }
+  @container (min-width: 1100px) {
+    .cards {
+      --cols: 6;
+    }
+    .cards > :global(li:nth-child(6)) {
+      display: block;
+    }
+  }
+  @container (min-width: 1300px) {
+    .cards {
+      --cols: 7;
+    }
+    .cards > :global(li:nth-child(7)) {
+      display: block;
+    }
+  }
+  @media (max-width: 600px) {
+    .cards {
+      gap: 10px;
+    }
+  }
+</style>

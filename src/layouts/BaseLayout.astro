@@ -1,6 +1,8 @@
 ---
 import AgeGate from '../components/AgeGate.astro';
-import { rightsPath } from '../lib/project-contact';
+import PlatformLabel from '../components/PlatformLabel.astro';
+import SearchForm from '../components/SearchForm.astro';
+import { aboutPath, projectGroup, projectRepository, rightsPath } from '../lib/project-contact';
 import SettingsMenu from '../components/SettingsMenu.astro';
 import { ageGateDays, ageGateKey } from '../lib/age-gate';
 import { paletteKey, palettes } from '../lib/palettes';
@@ -75,6 +77,7 @@ const paletteIds = palettes.map(palette => palette.id);
             <a href="/guide/" aria-current={currentPath.startsWith('/guide') ? 'page' : undefined}>Довідник</a>
           </nav>
         </div>
+        <SearchForm id="site-search" compact />
         <SettingsMenu />
       </div>
     </header>
@@ -85,11 +88,19 @@ const paletteIds = palettes.map(palette => palette.id);
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <p><strong>{siteName}</strong> · 18+</p>
-        <p class="footer-note">
-          Каталог не зберігає й не поширює матеріалів: лише відомості про проєкти й авторів та посилання на їхні сторінки.
-        </p>
-        <p><a href={rightsPath} aria-current={currentPath === rightsPath ? 'page' : undefined}>Правовласникам</a></p>
+        <div>
+          <p><strong>{siteName}</strong> · 18+</p>
+          <p>Каталог не зберігає й не поширює матеріалів: лише відомості про проєкти й авторів та посилання на їхні сторінки.</p>
+          <nav aria-label="Про каталог і правила">
+            <a href={aboutPath} aria-current={currentPath === aboutPath ? 'page' : undefined}>Про каталог</a>
+            <a href="/guide/" aria-current={currentPath === '/guide/' ? 'page' : undefined}>Довідник</a>
+            <a href={rightsPath} aria-current={currentPath === rightsPath ? 'page' : undefined}>Правовласникам</a>
+          </nav>
+        </div>
+        <nav class="elsewhere" aria-label="Каталог у мережі">
+          <PlatformLabel platform="telegram" label={projectGroup.label} href={projectGroup.url} />
+          <PlatformLabel platform="github" label={projectRepository.label} href={projectRepository.url} />
+        </nav>
       </div>
     </footer>
   </body>
@@ -114,7 +125,8 @@ const paletteIds = palettes.map(palette => palette.id);
     color-scheme: dark;
     scroll-padding-top: calc(var(--header-height) + 12px);
   }
-  @media (max-width: 680px) { :root { --header-height: 84px; } }
+  /* Two lines: the name with the search, the links under them. */
+  @media (max-width: 920px) { :root { --header-height: 84px; } }
   * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   body {
     margin: 0;
@@ -158,17 +170,25 @@ const paletteIds = palettes.map(palette => palette.id);
   .menus a:hover { background: var(--panel-2); color: var(--text); }
   .menus a[aria-current='page'] { color: var(--text); font-weight: 600; }
   .site-footer { margin-top: 32px; background: var(--panel); border-top: 1px solid var(--line); }
-  .footer-inner { max-width: var(--page-width); margin: 0 auto; padding: 18px 24px; box-sizing: border-box; color: var(--muted); font-size: .88rem; }
+  .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; max-width: var(--page-width); margin: 0 auto; padding: 18px 24px; box-sizing: border-box; color: var(--muted); font-size: .88rem; }
   .footer-inner p { margin: 4px 0; }
+  .footer-inner nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
+  .footer-inner .elsewhere { align-self: center; margin: 0; }
+  .footer-inner nav :global(a) { color: var(--text-soft); text-decoration: none; }
+  .footer-inner nav :global(a:hover) { color: var(--text); text-decoration: underline; }
   .footer-inner a { color: var(--text-soft); }
   .footer-inner a:hover { color: var(--text); }
   .footer-inner strong { color: var(--text); }
-  @media (max-width: 680px) {
+  @media (max-width: 920px) {
     /* The links go under the name: they do not fit beside it. */
-    .header-inner { padding: 6px 14px; gap: 0 12px; flex-wrap: wrap; justify-content: space-between; }
+    .header-inner { padding: 6px 24px; gap: 0 12px; flex-wrap: wrap; }
+    .header-inner > :global(.search) { flex: 1 1 0; max-width: 320px; margin-left: auto; }
     .menus { order: 1; flex: none; width: calc(100% + 16px); margin: 0 -8px; gap: 0; overflow-x: auto; scrollbar-width: none; }
     .menus nav { gap: 0; }
     .menus a { flex: none; padding: 7px 8px; }
+  }
+  @media (max-width: 680px) {
+    .header-inner { padding: 6px 14px; }
     .footer-inner { padding: 16px 14px; }
   }
   @media (max-width: 350px) { .menus a { padding: 7px 5px; font-size: .84rem; } }

@@ -250,6 +250,16 @@ const filtered = groups.length + more.length > 0;
       search.value = '';
       draw();
     });
+    // The search of the header looks in the open catalog: the chosen filters stay.
+    const siteSearch = root.classList.contains('bar') ? null : document.querySelector<HTMLInputElement>('#site-search');
+    siteSearch?.form?.addEventListener('submit', event => {
+      event.preventDefault();
+      search.value = siteSearch.value;
+      siteSearch.value = '';
+      draw();
+      window.scrollTo({ top: 0 });
+      search.focus({ preventScroll: true });
+    });
     // The address with Ukrainian words as they are: the address bar's own copy turns them into %D0%….
     const copyButton = root.querySelector<HTMLButtonElement>('#catalog-copy')!;
     copyButton.addEventListener('click', async () => {

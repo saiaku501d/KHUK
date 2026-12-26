@@ -1,30 +1,27 @@
 ---
 /**
- * The home page: what the catalog is, a few numbers, the latest additions, the corners and the categories as ways in.
+ * The home page: what the catalog is, the search, the latest additions, the corners and the categories as ways in.
  * Blocks such as top channels of each category come later (docs/roadmap.md).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ChannelCard from '../components/ChannelCard.astro';
+import CardRow from '../components/CardRow.astro';
+import SearchForm from '../components/SearchForm.astro';
 import WayList from '../components/WayList.astro';
 import rawAuthors from '../data/authors.json';
 import rawChannels from '../data/channels.json';
-import { categorySummary, formatDate, latestChannels, publishedChannels, type Channel } from '../lib/channels';
-import { projectFacets, type Author } from '../lib/authors';
-import { cornerPath, cornersPath, livingCorners } from '../lib/corners';
+import { categorySummary, formatDate, latestChannels, projectsCount, publishedChannels, type Channel } from '../lib/channels';
+import type { Author } from '../lib/authors';
+import { cornerPath, cornersPath, isCollection, livingCorners } from '../lib/corners';
+import { aboutPath } from '../lib/project-contact';
 import { siteName } from '../lib/site';
 import { suggestionsOpen, suggestProjectPath } from '../lib/suggestions-setup';
 
 const channels = publishedChannels(rawChannels as Channel[]);
-const latest = latestChannels(channels, 12);
+// Channels that collect others' work are the most, and they have a corner of their own.
+const latest = latestChannels(channels.filter(channel => !isCollection(channel)), 7);
 const categories = categorySummary(channels);
 const corners = livingCorners(channels, rawAuthors as Author[]).map(({ corner, projects }) => ({ name: corner.name, href: cornerPath(corner), count: projects.length }));
-const platforms = new Set(channels.flatMap(channel => projectFacets(channel, rawAuthors as Author[]).platform));
-const lastUpdate = formatDate(latest[0]?.updatedAt);
-const stats = [
-  { value: channels.length, label: 'проєктів' },
-  { value: categories.length, label: 'категорій' },
-  { value: platforms.size, label: 'платформ' },
-];
+const lastUpdate = formatDate(latestChannels(channels, 1)[0]?.updatedAt);
 ---
 
 <BaseLayout>
@@ -33,18 +30,15 @@ const stats = [
       <h1>{siteName}</h1>
       <p class="lead">
         Каталог українського хтивого контенту: проєкти авторів і спільнот у Telegram, на YouTube та інших платформах —
-        арт, переклади, косплей, добірки та інше.
+        арт, переклади, косплей та інше.
       </p>
-      <p class="note">
-        Каталог не зберігає й не поширює матеріалів: лише відомості про проєкти та посилання на їхні сторінки.
+      <div class="find"><SearchForm id="home-search" /></div>
+      <p class="stats">
+        <a href="/projects/">{projectsCount(channels.length)}</a>
+        <a href={cornersPath}>Кутки</a>
+        {suggestionsOpen && <a href={suggestProjectPath}>Запропонувати проєкт</a>}
+        <a href={aboutPath}>Про каталог</a>
       </p>
-      <div class="intro-actions">
-        <a class="button" href="/projects/">Переглянути всі проєкти</a>
-        {suggestionsOpen && <a class="button secondary" href={suggestProjectPath}>Запропонувати проєкт</a>}
-      </div>
-      <dl class="stats">
-        {stats.map(stat => <div><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
-      </dl>
     </section>
 
     <section class="block" aria-labelledby="latest-title">
@@ -53,16 +47,15 @@ const stats = [
         {lastUpdate && <span class="block-note">Останнє оновлення: {lastUpdate}</span>}
         <a class="more" href="/projects/">Усі проєкти →</a>
       </div>
-      <ul class="grid">
-        {latest.map((channel, index) => <ChannelCard channel={channel} facets={projectFacets(channel, rawAuthors as Author[])} eager={index < 5} />)}
-      </ul>
+      <CardRow channels={latest} eager={5} />
     </section>
 
     <section class="block" aria-labelledby="corners-title">
       <div class="block-head">
         <h2 id="corners-title">Кутки</h2>
-        <a class="more" href={cornersPath}>Усе за темами →</a>
+        <a class="more" href={cornersPath}>Усі кутки →</a>
       </div>
+      <p class="about">Сторінки за темами: проєкти, відео й дописи про одне в одному місці.</p>
       <WayList items={corners} />
     </section>
 
@@ -70,6 +63,7 @@ const stats = [
       <div class="block-head">
         <h2 id="categories-title">Категорії</h2>
       </div>
+      <p class="about">Кожна відкриває каталог із цим фільтром.</p>
       <WayList items={categories.map(item => ({ name: item.category, href: item.href, count: item.count }))} />
     </section>
   </main>
@@ -83,30 +77,18 @@ const stats = [
   }
   .intro h1 { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.5rem); }
   .lead { margin: 10px 0 0; max-width: 720px; font-size: 1.05rem; line-height: 1.55; color: var(--text-soft); }
-  .note { margin: 8px 0 0; max-width: 720px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
-  .intro-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-  .button {
-    display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 8px;
-    background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none;
-  }
-  .button:hover { background: var(--accent-hover); }
-  .button.secondary { border: 1px solid var(--line-strong); background: transparent; color: var(--accent-soft); }
-  .button.secondary:hover { border-color: var(--accent); }
-  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
-  .stats div { min-width: 120px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--shade) 20%, transparent); border: 1px solid var(--line); }
-  .stats dt { font-size: .78rem; color: var(--muted); }
-  .stats dd { margin: 2px 0 0; font-size: 1.5rem; font-weight: 800; order: -1; }
-  .stats div { display: flex; flex-direction: column; }
+  .find { max-width: 720px; margin-top: 18px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 0; font-size: .92rem; }
+  .stats a { color: var(--accent-soft); text-decoration: none; }
+  .stats a:hover { text-decoration: underline; }
   .block { margin-top: 32px; }
   .block-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 14px; }
   .block-head h2 { margin: 0; font-size: 1.3rem; }
   .block-note { color: var(--muted); font-size: .85rem; }
+  .about { margin: -8px 0 14px; color: var(--text-soft); font-size: .92rem; line-height: 1.5; }
   .more { margin-left: auto; font-size: .9rem; text-decoration: none; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 16px 14px; margin: 0; padding: 0; }
   @media (max-width: 600px) {
     .home { padding: 16px 14px 32px; }
     .intro { padding: 20px 16px; }
-    .more { margin-left: 0; }
-    .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; }
   }
 </style>

@@ -1,16 +1,15 @@
 ---
 /**
  * Corners (src/lib/corners.ts): a preview of each — what it is and its top projects in one row — that leads to the
- * corner's own page. Under them all the categories, leading to the filtered catalog. A row holds as many cards as fit
- * (at most seven): the ones that do not fit are hidden by the width of the block, not cut on the server.
+ * corner's own page. Under them all the categories, leading to the filtered catalog.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CornerNav from "../../components/CornerNav.astro";
-import ChannelCard from "../../components/ChannelCard.astro";
+import CardRow from "../../components/CardRow.astro";
 import WayList from "../../components/WayList.astro";
 import rawAuthors from "../../data/authors.json";
 import rawChannels from "../../data/channels.json";
-import { projectFacets, type Author } from "../../lib/authors";
+import type { Author } from "../../lib/authors";
 import {
   categorySummary,
   projectsCount,
@@ -20,7 +19,6 @@ import {
 } from "../../lib/channels";
 import { cornerFirst, cornerPath, livingCorners } from "../../lib/corners";
 
-const perRow = 7;
 const channels = publishedChannels(rawChannels as Channel[]);
 const blocks = livingCorners(channels, rawAuthors as Author[]);
 const categories = categorySummary(channels).map((item) => ({
@@ -53,19 +51,7 @@ const categories = categorySummary(channels).map((item) => ({
           </a>
         </div>
         <p class="corner-lead">{corner.lead}</p>
-        <div class="row">
-          <ul class="cards">
-            {topChannels(cornerFirst(corner, projects))
-              .slice(0, perRow)
-              .map((channel, n) => (
-                <ChannelCard
-                  channel={channel}
-                  facets={projectFacets(channel, rawAuthors as Author[])}
-                  eager={index < 2 && n < 4}
-                />
-              ))}
-          </ul>
-        </div>
+        <CardRow channels={topChannels(cornerFirst(corner, projects))} eager={index < 2 ? 4 : 0} />
       </section>
     ))}
 
@@ -148,67 +134,9 @@ const categories = categorySummary(channels).map((item) => ({
     color: var(--muted);
     font-size: 0.9rem;
   }
-  /* One row of cards: the number of columns follows the width of the block, and cards beyond the row are hidden. */
-  .row {
-    container-type: inline-size;
-  }
-  .cards {
-    --cols: 2;
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: 14px;
-    margin: 0;
-    padding: 0;
-  }
-  .cards > :global(li:nth-child(n + 3)) {
-    display: none;
-  }
-  @container (min-width: 480px) {
-    .cards {
-      --cols: 3;
-    }
-    .cards > :global(li:nth-child(3)) {
-      display: block;
-    }
-  }
-  @container (min-width: 700px) {
-    .cards {
-      --cols: 4;
-    }
-    .cards > :global(li:nth-child(4)) {
-      display: block;
-    }
-  }
-  @container (min-width: 900px) {
-    .cards {
-      --cols: 5;
-    }
-    .cards > :global(li:nth-child(5)) {
-      display: block;
-    }
-  }
-  @container (min-width: 1100px) {
-    .cards {
-      --cols: 6;
-    }
-    .cards > :global(li:nth-child(6)) {
-      display: block;
-    }
-  }
-  @container (min-width: 1300px) {
-    .cards {
-      --cols: 7;
-    }
-    .cards > :global(li:nth-child(7)) {
-      display: block;
-    }
-  }
   @media (max-width: 600px) {
     .corners-page {
       padding: 16px 14px 32px;
-    }
-    .cards {
-      gap: 10px;
     }
   }
 </style>

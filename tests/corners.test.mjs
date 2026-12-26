@@ -89,7 +89,8 @@ test('сторінки кутків: у шапці й на головній, к�
   assert.match(file('src/pages/index.astro'), /<WayList items=\{corners\} \/>/);
   const page = file('src/pages/corners/index.astro');
   assert.match(page, /categorySummary\(channels\)/);
-  assert.match(page, /container-type: inline-size/);
+  assert.match(page, /<CardRow channels=/);
+  assert.match(file('src/components/CardRow.astro'), /container-type: inline-size/);
   assert.match(page, /<CornerNav \/>/);
   assert.match(file('src/pages/corners/[corner].astro'), /<CornerNav current=\{corner\.id\} \/>/);
   // The list and its filters are the catalog's own.
