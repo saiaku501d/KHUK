@@ -263,6 +263,13 @@ const filtered = groups.length + more.length > 0;
       }
       setTimeout(() => { copyButton.textContent = label; }, 2000);
     });
+    // How high the column of filters may be depends on where it begins (CatalogFacets.astro).
+    if (facets && !root.classList.contains('bar')) {
+      const place = () => facets.style.setProperty('--facets-top', `${Math.round(facets.getBoundingClientRect().top)}px`);
+      window.addEventListener('scroll', place, { passive: true });
+      window.addEventListener('resize', place);
+      place();
+    }
     mobileButton?.addEventListener('click', () => {
       const open = mobileButton.getAttribute('aria-expanded') !== 'true';
       mobileButton.setAttribute('aria-expanded', String(open));

@@ -6,10 +6,16 @@ import { normalizeSearch, parseSearch, searchRank, type SearchIndex } from './ca
  * facet the ✓ values widen (any of them) and every ✕ value is left out; the facets apply together.
  */
 export const facetNames = [
-  'category', 'kind', 'origin', 'sources', 'style', 'activity', 'trait', 'tag', 'platform', 'subscribers', 'level', 'maxlevel', 'depicted', 'interactions',
-  'explicitness', 'paywall', 'privacy', 'status',
+  // What a visitor chooses by: who it is, what is there, how explicit, about what.
+  'category', 'kind', 'style', 'level', 'depicted', 'tag',
+  // To make it more exact.
+  'activity', 'interactions', 'origin', 'platform', 'maxlevel', 'explicitness', 'paywall', 'status',
+  // Rarely needed.
+  'trait', 'sources', 'subscribers', 'privacy',
 ] as const;
 export type FacetName = typeof facetNames[number];
+/** The groups of the catalog's column that are open from the start; the rest unfold when asked or when something in them is chosen. */
+export const openFacets: readonly FacetName[] = ['category', 'kind', 'style', 'level', 'depicted', 'tag'];
 
 export const facetTitles: Record<FacetName, string> = {
   category: 'Категорія',

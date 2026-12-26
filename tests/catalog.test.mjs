@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { facetNames } from '../src/lib/catalog-filter.ts';
+import { facetNames, openFacets } from '../src/lib/catalog-filter.ts';
 import { hasYoutube } from '../src/lib/materials.ts';
 import { kkhuiPagesOf, kkhuiSite } from '../src/lib/authors.ts';
 import { projectActivity } from '../src/lib/activity.ts';
@@ -513,4 +513,9 @@ test('сторінки: номер в адресі, скільки їх і як�
   assert.equal(seen(2, 6), '1 2 3 4 5 6');
   assert.deepEqual([seen(4, 12), seen(5, 12), seen(9, 12), seen(12, 12)], ['1 2 3 4 5 … 12', '1 … 4 5 6 … 12', '1 … 8 9 10 11 12', '1 … 8 9 10 11 12']);
   for (let page = 1; page <= 9; page++) assert.ok(pageNumbers(page, 9).includes(page) && pageNumbers(page, 9).length === 7);
+});
+
+test('групи фільтрів: розгорнуті стоять першими, від категорії', () => {
+  assert.equal(facetNames[0], 'category');
+  assert.deepEqual(facetNames.slice(0, openFacets.length), [...openFacets]);
 });

@@ -86,6 +86,7 @@ export function linksFromForm(form) {
     if (field('private') === '1') link.private = true;
     if (field('skipVideos') === '1' && link.platform === 'youtube') link.skipVideos = true;
     const subscribers = { below: whole(field('below')), count: whole(field('count')) };
+    if (Number.isInteger(subscribers.count)) delete subscribers.below;
     const checkedAt = text(field('checkedAt'));
     if (checkedAt) subscribers.checkedAt = checkedAt;
     for (const key of Object.keys(subscribers)) if (subscribers[key] === undefined) delete subscribers[key];

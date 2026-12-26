@@ -30,7 +30,8 @@ export function applyLinkReading(channel, url, page, { today, descriptions = tru
     const before = link.subscribers?.count;
     if (before !== page.count) changes.push({ field: 'subscribers', before: before ?? null, after: page.count });
     touched = true;
-    return { ...link, subscribers: { ...link.subscribers, count: page.count, checkedAt: today } };
+    // The exact number takes the place of the form's bound (`below`).
+    return { ...link, subscribers: { count: page.count, checkedAt: today } };
   });
   let sources = channel.sourceDescriptions ?? [];
   if (descriptions && page.description) {
