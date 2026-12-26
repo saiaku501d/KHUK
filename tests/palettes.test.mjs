@@ -42,7 +42,7 @@ test('палітри: текст читається на своєму тлі', (
   // Pairs of text and background; 4.5 is WCAG AA for ordinary text.
   const pairs = [
     ['--text', '--bg'], ['--text', '--panel'], ['--text-soft', '--panel'], ['--muted', '--bg'],
-    ['--on-accent', '--accent'], ['--selected-text', '--selected-bg'], ['--active-text', '--active-bg'],
+    ['--on-accent', '--accent'], ['--selected-text', '--selected-bg'], ['--active-text', '--active-bg'], ['--excluded-text', '--excluded-bg'],
     ['--kind-text', '--kind-bg'], ['--tag-text', '--tag-bg'], ['--neutral-text', '--neutral-bg'],
   ];
   const low = blocks.flatMap(block => pairs.map(([text, background]) => [block.id, text, background, contrast(block.vars[text], block.vars[background])])

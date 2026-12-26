@@ -67,7 +67,7 @@ const filtered = groups.length + more.length > 0;
     </div>
     {bar && filtered && <CatalogFacets facets={groups} more={more} bar />}
     <div class="selected-bar" id="catalog-selected-bar" hidden={!left.length}>
-      <div id="catalog-selected-chips" class="selected-chips">{left.map(value => <span class="active-chip" data-exclude>✕ {value} ×</span>)}</div>
+      <div id="catalog-selected-chips" class="selected-chips">{left.map(value => <span class="active-chip" data-exclude><s>{value}</s> ×</span>)}</div>
       <div class="selected-actions" id="catalog-selected-actions" hidden={left.length > 0}>
         <button id="catalog-copy" class="clear-button" type="button" title="Адреса з українськими словами замість %D0%…">Скопіювати посилання</button>
         <button id="catalog-clear" class="clear-button" type="button">Скинути</button>
@@ -186,7 +186,9 @@ const filtered = groups.length + more.length > 0;
         chip.type = 'button';
         chip.className = 'active-chip';
         if (state === 'exclude') chip.dataset.exclude = '';
-        chip.textContent = `${state === 'exclude' ? '✕ ' : ''}${labelOf(input)} ×`;
+        const label = document.createElement(state === 'exclude' ? 's' : 'span');
+        label.textContent = labelOf(input);
+        chip.append(label, ' ×');
         chip.setAttribute('aria-label', `Прибрати фільтр ${labelOf(input)}${state === 'exclude' ? ' (без цього)' : ''}`);
         chip.addEventListener('click', () => { setState(input, ''); draw(); });
         return chip;
@@ -333,7 +335,9 @@ const filtered = groups.length + more.length > 0;
     border: 1px solid var(--active-line); background: var(--active-bg); color: var(--active-text); border-radius: 6px; padding: 6px 9px;
     cursor: pointer; font: inherit; font-size: .75rem;
   }
-  :global(.active-chip[data-exclude]) { border-color: var(--neutral-line); background: var(--neutral-bg); color: var(--neutral-text); }
+  /* The colours of the filters themselves (CatalogFacets.astro). */
+  :global(.active-chip) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  :global(.active-chip[data-exclude]) { border-color: var(--excluded-line); background: var(--excluded-bg); color: var(--excluded-text); }
   .clear-button { background: transparent; white-space: nowrap; }
   .selected-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   @media (max-width: 1050px) {
