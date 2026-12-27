@@ -7,7 +7,7 @@
 // yet, so edits of them are left out; deleted and unpublished projects have no page and so no history.
 import { shortAddress } from './addresses.ts';
 import {
-  activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originLabels as ownershipLabels, originsOf, origins, sourcesLabels, styleLabels, styles, traitLabels,
+  activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originLabels as ownershipLabels, originsOf, origins, renamedCategories, sourcesLabels, styleLabels, styles, traitLabels,
   type StoredOrigin,
 } from './classification.ts';
 import {
@@ -139,7 +139,7 @@ export function changedFields(changes: Change[], channel: Channel, { reveal = fa
     const axis = (key: 'kinds' | 'styles' | 'activities' | 'tags', order: readonly string[], labels: Record<string, string> = {}) =>
       both((value, side) => named(order, labels, [...list(value), ...meant[side][key].keys()]));
     switch (field) {
-      case 'categories': return both(value => named(categoryOrder, {}, list(value)));
+      case 'categories': return both(value => named(categoryOrder, {}, list(value).map(name => renamedCategories[String(name)] ?? name)));
       case 'kinds': return axis('kinds', kinds, kindLabels);
       case 'styles': return axis('styles', styles, styleLabels);
       case 'activities': return axis('activities', activities, activityLabels);

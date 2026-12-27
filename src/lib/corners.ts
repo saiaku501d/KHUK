@@ -40,16 +40,16 @@ export type Corner = {
 };
 
 /**
- * In the order they are shown everywhere: other catalogs and libraries first, then what authors make, themes, and collections
+ * In the order they are shown everywhere: what is done for the community (libraries, wikis, other catalogs) first, then what authors make, themes, and collections
  * of others' work last.
  */
 export const corners: Corner[] = [
   {
-    id: 'sites',
-    name: 'Сайти',
-    lead: 'Читанки манґи, вікі й каталоги: проєкти, де головне — сам сайт, а не канал.',
-    rule: { categories: ['Сайти'] },
-    facets: ['kind', 'origin', 'tag', 'activity', 'level'],
+    id: 'initiatives',
+    name: 'Ініціативи',
+    lead: 'Читанки, вікі, каталоги та інші справи для спільноти.',
+    rule: { categories: ['Ініціативи'] },
+    facets: ['kind', 'activity', 'origin', 'tag', 'level', 'platform', 'status'],
   },
   {
     id: 'art',
