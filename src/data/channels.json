@@ -10516,7 +10516,9 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "contributions"
+    ],
     "explicitness": "full",
     "level": "light",
     "maxLevel": "light",
@@ -10532,7 +10534,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-24T18:41:16+02:00",
-    "updatedAt": "2026-12-27T18:51:43+02:00"
+    "updatedAt": "2026-12-27T23:15:43+02:00"
   },
   {
     "id": "ch-5ab3c4e4",
@@ -12157,6 +12159,7 @@
     "styles": [],
     "selfDepicted": false,
     "activities": [
+      "contributions",
       "translations"
     ],
     "explicitness": "full",
@@ -12173,7 +12176,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-27T22:48:21+02:00",
-    "updatedAt": "2026-12-27T22:48:21+02:00"
+    "updatedAt": "2026-12-27T23:15:43+02:00"
   },
   {
     "id": "ch-551ff06b",
@@ -12207,7 +12210,9 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "contributions"
+    ],
     "explicitness": "full",
     "level": null,
     "depicted": [],
@@ -12222,6 +12227,6 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-27T23:06:09+02:00",
-    "updatedAt": "2026-12-27T23:07:18+02:00"
+    "updatedAt": "2026-12-27T23:15:43+02:00"
   }
 ]

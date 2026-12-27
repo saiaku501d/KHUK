@@ -65,10 +65,11 @@ export function stylesText(values: readonly Style[]) {
   return values.map((style, i) => i ? styleLabels[style].toLocaleLowerCase('uk') : styleLabels[style]).join(' й ');
 }
 
-export const activities = ['community', 'commissions', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
+export const activities = ['community', 'contributions', 'commissions', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
 export type Activity = typeof activities[number];
 export const activityLabels: Record<Activity, string> = {
   community: 'Чат',
+  contributions: 'Спільне наповнення',
   commissions: 'Замовлення',
   merch: 'Мерч і продаж',
   translations: 'Переклади',
@@ -88,9 +89,10 @@ const madeToOrder: Partial<Record<string, string>> = { Арт: 'малюнок',
 export const orderedWork = (categories: readonly string[]) => categories.map(name => madeToOrder[name]).find(Boolean) ?? 'роботу';
 export const activityDescriptions: Record<Activity, string> = {
   community: 'Є де поспілкуватися: чат, група чи сервер Discord.',
+  contributions: 'Вміст доповнюють самі користувачі: через анкету, вікі чи пропозиції.',
   commissions: `Автор створює роботи на замовлення («комішки»). ${commissionsNote}`,
   merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Малюнок на замовлення — це «Замовлення».',
-  translations: 'Переклад чужих робіт українською.',
+  translations: 'Переклад чужих робіт українською або облік таких перекладів.',
   reviews: 'Огляди, відгуки й летсплеї: ігри, аніме, товари.',
   news: 'Новини певної теми: анонси, релізи, оновлення.',
   blog: 'Особистий блог: думки, життя, спілкування з читачами.',
