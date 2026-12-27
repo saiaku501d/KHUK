@@ -39,7 +39,40 @@ export type Corner = {
   pick?: { facet: FacetName; value: string; text: string; action: string };
 };
 
+/**
+ * In the order they are shown everywhere: other catalogs and libraries first, then what authors make, themes, and collections
+ * of others' work last.
+ */
 export const corners: Corner[] = [
+  {
+    id: 'sites',
+    name: 'Сайти',
+    lead: 'Читанки манґи, вікі й каталоги: проєкти, де головне — сам сайт, а не канал.',
+    rule: { categories: ['Сайти'] },
+    facets: ['kind', 'origin', 'tag', 'activity', 'level'],
+  },
+  {
+    id: 'art',
+    name: 'Арт',
+    lead: 'Художники та художниці.',
+    rule: { categories: ['Арт'] },
+    facets: ['activity', 'kind', 'tag', 'depicted', 'level', 'platform', 'paywall', 'status'],
+    pick: { facet: 'activity', value: 'commissions', text: 'Потрібен малюнок на замовлення?', action: 'Хто бере замовлення' },
+  },
+  {
+    id: 'animation',
+    name: 'Анімації та 3D',
+    lead: 'Автори власних анімацій, 3D-моделей і рендерів.',
+    rule: { categories: ['Анімації', '3D моделі та анімації'] },
+    facets: ['category', 'kind', 'activity', 'tag', 'level', 'platform', 'status'],
+  },
+  {
+    id: 'translations',
+    name: 'Переклади',
+    lead: 'Хтиве українською: перекладачі манґи, коміксів, ігор і відео.',
+    rule: { categories: ['Переклад'], activities: ['translations'] },
+    facets: ['kind', 'category', 'tag', 'interactions', 'level', 'platform', 'status'],
+  },
   {
     id: 'games',
     name: 'Ігровий куток',
@@ -64,19 +97,11 @@ export const corners: Corner[] = [
     facets: ['category', 'kind', 'activity', 'tag', 'level', 'status'],
   },
   {
-    id: 'art',
-    name: 'Арт',
-    lead: 'Художники та художниці.',
-    rule: { categories: ['Арт'] },
-    facets: ['activity', 'kind', 'tag', 'depicted', 'level', 'platform', 'paywall', 'status'],
-    pick: { facet: 'activity', value: 'commissions', text: 'Потрібен малюнок на замовлення?', action: 'Хто бере замовлення' },
-  },
-  {
-    id: 'translations',
-    name: 'Переклади',
-    lead: 'Хтиве українською: перекладачі манґи, коміксів, ігор і відео.',
-    rule: { categories: ['Переклад'], activities: ['translations'] },
-    facets: ['kind', 'category', 'tag', 'interactions', 'level', 'platform', 'status'],
+    id: 'gay',
+    name: 'Ґеї та фембої',
+    lead: 'Чоловіки з чоловіками й фембої: арт, переклади й добірки.',
+    rule: { interactions: ['mm'], depicted: ['femboys'] },
+    facets: ['depicted', 'category', 'kind', 'origin', 'style', 'level', 'status'],
   },
   {
     id: 'furry',
@@ -84,13 +109,6 @@ export const corners: Corner[] = [
     lead: 'Художники, аніматори й добірки, де фурі — помітна частина вмісту.',
     rule: { tags: ['Фурі'] },
     facets: ['category', 'kind', 'activity', 'tag', 'platform', 'level', 'status'],
-  },
-  {
-    id: 'kinbaku',
-    name: 'Кінбаку й шибарі',
-    lead: 'Японське мистецтво звʼязування мотузками: спільноти, практика й фото.',
-    rule: { tags: ['Кінбаку/шибарі'] },
-    facets: ['category', 'activity', 'level', 'depicted', 'paywall', 'status'],
   },
   {
     id: 'cosplay',
@@ -107,18 +125,11 @@ export const corners: Corner[] = [
     facets: ['category', 'kind', 'origin', 'style', 'level', 'status'],
   },
   {
-    id: 'gay',
-    name: 'Ґеї та фембої',
-    lead: 'Чоловіки з чоловіками й фембої: арт, переклади й добірки.',
-    rule: { interactions: ['mm'], depicted: ['femboys'] },
-    facets: ['depicted', 'category', 'kind', 'origin', 'style', 'level', 'status'],
-  },
-  {
-    id: 'collections',
-    name: 'Добірки',
-    lead: 'Канали, що збирають чужі роботи: арт, фото й відео за темою чи настроєм.',
-    rule: { categories: ['Добірки'] },
-    facets: ['style', 'kind', 'tag', 'depicted', 'interactions', 'level', 'status'],
+    id: 'kinbaku',
+    name: 'Кінбаку й шибарі',
+    lead: 'Японське мистецтво звʼязування мотузками: спільноти, практика й фото.',
+    rule: { tags: ['Кінбаку/шибарі'] },
+    facets: ['category', 'activity', 'level', 'depicted', 'paywall', 'status'],
   },
   {
     id: 'education',
@@ -128,11 +139,11 @@ export const corners: Corner[] = [
     facets: ['kind', 'activity', 'platform', 'status'],
   },
   {
-    id: 'sites',
-    name: 'Сайти',
-    lead: 'Читанки манґи, вікі й каталоги: проєкти, де головне — сам сайт, а не канал.',
-    rule: { categories: ['Сайти'] },
-    facets: ['kind', 'origin', 'tag', 'activity', 'level'],
+    id: 'collections',
+    name: 'Добірки',
+    lead: 'Канали, що збирають чужі роботи: арт, фото й відео за темою чи настроєм.',
+    rule: { categories: ['Добірки'] },
+    facets: ['style', 'kind', 'tag', 'depicted', 'interactions', 'level', 'status'],
   },
 ];
 
