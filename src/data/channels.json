@@ -6103,8 +6103,17 @@
       {
         "platform": "telegram",
         "url": "https://t.me/m4thleet",
+        "inactive": {
+          "since": "2026-12-27",
+          "note": "Перейменовано?"
+        }
+      },
+      {
+        "platform": "telegram",
+        "url": "https://t.me/m4thl33t",
         "subscribers": {
-          "below": 200
+          "count": 88,
+          "checkedAt": "2026-12-27"
         }
       },
       {
@@ -6164,9 +6173,13 @@
     "sourceDescriptions": [],
     "cover": "/covers/mathleet-349495b8f4.png",
     "coverNsfw": false,
+    "inactive": {
+      "since": "2026-12-27",
+      "note": "https://t.me/m4thl33t/357"
+    },
     "verified": true,
     "submittedAt": "2026-09-05T18:18:46+03:00",
-    "updatedAt": "2026-09-05T18:18:46+03:00"
+    "updatedAt": "2026-12-27T00:22:38+02:00"
   },
   {
     "id": "ch-3c38b8b3",
@@ -9832,13 +9845,13 @@
       "Ігри"
     ],
     "comment": null,
-    "description": "Українськомовна вікі про ігри розробника Kosmic91: майже пів тисячі статей. Найдокладніше описано Vivid Dead — метроїдванію з відвертим вмістом: локації, вороги, предмети, здібності. Анімації з гри зібрано при статтях про персонажів.",
+    "description": "Українськомовна оригінальна вікі про ігри індірозробника Kosmic91.\n\nНайдокладніше описано Vivid Dead — метроїдванію з відвертим вмістом.",
     "sourceDescriptions": [],
     "cover": "/covers/ihry-kosmic91-086bb3d277.png",
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-23T22:00:57+02:00",
-    "updatedAt": "2026-12-24T18:53:46+02:00"
+    "updatedAt": "2026-12-27T14:55:51+02:00"
   },
   {
     "id": "ch-f5b6e8b2",
@@ -10525,13 +10538,13 @@
       "Ігри"
     ],
     "comment": null,
-    "description": null,
+    "description": "Каталог хтивих українських ігор та їх розробників.",
     "sourceDescriptions": [],
     "cover": null,
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-24T18:41:16+02:00",
-    "updatedAt": "2026-12-24T18:53:08+02:00"
+    "updatedAt": "2026-12-27T14:47:03+02:00"
   },
   {
     "id": "ch-5ab3c4e4",
