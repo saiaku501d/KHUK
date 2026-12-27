@@ -201,6 +201,8 @@ export function settled(record) {
   if (!next.commissionsUrl || !next.activities.includes('commissions')) delete next.commissionsUrl;
   // Nothing goes beyond «explicit»: when it prevails, the boldest is the same (maxLevelOf).
   if (!next.maxLevel || next.level === 'explicit' && next.maxLevel === 'explicit') delete next.maxLevel;
+  // Nothing explicit is shown, so there is no share of it; «partial» stays for the check: «the boldest» may be forgotten.
+  if (next.level === 'none' && next.explicitness === 'full') next.explicitness = null;
   if (!next.aliases?.length) delete next.aliases;
   // A resource level equal to the project's says nothing: «as the project».
   next.links = next.links.map(link => {

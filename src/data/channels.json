@@ -12162,8 +12162,8 @@
       "contributions",
       "translations"
     ],
-    "explicitness": "full",
-    "level": null,
+    "explicitness": null,
+    "level": "none",
     "depicted": [],
     "interactions": [],
     "tags": [
@@ -12176,7 +12176,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-27T22:48:21+02:00",
-    "updatedAt": "2026-12-27T23:15:43+02:00"
+    "updatedAt": "2026-12-27T23:32:58+02:00"
   },
   {
     "id": "ch-551ff06b",
@@ -12213,8 +12213,8 @@
     "activities": [
       "contributions"
     ],
-    "explicitness": "full",
-    "level": null,
+    "explicitness": null,
+    "level": "none",
     "depicted": [],
     "interactions": [],
     "tags": [
@@ -12227,6 +12227,6 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-27T23:06:09+02:00",
-    "updatedAt": "2026-12-27T23:15:43+02:00"
+    "updatedAt": "2026-12-27T23:32:58+02:00"
   }
 ]

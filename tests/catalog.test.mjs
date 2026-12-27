@@ -15,6 +15,7 @@ import {
 } from '../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { ageConfirmationValid } from '../src/lib/age-gate.ts';
+import { settled } from '../scripts/lib/channel-editor.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 import { categoryOrder, sortCategories } from '../src/lib/categories.ts';
 import { descriptionBlocks, descriptionTabs, detectLanguage } from '../src/lib/descriptions.ts';
@@ -412,6 +413,8 @@ test('рівень ресурсу: мʼякший за проєкт, у підк
   for (const wrong of [{ explicitness: 'full', maxLevel: 'erotic' }, { explicitness: 'partial' }])
     assert.match(validateChannels([{ ...base, level: 'none', ...wrong }]).join(), /explicitness: .*«Без відвертого»/);
   assert.match(validateChannels([{ ...base, level: 'none', maxLevel: 'none' }]).join(), /maxLevel «none»/);
+  // The panel takes «all of it» away by itself; «partial» may lack the boldest, so the check says of it.
+  assert.deepEqual(['full', 'partial'].map(explicitness => settled({ ...base, level: 'none', explicitness }).explicitness), [null, 'partial']);
   assert.match(file('src/components/BadgedCover.astro'), /resourceLevelNote\(channel\)/);
   assert.match(file('src/components/ResourceLinks.astro'), /levelLabels\[link\.level\]/);
 });
