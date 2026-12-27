@@ -98,18 +98,18 @@ test('сторінки кутків: у шапці й на головній, к�
 });
 
 test('добірки: у кутках за темою спершу приховані, у кутках за категоріями — ні', () => {
-  const list = [make(1, { categories: ['Арт'] }), make(2, { categories: ['Добірки'] }), make(3, { categories: ['Добірки', 'Сайти'] }), make(4, { categories: ['Арт'] })];
+  const list = [make(1, { categories: ['Арт'] }), make(2, { categories: ['Добірки'] }), make(3, { categories: ['Добірки', 'Ініціативи'] }), make(4, { categories: ['Арт'] })];
   const hidden = { category: ['Добірки'] };
   const first = (fields, projects = list) => cornerFirst(corner(fields), projects).map(item => item.id.at(-1)).join('');
   assert.deepEqual(cornerExclusions(corner({ rule: { tags: ['Фурі'] } }), list), hidden);
   assert.deepEqual(cornerExclusions(corner({ rule: { categories: ['Косплей'], tags: ['Косплей'] } }), list), hidden);
-  assert.deepEqual(cornerExclusions(corner({ rule: { categories: ['Сайти'] } }), list), {});
+  assert.deepEqual(cornerExclusions(corner({ rule: { categories: ['Ініціативи'] } }), list), {});
   assert.deepEqual(cornerExclusions(corner({ rule: { categories: ['Добірки'], tags: ['Фурі'] } }), list), {});
   assert.deepEqual(cornerExclusions(corner({ rule: { tags: ['Фурі'] } }), list.slice(0, 3)), {}, 'короткий список не має фільтрів, щоб їх повернути');
   assert.deepEqual(cornerExclusions(corner({ rule: { tags: ['Фурі'] } }), [2, 3, 5, 6].map(number => make(number, { categories: ['Добірки'] }))), {}, 'самі добірки');
   assert.equal(first({ rule: { tags: ['Фурі'] } }), '14');
   assert.equal(first({ rule: { tags: ['Фурі'] }, links: [{ project: 'ch-00000003' }] }), '134', 'про кого куток розповідає, той лишається');
-  assert.equal(first({ rule: { categories: ['Сайти'] } }), '1234');
+  assert.equal(first({ rule: { categories: ['Ініціативи'] } }), '1234');
   assert.deepEqual(list.filter(item => matches({ facets: channelFacets(item) }, { include: {}, exclude: hidden })).length, 2);
   // The filter can be taken off in every corner that has it.
   for (const { corner: real, projects } of livingCorners(channels, authors)) if (cornerExclusions(real, projects).category) assert.ok(real.facets.includes('category'), real.id);
