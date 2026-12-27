@@ -6411,6 +6411,7 @@
       {
         "platform": "telegram",
         "url": "https://t.me/mangashelter",
+        "role": "announcements",
         "subscribers": {
           "count": 363,
           "checkedAt": "2026-12-25"
@@ -6419,24 +6420,32 @@
           "date": "2026-12-24",
           "checkedAt": "2026-12-25"
         }
+      },
+      {
+        "platform": "mangashelter",
+        "url": "https://mangashelter.com"
       }
     ],
     "categories": [
-      "Ініціативи"
+      "Ініціативи",
+      "Добірки"
     ],
     "kinds": [
       "comics"
     ],
-    "origin": "own",
-    "sources": null,
+    "origin": null,
+    "sources": "with",
     "ai": false,
-    "styles": [],
+    "styles": [
+      "anime"
+    ],
     "selfDepicted": false,
     "activities": [
+      "translations",
       "official"
     ],
     "explicitness": "full",
-    "level": null,
+    "level": "explicit",
     "depicted": [],
     "interactions": [],
     "tags": [],
@@ -6454,7 +6463,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:54:20+03:00",
-    "updatedAt": "2026-12-24T17:56:59+02:00"
+    "updatedAt": "2026-12-27T23:38:31+02:00"
   },
   {
     "id": "ch-05772df7",
@@ -6475,6 +6484,11 @@
         }
       },
       {
+        "platform": "website",
+        "url": "https://Hentaiukr.com",
+        "label": "Офіційний сайт"
+      },
+      {
         "platform": "youtube",
         "url": "https://www.youtube.com/@hentaiukr",
         "subscribers": {
@@ -6489,10 +6503,12 @@
     "kinds": [
       "video"
     ],
-    "origin": "own",
-    "sources": null,
+    "origin": "others",
+    "sources": "with",
     "ai": false,
-    "styles": [],
+    "styles": [
+      "anime"
+    ],
     "selfDepicted": false,
     "activities": [
       "official"
@@ -6502,6 +6518,8 @@
     "depicted": [],
     "interactions": [],
     "tags": [
+      "Аніме",
+      "Ігри",
       "Меми"
     ],
     "comment": null,
@@ -6524,7 +6542,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:52:46+03:00",
-    "updatedAt": "2026-12-24T17:56:59+02:00"
+    "updatedAt": "2026-12-27T23:49:24+02:00"
   },
   {
     "id": "ch-21e40a5b",
