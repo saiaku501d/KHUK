@@ -44,10 +44,10 @@ test('куток збирає проєкти за правилом, а ручн�
 });
 
 test('фільтри кутка: лише названі й лише ті значення, що ділять його список; у короткому списку їх немає', () => {
-  const list = [make(1, { tags: ['Фурі', 'Аніме'], categories: ['Арт'] }), make(2, { tags: ['Фурі'], categories: ['Арт'] }), make(3, { tags: ['Фурі'], categories: ['Арт'], level: 'nude' })];
+  const list = [make(1, { tags: ['Фурі', 'Аніме й манґа'], categories: ['Арт'] }), make(2, { tags: ['Фурі'], categories: ['Арт'] }), make(3, { tags: ['Фурі'], categories: ['Арт'], level: 'nude' })];
   const facets = list.map(channelFacets);
   const groups = facetGroups(['category', 'tag', 'level'], facets, tagGroups, { telling: true });
-  assert.deepEqual(groups.map(group => [group.name, group.values.map(item => item.value)]), [['tag', ['Аніме']], ['level', ['nude']]], 'спільний тег кутка нічого не ділить');
+  assert.deepEqual(groups.map(group => [group.name, group.values.map(item => item.value)]), [['tag', ['Аніме й манґа']], ['level', ['nude']]], 'спільний тег кутка нічого не ділить');
   assert.deepEqual(facetGroups(['category', 'tag'], facets, tagGroups).map(group => group.values.length), [1, 2], 'у каталозі — усі значення');
   const own = corner({ facets: ['tag'] });
   assert.equal(filtersFrom, 4);

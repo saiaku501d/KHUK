@@ -89,10 +89,10 @@ const madeToOrder: Partial<Record<string, string>> = { Арт: 'малюнок',
 export const orderedWork = (categories: readonly string[]) => categories.map(name => madeToOrder[name]).find(Boolean) ?? 'роботу';
 export const activityDescriptions: Record<Activity, string> = {
   community: 'Є де поспілкуватися: чат, група чи сервер Discord.',
-  contributions: 'Вміст доповнюють самі користувачі: через анкету, вікі чи пропозиції.',
+  contributions: 'Вміст доповнюють самі користувачі: власними роботами й перекладами, через анкету, вікі чи пропозиції.',
   commissions: `Автор створює роботи на замовлення («комішки»). ${commissionsNote}`,
   merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Малюнок на замовлення — це «Замовлення».',
-  translations: 'Переклад чужих робіт українською або облік таких перекладів.',
+  translations: 'Переклад чужих робіт українською, розміщення чи облік таких перекладів.',
   reviews: 'Огляди, відгуки й летсплеї: ігри, аніме, товари.',
   news: 'Новини певної теми: анонси, релізи, оновлення.',
   blog: 'Особистий блог: думки, життя, спілкування з читачами.',
@@ -124,6 +124,8 @@ export type Meaning = {
 
 /** Categories renamed since they were first stored: old edits of the history keep the old name, pages show the new one. */
 export const renamedCategories: Partial<Record<string, string>> = { 'Сайти': 'Ініціативи' };
+/** The same for tags. */
+export const renamedTags: Partial<Record<string, string>> = { 'Аніме': 'Аніме й манґа' };
 
 /**
  * The categories, in the order of the categories page, the home page and a project's list (as the owner set it:
