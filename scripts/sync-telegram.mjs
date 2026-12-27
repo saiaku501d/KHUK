@@ -12,6 +12,7 @@
 // In the cloud environment Node's fetch needs NODE_USE_ENV_PROXY=1 and the host t.me allowed.
 import { isMain } from './lib/is-main.mjs';
 import { runSyncCli, sleep, syncLinks } from './lib/link-sync.mjs';
+import { telegramPost } from '../src/lib/addresses.ts';
 import { readTelegram, telegramTarget } from './lib/telegram.mjs';
 
 /** One page of t.me, with patience: Telegram answers 429 when asked too often. */
@@ -43,7 +44,7 @@ export async function fetchTelegramPage(page, { retries = 3, timeout = 20000 } =
  */
 export function syncTelegram(channels, { fetchPage, ...options }) {
   return syncLinks(channels, {
-    ...options, platform: 'telegram', target: telegramTarget,
+    ...options, platform: 'telegram', target: url => (telegramPost(url) ? null : telegramTarget(url)),
     read: target => readTelegram(target, fetchPage),
   });
 }

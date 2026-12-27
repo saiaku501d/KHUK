@@ -59,6 +59,7 @@
 - The catalog's search looks through `searchTexts()` (`src/lib/search-texts.ts`): a new field shown on the project page goes there too. Spelling and transliteration are in `src/lib/catalog-search.ts`.
 - When a record changes, set its `updatedAt` (the page's technical row shows it in the button of the side panel; when the project was added is the last row of its history). Links stay in the display order
   of `src/lib/platforms.ts`; `npm run validate:data` checks it.
+- A link to a Telegram post is a page of its own (`telegramPost()`, `src/lib/addresses.ts`), never the channel: it gets no counts and says nothing of activity.
 - `npm run sync:telegram` refreshes subscriber counts, descriptions and the day of the last post (`links[].lastPost`) from public t.me pages, `npm run sync:youtube`
   the same through the YouTube Data API v3 (key in `YOUTUBE_API_KEY`, never committed); neither touches `updatedAt`
   (counts and texts carry their own dates).
@@ -95,7 +96,7 @@
 - Public links point only to the channel's or the author's own resources: channels, social networks, support pages
   (Patreon and similar), link hubs. Pages others keep about a project (a translator's page of a manga library, a wiki, KKHUI)
   are allowed as unofficial resources: the link's role `foreign`; use `isOwn()` (`src/lib/activity.ts`) wherever the project's own resource is needed.
-  Danbooru is one of them, by an artist's tag only (`danbooruIssue()`), taken away when the artist asks. Never file hosts, leaks, forum threads with downloads or Russian resources.
+  Danbooru is one of them, by an artist's tag only (`danbooruIssue()`), taken away when the artist asks. Of Google's documents only tables and forms. Never file hosts, leaks, forum threads with downloads or Russian resources.
 - The catalog stores no materials: only information about channels and authors, covers and category tags.
 
 # Decisions and plans

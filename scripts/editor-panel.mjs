@@ -337,12 +337,12 @@ export function createPanelServer(options = {}) {
           channels, authors, candidates, confirmed, fetchPage, fetchJson, fetcher, coversDir, today,
         });
         const read = candidates.filter(item => confirmed.includes(item.id)).reduce(withCandidateLinks, draft);
-        const filled = suggestion ? projectFromSuggestion(suggestion, { tagGroups: await tagGroups(), base: read }) : read;
+        const filled = suggestion ? projectFromSuggestion(suggestion, { tagGroups: await tagGroups(), base: read, channels }) : read;
         // The other links of a candidate or a suggestion say their own numbers and descriptions.
         const others = withReadings(filled, await readLinks(filled.links, { except: draft.links, fetchPage, fetchJson }), { today });
         return send(res, 200, editorPage(others.channel, {
           token, tagGroups: await tagGroups(), known: knownValues(channels), authors,
-          notice: `Заповнено з ${source}. Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.`,
+          notice: `${source ? `Заповнено з ${source}. ` : ''}Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.`,
           lookup: { url: form.get('url'), notes: [...notes, ...others.notes], noPicture }, candidates: confirmed, suggestion: besideForm(suggestion),
         }));
       }
@@ -363,7 +363,7 @@ export function createPanelServer(options = {}) {
         const { suggestion } = await suggestionFor(url.searchParams.get('suggestion'), !channel);
         const suggested = !channel || suggestion?.projectId === channel.id ? suggestion : null;
         const rules = { tagGroups: await tagGroups() };
-        const started = channel ?? (suggested ? projectFromSuggestion(suggested, rules) : candidate ? emptyChannel() : null);
+        const started = channel ?? (suggested ? projectFromSuggestion(suggested, { ...rules, channels }) : candidate ? emptyChannel() : null);
         const draft = channel && suggested ? withSuggestion(channel, suggested, rules) : candidate ? withCandidateLinks(started, candidate) : started;
         const readings = channel && suggested ? await readLinks(suggested.changes.links?.added ?? [], { except: channel.links, fetchPage, fetchJson }) : [];
         const filled = readings.length ? withReadings(draft, readings, { today: kyivNow().slice(0, 10) }) : { channel: draft, notes: [] };
@@ -639,7 +639,7 @@ export function createPanelServer(options = {}) {
       if (url.pathname === '/lookup') {
         // A channel that did not open leaves what the visitor wrote.
         const suggestion = await enteredSuggestion(form);
-        return send(res, error.status, editorPage(suggestion?.isNew ? projectFromSuggestion(suggestion, { tagGroups: groups }) : null, {
+        return send(res, error.status, editorPage(suggestion?.isNew ? projectFromSuggestion(suggestion, { tagGroups: groups, channels }) : null, {
           suggestion: besideForm(suggestion), token, tagGroups: groups, known: knownValues(channels), authors, error, lookup: { url: form.get('url') }, candidates: warned,
         }));
       }

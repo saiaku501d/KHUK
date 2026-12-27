@@ -18,6 +18,8 @@ export function shortAddress(url: string): string {
   if (!parsed) return url;
   const tag = danbooruTag(url);
   const host = parsed.host.replace(/^www\./, '');
+  // The rest is a long random id.
+  if (host === 'docs.google.com') return `${host}/${parsed.pathname.split('/')[1]}`;
   return tag ? `${host} · ${tag}` : `${host}${parsed.pathname.replace(/\/$/, '')}`;
 }
 
@@ -56,5 +58,15 @@ export function telegramTarget(url: unknown): TelegramTarget | null {
   return { kind: 'public', name, page: `https://t.me/${name}` };
 }
 
-/** One address in whatever form it is written: a Telegram channel also by t.me/s/… and by a link to its post. */
-export const addressKey = (url: unknown): string => telegramTarget(url)?.page.toLowerCase() ?? urlKey(url);
+/**
+ * The plain address of a post of a public channel («https://t.me/<name>/<number>»); null for anything else. A post kept as
+ * a link is a page of its own (terms of commissions, an initiative told in one post): the channel's numbers are not its.
+ */
+export function telegramPost(url: unknown): string | null {
+  const target = telegramTarget(url);
+  const id = target?.kind === 'public' && /^\/(?:s\/)?[^/]+\/(\d+)\/?$/.exec(URL.parse(String(url).trim())!.pathname)?.[1];
+  return id ? `${target.page}/${id}` : null;
+}
+
+/** One address in whatever form it is written: a Telegram channel also by t.me/s/…; its post is an address of its own. */
+export const addressKey = (url: unknown): string => (telegramPost(url) ?? telegramTarget(url)?.page)?.toLowerCase() ?? urlKey(url);

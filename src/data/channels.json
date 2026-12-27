@@ -6905,15 +6905,7 @@
       {
         "platform": "telegram",
         "url": "https://t.me/dove_house/3019",
-        "label": "Комішки",
-        "lastPost": {
-          "date": "2026-12-22",
-          "checkedAt": "2026-12-25"
-        },
-        "subscribers": {
-          "count": 566,
-          "checkedAt": "2026-12-25"
-        }
+        "label": "Комішки"
       },
       {
         "platform": "twitter",
@@ -6954,12 +6946,6 @@
         "url": "https://t.me/dove_house",
         "language": "uk",
         "observedOn": "2026-12-18",
-        "text": "Тихе містечко✨\n\n⋆ ˚｡⋆୨୧˚ твіттер ˚୨୧⋆｡˚ ⋆\nhttps://x.com/Dove_hoouse?t=Wmmy_O9rlnADhAsccE6OJQ&s=09\n\n\n⋆ ˚｡⋆୨୧˚ твіч ˚୨୧⋆｡˚ ⋆\nhttps://www.twitch.tv/ji_s0n_"
-      },
-      {
-        "url": "https://t.me/dove_house/3019",
-        "language": "uk",
-        "observedOn": "2026-12-22",
         "text": "Тихе містечко✨\n\n⋆ ˚｡⋆୨୧˚ твіттер ˚୨୧⋆｡˚ ⋆\nhttps://x.com/Dove_hoouse?t=Wmmy_O9rlnADhAsccE6OJQ&s=09\n\n\n⋆ ˚｡⋆୨୧˚ твіч ˚୨୧⋆｡˚ ⋆\nhttps://www.twitch.tv/ji_s0n_"
       }
     ],

@@ -4,7 +4,7 @@ import { isOwn } from '../../src/lib/activity.ts';
 import { kkhuiSite } from '../../src/lib/authors.ts';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { telegramTarget } from '../../src/lib/addresses.ts';
+import { telegramPost, telegramTarget } from '../../src/lib/addresses.ts';
 import { linkIssue } from '../../src/lib/link-policy.ts';
 import { isShort, isVideo, materialPlaces, materialTypes, moderatorFields, videoUrl, youtubeId } from '../../src/lib/materials.ts';
 import { cleanLine } from '../../src/lib/suggestions.ts';
@@ -76,7 +76,7 @@ export function withVideos(materials, found, { today, out = nothingRemoved, part
 /** The project a post of a public Telegram channel is of. */
 const projectOfPost = (url, channels) => {
   const page = telegramTarget(url)?.page.toLowerCase();
-  return page ? channels.find(channel => channel.links.some(link => isOwn(link) && telegramTarget(link.url)?.page.toLowerCase() === page)) : undefined;
+  return page ? channels.find(channel => channel.links.some(link => isOwn(link) && !telegramPost(link.url) && telegramTarget(link.url)?.page.toLowerCase() === page)) : undefined;
 };
 
 /** One address of a channel, however it is written. */
@@ -84,7 +84,7 @@ const channelKey = url => telegramTarget(url)?.page.toLowerCase() ?? urlKey(url)
 /** The materials of authors out of the catalog whose channel is a project's resource now: they become the project's. The same list when there are none. */
 export function withOwners(materials, channels) {
   if (!materials.some(material => material.author)) return materials;
-  const owners = new Map(channels.flatMap(channel => channel.links.filter(isOwn).map(link => [channelKey(link.url), channel.id])));
+  const owners = new Map(channels.flatMap(channel => channel.links.filter(link => isOwn(link) && !telegramPost(link.url)).map(link => [channelKey(link.url), channel.id])));
   let found = false;
   const next = materials.map(material => {
     const project = material.author && owners.get(channelKey(material.author.url));

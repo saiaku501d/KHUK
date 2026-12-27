@@ -2,6 +2,7 @@
 // the subscribers, the description, the day of the last post — goes into the record at once, the same way the sync
 // scripts refresh it later. The network is given by the caller: `fetchPage` reads t.me, `fetchJson` — the YouTube API.
 import { isOwn } from '../../src/lib/activity.ts';
+import { telegramPost } from '../../src/lib/addresses.ts';
 import { platformName } from '../../src/lib/platforms.ts';
 import { applyLinkReading } from './link-sync.mjs';
 import { readTelegram, telegramTarget } from './telegram.mjs';
@@ -22,11 +23,11 @@ export const readChannel = ({ platform, target }, { fetchPage, fetchJson }) =>
 /** The link a project is best filled in from: its Telegram, else its YouTube. */
 export const mainChannelLink = links => ['telegram', 'youtube'].flatMap(platform => links.filter(link => channelAt(link.url)?.platform === platform))[0] ?? null;
 
-const samePage = url => channelAt(url)?.page.toLowerCase();
+const samePage = url => (telegramPost(url) ? undefined : channelAt(url)?.page.toLowerCase());
 
 /**
- * Reads the channels of the links, each once; those that `except` already lead to are left out (a link to a post is the
- * same channel). A channel that does not open is a reading with an `error`: the link is good without it.
+ * Reads the channels of the links, each once; those that `except` already lead to are left out, and so are links to a post
+ * (the numbers are the channel's). A channel that does not open is a reading with an `error`: the link is good without it.
  */
 export async function readLinks(links, { except = [], ...network }) {
   const seen = new Set(except.map(link => samePage(link.url)));

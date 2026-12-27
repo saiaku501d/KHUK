@@ -140,3 +140,10 @@ test('telegram: дата допису стає на посилання за Ки
   assert.equal(broken.channels[0].links[0].subscribers.count, 412, 'решта сторінки не губиться');
   assert.deepEqual(broken.report.failed.map(item => item.reason), ['дописи: HTTP 500']);
 });
+
+test('синхронізація: допис-посилання не отримує чисел каналу', async () => {
+  const project = { name: 'Анкета', slug: 'anketa', links: [{ platform: 'telegram', url: 'https://t.me/kotyky/15' }], sourceDescriptions: [] };
+  const { channels: [next], report } = await syncTelegram([project], { fetchPage: async () => assert.fail('читати нічого'), today: '2026-12-27' });
+  assert.deepEqual(next.links, project.links);
+  assert.deepEqual([report.read, report.skipped.length], [0, 1]);
+});

@@ -1,6 +1,7 @@
 // Whether a project is still alive, from the date of the last post of its links. The state is worked out, never
 // stored: when a silent channel posts again, the next sync turns it back by itself (docs/decisions.md).
 import type { Channel, ChannelLink } from './channels.ts';
+import { telegramPost } from './addresses.ts';
 import { platformGroup } from './platforms.ts';
 
 /** Months without posts after which a project is «затишшя», then «неактивний». */
@@ -42,8 +43,8 @@ export function monthsBetween(from: string, to: string) {
   return (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0);
 }
 
-/** Links where the project itself publishes: not a chat, a shop, a spare channel, a link hub, a site or a support page. */
-const publishes = (link: ChannelLink) => !link.role && !['hub', 'site', 'support', 'community'].includes(platformGroup(link.platform));
+/** Links where the project itself publishes: not a chat, a shop, a spare channel, a link hub, a site, a support page or one post. */
+const publishes = (link: ChannelLink) => !link.role && !telegramPost(link.url) && !['hub', 'site', 'support', 'community'].includes(platformGroup(link.platform));
 
 /**
  * The state of a project. One link with a fresh post makes it active; silence counts only when the last post of every

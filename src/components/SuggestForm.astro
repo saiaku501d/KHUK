@@ -209,7 +209,7 @@ const states: Record<string, string> = {
 {turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <script>
-  import { addressKey } from '../lib/addresses';
+  import { addressKey, telegramPost, telegramTarget } from '../lib/addresses';
   import { followPath, isRef } from '../lib/community';
   import { implied } from '../lib/classification';
   import { linkIssue } from '../lib/link-policy';
@@ -227,6 +227,8 @@ const states: Record<string, string> = {
     const isNew = !form.dataset.project;
     const known: Record<string, [string, string]> = JSON.parse(form.querySelector('[data-known]')?.textContent || '{}');
     const knownAt = (url: string) => (Object.hasOwn(known, addressKey(url)) ? known[addressKey(url)] : undefined);
+    /** The project whose channel has this post. */
+    const posterAt = (url: string) => (telegramPost(url) ? knownAt(telegramTarget(url)!.page) : undefined);
     /** An address as people type it: «t.me/name» is one too. */
     const addressOf = (input: HTMLInputElement) => {
       const value = input.value.trim();
@@ -401,11 +403,14 @@ const states: Record<string, string> = {
       const note = one<HTMLElement>('[data-issue]', row);
       note.textContent = issue ? `Так не можна: ${issue}.` : '';
       const twin = issue ? undefined : knownAt(url);
-      if (twin) {
+      const poster = issue || twin || !isNew ? undefined : posterAt(url);
+      const found = twin ?? poster;
+      if (found) {
         const page = document.createElement('a');
-        page.href = `/projects/${twin[1]}/`;
-        page.textContent = twin[0];
-        note.append('Уже є в каталозі: ', page, '. Там можна запропонувати правку.');
+        page.href = `/projects/${found[1]}/`;
+        page.textContent = found[0];
+        if (twin) note.append('Уже є в каталозі: ', page, '. Там можна запропонувати правку.');
+        else note.append('Це допис проєкту ', page, ', який уже є в каталозі. Окремо додаються лише самостійні ініціативи.');
       }
       one<HTMLElement>('[data-platform]', row).textContent = url && !linkIssue(url) ? platformName(platformFromUrl(url)) : 'Нове посилання';
     }
