@@ -11452,12 +11452,14 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      "Просвіта"
+    ],
     "kinds": [
       "photo",
       "video"
     ],
-    "origin": "own",
+    "origin": null,
     "sources": null,
     "ai": false,
     "styles": [
@@ -11492,7 +11494,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-26T17:39:00+02:00",
-    "updatedAt": "2026-12-27T18:51:43+02:00"
+    "updatedAt": "2026-12-27T22:38:35+02:00"
   },
   {
     "id": "ch-6d0eb824",
@@ -12120,5 +12122,106 @@
     "verified": true,
     "submittedAt": "2026-12-26T21:27:52+02:00",
     "updatedAt": "2026-12-26T21:27:52+02:00"
+  },
+  {
+    "id": "ch-fe06c076",
+    "slug": "fanatski-lokalizatsii-perelik",
+    "name": "Фанатські локалізації  (перелік)",
+    "authorIds": [
+      "au-b37b8998"
+    ],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/name26626/35",
+        "label": "Основний допис"
+      },
+      {
+        "platform": "website",
+        "url": "https://forms.gle/btsipgZhnAfEm7837",
+        "label": "Форма додавання"
+      },
+      {
+        "platform": "website",
+        "url": "https://docs.google.com/spreadsheets/d/15F-DNJa3voRRrl0v_Ywn_8NG-29WgTyu7RMqcPogIHU",
+        "label": "Таблиця з даними"
+      }
+    ],
+    "categories": [
+      "Ініціативи"
+    ],
+    "kinds": [],
+    "origin": "others",
+    "sources": "with",
+    "ai": false,
+    "styles": [],
+    "selfDepicted": false,
+    "activities": [
+      "translations"
+    ],
+    "explicitness": "full",
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Ігри"
+    ],
+    "comment": null,
+    "description": "Перелік фанатських перекладів хтивих ігор українською.\nЙого можна доповнити через форму.",
+    "sourceDescriptions": [],
+    "cover": null,
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-27T22:48:21+02:00",
+    "updatedAt": "2026-12-27T22:48:21+02:00"
+  },
+  {
+    "id": "ch-551ff06b",
+    "slug": "vorozhi-nsfw-ihry-ta-rozrobnyky",
+    "name": "Ворожі NSFW-ігри та розробники",
+    "authorIds": [
+      "au-b37b8998"
+    ],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/name26626/45"
+      },
+      {
+        "platform": "website",
+        "url": "https://forms.gle/cWbQYpRFA9JQ6Hkt9",
+        "label": "Форма для заповнення"
+      },
+      {
+        "platform": "website",
+        "url": "https://docs.google.com/spreadsheets/d/1TkwF49QWwt4xNmJWnPgVimLwsNO0CJjTZmPlXf9PPBQ",
+        "label": "Таблиця з даними"
+      }
+    ],
+    "categories": [
+      "Ініціативи"
+    ],
+    "kinds": [],
+    "origin": "others",
+    "sources": "with",
+    "ai": false,
+    "styles": [],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": null,
+    "depicted": [],
+    "interactions": [],
+    "tags": [
+      "Ігри"
+    ],
+    "comment": null,
+    "description": "Перелік ворожих - переважно російських - розробників та їх ігор. Можна доповнити через форму.",
+    "sourceDescriptions": [],
+    "cover": null,
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-27T23:06:09+02:00",
+    "updatedAt": "2026-12-27T23:07:18+02:00"
   }
 ]
