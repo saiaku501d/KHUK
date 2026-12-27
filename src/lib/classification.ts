@@ -68,7 +68,7 @@ export function stylesText(values: readonly Style[]) {
 export const activities = ['community', 'commissions', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
 export type Activity = typeof activities[number];
 export const activityLabels: Record<Activity, string> = {
-  community: 'Спільнота',
+  community: 'Чат',
   commissions: 'Замовлення',
   merch: 'Мерч і продаж',
   translations: 'Переклади',
@@ -87,7 +87,7 @@ export const commissionsNote = 'Каталог не гарантує досто�
 const madeToOrder: Partial<Record<string, string>> = { Арт: 'малюнок', '3D моделі та анімації': '3D-модель чи анімацію', Переклад: 'переклад', Косплей: 'косплей' };
 export const orderedWork = (categories: readonly string[]) => categories.map(name => madeToOrder[name]).find(Boolean) ?? 'роботу';
 export const activityDescriptions: Record<Activity, string> = {
-  community: 'Чат чи група, де спілкуються учасники.',
+  community: 'Є де поспілкуватися: чат, група чи сервер Discord.',
   commissions: `Автор створює роботи на замовлення («комішки»). ${commissionsNote}`,
   merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Малюнок на замовлення — це «Замовлення».',
   translations: 'Переклад чужих робіт українською.',
@@ -146,7 +146,6 @@ export const categoryMeanings: Record<string, Meaning> = {
   'Мерч': { activities: ['merch'] },
   // Something done for the community; what it publishes and whose — apart: a wiki, a library of translations and an event differ.
   'Ініціативи': {},
-  'Спільнота': { activities: ['community'] },
   'Новини': { origin: 'others', activities: ['news'] },
   'Добірки': { origin: 'others' },
 };
@@ -166,8 +165,7 @@ export const categoryDescriptions: Partial<Record<string, string>> = {
   'Просвіта': 'Автор сам розповідає про сексуальність: здоровʼя, стосунки, згоду, безпеку практик.',
   'Переклад': 'Переклади чужих робіт українською: манґа, комікси, ігри.',
   'Мерч': 'Продаж товарів: наліпки, друк, костюми.',
-  'Ініціативи': 'Справа для спільноти, а не власний вміст: читанка, вікі, каталог, подія чи збір. Чат чи група — «Спільнота».',
-  'Спільнота': 'Місце для спілкування: чат, група, сервер.',
+  'Ініціативи': 'Справа для спільноти, а не власний вміст: читанка, вікі, каталог, подія чи збір.',
   'Новини': 'Переказує чи передруковує новини певної теми: анонси, релізи, оновлення. Власна думка автора — «Огляди».',
   'Добірки': 'Проєкт збирає й публікує чужі роботи.',
 };

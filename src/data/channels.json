@@ -1182,8 +1182,7 @@
       }
     ],
     "categories": [
-      "Переклад",
-      "Спільнота"
+      "Переклад"
     ],
     "kinds": [],
     "origin": null,
@@ -1192,6 +1191,7 @@
     "styles": [],
     "selfDepicted": false,
     "activities": [
+      "community",
       "official"
     ],
     "explicitness": "full",
@@ -1222,7 +1222,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-11-14T19:56:19+02:00",
-    "updatedAt": "2026-12-24T19:21:42+02:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-ec4e64b8",
@@ -1660,7 +1660,7 @@
       }
     ],
     "categories": [
-      "Спільнота"
+      "Просвіта"
     ],
     "kinds": [],
     "origin": null,
@@ -1668,7 +1668,9 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "community"
+    ],
     "explicitness": "partial",
     "level": null,
     "depicted": [],
@@ -1690,7 +1692,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-25T01:26:45+03:00",
-    "updatedAt": "2026-10-25T01:26:45+03:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-5f55fc25",
@@ -1772,7 +1774,7 @@
       }
     ],
     "categories": [
-      "Спільнота"
+      "Ініціативи"
     ],
     "kinds": [],
     "origin": null,
@@ -1803,7 +1805,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-25T01:10:07+03:00",
-    "updatedAt": "2026-10-25T01:10:07+03:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-33ca12b4",
@@ -1824,9 +1826,7 @@
         }
       }
     ],
-    "categories": [
-      "Спільнота"
-    ],
+    "categories": [],
     "kinds": [],
     "origin": null,
     "sources": null,
@@ -1855,7 +1855,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-25T00:12:02+03:00",
-    "updatedAt": "2026-10-25T00:12:02+03:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-58dcb03d",
@@ -1973,7 +1973,7 @@
       }
     ],
     "categories": [
-      "Спільнота"
+      "Ініціативи"
     ],
     "kinds": [],
     "origin": null,
@@ -2003,7 +2003,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-24T23:55:43+03:00",
-    "updatedAt": "2026-12-24T20:00:11+02:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-cdd65608",
@@ -4798,6 +4798,7 @@
     ],
     "selfDepicted": false,
     "activities": [
+      "community",
       "vtubing"
     ],
     "explicitness": "partial",
@@ -4823,7 +4824,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-06T03:41:50+03:00",
-    "updatedAt": "2026-12-25T16:23:19+02:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-1e8a91aa",
@@ -8555,8 +8556,7 @@
       }
     ],
     "categories": [
-      "Огляди",
-      "Спільнота"
+      "Огляди"
     ],
     "kinds": [
       "drawn",
@@ -8569,7 +8569,9 @@
       "anime"
     ],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "community"
+    ],
     "explicitness": "partial",
     "paywall": "partial",
     "level": "explicit",
@@ -8600,7 +8602,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T17:54:00+03:00",
-    "updatedAt": "2026-12-25T16:23:19+02:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-17cb25ce",
@@ -9760,8 +9762,7 @@
       }
     ],
     "categories": [
-      "Огляди",
-      "Спільнота"
+      "Огляди"
     ],
     "kinds": [],
     "origin": null,
@@ -9792,7 +9793,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-23T21:47:34+02:00",
-    "updatedAt": "2026-12-24T18:54:03+02:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-1bde80ee",
@@ -10399,7 +10400,9 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "community"
+    ],
     "explicitness": null,
     "level": null,
     "depicted": [],
@@ -10427,7 +10430,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-24T17:37:21+02:00",
-    "updatedAt": "2026-12-24T17:37:21+02:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-fb58b7e6",
@@ -10502,7 +10505,6 @@
     ],
     "categories": [
       "Ініціативи",
-      "Спільнота",
       "Новини",
       "Добірки"
     ],
@@ -10530,7 +10532,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-24T18:41:16+02:00",
-    "updatedAt": "2026-12-27T14:47:03+02:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-5ab3c4e4",
@@ -11450,9 +11452,7 @@
         }
       }
     ],
-    "categories": [
-      "Спільнота"
-    ],
+    "categories": [],
     "kinds": [
       "photo",
       "video"
@@ -11492,7 +11492,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-26T17:39:00+02:00",
-    "updatedAt": "2026-12-26T17:39:00+02:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-6d0eb824",
@@ -11576,12 +11576,12 @@
       }
     ],
     "categories": [
-      "Спільнота"
+      "Просвіта"
     ],
     "kinds": [
       "photo"
     ],
-    "origin": "own",
+    "origin": null,
     "sources": null,
     "ai": false,
     "styles": [
@@ -11589,6 +11589,7 @@
     ],
     "selfDepicted": true,
     "activities": [
+      "community",
       "blog"
     ],
     "explicitness": "full",
@@ -11619,7 +11620,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-26T17:46:32+02:00",
-    "updatedAt": "2026-12-26T17:46:32+02:00"
+    "updatedAt": "2026-12-27T18:51:43+02:00"
   },
   {
     "id": "ch-c21e9547",

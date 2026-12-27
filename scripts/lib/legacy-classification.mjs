@@ -15,8 +15,8 @@ export const subcategoryStyles = {
 /** Categories whose name changed: the form's → ours. */
 export const renamedCategories = { 'Публікація (чужого) контенту': 'Добірки' };
 
-/** Categories that are gone: «Авторське» says only «own» (the content is marked by kind); «Ігрова тематика» is a theme. */
-export const goneCategories = { 'Авторське': { origin: 'own' }, 'Ігрова тематика': { tags: ['Ігри'] } };
+/** Categories that are gone: «Авторське» says only «own» (the content is marked by kind); «Ігрова тематика» is a theme, «Спільнота» — a chat. */
+export const goneCategories = { 'Авторське': { origin: 'own' }, 'Ігрова тематика': { tags: ['Ігри'] }, 'Спільнота': { activities: ['community'] } };
 
 /** Tags that became values of the other axes, and what they bring. */
 export const tagMoves = {
@@ -53,6 +53,7 @@ export function fromLegacy({ categories = [], subcategory = null, format = [], t
     else if (goneCategories[category]) {
       next.origin ??= goneCategories[category].origin ?? null;
       addTags(goneCategories[category].tags ?? []);
+      next.activities.push(...(goneCategories[category].activities ?? []));
     } else unmapped.push(`категорія «${category}»`);
   }
   for (const value of format) {

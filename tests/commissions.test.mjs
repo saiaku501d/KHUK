@@ -67,5 +67,5 @@ test('застереження є скрізь, де видно замовлен
   for (const name of ['components/CommissionCard.astro', 'components/CatalogList.astro', 'lib/suggestions.ts']) assert.match(await file(name), /commissionsNote/, name);
   assert.match(commissionsNote, /уточнюйте в ресурсах автора/);
   assert.match(await file('pages/projects/[slug].astro'), /commissions && <CommissionCard /);
-  assert.deepEqual([['Арт'], ['Спільнота', 'Переклад'], ['Добірки'], []].map(orderedWork), ['малюнок', 'переклад', 'роботу', 'роботу']);
+  assert.deepEqual([['Арт'], ['Ініціативи', 'Переклад'], ['Добірки'], []].map(orderedWork), ['малюнок', 'переклад', 'роботу', 'роботу']);
 });

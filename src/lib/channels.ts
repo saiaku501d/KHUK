@@ -60,7 +60,7 @@ export type ChannelLink = {
  */
 export const linkRoles = {
   announcements: 'Анонси',
-  community: 'Спільнота',
+  community: 'Чат',
   support: 'Підтримка',
   sales: 'Продаж і замовлення',
   backup: 'Резерв',
@@ -69,7 +69,7 @@ export const linkRoles = {
 export type LinkRole = keyof typeof linkRoles;
 export const linkRoleDescriptions: Record<LinkRole, string> = {
   announcements: 'Новини й анонси вмісту, що виходить на іншому ресурсі',
-  community: 'Чат, обговорення, сервер спільноти',
+  community: 'Чат, група чи сервер для спілкування',
   support: 'Підтримка автора: підписки, донати',
   sales: 'Мерч, замовлення робіт, продаж',
   backup: 'Запасний канал на випадок блокування',

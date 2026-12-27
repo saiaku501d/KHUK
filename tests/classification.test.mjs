@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
+  activityLabels,
   categoryMeanings, categoryOrder, classification, classificationProblems, implied, originsText, stylesText, withoutImplied,
 } from '../src/lib/classification.ts';
 import { channelFacets } from '../src/lib/channels.ts';
@@ -63,7 +64,7 @@ test('класифікація: те, що означають категорії
     'selfDepicted: «true» зайве',
     'sources: лише для чужого',
   ]) assert.ok(lines.includes(text), text);
-  assert.equal(implied(['Мерч', 'Спільнота']).activities.size, 2);
+  assert.equal(implied(['Мерч', 'Новини']).activities.size, 2);
   assert.ok(!classificationProblems({ ...base, categories: ['Косплей'], styles: ['anime'] }).length, 'стилізоване поруч із «Косплеєм» — не суперечність');
 });
 
@@ -159,7 +160,7 @@ test('«Просвіта» означає власне й просвітницт
   const main = of({ categories: ['Просвіта'], kinds: ['video'] });
   assert.deepEqual([main.origins, main.activities, main.kinds], [['own'], ['education'], ['video']]);
   assert.match(validateChannels([{ ...base, categories: ['Просвіта'], activities: ['education'] }], tagGroups, []).join(), /зайве/);
-  assert.deepEqual(validateChannels([{ ...base, categories: ['Спільнота'], activities: ['education'] }], tagGroups, []), []);
+  assert.deepEqual(validateChannels([{ ...base, categories: ['Ініціативи'], activities: ['education', 'events'] }], tagGroups, []), []);
 });
 
 test('Добірка «Без «Хто зображений»»: за рівня «Без відвертого» поле порожнє навмисно', () => {
@@ -175,4 +176,11 @@ test('«Огляди» — власне слово, «Новини» — чуж�
   assert.deepEqual([news.origins, news.activities, news.sources], [['others'], ['news'], 'with'], 'для новин мають сенс джерела');
   assert.deepEqual(validateChannels([{ ...base, categories: ['Огляди', 'Новини'] }], tagGroups, []), [], 'і огляди, і новини');
   assert.deepEqual(of({ categories: ['Новини'], origin: 'own', activities: ['streams'] }).origins, ['own', 'others'], 'новини й власні стріми');
+});
+
+test('категорії «Спільнота» немає: у давніх записах вона означає діяльність «Чат»', () => {
+  assert.ok(!categoryOrder.includes('Спільнота'));
+  assert.equal(activityLabels.community, 'Чат');
+  const { categories, activities } = fromLegacy({ categories: ['Спільнота', 'Переклад'] }, []);
+  assert.deepEqual([categories, activities], [['Переклад'], ['community']]);
 });
