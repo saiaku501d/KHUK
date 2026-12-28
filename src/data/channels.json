@@ -5966,23 +5966,57 @@
           "date": "2026-12-25",
           "checkedAt": "2026-12-25"
         }
+      },
+      {
+        "platform": "telegram",
+        "url": "https://t.me/ArhivHtyvopysiv",
+        "label": "Архів хтивописів"
+      },
+      {
+        "platform": "website",
+        "url": "https://e-hentai.org/uploader/HeartKnight",
+        "label": "E-Hentai"
+      },
+      {
+        "platform": "nnhentai",
+        "url": "https://nb-hentai.com/author/hrnytllrs",
+        "label": "NB Hentai",
+        "role": "foreign"
       }
     ],
     "categories": [
-      "Переклад"
+      "Переклад",
+      "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "drawn",
+      "comics"
+    ],
     "origin": null,
-    "sources": null,
+    "sources": "with",
     "ai": false,
-    "styles": [],
+    "styles": [
+      "anime"
+    ],
     "selfDepicted": false,
-    "activities": [],
-    "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "activities": [
+      "community"
+    ],
+    "explicitness": "partial",
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf",
+      "ff"
+    ],
+    "tags": [
+      "Аніме й манґа",
+      "Ґача-ігри"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -5997,7 +6031,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T20:41:17+03:00",
-    "updatedAt": "2026-12-25T16:23:19+02:00"
+    "updatedAt": "2026-12-28T17:34:00+02:00"
   },
   {
     "id": "ch-78682cc7",
@@ -12266,5 +12300,190 @@
     "verified": true,
     "submittedAt": "2026-12-27T23:06:09+02:00",
     "updatedAt": "2026-12-27T23:32:58+02:00"
+  },
+  {
+    "id": "ch-1c2d4add",
+    "slug": "18-shliakh-vidmy-lytsarky-i-paladyna",
+    "name": "18+ Шлях Відьми, Лицарки і Паладина",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/WitchKnightPaladin",
+        "subscribers": {
+          "count": 116,
+          "checkedAt": "2026-12-28"
+        },
+        "lastPost": {
+          "date": "2026-12-27",
+          "checkedAt": "2026-12-28"
+        }
+      }
+    ],
+    "categories": [
+      "Добірки"
+    ],
+    "kinds": [
+      "drawn"
+    ],
+    "origin": null,
+    "sources": "with",
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/WitchKnightPaladin",
+        "language": "uk",
+        "observedOn": "2026-12-28",
+        "text": "Канал де зібрані усі арти/сектчі/референси з відьмою Беаторі, паладином Беліцером, хтивою лицаркою Хорнітою."
+      }
+    ],
+    "cover": "/covers/witchknightpaladin-d0890d92cd.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-28T17:37:43+02:00",
+    "updatedAt": "2026-12-28T17:37:43+02:00"
+  },
+  {
+    "id": "ch-4b264089",
+    "slug": "asidhouse",
+    "name": "асідhouse",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/acidxayc",
+        "subscribers": {
+          "count": 28,
+          "checkedAt": "2026-12-28"
+        },
+        "lastPost": {
+          "date": "2026-12-10",
+          "checkedAt": "2026-12-28"
+        }
+      }
+    ],
+    "categories": [
+      "Арт"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [],
+    "explicitness": "full",
+    "level": "nude",
+    "maxLevel": "explicit",
+    "depicted": [
+      "women"
+    ],
+    "interactions": [
+      "solo"
+    ],
+    "tags": [],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/acidxayc",
+        "language": "uk",
+        "observedOn": "2026-12-28",
+        "text": "Канал з портретами та 18+ малюнками.\n\nremember, no russian"
+      }
+    ],
+    "cover": "/covers/acidxayc-d8cd5b874f.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-28T18:01:37+02:00",
+    "updatedAt": "2026-12-28T18:01:37+02:00"
+  },
+  {
+    "id": "ch-80184eb2",
+    "slug": "zhuchyne-kodlo-18",
+    "name": "🪲-ˏˋ Жучине кодло ˊˎ - 🪲 18+",
+    "authorIds": [],
+    "links": [
+      {
+        "platform": "telegram",
+        "url": "https://t.me/kachkonis_kodlo",
+        "subscribers": {
+          "count": 271,
+          "checkedAt": "2026-12-28"
+        },
+        "lastPost": {
+          "date": "2026-12-28",
+          "checkedAt": "2026-12-28"
+        }
+      },
+      {
+        "platform": "twitter",
+        "url": "https://x.com/_kachkonic_"
+      }
+    ],
+    "categories": [
+      "Арт"
+    ],
+    "kinds": [],
+    "origin": null,
+    "sources": null,
+    "ai": false,
+    "styles": [
+      "anime"
+    ],
+    "selfDepicted": false,
+    "activities": [
+      "commissions"
+    ],
+    "commissionsUrl": "https://t.me/kachkonis_kodlo/4",
+    "explicitness": "partial",
+    "level": "erotic",
+    "maxLevel": "explicit",
+    "depicted": [
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mm"
+    ],
+    "tags": [
+      "Монстри",
+      "HoYoverse"
+    ],
+    "comment": null,
+    "description": null,
+    "sourceDescriptions": [
+      {
+        "url": "https://t.me/kachkonis_kodlo",
+        "language": "uk",
+        "observedOn": "2026-12-28",
+        "text": "🇺🇦 вона/її\nDNI rus🚫\nХелоо\nЯ студентка, ілюстратор і просто малюю для душі\n21 level\nІнсектофоб що малює жуків\nКанал 🔞 формату\n\nТрейди - ні\nКолаби- ні\n\nТвіттер: https://x.com/_kachkonic_\nНавігація: https://t.me/kachkonis_kodlo/4"
+      }
+    ],
+    "cover": "/covers/kachkonis-kodlo-e9d25d5b2b.jpg",
+    "coverNsfw": false,
+    "verified": true,
+    "submittedAt": "2026-12-28T18:05:42+02:00",
+    "updatedAt": "2026-12-28T18:05:42+02:00"
   }
 ]
