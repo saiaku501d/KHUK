@@ -185,7 +185,7 @@ export const levelLabels: Record<Level, string> = {
 };
 
 export const levelDescriptions: Record<Level, string> = {
-  none: 'Відвертого немає: цензурований YouTube чи SFW-акаунт, хай навіть тема хтива.',
+  none: 'Відвертого не видно: цензурований YouTube, SFW-акаунт, перелік без зображень.',
   light: 'Щонайбільше еротичний одяг і пози.',
   erotic: 'Щонайбільше оголені груди.',
   nude: 'Видно геніталії, але без статевих дій: естетичний арт, оголена натура.',

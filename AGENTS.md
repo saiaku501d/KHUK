@@ -26,7 +26,7 @@
 - Classification (`docs/classification.md`): a category means values of the other axes (`categoryMeanings` in
   `src/lib/classification.ts`); those values are never stored, pages and filters use `classification()`.
 - Every value a project can have is explained on `/guide/` (`src/lib/guide.ts`): a new value or tag comes with its description
-  (`*Descriptions` beside the labels, `descriptions` in `src/data/tags.json`).
+  (`*Descriptions` beside the labels, `descriptions` in `src/data/tags.json`): what it is and where it ends beside a similar one, in a sentence or two; the reasons stay in `docs/decisions.md`.
 - `src/data/authors.json` holds authors; projects reference them by `authorIds`. One address belongs to one project or one
   author only (`npm run validate:data` checks it). Authors have no pages yet, but all their links (explicit or not) and texts are shown on the pages of their projects:
   `withAuthorResources` (`src/lib/authors.ts`), for the page, the search and the platform filter only.

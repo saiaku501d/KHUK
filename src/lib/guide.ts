@@ -35,7 +35,7 @@ export function guideParts(tagGroups: readonly TagGroup[]): GuidePart[] {
       list('trait', '', traitLabels, traitDescriptions),
     ] },
     { id: 'explicit', title: 'Наскільки відверто й хто зображений', note: 'Рівень каже, чого чекати зазвичай, «Найвідвертіше» — на що можна натрапити.', lists: [
-      list('level', levelNote, levelLabels, levelDescriptions),
+      list('level', `${levelNote} Береться те, що видно на сторінках, а не тема: перелік хтивих ігор без зображень — «Без відвертого».`, levelLabels, levelDescriptions),
       list('maxlevel', `${maxLevelNote} Не нижче за рівень відвертості.`, Object.fromEntries(maxLevelOrder.map(level => [level, levelLabels[level]])), levelDescriptions),
       list('explicitness', 'Скільки відвертого поміж усього вмісту. За рівня «Без відвертого» не вказується.', explicitnessLabels, explicitnessDescriptions),
       list('paywall', 'Донати, замовлення й мерч платним доступом не вважаються.', paywallLabels, paywallDescriptions),
