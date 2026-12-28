@@ -440,7 +440,7 @@ test('рівень і неактивність: у картці — бейджа
   const facts = file('src/components/ProjectTags.astro');
   assert.match(facts, /title: 'Відвертість', values: \[\s*\.\.\.\(channel\.level/);
   assert.match(facts, /title: 'Активність', values: silence/);
-  // Every facet of the catalog has its place: the category above the name, the author under it, the platforms and the audience among the resources.
+  // Every facet of the catalog has its place: the category above the name, the author beside the resources, the platforms and the audience among the resources.
   for (const facet of facetNames.filter(name => !['category', 'platform', 'subscribers', 'author'].includes(name))) assert.match(facts, new RegExp(`'${facet}'`), facet);
 });
 
