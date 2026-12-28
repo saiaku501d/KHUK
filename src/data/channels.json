@@ -4684,9 +4684,14 @@
     "categories": [
       "Добірки"
     ],
-    "kinds": [],
+    "kinds": [
+      "drawn",
+      "animation",
+      "photo",
+      "video"
+    ],
     "origin": null,
-    "sources": null,
+    "sources": "without",
     "ai": false,
     "styles": [
       "real",
@@ -4695,10 +4700,22 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
-    "depicted": [],
-    "interactions": [],
-    "tags": [],
+    "level": "nude",
+    "maxLevel": "explicit",
+    "depicted": [
+      "women",
+      "men"
+    ],
+    "interactions": [
+      "solo",
+      "mf"
+    ],
+    "tags": [
+      "Аніме й манґа",
+      "Ґача-ігри",
+      "HoYoverse",
+      "Blue Archive"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4713,7 +4730,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-06T03:46:41+03:00",
-    "updatedAt": "2026-09-06T03:46:41+03:00"
+    "updatedAt": "2026-12-28T18:23:26+02:00"
   },
   {
     "id": "ch-f13b4661",
