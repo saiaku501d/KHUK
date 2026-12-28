@@ -3,8 +3,8 @@
 //
 // What is public: values of closed lists (levels, categories, tags…) are shown whole, before and after. Free text —
 // names, addresses, descriptions, comments — is shown only while it is still on the page of the project: what an author
-// asked to remove, or a moderator took away, must not come back through the history. Authors are not shown on the site
-// yet, so edits of them are left out; deleted and unpublished projects have no page and so no history.
+// asked to remove, or a moderator took away, must not come back through the history. Authors have no pages
+// of their own, so edits of them are left out; deleted and unpublished projects have no page and so no history.
 import { shortAddress } from './addresses.ts';
 import {
   activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originLabels as ownershipLabels, originsOf, origins, renamedCategories, renamedTags, sourcesLabels, styleLabels, styles, traitLabels,

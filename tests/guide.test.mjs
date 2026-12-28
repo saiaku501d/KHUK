@@ -21,8 +21,8 @@ test('довідник: кожна позначка каталогу є в нь�
   const lists = guideParts(groups).flatMap(part => part.lists);
   for (const { title, values } of lists) for (const item of values) assert.ok(item.description, `${title}: ${item.label} без пояснення`);
   assert.equal(new Set(lists.map(list => list.id)).size, lists.length);
-  // Platforms and audiences explain themselves.
-  assert.deepEqual(facetNames.filter(name => !lists.some(list => list.facet === name)), ['platform', 'subscribers']);
+  // Platforms, audiences and authors explain themselves.
+  assert.deepEqual(facetNames.filter(name => !lists.some(list => list.facet === name)), ['platform', 'subscribers', 'author']);
   const known = new Set(lists.flatMap(list => list.values.map(item => `${list.facet}=${item.value}`)));
   for (const item of await read('channels')) for (const [name, values] of Object.entries(channelFacets(item)))
     if (!['platform', 'subscribers'].includes(name)) for (const value of values) assert.ok(known.has(`${name}=${value}`), `${name}=${value}`);

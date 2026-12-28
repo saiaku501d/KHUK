@@ -422,6 +422,8 @@ export function channelFacets(channel: Channel) {
     paywall: channel.paywall ? [channel.paywall] : [],
     privacy: [privacyOf(channel)].filter(value => value !== null),
     status: state === 'quiet' || state === 'inactive' ? [state] : [],
+    // Known with the list of authors only: projectFacets (authors.ts).
+    author: [] as string[],
   };
 }
 

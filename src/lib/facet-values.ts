@@ -42,6 +42,8 @@ export function facetValues(name: FacetName, projects: readonly CardFacets[], ta
     return value;
   };
   let values = [...counts.keys()];
+  // An author of a single project is no choice: the filter is for those who have several.
+  if (name === 'author') values = values.filter(value => counts.get(value)! > 1);
   if (fixed) values = Object.keys(fixed).filter(value => counts.has(value));
   else if (name === 'tag') values = tagGroups.flatMap(group => group.tags).filter(value => counts.has(value));
   else if (name === 'subscribers') values.sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.length - b.length);

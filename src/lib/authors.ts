@@ -1,8 +1,8 @@
 /**
  * Authors: the people, groups and studios behind the projects (docs/authors-and-projects.md). An author is optional:
  * one is made when a person has several projects, resources shared by them (Patreon, a link hub, a personal account)
- * or a developer page in KKHUI. Authors have no pages of their own yet: their resources and the texts of these are shown on
- * the pages of their projects (withAuthorResources).
+ * or a developer page in KKHUI. Authors have no pages of their own: they are named on the pages of their projects (authorship),
+ * with their resources and the texts of these (withAuthorResources); the catalog's filter «Автор» shows all the projects of one.
  */
 import { channelFacets, type Channel, type ChannelLink, type SourceDescription } from './channels.ts';
 import { sortLinks } from './platforms.ts';
@@ -50,9 +50,29 @@ export function withAuthorResources<T extends Pick<Channel, 'authorIds' | 'links
   };
 }
 
+/** The names of the project's authors, in the order of the project. */
+export const authorNames = (channel: Pick<Channel, 'authorIds'>, authors: readonly Pick<Author, 'id' | 'name'>[]) =>
+  channel.authorIds.flatMap(id => authors.find(author => author.id === id)?.name ?? []);
+
+/**
+ * The authors as the project's page names them, each with the number of their projects among the given ones. One of this project
+ * only, called as the project is, says nothing new and is left out.
+ */
+export function authorship(channel: Pick<Channel, 'authorIds' | 'name' | 'aliases'>, authors: readonly Pick<Author, 'id' | 'name' | 'aliases'>[], projects: readonly Pick<Channel, 'authorIds'>[]) {
+  const plain = (name: string) => name.trim().toLocaleLowerCase('uk');
+  const own = new Set([channel.name, ...(channel.aliases ?? [])].map(plain));
+  return channel.authorIds.flatMap(id => authors.find(author => author.id === id) ?? [])
+    .map(author => ({ author, count: projects.filter(project => project.authorIds.includes(author.id)).length }))
+    .filter(({ author, count }) => count > 1 || ![author.name, ...author.aliases].some(name => own.has(plain(name))))
+    .map(({ author, count }) => ({ name: author.name, count }));
+}
+
 /** The values of the filters for a project in a list: the platforms are those its page shows. */
-export const projectFacets = (channel: Channel, authors: readonly Author[]) =>
-  ({ ...channelFacets(channel), platform: channelFacets(withAuthorResources(channel, authors)).platform });
+export const projectFacets = (channel: Channel, authors: readonly Author[]) => ({
+  ...channelFacets(channel),
+  platform: channelFacets(withAuthorResources(channel, authors)).platform,
+  author: authorNames(channel, authors),
+});
 
 /** KKHUI, the catalog of games next to this one. */
 export const kkhuiSite = 'https://khtyva-ihroteka.saik0.workers.dev';

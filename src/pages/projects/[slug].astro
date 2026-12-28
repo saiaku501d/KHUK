@@ -14,8 +14,8 @@ import { descriptionTabs } from '../../lib/descriptions';
 import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
 import rawMaterials from '../../data/materials.json';
-import { primarySubscribers, publishedChannels, subscribersLabel, type Channel } from '../../lib/channels';
-import { kkhuiPagesOf, withAuthorResources, type Author } from '../../lib/authors';
+import { primarySubscribers, projectsCount, publishedChannels, subscribersLabel, type Channel } from '../../lib/channels';
+import { authorship, kkhuiPagesOf, withAuthorResources, type Author } from '../../lib/authors';
 import { materialsOf, type Material } from '../../lib/materials';
 import { readableQuery } from '../../lib/catalog-filter';
 import { categoryDescriptions, categoryTone } from '../../lib/categories';
@@ -26,11 +26,14 @@ import { parseHistory, projectHistory, type HistoryRow } from '../../lib/edit-hi
 export function getStaticPaths() {
   const published = publishedChannels(rawChannels as Channel[]);
   const history = parseHistory(rawHistory);
-  return published.map(channel => ({ params: { slug: channel.slug }, props: { channel, history: projectHistory(history, channel, published) } }));
+  return published.map(channel => ({
+    params: { slug: channel.slug },
+    props: { channel, history: projectHistory(history, channel, published), authors: authorship(channel, rawAuthors as Author[], published) },
+  }));
 }
 
-interface Props { channel: Channel; history: HistoryRow[] }
-const { channel, history } = Astro.props;
+interface Props { channel: Channel; history: HistoryRow[]; authors: ReturnType<typeof authorship> }
+const { channel, history, authors } = Astro.props;
 const materials = materialsOf([channel], rawMaterials as Material[]);
 
 // With the resources of its authors: the page leads to all of them.
@@ -38,6 +41,8 @@ const shown = withAuthorResources(channel, rawAuthors as Author[]);
 const kkhuiPages = kkhuiPagesOf(channel, rawAuthors as Author[]);
 // Above the name: the categories, the project's main choice. All the rest it is described with is in ProjectTags.astro.
 const categoryLinks = channel.categories.map(category => ({ label: category, href: `/projects/?${readableQuery(new URLSearchParams({ category }))}`, tone: categoryTone(category) }));
+/** All the projects of an author: the catalog filtered by them. */
+const authorHref = (author: string) => `/projects/?${readableQuery(new URLSearchParams({ author }))}`;
 const commissions = classification(channel).activities.includes('commissions');
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
   || 'Проєкт у Хтивому каталозі.';
@@ -55,6 +60,10 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
           )}
           <h1>{channel.name}</h1>
           {channel.aliases && <p class="aliases">Також: {channel.aliases.join(', ')}</p>}
+          {authors.length > 0 && (
+            <p class="authors">Авторство: {authors.map(({ name, count }, index) => <>{index > 0 && ', '}{count > 1
+              ? <a href={authorHref(name)} title="Усі проєкти автора">{name} · {projectsCount(count)}</a> : name}</>)}</p>
+          )}
         </header>
 
         <div class="text">
@@ -107,6 +116,8 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
   .eyebrow a.tone-community { color: var(--category-community-bg); }
   .eyebrow a:hover, .eyebrow a:focus-visible { text-decoration: underline; }
   .aliases { margin: 4px 0 0; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+  .authors { margin: 6px 0 0; color: var(--text-soft); font-size: .92rem; overflow-wrap: anywhere; }
+  .authors a { color: var(--link); }
   .comment h2 { font-size: 1rem; margin: 14px 0 6px; }
   .comment p { max-width: 800px; margin: 4px 0; line-height: 1.55; color: var(--text-soft); }
   @media (max-width: 1100px) {
