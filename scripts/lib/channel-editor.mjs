@@ -86,6 +86,7 @@ export function linksFromForm(form) {
     if (field('private') === '1') link.private = true;
     if (field('skipVideos') === '1' && link.platform === 'youtube') link.skipVideos = true;
     const subscribers = { below: whole(field('below')), count: whole(field('count')) };
+    if (Number.isInteger(subscribers.count)) delete subscribers.below;
     const checkedAt = text(field('checkedAt'));
     if (checkedAt) subscribers.checkedAt = checkedAt;
     for (const key of Object.keys(subscribers)) if (subscribers[key] === undefined) delete subscribers[key];
@@ -200,6 +201,8 @@ export function settled(record) {
   if (!next.commissionsUrl || !next.activities.includes('commissions')) delete next.commissionsUrl;
   // Nothing goes beyond «explicit»: when it prevails, the boldest is the same (maxLevelOf).
   if (!next.maxLevel || next.level === 'explicit' && next.maxLevel === 'explicit') delete next.maxLevel;
+  // Nothing explicit is shown, so there is no share of it; «partial» stays for the check: «the boldest» may be forgotten.
+  if (next.level === 'none' && next.explicitness === 'full') next.explicitness = null;
   if (!next.aliases?.length) delete next.aliases;
   // A resource level equal to the project's says nothing: «as the project».
   next.links = next.links.map(link => {

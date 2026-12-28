@@ -11,8 +11,10 @@ import {
   createChannel, deleteChannel, EditProblem, emptyChannel, kyivNow, readChannels, recordVersion, replaceChannel, splitChannel, updateChannel, writeChannels, channelFromForm,
   linksFromForm,
 } from './lib/channel-editor.mjs';
-import { archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, readArchive, useArchiveAvatar } from './lib/avatar-archive.mjs';
+import { applyAvatars, archiveChoices, archiveDir as defaultArchiveDir, archiveFilePattern, avatarReview, readArchive, readKept, useArchiveAvatar, writeKept } from './lib/avatar-archive.mjs';
+import { avatarsPage } from './lib/avatar-pages.mjs';
 import { appendHistory, historyEntries, readHistory } from './lib/edit-history.mjs';
+import { readStoredCovers, storedCoversFile } from './lib/cover-storage.mjs';
 import { coversDir as defaultCoversDir, imageTypeOf, keepImage, maxCoverBytes } from './lib/covers.mjs';
 import { lookupChannel } from './lib/project-lookup.mjs';
 import { readLinks, withReadings } from './lib/channel-readers.mjs';
@@ -120,6 +122,8 @@ export function createPanelServer(options = {}) {
   const removedFile = options.removedFile ?? join(dirname(dataFile), 'materials-removed.json');
   // What npm run check:links found: links to look at.
   const linkReportFile = options.linkReportFile ?? (options.dataFile ? join(dirname(dataFile), 'link-check.json') : defaultLinkReportFile);
+  // What npm run covers:upload left in the bucket: covers still to be put there.
+  const storedFile = options.storedCoversFile ?? (options.dataFile ? join(dirname(dataFile), 'r2-covers.json') : storedCoversFile);
   const suspects = async () => suspectLinks(await readLinkReport(linkReportFile));
   const token = randomBytes(32).toString('hex');
   const serial = queue();
@@ -333,19 +337,19 @@ export function createPanelServer(options = {}) {
           channels, authors, candidates, confirmed, fetchPage, fetchJson, fetcher, coversDir, today,
         });
         const read = candidates.filter(item => confirmed.includes(item.id)).reduce(withCandidateLinks, draft);
-        const filled = suggestion ? projectFromSuggestion(suggestion, { tagGroups: await tagGroups(), base: read }) : read;
+        const filled = suggestion ? projectFromSuggestion(suggestion, { tagGroups: await tagGroups(), base: read, channels }) : read;
         // The other links of a candidate or a suggestion say their own numbers and descriptions.
         const others = withReadings(filled, await readLinks(filled.links, { except: draft.links, fetchPage, fetchJson }), { today });
         return send(res, 200, editorPage(others.channel, {
           token, tagGroups: await tagGroups(), known: knownValues(channels), authors,
-          notice: `Заповнено з ${source}. Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.`,
+          notice: `${source ? `Заповнено з ${source}. ` : ''}Перевірте назву, вкажіть категорії, рівень і теги — і додайте проєкт.`,
           lookup: { url: form.get('url'), notes: [...notes, ...others.notes], noPicture }, candidates: confirmed, suggestion: besideForm(suggestion),
         }));
       }
       if (req.method === 'GET' && url.pathname === '/') {
         const channels = await readChannels(dataFile);
         return send(res, 200, listPage(channels, {
-          query: url.searchParams.get('q') ?? '', view: url.searchParams.get('show') ?? 'all', notice: url.searchParams.get('notice') ?? '', suspects: await suspects(),
+          query: url.searchParams.get('q') ?? '', view: url.searchParams.get('show') ?? 'all', notice: url.searchParams.get('notice') ?? '', suspects: await suspects(), stored: await readStoredCovers(storedFile),
         }));
       }
       if (req.method === 'GET' && (url.pathname === '/channel' || url.pathname === '/new')) {
@@ -359,7 +363,7 @@ export function createPanelServer(options = {}) {
         const { suggestion } = await suggestionFor(url.searchParams.get('suggestion'), !channel);
         const suggested = !channel || suggestion?.projectId === channel.id ? suggestion : null;
         const rules = { tagGroups: await tagGroups() };
-        const started = channel ?? (suggested ? projectFromSuggestion(suggested, rules) : candidate ? emptyChannel() : null);
+        const started = channel ?? (suggested ? projectFromSuggestion(suggested, { ...rules, channels }) : candidate ? emptyChannel() : null);
         const draft = channel && suggested ? withSuggestion(channel, suggested, rules) : candidate ? withCandidateLinks(started, candidate) : started;
         const readings = channel && suggested ? await readLinks(suggested.changes.links?.added ?? [], { except: channel.links, fetchPage, fetchJson }) : [];
         const filled = readings.length ? withReadings(draft, readings, { today: kyivNow().slice(0, 10) }) : { channel: draft, notes: [] };
@@ -466,6 +470,24 @@ export function createPanelServer(options = {}) {
         const query = new URLSearchParams(back?.origin === origin && back.pathname === '/materials' ? back.search : '');
         query.set('notice', [changed && `Збережено матеріалів: ${changed}.`, removed && `Видалено: ${removed} (добірка «Видалені»).`].filter(Boolean).join(' ') || 'Змін немає — нічого не записано.');
         return redirect(res, `/materials?${query}`);
+      }
+      if (req.method === 'GET' && url.pathname === '/avatars') {
+        const review = avatarReview(await readChannels(dataFile), await readArchive(archiveDir), await readKept(archiveDir));
+        return send(res, 200, avatarsPage(review, { token, notice: url.searchParams.get('notice') ?? '' }));
+      }
+      if (req.method === 'POST' && url.pathname === '/avatars') {
+        form = new URLSearchParams(await bodyText(req));
+        if (!formAllowed(req, form, origin)) return send(res, 403, 'Запит відхилено: відкрийте форму в панелі ще раз.', 'text/plain; charset=utf-8');
+        const { taken, left } = await serial(async () => {
+          const [channels, now] = [await readChannels(dataFile), kyivNow()];
+          const result = await applyAvatars(channels, form, {
+            archive: await readArchive(archiveDir), kept: await readKept(archiveDir), dir: archiveDir, coversDir, tagGroups: await tagGroups(), authors: await readAuthors(authorsFile), now,
+          });
+          if (result.taken) await commit({ channels }, { channels: result.list }, { now, edited: { channels: result.edited } });
+          if (result.taken || result.left) await writeKept(result.kept, archiveDir);
+          return result;
+        });
+        return redirect(res, `/avatars?${new URLSearchParams({ notice: taken || left ? `Нових обкладинок: ${taken}, лишено як є: ${left}.` : 'Нічого не вибрано.' })}`);
       }
       if (req.method === 'GET' && url.pathname === '/maintenance') {
         return send(res, 200, maintenancePage(await readMaintenance(maintenanceFile), { token, notice: url.searchParams.get('notice') ?? '' }));
@@ -617,7 +639,7 @@ export function createPanelServer(options = {}) {
       if (url.pathname === '/lookup') {
         // A channel that did not open leaves what the visitor wrote.
         const suggestion = await enteredSuggestion(form);
-        return send(res, error.status, editorPage(suggestion?.isNew ? projectFromSuggestion(suggestion, { tagGroups: groups }) : null, {
+        return send(res, error.status, editorPage(suggestion?.isNew ? projectFromSuggestion(suggestion, { tagGroups: groups, channels }) : null, {
           suggestion: besideForm(suggestion), token, tagGroups: groups, known: knownValues(channels), authors, error, lookup: { url: form.get('url') }, candidates: warned,
         }));
       }

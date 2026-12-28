@@ -3,8 +3,8 @@
 // projects is told here too, and a block with nothing to show is not shown.
 import { isOwn, isWorking } from './activity.ts';
 import type { Author } from './authors.ts';
-import { facetNames, type FacetName } from './catalog-filter.ts';
-import { publishedChannels, type Channel, type Depicted, type Interaction } from './channels.ts';
+import { facetNames, type FacetName, type Selection } from './catalog-filter.ts';
+import { publishedChannels, topChannels, type Channel, type Depicted, type Interaction } from './channels.ts';
 import { classification, type Activity } from './classification.ts';
 import { shortText } from './descriptions.ts';
 import { byOrder, guestMaterials, hasYoutube, isVideo, materialsOf, type Material, type ShownMaterial } from './materials.ts';
@@ -39,37 +39,32 @@ export type Corner = {
   pick?: { facet: FacetName; value: string; text: string; action: string };
 };
 
+/**
+ * In the order they are shown everywhere: what is done for the community (libraries, wikis, other catalogs) first, then what authors make, themes, and collections
+ * of others' work last.
+ */
 export const corners: Corner[] = [
   {
-    id: 'games',
-    name: 'Ігровий куток',
-    lead: 'Хтиві ігри українською: огляди й новини, переклади, вікі, проєкти розробників і добірки за персонажами ігор.',
-    rule: { tags: ['Ігри', 'Ґача-ігри', 'HoYoverse', 'Blue Archive'], gameDevelopers: true },
-    facets: ['category', 'activity', 'kind', 'tag', 'platform', 'status'],
-    links: [
-      {
-        title: 'Хтива ігротека', label: 'Сусідній каталог', action: 'До ігротеки', project: 'ch-3725e245',
-        text: 'Каталог хтивих українських ігор: самі ігри та їхні розробники. Тут, у Хтивому каталозі, — канали й спільноти довкола них.',
-      },
-      {
-        title: 'Вікі «Ігри Kosmic91»', label: 'Вікі', action: 'Відкрити вікі', project: 'ch-1bde80ee',
-      },
-    ],
-  },
-  {
-    id: 'video',
-    name: 'Відео',
-    lead: 'Проєкти, що мають канал на YouTube, і вибрані відео з них.',
-    rule: { youtube: true },
-    facets: ['category', 'kind', 'activity', 'tag', 'level', 'status'],
+    id: 'initiatives',
+    name: 'Ініціативи',
+    lead: 'Читанки, вікі, каталоги та інші справи для спільноти.',
+    rule: { categories: ['Ініціативи'] },
+    facets: ['kind', 'activity', 'origin', 'tag', 'level', 'platform', 'status'],
   },
   {
     id: 'art',
     name: 'Арт',
-    lead: 'Українські художники й художниці: малюнки, комікси, персонажі.',
+    lead: 'Художники та художниці.',
     rule: { categories: ['Арт'] },
     facets: ['activity', 'kind', 'tag', 'depicted', 'level', 'platform', 'paywall', 'status'],
     pick: { facet: 'activity', value: 'commissions', text: 'Потрібен малюнок на замовлення?', action: 'Хто бере замовлення' },
+  },
+  {
+    id: 'animation',
+    name: 'Анімації та 3D',
+    lead: 'Автори власних анімацій, 3D-моделей і рендерів.',
+    rule: { categories: ['Анімації', '3D моделі та анімації'] },
+    facets: ['category', 'kind', 'activity', 'tag', 'level', 'platform', 'status'],
   },
   {
     id: 'translations',
@@ -79,18 +74,41 @@ export const corners: Corner[] = [
     facets: ['kind', 'category', 'tag', 'interactions', 'level', 'platform', 'status'],
   },
   {
+    id: 'games',
+    name: 'Ігровий куток',
+    lead: 'Хтиві ігри, огляди, новини, переклади й вікі.',
+    rule: { tags: ['Ігри', 'Ґача-ігри', 'HoYoverse', 'Blue Archive'], gameDevelopers: true },
+    facets: ['category', 'activity', 'kind', 'tag', 'platform', 'status'],
+    links: [
+      {
+        title: 'Хтива ігротека', label: 'Сусідній каталог', action: 'До ігротеки', project: 'ch-3725e245',
+        text: 'Каталог хтивих українських ігор та їхніх розробників.',
+      },
+      {
+        title: 'Вікі «Ігри Kosmic91»', label: 'Вікі', action: 'Відкрити вікі', project: 'ch-1bde80ee',
+      },
+    ],
+  },
+  {
+    id: 'video',
+    name: 'Відео',
+    lead: 'Проєкти з каналом на YouTube і вибрані відео.',
+    rule: { youtube: true },
+    facets: ['category', 'kind', 'activity', 'tag', 'level', 'status'],
+  },
+  {
+    id: 'gay',
+    name: 'Ґеї та фембої',
+    lead: 'Чоловіки з чоловіками й фембої: арт, переклади й добірки.',
+    rule: { interactions: ['mm'], depicted: ['femboys'] },
+    facets: ['depicted', 'category', 'kind', 'origin', 'style', 'level', 'status'],
+  },
+  {
     id: 'furry',
     name: 'Фурі',
     lead: 'Художники, аніматори й добірки, де фурі — помітна частина вмісту.',
     rule: { tags: ['Фурі'] },
     facets: ['category', 'kind', 'activity', 'tag', 'platform', 'level', 'status'],
-  },
-  {
-    id: 'kinbaku',
-    name: 'Кінбаку й шибарі',
-    lead: 'Японське мистецтво звʼязування мотузками: спільноти, практика й фото.',
-    rule: { tags: ['Кінбаку/шибарі'] },
-    facets: ['category', 'activity', 'level', 'depicted', 'paywall', 'status'],
   },
   {
     id: 'cosplay',
@@ -107,18 +125,11 @@ export const corners: Corner[] = [
     facets: ['category', 'kind', 'origin', 'style', 'level', 'status'],
   },
   {
-    id: 'gay',
-    name: 'Ґеї та фембої',
-    lead: 'Чоловіки з чоловіками й фембої: арт, переклади й добірки.',
-    rule: { interactions: ['mm'], depicted: ['femboys'] },
-    facets: ['depicted', 'category', 'kind', 'origin', 'style', 'level', 'status'],
-  },
-  {
-    id: 'collections',
-    name: 'Добірки',
-    lead: 'Канали, що збирають чужі роботи: арт, фото й відео за темою чи настроєм.',
-    rule: { categories: ['Добірки'] },
-    facets: ['style', 'kind', 'tag', 'depicted', 'interactions', 'level', 'status'],
+    id: 'kinbaku',
+    name: 'Кінбаку й шибарі',
+    lead: 'Японське мистецтво звʼязування мотузками: спільноти, практика й фото.',
+    rule: { tags: ['Кінбаку/шибарі'] },
+    facets: ['category', 'activity', 'level', 'depicted', 'paywall', 'status'],
   },
   {
     id: 'education',
@@ -128,11 +139,11 @@ export const corners: Corner[] = [
     facets: ['kind', 'activity', 'platform', 'status'],
   },
   {
-    id: 'sites',
-    name: 'Сайти',
-    lead: 'Читанки манґи, вікі й каталоги: проєкти, де головне — сам сайт, а не канал.',
-    rule: { categories: ['Сайти'] },
-    facets: ['kind', 'origin', 'tag', 'activity', 'level'],
+    id: 'collections',
+    name: 'Добірки',
+    lead: 'Канали, що збирають чужі роботи: арт, фото й відео за темою чи настроєм.',
+    rule: { categories: ['Добірки'] },
+    facets: ['style', 'kind', 'tag', 'depicted', 'interactions', 'level', 'status'],
   },
 ];
 
@@ -163,6 +174,55 @@ export const cornerProjects = (corner: Corner, channels: readonly Channel[], aut
 
 /** The facets of the corner's list; none while it is short. */
 export const cornerFacets = (corner: Corner, projects: readonly Channel[]): FacetName[] => (projects.length < filtersFrom ? [] : corner.facets);
+
+const collections = 'Добірки';
+/** A channel that collects others' work. */
+export const isCollection = (channel: Pick<Channel, 'categories'>) => channel.categories.includes(collections);
+/**
+ * What the corner's list leaves out until the visitor asks for it: channels that collect others' work. They get into a corner
+ * gathered by a theme (a tag, who is depicted, the activity) along with those who make it, and there are more of them. A corner of
+ * categories alone has only what was put there on purpose, so nothing is left out.
+ */
+export function cornerExclusions(corner: Pick<Corner, 'rule'>, projects: readonly Channel[]): Selection['exclude'] {
+  const byTheme = Object.keys(corner.rule).some(axis => axis !== 'categories');
+  // A short list has no filters to bring them back with.
+  const some = projects.length >= filtersFrom && projects.some(isCollection) && !projects.every(isCollection);
+  return byTheme && !corner.rule.categories?.includes(collections) && some ? { category: [collections] } : {};
+}
+/** The projects for the preview of a corner: the same, and those it tells of above the rest stay. */
+export const cornerFirst = (corner: Pick<Corner, 'rule' | 'links'>, projects: readonly Channel[]) =>
+  (cornerExclusions(corner, projects).category
+    ? projects.filter(channel => !isCollection(channel) || corner.links?.some(link => link.project === channel.id)) : [...projects]);
+
+/** Cards in the row of a preview (CardRow.astro). */
+export const previewSize = 7;
+/**
+ * Which corner a project of several is first of all in: the first of these that has it. From what says the most of a project
+ * to what says the least: a rare craft or theme before a common one, one's own work before others' (translations, collections).
+ * Not the order the corners are shown in.
+ */
+export const mainOrder: readonly string[] = [
+  'kinbaku', 'animation', 'education', 'initiatives', 'cosplay', 'furry', 'games', 'gay', 'lesbian', 'art', 'translations', 'video', 'collections',
+];
+/**
+ * The previews of all the corners at once, by the corner's id: every project is in one of them at most. Each takes the projects it is
+ * the main corner of; a row that is not full is filled up with those of its projects no preview shows.
+ */
+export function cornerPreviews(blocks: readonly { corner: Corner; projects: readonly Channel[] }[], size = previewSize): Map<string, Channel[]> {
+  const pools = blocks.map(({ corner, projects }) => ({ id: corner.id, pool: topChannels(cornerFirst(corner, projects)) }))
+    .sort((a, b) => mainOrder.indexOf(a.id) - mainOrder.indexOf(b.id));
+  const main = new Map<string, string>();
+  for (const { id, pool } of pools) for (const channel of pool) if (!main.has(channel.id)) main.set(channel.id, id);
+  const previews = new Map(pools.map(({ id, pool }) => [id, pool.filter(channel => main.get(channel.id) === id).slice(0, size)]));
+  const shown = new Set([...previews.values()].flat());
+  for (const { id, pool } of pools) {
+    const row = previews.get(id)!;
+    const more = pool.filter(channel => !shown.has(channel)).slice(0, size - row.length);
+    for (const channel of more) shown.add(channel);
+    row.push(...more);
+  }
+  return previews;
+}
 
 /** The filters of the catalog that mean the theme of a corner, `<facet>=<value>`: choosing one, a visitor is told of the corner. */
 export function cornerFilters({ rule }: Pick<Corner, 'rule'>): string[] {

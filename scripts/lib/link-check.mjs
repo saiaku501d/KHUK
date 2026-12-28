@@ -4,6 +4,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { telegramPost } from '../../src/lib/addresses.ts';
 import { parseTelegramPage, telegramTarget } from './telegram.mjs';
 
 export const linkReportFile = fileURLToPath(new URL('../../data/reports/link-check.json', import.meta.url));
@@ -24,6 +25,8 @@ const unverifiable = [
 
 /** How a link is checked: skipped (with why), by its t.me page, through Discord's API for an invite, or by opening it. */
 export function checkPlan(url) {
+  const post = telegramPost(url);
+  if (post) return { kind: 'post', request: `${post}?embed=1` };
   const telegram = telegramTarget(url);
   if (telegram) return { kind: 'telegram', request: telegram.page };
   const host = hostOf(url);
@@ -36,14 +39,22 @@ export function checkPlan(url) {
   return { kind: 'page', request: url };
 }
 
+/** Pages of Google that are closed or taken away send to signing in, with a good answer. */
+const signIn = url => hostOf(url) === 'accounts.google.com';
+
 /** What an answer says: ok, dead (the page is gone) or unsure (403, 429, 5xx, a timeout: the site did not let us know). */
-export function classify(plan, { status, html = '', error }) {
+export function classify(plan, { status, html = '', url = '', error }) {
   if (error) {
     if ((error.code ?? error.cause?.code) === 'ENOTFOUND') return { result: 'dead', note: 'Домену не існує' };
     return { result: 'unsure', note: error.name === 'TimeoutError' ? 'Сайт не відповів вчасно' : 'Помилка зʼєднання' };
   }
   if (status === 404 || status === 410) return { result: 'dead', note: plan.kind === 'discord' ? 'Запрошення Discord недійсне' : `HTTP ${status}` };
   if (status < 200 || status >= 400) return { result: 'unsure', note: `HTTP ${status}` };
+  if (signIn(url)) return { result: 'dead', note: 'Google просить увійти: доступ закрито' };
+  if (plan.kind === 'post') {
+    if (/Post not found|Channel with username/.test(html)) return { result: 'dead', note: 'Допису немає: його чи канал видалено' };
+    return /tgme_widget_message_(text|date)/.test(html) && !/err_message/.test(html) ? { result: 'ok' } : { result: 'unsure', note: 'Telegram не показує допису без входу' };
+  }
   // t.me answers for any name; a page of nobody has no title. Without its usual markup it is not that page at all.
   if (plan.kind === 'telegram' && !parseTelegramPage(html).title)
     return /tgme_page/.test(html) ? { result: 'dead', note: 'Telegram не знає такого каналу: назву змінено, канал видалено чи заблоковано' }
@@ -57,9 +68,9 @@ export async function checkUrl(plan, { fetcher = fetch, timeout = 15000 } = {}) 
       redirect: 'follow', signal: AbortSignal.timeout(timeout),
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkCheck/1.0)', 'Accept-Language': 'en' },
     });
-    if (plan.kind === 'telegram') return classify(plan, { status: response.status, html: await response.text() });
+    if (['telegram', 'post'].includes(plan.kind)) return classify(plan, { status: response.status, html: await response.text() });
     await response.body?.cancel().catch(() => {});
-    return classify(plan, { status: response.status });
+    return classify(plan, { status: response.status, url: response.url });
   } catch (error) {
     return classify(plan, { error });
   }

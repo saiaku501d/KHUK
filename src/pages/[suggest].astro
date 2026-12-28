@@ -5,6 +5,8 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SuggestForm from '../components/SuggestForm.astro';
+import rawAuthors from '../data/authors.json';
+import { withAuthorResources, type Author } from '../lib/authors';
 import rawChannels from '../data/channels.json';
 import { addressKey } from '../lib/addresses';
 import { publishedChannels, type Channel } from '../lib/channels';
@@ -16,7 +18,7 @@ export function getStaticPaths() {
 
 // Only the published ones: what waits for a check is not told of.
 const known = Object.fromEntries(publishedChannels(rawChannels as Channel[]).flatMap(channel =>
-  channel.links.map(link => [addressKey(link.url), [channel.name, channel.slug] as [string, string]])));
+  withAuthorResources(channel, rawAuthors as Author[]).links.map(link => [addressKey(link.url), [channel.name, channel.slug] as [string, string]])));
 ---
 
 <BaseLayout title="Запропонувати проєкт" description="Запропонувати український проєкт для каталогу." noindex>

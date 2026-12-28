@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { handleApi } from '../worker/index.js';
+import { handleApi } from '../worker/suggestions.js';
 import { decidedDays, suggestionRef, suggestionRow, waitingDays } from '../src/lib/community.ts';
 import { catalogHistory } from '../src/lib/edit-history.ts';
 import { maintenanceProblems, plannedWhen, upcoming } from '../src/lib/maintenance.ts';

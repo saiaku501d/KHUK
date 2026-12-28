@@ -59,7 +59,7 @@ test('youtube: обхід посилань — число й опис на св�
   };
   const { channels: next, report } = await syncYoutube([channel, other], { fetchJson, today: '2026-12-18' });
   assert.deepEqual(asked, ['@kotyky', '@nikhto'], 'Telegram і відео не читаються');
-  assert.deepEqual(next[0].links[1].subscribers, { below: 3000, count: 1230, checkedAt: '2026-12-18' });
+  assert.deepEqual(next[0].links[1].subscribers, { count: 1230, checkedAt: '2026-12-18' });
   assert.deepEqual(next[0].sourceDescriptions, [{ url: 'https://www.youtube.com/@kotyky', language: 'uk', observedOn: '2026-12-18', text: 'Анімації про котиків.\nНові щотижня.' }]);
   assert.equal(next[0].updatedAt, channel.updatedAt);
   assert.equal(next[1], other);

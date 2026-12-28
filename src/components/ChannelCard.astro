@@ -10,6 +10,8 @@ import type { CardFacets } from '../lib/catalog-filter';
 import { sortName } from '../lib/catalog-filter';
 import { classification, stylesText } from '../lib/classification';
 import { searchTexts } from '../lib/search-texts';
+import { withAuthorResources, type Author } from '../lib/authors';
+import authors from '../data/authors.json';
 import materials from '../data/materials.json';
 import type { Material } from '../lib/materials';
 
@@ -32,7 +34,7 @@ const meta = [subscribers, style].filter(Boolean).join(' · ');
   data-card
   hidden={hidden}
   data-facets={JSON.stringify(facets)}
-  data-search={JSON.stringify(searchTexts(channel, materials as Material[]))}
+  data-search={JSON.stringify(searchTexts(withAuthorResources(channel, authors as Author[]), materials as Material[]))}
   data-name={sortName(channel.name)}
   data-updated={channel.updatedAt ?? ''}
   data-subscribers={subscribersValue(channel)}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { batchSize, handleApi, rateLimits } from '../worker/index.js';
+import { batchSize, handleApi, rateLimits } from '../worker/suggestions.js';
 import { checkSuggestion, newProjectGroups, suggestionFields, suggestionGroups, suggestionLimits } from '../src/lib/suggestions.ts';
 import { historyFieldLabels, projectHistory } from '../src/lib/edit-history.ts';
 import { addressKey } from '../src/lib/addresses.ts';
@@ -230,7 +230,8 @@ test('новий проєкт: досить посилання; прибират
     assert.ok(checkSuggestion(propose(changes)).error, JSON.stringify(changes));
   assert.equal(newProjectGroups[0].id, 'links');
   assert.deepEqual(newProjectGroups.flatMap(group => group.fields).toSorted(), Object.keys(suggestionFields).filter(key => key !== 'sourceDescriptions').toSorted());
-  for (const url of ['https://t.me/s/Nyavky', 'https://t.me/nyavky/15', 'https://telegram.me/nyavky']) assert.equal(addressKey(url), 'https://t.me/nyavky');
+  for (const url of ['https://t.me/s/Nyavky', 'https://telegram.me/nyavky']) assert.equal(addressKey(url), 'https://t.me/nyavky');
+  for (const url of ['https://t.me/s/Nyavky/15', 'https://t.me/nyavky/15?single']) assert.equal(addressKey(url), 'https://t.me/nyavky/15', 'допис — окрема сторінка');
 });
 
 test('новий проєкт: чернетка — зі сторінки Telegram, слова відвідувача поверх неї', () => {
@@ -243,6 +244,19 @@ test('новий проєкт: чернетка — зі сторінки Telegr
   const read = projectFromSuggestion(suggestion, { tagGroups, now, base });
   assert.deepEqual([read.name, read.level, read.links.length], ['Нявки', 'nude', 3]);
   assert.deepEqual(read.links[0], { platform: 'telegram', url: 'https://t.me/nyavky', subscribers: { count: 1234 }, private: true });
+});
+
+test('новий проєкт із допису: канал уже в каталозі — допис лишається собою, ні — веде до каналу', () => {
+  const { suggestion } = checkSuggestion(propose({ links: links({ added: [
+    { url: 'https://t.me/s/nyavky/15' }, { url: 'https://docs.google.com/spreadsheets/d/abc/edit', label: 'Таблиця' }, { url: 'https://docs.google.com/forms/d/e/abc/viewform', label: 'Анкета' }] }) }));
+  const urls = channels => projectFromSuggestion(suggestion, { tagGroups, now, channels }).links.map(link => link.url);
+  assert.equal(urls([])[0], 'https://t.me/nyavky');
+  assert.deepEqual(urls([{ links: [{ url: 'https://t.me/Nyavky' }] }]), ['https://t.me/nyavky/15', 'https://docs.google.com/spreadsheets/d/abc/edit', 'https://docs.google.com/forms/d/e/abc/viewform']);
+});
+
+test('Google: лише таблиці й форми, не файли', () => {
+  for (const url of ['https://docs.google.com/document/d/abc/edit', 'https://docs.google.com/', 'https://drive.google.com/file/d/abc', 'https://docs.google.com/uc?id=1']) assert.match(linkIssue(url), /файлообмінники/, url);
+  assert.equal(linkIssue('https://docs.google.com/spreadsheets/d/abc/edit'), null);
 });
 
 test('панель: запропонований проєкт — заповнити, додати з підписом, відкласти; наявний видно одразу', async () => {

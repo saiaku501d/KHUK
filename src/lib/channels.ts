@@ -60,7 +60,7 @@ export type ChannelLink = {
  */
 export const linkRoles = {
   announcements: 'Анонси',
-  community: 'Спільнота',
+  community: 'Чат',
   support: 'Підтримка',
   sales: 'Продаж і замовлення',
   backup: 'Резерв',
@@ -69,7 +69,7 @@ export const linkRoles = {
 export type LinkRole = keyof typeof linkRoles;
 export const linkRoleDescriptions: Record<LinkRole, string> = {
   announcements: 'Новини й анонси вмісту, що виходить на іншому ресурсі',
-  community: 'Чат, обговорення, сервер спільноти',
+  community: 'Чат, група чи сервер для спілкування',
   support: 'Підтримка автора: підписки, донати',
   sales: 'Мерч, замовлення робіт, продаж',
   backup: 'Запасний канал на випадок блокування',
@@ -160,8 +160,8 @@ export const explicitnessLabels: Record<Explicitness, string> = {
 };
 
 export const explicitnessDescriptions: Record<Explicitness, string> = {
-  full: 'Канал повністю присвячений відвертому контенту.',
-  partial: 'Відвертий контент — лише частина вмісту проєкту.',
+  full: 'Проєкт повністю присвячений відвертому вмісту.',
+  partial: 'Відверте — лише частина вмісту.',
 };
 
 export const paywallLabels: Record<Paywall, string> = {
@@ -185,8 +185,8 @@ export const levelLabels: Record<Level, string> = {
 };
 
 export const levelDescriptions: Record<Level, string> = {
-  none: 'Відвертого немає: цензурований YouTube чи SFW-акаунт, хай навіть тема хтива.',
-  light: 'Еротичний одяг і пози, але не більше.',
+  none: 'Відвертого не видно: цензурований YouTube, SFW-акаунт, перелік без зображень.',
+  light: 'Щонайбільше еротичний одяг і пози.',
   erotic: 'Щонайбільше оголені груди.',
   nude: 'Видно геніталії, але без статевих дій: естетичний арт, оголена натура.',
   explicit: 'Статеві дії — акт, мастурбація, іграшки, зокрема наодинці — або геніталії як головне в кадрі.',
@@ -206,7 +206,7 @@ export function resourceLevelNote(channel: Pick<Channel, 'links'>) {
 }
 
 export const levelNote = 'Рівень показує, що переважає на найвідвертішому ресурсі проєкту, а не найвідвертіший окремий допис.';
-export const maxLevelNote = 'Найвідвертіше, що взагалі трапляється в проєкті, хай навіть зрідка.';
+export const maxLevelNote = 'Найвідвертіше, що трапляється в проєкті, хай навіть зрідка.';
 
 /** The boldest content of a project: as noted, or «explicit» when that already prevails (nothing goes further). */
 export const maxLevelOf = (channel: Pick<Channel, 'level' | 'maxLevel'>): MaxLevel | null =>

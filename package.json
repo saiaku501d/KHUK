@@ -24,6 +24,7 @@
     "check:links": "node scripts/check-links.mjs",
     "avatars:telegram": "node scripts/collect-telegram-avatars.mjs",
     "covers:download": "node scripts/download-covers.mjs",
+    "covers:upload": "node scripts/upload-covers.mjs",
     "sync:kkhui": "node scripts/sync-kkhui.mjs"
   },
   "dependencies": {

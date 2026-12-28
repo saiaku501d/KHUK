@@ -42,7 +42,7 @@ test('палітри: текст читається на своєму тлі', (
   // Pairs of text and background; 4.5 is WCAG AA for ordinary text.
   const pairs = [
     ['--text', '--bg'], ['--text', '--panel'], ['--text-soft', '--panel'], ['--muted', '--bg'],
-    ['--on-accent', '--accent'], ['--selected-text', '--selected-bg'], ['--active-text', '--active-bg'],
+    ['--on-accent', '--accent'], ['--selected-text', '--selected-bg'], ['--active-text', '--active-bg'], ['--excluded-text', '--excluded-bg'],
     ['--kind-text', '--kind-bg'], ['--tag-text', '--tag-bg'], ['--neutral-text', '--neutral-bg'],
   ];
   const low = blocks.flatMap(block => pairs.map(([text, background]) => [block.id, text, background, contrast(block.vars[text], block.vars[background])])
@@ -70,7 +70,7 @@ test('палітри: кожна змінна, яку беруть компон�
   const sources = ['src/components', 'src/pages', 'src/pages/projects', 'src/pages/corners', 'src/pages/edits', 'src/pages/projects/[slug]', 'src/pages/guide', 'src/layouts']
     .flatMap(dir => readdirSync(new URL(`../${dir}`, import.meta.url)).filter(name => name.endsWith('.astro')).map(name => `${dir}/${name}`));
   // Layout variables and those a component sets itself.
-  const own = ['--brand', '--icon', '--platform-icon', '--header-height', '--page-width', '--block-gap', '--cols'];
+  const own = ['--brand', '--icon', '--platform-icon', '--header-height', '--page-width', '--block-gap', '--first-gap', '--facets-top', '--cols'];
   for (const source of sources) {
     const used = [...file(source).matchAll(/var\((--[a-z0-9-]+)/g)].map(([, name]) => name).filter(name => !own.includes(name));
     assert.deepEqual([...new Set(used)].filter(name => !defined.has(name)), [], source);

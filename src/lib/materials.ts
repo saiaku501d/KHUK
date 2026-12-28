@@ -46,7 +46,7 @@ export type Material = {
 /** The fields the scripts leave as they are. */
 export const moderatorFields = ['show', 'type', 'tags', 'game', 'featured', 'unchecked'] as const;
 export const uncheckedLabel = 'Не перевірено';
-export const uncheckedHint = 'Вибрано за назвою й описом: сам матеріал редактори ще не переглянули.';
+export const uncheckedHint = 'Вибрано за назвою й описом: сам матеріал ще не переглянуто.';
 /** `channel`: its project; none for a guest. */
 export type ShownMaterial = Material & { channel?: Channel };
 

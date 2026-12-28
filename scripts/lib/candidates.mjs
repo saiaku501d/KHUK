@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addressKey } from '../../src/lib/addresses.ts';
+import { addressKey, telegramPost } from '../../src/lib/addresses.ts';
 import { isPublished } from '../../src/lib/channels.ts';
 import { linkDefaults, platformFromUrl, sortLinks } from '../../src/lib/platforms.ts';
 import { EditProblem, kyivNow, linksFromForm, recordVersion, text, writeChannels } from './channel-editor.mjs';
@@ -44,12 +44,17 @@ export function ownerOf(links, records) {
   return records.find(record => record.links.some(link => keys.has(addressKey(link.url)))) ?? null;
 }
 
+/** The first record whose channel has one of the posts among the links: the post itself is not taken. */
+export const postOwner = (links, records) =>
+  ownerOf(links.filter(link => telegramPost(link.url)).map(link => ({ url: telegramTarget(link.url).page })), records);
+
 /**
  * Stops the first attempt to add a candidate to the catalog. `confirmed` are the candidates the form already warned
  * about or was opened from.
  */
 export function warnOfCandidate(links, candidates, confirmed, button) {
-  const candidate = ownerOf(links, candidates.filter(item => !confirmed.includes(item.id)));
+  const others = candidates.filter(item => !confirmed.includes(item.id));
+  const candidate = ownerOf(links, others) ?? postOwner(links, others);
   if (candidate) throw new EditProblem(`Це кандидат «${candidate.name}», його вже переглядали. Якщо все ж додаєте, натисніть «${button}» ще раз.`, { status: 409, candidate });
 }
 
@@ -60,9 +65,11 @@ function linksFromText(value) {
   for (const word of String(value ?? '').split(/\s+/).filter(Boolean)) {
     const url = /^[a-z][a-z0-9+.-]*:/i.test(word) ? word : `https://${word}`;
     if (!/^https?:$/.test(URL.parse(url)?.protocol ?? '') || !URL.parse(url).hostname.includes('.')) throw new EditProblem(`«${word}» не є адресою.`);
-    if (seen.has(addressKey(url))) continue;
-    seen.add(addressKey(url));
-    links.push({ platform: platformFromUrl(url), url: telegramTarget(url)?.page ?? url });
+    // A candidate is a channel: a post of it leads there too.
+    const plain = telegramTarget(url)?.page ?? url;
+    if (seen.has(addressKey(plain))) continue;
+    seen.add(addressKey(plain));
+    links.push({ platform: platformFromUrl(plain), url: plain });
   }
   return sortLinks(links);
 }

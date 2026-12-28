@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { editPath, goneText, historyBadge, historyFieldLabels, historyTime, parseHistory, projectHistory } from '../src/lib/edit-history.ts';
+import { changedFields, editPath, goneText, historyBadge, historyFieldLabels, historyTime, parseHistory, projectHistory } from '../src/lib/edit-history.ts';
 import { publishedChannels } from '../src/lib/channels.ts';
 import { channelFields } from '../scripts/lib/channel-editor.mjs';
 
@@ -98,4 +98,14 @@ test('бічне меню: кожне поле запису має підпис,
     assert.ok(rows.length, project.name);
     for (const row of rows) assert.ok(row.title || row.fields.length, `${project.name}: порожній рядок`);
   }
+});
+
+test('історія: перейменована категорія показується під новою назвою', async () => {
+  const [row] = changedFields([{ field: 'categories', before: [], after: ['Сайти'] }], publishedChannels(JSON.parse(await read('channels.json')))[0]);
+  assert.deepEqual(row.after, ['Ініціативи']);
+});
+
+test('історія: перейменований тег показується під новою назвою', async () => {
+  const [row] = changedFields([{ field: 'tags', before: [], after: ['Аніме'] }], publishedChannels(JSON.parse(await read('channels.json')))[0]);
+  assert.deepEqual(row.after, ['Аніме й манґа']);
 });

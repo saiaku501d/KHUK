@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
+  activityLabels,
   categoryMeanings, categoryOrder, classification, classificationProblems, implied, originsText, stylesText, withoutImplied,
 } from '../src/lib/classification.ts';
 import { channelFacets } from '../src/lib/channels.ts';
@@ -10,7 +11,7 @@ import { fromLegacy } from '../scripts/lib/legacy-classification.mjs';
 import { listViews } from '../scripts/lib/editor-pages.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
-const tagGroups = [{ id: 'theme', label: 'Тематика', tags: ['Косплей', 'Аніме-фігурки'] }, { id: 'fandom', label: 'Фандоми', tags: ['Аніме', 'Ігри'] }];
+const tagGroups = [{ id: 'theme', label: 'Тематика', tags: ['Косплей', 'Аніме-фігурки'] }, { id: 'fandom', label: 'Фандоми', tags: ['Аніме й манґа', 'Ігри'] }];
 const dictionary = tagGroups.flatMap(group => group.tags);
 const none = { kinds: [], origin: null, sources: null, ai: false, styles: [], selfDepicted: false, activities: [], tags: [] };
 const base = {
@@ -48,7 +49,7 @@ test('класифікація: те, що означають категорії
   assert.deepEqual(withoutImplied({ ...base, categories: ['Косплей'], styles: ['real', 'anime'] }).styles, ['anime']);
   assert.equal(withoutImplied({ ...ticked, origin: 'both' }).origin, 'others', 'друге походження — поруч із категорією');
   assert.equal(withoutImplied({ ...base, origin: 'both' }).origin, 'both', 'без категорії — обидва');
-  assert.deepEqual(withoutImplied({ ...base, categories: ['Косплей'], selfDepicted: true, tags: ['Косплей', 'Аніме'] }).tags, ['Аніме']);
+  assert.deepEqual(withoutImplied({ ...base, categories: ['Косплей'], selfDepicted: true, tags: ['Косплей', 'Аніме й манґа'] }).tags, ['Аніме й манґа']);
 
   assert.deepEqual(classificationProblems({ ...base, categories: ['Арт'] }), []);
   const lines = [
@@ -63,7 +64,7 @@ test('класифікація: те, що означають категорії
     'selfDepicted: «true» зайве',
     'sources: лише для чужого',
   ]) assert.ok(lines.includes(text), text);
-  assert.equal(implied(['Мерч', 'Спільнота']).activities.size, 2);
+  assert.equal(implied(['Мерч', 'Новини']).activities.size, 2);
   assert.ok(!classificationProblems({ ...base, categories: ['Косплей'], styles: ['anime'] }).length, 'стилізоване поруч із «Косплеєм» — не суперечність');
 });
 
@@ -106,7 +107,7 @@ test('класифікація: стара відповідність — фор
   assert.deepEqual(fromLegacy({ categories: ['Косплей'], subcategory: 'Суміш' }, dictionary).styles, ['anime'], 'реальне вже з «Косплею»');
   assert.deepEqual(fromLegacy({ categories: ['Публікація (чужого) контенту'] }, dictionary).categories, ['Добірки'], 'форма ще має стару назву');
   const author = fromLegacy({ categories: ['Авторське'], format: ['Відео'], tags: ['Офіційний канал проєкту', 'Огляди аніме'] }, dictionary);
-  assert.deepEqual([author.categories, author.kinds, author.origin, author.activities, author.tags], [[], ['video'], 'own', ['reviews', 'official'], ['Аніме']]);
+  assert.deepEqual([author.categories, author.kinds, author.origin, author.activities, author.tags], [[], ['video'], 'own', ['reviews', 'official'], ['Аніме й манґа']]);
   const games = fromLegacy({ categories: ['Ігрова тематика'], tags: ['Новини', 'Із джерелами'] }, dictionary);
   assert.deepEqual([games.tags, games.activities, games.sources], [['Ігри'], ['news'], 'with']);
   assert.deepEqual(fromLegacy({ format: ['Косплей'] }, dictionary).tags, ['Косплей'], 'косплей — тема, вид — фото');
@@ -148,8 +149,8 @@ test('походження: художник, який ще й переклад�
   assert.deepEqual(classification({ ...base, origin: 'both' }).origins, ['own', 'others']);
 });
 
-test('«Сайти» нічого не означають самі: вид, походження й діяльність стоять окремо', () => {
-  const wiki = { ...base, categories: ['Сайти'], kinds: ['text'], origin: 'both' };
+test('«Ініціативи» нічого не означають самі: вид, походження й діяльність стоять окремо', () => {
+  const wiki = { ...base, categories: ['Ініціативи'], kinds: ['text'], origin: 'both' };
   assert.deepEqual([classification(wiki).kinds, classification(wiki).origins, classification(wiki).activities], [['text'], ['own', 'others'], []]);
   assert.deepEqual(validateChannels([wiki], tagGroups, []), []);
 });
@@ -159,7 +160,7 @@ test('«Просвіта» означає власне й просвітницт
   const main = of({ categories: ['Просвіта'], kinds: ['video'] });
   assert.deepEqual([main.origins, main.activities, main.kinds], [['own'], ['education'], ['video']]);
   assert.match(validateChannels([{ ...base, categories: ['Просвіта'], activities: ['education'] }], tagGroups, []).join(), /зайве/);
-  assert.deepEqual(validateChannels([{ ...base, categories: ['Спільнота'], activities: ['education'] }], tagGroups, []), []);
+  assert.deepEqual(validateChannels([{ ...base, categories: ['Ініціативи'], activities: ['education', 'events'] }], tagGroups, []), []);
 });
 
 test('Добірка «Без «Хто зображений»»: за рівня «Без відвертого» поле порожнє навмисно', () => {
@@ -169,10 +170,17 @@ test('Добірка «Без «Хто зображений»»: за рівня
 
 test('«Огляди» — власне слово, «Новини» — чуже: ігри й аніме каже тег, а не категорія', () => {
   const of = changes => classification({ ...base, ...changes });
-  const review = of({ categories: ['Огляди'], kinds: ['video'], tags: ['Аніме'] });
-  assert.deepEqual([review.origins, review.activities, review.kinds, review.tags], [['own'], ['reviews'], ['video'], ['Аніме']]);
+  const review = of({ categories: ['Огляди'], kinds: ['video'], tags: ['Аніме й манґа'] });
+  assert.deepEqual([review.origins, review.activities, review.kinds, review.tags], [['own'], ['reviews'], ['video'], ['Аніме й манґа']]);
   const news = of({ categories: ['Новини'], sources: 'with' });
   assert.deepEqual([news.origins, news.activities, news.sources], [['others'], ['news'], 'with'], 'для новин мають сенс джерела');
   assert.deepEqual(validateChannels([{ ...base, categories: ['Огляди', 'Новини'] }], tagGroups, []), [], 'і огляди, і новини');
   assert.deepEqual(of({ categories: ['Новини'], origin: 'own', activities: ['streams'] }).origins, ['own', 'others'], 'новини й власні стріми');
+});
+
+test('категорії «Спільнота» немає: у давніх записах вона означає діяльність «Чат»', () => {
+  assert.ok(!categoryOrder.includes('Спільнота'));
+  assert.equal(activityLabels.community, 'Чат');
+  const { categories, activities } = fromLegacy({ categories: ['Спільнота', 'Переклад'] }, []);
+  assert.deepEqual([categories, activities], [['Переклад'], ['community']]);
 });

@@ -33,7 +33,7 @@
       {
         "platform": "twitter",
         "url": "https://x.com/sphenodaile",
-        "label": "NSFW"
+        "label": "Twitter (NSFW)"
       },
       {
         "platform": "bluesky",
@@ -89,7 +89,7 @@
     "avatar": null,
     "kkhuiDeveloper": "sphenodaile",
     "createdAt": "2026-12-22T04:59:46+02:00",
-    "updatedAt": "2026-12-22T05:33:05+02:00"
+    "updatedAt": "2026-12-25T02:37:16+02:00"
   },
   {
     "id": "au-ac16ceed",

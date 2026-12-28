@@ -28,6 +28,9 @@
   --active-bg: #11352f;
   --active-line: #2a7a6f;
   --active-text: #c4f1ea;
+  --excluded-bg: #8c2430;
+  --excluded-line: #f0707c;
+  --excluded-text: #ffe9ea;
   --kind-bg: #163330;
   --kind-line: #255650;
   --kind-text: #d3f3ee;
@@ -61,6 +64,7 @@
   --accent-soft: #ff9db5;
   --on-accent: #fff;
   --link: #f0a8c0;
+  /* Left out by a filter (--excluded-…): red, but here the accent is nearly red, so orange. */
   /* Chosen: a ticked filter, an active filter chip, the subscribers. */
   --selected-bg: #5a2a44;
   --selected-line: #d0708f;
@@ -68,6 +72,9 @@
   --active-bg: #4a2236;
   --active-line: #8a4a64;
   --active-text: #ffd9e5;
+  --excluded-bg: #7d4210;
+  --excluded-line: #f2a04e;
+  --excluded-text: #fff0de;
   /* Chips of a project: kinds and styles, themes; the gradient of a cover without a picture. */
   --kind-bg: #3a2333;
   --kind-line: #5a3550;
@@ -108,6 +115,9 @@
   --active-bg: #2e2552;
   --active-line: #6a55b8;
   --active-text: #ddd3ff;
+  --excluded-bg: #8c2430;
+  --excluded-line: #f0707c;
+  --excluded-text: #ffe9ea;
   --kind-bg: #2a2342;
   --kind-line: #45397a;
   --kind-text: #e2dbff;
@@ -147,6 +157,9 @@
   --active-bg: #3f2f18;
   --active-line: #8a6a35;
   --active-text: #f8dcae;
+  --excluded-bg: #8c2430;
+  --excluded-line: #f0707c;
+  --excluded-text: #ffe9ea;
   --kind-bg: #3a2d1a;
   --kind-line: #5e4826;
   --kind-text: #f6e2c2;
@@ -186,6 +199,9 @@
   --active-bg: #4d2a08;
   --active-line: #b8621a;
   --active-text: #ffd9b0;
+  --excluded-bg: #8c2430;
+  --excluded-line: #f0707c;
+  --excluded-text: #ffe9ea;
   --kind-bg: #47290c;
   --kind-line: #7a4614;
   --kind-text: #ffe0c0;

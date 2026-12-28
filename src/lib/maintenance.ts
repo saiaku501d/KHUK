@@ -2,9 +2,9 @@
 // when each regular check last went over the whole catalog (`runs`, written by the scripts themselves) and the works
 // planned ahead (`planned`, written in the local panel).
 export const maintenanceTasks = {
-  telegram: { label: 'Telegram', description: 'Підписники, описи каналів і дати останніх дописів — за ними видно, чи активний проєкт.' },
-  youtube: { label: 'YouTube', description: 'Підписники й описи каналів.' },
-  videos: { label: 'Відео', description: 'Нові відео каналів YouTube: сторінки проєктів і тематичні кутки.' },
+  telegram: { label: 'Telegram', description: 'Підписники, описи й дати останніх дописів.' },
+  youtube: { label: 'YouTube', description: 'Підписники й описи.' },
+  videos: { label: 'Відео', description: 'Нові відео каналів.' },
   links: { label: 'Посилання', description: 'Чи відкриваються сторінки проєктів і авторів.' },
 } as const;
 export type MaintenanceTask = keyof typeof maintenanceTasks;

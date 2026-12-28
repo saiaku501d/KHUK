@@ -1,6 +1,6 @@
 // Brings the covers that still live on other sites (postimg.cc) into the catalog's own: each is downloaded into
 // public/covers/ and the data gets its path, «/covers/<slug>-<hash>.<ext>», as the panel does for new covers. From
-// there they go to R2 with the rest (docs/roadmap.md). Safe to run again: a cover that is already local is skipped,
+// there they go to R2 with the rest (npm run covers:upload). Safe to run again: a cover that is already local is skipped,
 // one that failed keeps its address and is tried the next time.
 //
 //   npm run covers:download                         # every remote cover, writes src/data/channels.json

@@ -1,7 +1,8 @@
 ---
 /**
  * The contents of the corners, on each of their pages. On a wide screen it stands in the free space to the right of the
- * page, which keeps its place and width; on a narrower one it is a line under the header, on a phone one that scrolls.
+ * page, level with its first block (`--first-gap` of the page: how far that is under the title), and stays under the header when
+ * the page is scrolled; the page keeps its place and width; on a narrower one it is a line under the header, on a phone one that scrolls.
  */
 import rawAuthors from '../data/authors.json';
 import rawChannels from '../data/channels.json';
@@ -19,12 +20,14 @@ const items = livingCorners(rawChannels as Channel[], rawAuthors as Author[]);
 ---
 
 <nav class="corner-nav" id="corner-nav" aria-label="Зміст кутків">
-  <p aria-hidden="true">Кутки</p>
-  <ul>
-    {items.map(({ corner, projects }) => (
-      <li><a href={cornerPath(corner)} aria-current={corner.id === current ? 'page' : undefined}><span>{corner.name}</span><span class="count">{projects.length}</span></a></li>
-    ))}
-  </ul>
+  <div class="contents">
+    <p aria-hidden="true">Кутки</p>
+    <ul>
+      {items.map(({ corner, projects }) => (
+        <li><a href={cornerPath(corner)} aria-current={corner.id === current ? 'page' : undefined}><span>{corner.name}</span><span class="count">{projects.length}</span></a></li>
+      ))}
+    </ul>
+  </div>
 </nav>
 
 <script>
@@ -53,9 +56,13 @@ const items = livingCorners(rawChannels as Channel[], rawAuthors as Author[]);
   }
   /* The page is 1420px wide: from here on the space beside it holds the contents. */
   @media (min-width: 1780px) {
-    .corner-nav {
-      position: fixed; top: calc(var(--header-height) + 20px); left: calc(50% + var(--page-width) / 2); right: 14px; box-sizing: border-box; max-width: 230px; max-height: calc(100vh - var(--header-height) - 40px);
-      overflow-y: auto; margin: 0; padding: 0 0 0 12px; border: 0; border-left: 1px solid var(--line); background: none;
+    /* The title goes above it: without a height of its own the contents begin right where the blocks do. */
+    :global(main:has(> .corner-nav)) { display: flex; flex-direction: column; }
+    :global(main:has(> .corner-nav) > header) { order: -1; }
+    .corner-nav { top: calc(var(--header-height) + 20px - var(--first-gap)); height: 0; margin: 0; padding: 0; border: 0; background: none; }
+    .contents {
+      position: absolute; top: var(--first-gap); left: calc(100% + 24px); box-sizing: border-box; width: min(230px, calc((100vw - var(--page-width)) / 2 - 19px)); max-height: calc(100vh - var(--header-height) - 40px);
+      overflow-y: auto; padding: 0 0 0 12px; border-left: 1px solid var(--line);
     }
     p { display: block; margin: 0 0 6px 10px; color: var(--muted); font-size: .78rem; }
     ul { flex-direction: column; flex-wrap: nowrap; gap: 2px; margin: 0; }

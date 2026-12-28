@@ -78,7 +78,14 @@ test('назви: емоджі не впливають на порядок, оз
 });
 
 test('перевірка посилань: що означає відповідь і що не перевіряється', () => {
-  assert.deepEqual(checkPlan('https://t.me/s/kotyky/5'), { kind: 'telegram', request: 'https://t.me/kotyky' });
+  assert.deepEqual(checkPlan('https://t.me/s/kotyky'), { kind: 'telegram', request: 'https://t.me/kotyky' });
+  const post = checkPlan('https://t.me/s/kotyky/5');
+  assert.deepEqual(post, { kind: 'post', request: 'https://t.me/kotyky/5?embed=1' });
+  const shown = html => classify(post, { status: 200, html }).result;
+  assert.deepEqual(['<div class="tgme_widget_message_text">Анкета</div>', '<div class="err_message"><div class="tgme_widget_message_error">Post not found</div></div>', 'Технічні роботи'].map(shown), ['ok', 'dead', 'unsure']);
+  const table = checkPlan('https://docs.google.com/spreadsheets/d/abc/edit');
+  assert.equal(classify(table, { status: 200, url: 'https://accounts.google.com/v3/signin' }).result, 'dead', 'таблицю закрито');
+  assert.equal(classify(table, { status: 200, url: 'https://docs.google.com/spreadsheets/d/abc/edit' }).result, 'ok');
   assert.match(checkPlan('https://x.com/kotyky').skip, /X віддає/);
   assert.equal(checkPlan('https://discord.gg/abc').request, 'https://discord.com/api/v10/invites/abc');
   const [telegram, page] = [{ kind: 'telegram' }, { kind: 'page' }];

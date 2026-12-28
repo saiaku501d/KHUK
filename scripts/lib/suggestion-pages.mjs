@@ -4,7 +4,7 @@
 import { isPublished } from '../../src/lib/channels.ts';
 import { changedFields, historyTime } from '../../src/lib/edit-history.ts';
 import { platformFromUrl, platformName } from '../../src/lib/platforms.ts';
-import { ownerOf } from './candidates.mjs';
+import { ownerOf, postOwner } from './candidates.mjs';
 import { channelAt } from './channel-readers.mjs';
 import { emptyChannel, recordVersion } from './channel-editor.mjs';
 import { historyEntries } from './edit-history.mjs';
@@ -55,10 +55,12 @@ const nameOfNew = ({ changes }) => changes.name ?? changes.links.added[0].url.re
  */
 function newCard(suggestion, { token, tagGroups, channels, authors, candidates, error }) {
   const { added } = suggestion.changes.links;
-  const [twin, author, candidate] = [channels, authors, candidates].map(records => ownerOf(added, records));
+  const [twin, author] = [channels, authors].map(records => ownerOf(added, records));
+  const candidate = ownerOf(added, candidates) ?? postOwner(added, candidates);
+  const poster = twin ? null : postOwner(added, channels);
   // Only what is all in the catalog has nothing to add: a project may share one link with another.
   const known = added.every(link => ownerOf([link], channels));
-  const main = suggestedChannel(suggestion);
+  const main = suggestedChannel(suggestion, channels);
   const readable = main && channelAt(main.url);
   const fields = suggestedFields(null, suggestion, tagGroups).filter(field => !['name', 'links'].includes(field.field));
   const fill = readable ? `<button type="submit" formaction="/lookup">Заповнити з ${platformName(readable.platform)}</button>`
@@ -67,6 +69,7 @@ function newCard(suggestion, { token, tagGroups, channels, authors, candidates, 
       <h2>${escapeHtml(nameOfNew(suggestion))} <span class="badge">новий проєкт</span> <span class="muted">${escapeHtml(historyTime(suggestion.createdAt))}</span></h2>
       ${errorBlock(error)}
       ${twin ? `<p class="error">Уже є в каталозі: <a href="/channel?id=${encodeURIComponent(twin.id)}">${escapeHtml(twin.name)}</a>${isPublished(twin) ? '' : ' (не опубліковано)'}.</p>` : ''}
+      ${poster ? `<p class="notice">Допис із каналу проєкту <a href="/channel?id=${encodeURIComponent(poster.id)}">${escapeHtml(poster.name)}</a>: окрема ініціатива чи лише рубрика?</p>` : ''}
       ${author ? `<p class="error">Посилання вже є в автора «${escapeHtml(author.name)}».</p>` : ''}
       ${candidate ? `<p class="error">Серед кандидатів: <a href="/candidate?id=${encodeURIComponent(candidate.id)}">${escapeHtml(candidate.name)}</a>${candidate.note ? ` — ${escapeHtml(candidate.note)}` : ''}.</p>` : ''}
       ${suggestionWords(suggestion)}

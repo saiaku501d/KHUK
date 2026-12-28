@@ -73,7 +73,7 @@ const applied = edits.flatMap(edit => (edit.ref ? [edit.ref] : []));
     {suggestionsOpen && (
       <section aria-labelledby="waiting-title" data-suggestions>
         <h2 id="waiting-title">Пропозиції <span data-count></span></h2>
-        <p class="empty" data-state role="status">Завантажуємо…</p>
+        <p class="empty" data-state role="status">Завантаження…</p>
         <ul class="rows" data-rows></ul>
         <template data-row>
           <li>

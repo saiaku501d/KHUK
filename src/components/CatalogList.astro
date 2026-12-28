@@ -7,8 +7,10 @@
 import CatalogFacets from './CatalogFacets.astro';
 import ChannelCard from './ChannelCard.astro';
 import tagGroups from '../data/tags.json';
-import { compareItems, defaultSort, facetNames, pageSize, sortName, sortOptions, type FacetName } from '../lib/catalog-filter';
-import { channelFacets, subscribersValue, type Channel } from '../lib/channels';
+import { compareItems, defaultSort, facetNames, matches, pageSize, sortName, sortOptions, type FacetName, type Selection } from '../lib/catalog-filter';
+import { projectFacets, type Author } from '../lib/authors';
+import authors from '../data/authors.json';
+import { subscribersValue, type Channel } from '../lib/channels';
 import { commissionsNote } from '../lib/classification';
 import { facetGroups } from '../lib/facet-values';
 import { suggestionsOpen, suggestProjectPath } from '../lib/suggestions-setup';
@@ -18,16 +20,18 @@ interface Props {
   /** The facets to filter by, in this order; all of them in the catalog. */
   facets?: readonly FacetName[];
   bar?: boolean;
+  /** What is left out until the visitor takes the filter off. */
+  without?: Selection['exclude'];
   /** Corners to tell of when one of their `filters` (`<facet>=<value>`) is chosen. */
   corners?: readonly { name: string; href: string; filters: string[] }[];
   /** How many first covers load at once: fewer when the list is far down the page. */
   eager?: number;
 }
 
-const { projects, facets = facetNames, bar = false, corners = [], eager = 8 } = Astro.props;
+const { projects, facets = facetNames, bar = false, without = {}, corners = [], eager = 8 } = Astro.props;
 /** A list seen at a glance needs no search. */
 const searchFrom = 13;
-const cards = projects.map(channel => ({ channel, facets: channelFacets(channel) }));
+const cards = projects.map(channel => ({ channel, facets: projectFacets(channel, authors as Author[]) }));
 // The default order is the one the page is built in, so the list looks right before the script runs.
 const sorted = cards
   .map(card => ({ card, item: {
@@ -36,13 +40,16 @@ const sorted = cards
   } }))
   .sort((a, b) => compareItems(defaultSort)(a.item, b.item))
   .map(({ card }) => card);
+// The same choice the script starts with.
+const first = sorted.filter(card => matches(card, { include: {}, exclude: without }));
+const left = facetNames.flatMap(name => without[name] ?? []);
 const groups = facetGroups(facets, cards.map(card => card.facets), tagGroups, { telling: bar });
 // A corner names its main filters; the rest that tell its projects apart are folded after them. A short list has none.
 const more = bar && facets.length ? facetGroups(facetNames.filter(name => !facets.includes(name)), cards.map(card => card.facets), tagGroups, { telling: true }) : [];
 const filtered = groups.length + more.length > 0;
 ---
 
-<div class:list={["catalog-layout", { bar }]} id="catalog">
+<div class:list={["catalog-layout", { bar }]} id="catalog" data-without={left.length ? JSON.stringify(without) : undefined}>
   <div class="catalog-main">
     <div class="toolbar">
       {bar && <div class="list-title"><slot name="title" /></div>}
@@ -59,9 +66,9 @@ const filtered = groups.length + more.length > 0;
       {filtered && <button id="catalog-mobile-filters" class="mobile-filters" type="button" aria-expanded="false" aria-controls="catalog-facets">Фільтри</button>}
     </div>
     {bar && filtered && <CatalogFacets facets={groups} more={more} bar />}
-    <div class="selected-bar" id="catalog-selected-bar" hidden>
-      <div id="catalog-selected-chips" class="selected-chips"></div>
-      <div class="selected-actions">
+    <div class="selected-bar" id="catalog-selected-bar" hidden={!left.length}>
+      <div id="catalog-selected-chips" class="selected-chips">{left.map(value => <span class="active-chip" data-exclude><s>{value}</s> ×</span>)}</div>
+      <div class="selected-actions" id="catalog-selected-actions" hidden={left.length > 0}>
         <button id="catalog-copy" class="clear-button" type="button" title="Адреса з українськими словами замість %D0%…">Скопіювати посилання</button>
         <button id="catalog-clear" class="clear-button" type="button">Скинути</button>
       </div>
@@ -71,10 +78,13 @@ const filtered = groups.length + more.length > 0;
         Окрема сторінка теми: {corners.map(corner => <a href={corner.href} data-corner={JSON.stringify(corner.filters)} hidden>{corner.name} →</a>)}
       </p>
     )}
-    <p class="result-count" id="catalog-result-count" aria-live="polite" tabindex="-1">Знайдено: {projects.length}</p>
+    <p class="result-count" id="catalog-result-count" aria-live="polite" tabindex="-1">Знайдено: {first.length}{first.length < projects.length && ` із ${projects.length}`}</p>
     <p class="note" id="catalog-note" hidden>{commissionsNote}</p>
     <ul class="grid" id="catalog-results">
-      {sorted.map((card, index) => <ChannelCard channel={card.channel} facets={card.facets} eager={index < eager} hidden={index >= pageSize} />)}
+      {sorted.map(card => {
+        const index = first.indexOf(card);
+        return <ChannelCard channel={card.channel} facets={card.facets} eager={index >= 0 && index < eager} hidden={index < 0 || index >= pageSize} />;
+      })}
     </ul>
     {/* Pages are turned by the script; without it the whole list is shown. */}
     <noscript><style is:inline>[data-card][hidden] { display: block !important; }</style></noscript>
@@ -95,6 +105,8 @@ const filtered = groups.length + more.length > 0;
 
   const root = document.getElementById('catalog');
   if (root) {
+    const usual = JSON.parse(root.dataset.without ?? '{}') as Selection['exclude'];
+    const isUsual = (input: HTMLInputElement) => Boolean(usual[input.name as FacetName]?.includes(input.value));
     const search = root.querySelector<HTMLInputElement>('#catalog-search')!;
     const sort = root.querySelector<HTMLSelectElement>('#catalog-sort')!;
     const list = root.querySelector<HTMLElement>('#catalog-results')!;
@@ -107,6 +119,7 @@ const filtered = groups.length + more.length > 0;
     const cornerHints = [...root.querySelectorAll<HTMLElement>('[data-corner]')].map(element => ({ element, filters: JSON.parse(element.dataset.corner!) as string[] }));
     const pagesNav = root.querySelector<HTMLElement>('#catalog-pages')!;
     const selectedBar = root.querySelector<HTMLElement>('#catalog-selected-bar')!;
+    const selectedActions = root.querySelector<HTMLElement>('#catalog-selected-actions')!;
     const selectedChips = root.querySelector<HTMLElement>('#catalog-selected-chips')!;
     const mobileButton = root.querySelector<HTMLButtonElement>('#catalog-mobile-filters');
     const facets = root.querySelector<HTMLElement>('#catalog-facets');
@@ -164,20 +177,25 @@ const filtered = groups.length + more.length > 0;
       // Chips of the chosen values; a click puts the value back to off. An exclusion is told by its colour.
       const active = inputs.filter(input => stateOf(input));
       selectedBar.hidden = active.length === 0 && !search.value.trim();
+      // Nothing to put back while the list is as it opens.
+      selectedActions.hidden = !search.value.trim() && inputs.every(input => stateOf(input) === (isUsual(input) ? 'exclude' : ''));
+      selectedBar.hidden &&= selectedActions.hidden;
       selectedChips.replaceChildren(...active.map(input => {
         const state = stateOf(input);
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'active-chip';
         if (state === 'exclude') chip.dataset.exclude = '';
-        chip.textContent = `${state === 'exclude' ? '✕ ' : ''}${labelOf(input)} ×`;
+        const label = document.createElement(state === 'exclude' ? 's' : 'span');
+        label.textContent = labelOf(input);
+        chip.append(label, ' ×');
         chip.setAttribute('aria-label', `Прибрати фільтр ${labelOf(input)}${state === 'exclude' ? ' (без цього)' : ''}`);
         chip.addEventListener('click', () => { setState(input, ''); draw(); });
         return chip;
       }));
 
       const addressOf = (number: number) => {
-        const params = writeQuery(chosen, search.value, order, number);
+        const params = writeQuery(chosen, search.value, order, number, usual);
         return params.size ? `?${readableQuery(params)}` : location.pathname;
       };
       // Links, so a page opens in a new tab too.
@@ -205,7 +223,7 @@ const filtered = groups.length + more.length > 0;
 
     // The address keeps the choice, so a filtered list can be shared or reopened.
     function readUrl() {
-      const { selection: chosen, query, sort: order, page } = readQuery(new URLSearchParams(location.search));
+      const { selection: chosen, query, sort: order, page } = readQuery(new URLSearchParams(location.search), usual);
       for (const input of inputs) {
         const name = input.name as FacetName;
         setState(input, chosen.include[name]?.includes(input.value) ? 'include'
@@ -228,9 +246,19 @@ const filtered = groups.length + more.length > 0;
     search.addEventListener('input', () => draw());
     sort.addEventListener('change', () => draw());
     root.querySelector('#catalog-clear')?.addEventListener('click', () => {
-      for (const input of inputs) setState(input, '');
+      for (const input of inputs) setState(input, isUsual(input) ? 'exclude' : '');
       search.value = '';
       draw();
+    });
+    // The search of the header looks in the open catalog: the chosen filters stay.
+    const siteSearch = root.classList.contains('bar') ? null : document.querySelector<HTMLInputElement>('#site-search');
+    siteSearch?.form?.addEventListener('submit', event => {
+      event.preventDefault();
+      search.value = siteSearch.value;
+      siteSearch.value = '';
+      draw();
+      window.scrollTo({ top: 0 });
+      search.focus({ preventScroll: true });
     });
     // The address with Ukrainian words as they are: the address bar's own copy turns them into %D0%….
     const copyButton = root.querySelector<HTMLButtonElement>('#catalog-copy')!;
@@ -245,6 +273,13 @@ const filtered = groups.length + more.length > 0;
       }
       setTimeout(() => { copyButton.textContent = label; }, 2000);
     });
+    // How high the column of filters may be depends on where it begins (CatalogFacets.astro).
+    if (facets && !root.classList.contains('bar')) {
+      const place = () => facets.style.setProperty('--facets-top', `${Math.round(facets.getBoundingClientRect().top)}px`);
+      window.addEventListener('scroll', place, { passive: true });
+      window.addEventListener('resize', place);
+      place();
+    }
     mobileButton?.addEventListener('click', () => {
       const open = mobileButton.getAttribute('aria-expanded') !== 'true';
       mobileButton.setAttribute('aria-expanded', String(open));
@@ -310,14 +345,16 @@ const filtered = groups.length + more.length > 0;
   .pages :global(a.step:hover) { border-color: transparent; background: var(--active-bg); color: var(--active-text); }
   .pages :global(span.step) { color: var(--muted); opacity: .45; }
   .empty { color: var(--muted); padding: 25px; border: 1px solid var(--line); border-radius: 10px; }
-  .empty[hidden], .selected-bar[hidden] { display: none !important; }
+  .empty[hidden], .selected-bar[hidden], .selected-actions[hidden] { display: none !important; }
   .selected-bar { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin: 14px 0; }
   .selected-chips { display: flex; flex-wrap: wrap; gap: 7px; }
   :global(.active-chip), .clear-button {
     border: 1px solid var(--active-line); background: var(--active-bg); color: var(--active-text); border-radius: 6px; padding: 6px 9px;
     cursor: pointer; font: inherit; font-size: .75rem;
   }
-  :global(.active-chip[data-exclude]) { border-color: var(--neutral-line); background: var(--neutral-bg); color: var(--neutral-text); }
+  /* The colours of the filters themselves (CatalogFacets.astro). */
+  :global(.active-chip) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  :global(.active-chip[data-exclude]) { border-color: var(--excluded-line); background: var(--excluded-bg); color: var(--excluded-text); }
   .clear-button { background: transparent; white-space: nowrap; }
   .selected-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   @media (max-width: 1050px) {

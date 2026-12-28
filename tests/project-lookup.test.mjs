@@ -111,6 +111,12 @@ test('Telegram → чернетка: той самий канал в іншом�
   await assert.rejects(lookupChannel('https://t.me/kotyky', options), error => error.status === 409 && error.twin === channel);
   const author = { id: 'au-1', name: 'Авторка', links: [{ platform: 'telegram', url: 'https://telegram.me/Nyavky' }] };
   await assert.rejects(lookupChannel('https://t.me/nyavky', { ...options, authors: [author] }), /автора «Авторка»/);
+  // A post of a channel of the catalog begins a project of its own.
+  const offered = await lookupChannel('https://t.me/s/kotyky/15', options);
+  assert.deepEqual([offered.draft.links, offered.draft.name, offered.source], [[{ platform: 'telegram', url: 'https://t.me/kotyky/15' }], '', null]);
+  assert.match(offered.notes[0], /допис проєкту «Інший»/);
+  const withPost = { ...channel, name: 'Анкета', links: offered.draft.links };
+  await assert.rejects(lookupChannel('https://t.me/kotyky/15', { ...options, channels: [channel, withPost] }), error => error.status === 409 && error.twin === withPost);
   await assert.rejects(lookupChannel('https://x.com/kotyky', options), /не адреса каналу/);
   await assert.rejects(lookupChannel('https://t.me/nikhto', { ...options, fetchPage: async () => '<div class="tgme_page"></div>' }), error => error.status === 404);
   await assert.rejects(lookupChannel('https://t.me/nikhto', { ...options, fetchPage: async () => { throw new Error('HTTP 500'); } }), error => error.status === 502);

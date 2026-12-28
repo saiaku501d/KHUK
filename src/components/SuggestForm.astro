@@ -7,7 +7,9 @@
  */
 import { shortAddress } from '../lib/addresses';
 import tagGroups from '../data/tags.json';
+import rawAuthors from '../data/authors.json';
 import { isWorking } from '../lib/activity';
+import type { Author } from '../lib/authors';
 import { channelLinks, type Channel } from '../lib/channels';
 import { originsOf } from '../lib/classification';
 import { descriptionLimit } from '../lib/descriptions';
@@ -40,6 +42,8 @@ const lists = (key: string): { title?: string; options: SuggestionOption[] }[] =
   ? tagGroups.map(group => ({ title: group.label, options: group.tags.map(tag => ({ value: tag, label: tag, description: (group.descriptions as Partial<Record<string, string>>)[tag] })) }))
   : [{ options: suggestionFields[key].options! }]);
 
+/** Resources of its authors: on its page, but not among its own links, so there is nothing to change here. */
+const shared = (rawAuthors as Author[]).filter(author => channel.authorIds.includes(author.id)).flatMap(author => author.links);
 const links = channelLinks(channel).map(link => ({ ...link, short: shortAddress(link.url), working: isWorking(link) }));
 // Telegram and YouTube texts are refreshed from the channels themselves (sync:telegram, sync:youtube); a Russian text is not shown here either.
 const textSources = links.filter(link => link.working && !['telegram', 'youtube'].includes(link.platform)).map(link => ({
@@ -53,11 +57,11 @@ const states: Record<string, string> = {
 ---
 
 {isNew ? <p class="lead">
-  Знаєте український проєкт із відвертим вмістом, якого тут немає? Досить посилання: решту модератор перевірить і доповнить, а назву, опис і аватар каналу
-  Telegram каталог візьме сам. Проєктів, що ведуться російською, зараз не показуємо. Що означають позначки — у <a href="/guide/" target="_blank">довіднику</a>.
+  Досить посилання на український проєкт із хтивим вмістом: решту перевірить і доповнить модератор, а назву, опис і аватар із Telegram каталог візьме сам.
+  Проєкти, що ведуться російською, не показуються. Значення позначок — у <a href="/guide/" target="_blank">довіднику</a>.
 </p> : <p class="lead">
-  Поля вже заповнені тим, що є в каталозі: виправте потрібне. Пропозицію перегляне модератор; прийнята зʼявиться в історії змін проєкту.
-  Що означають позначки — у <a href="/guide/" target="_blank">довіднику</a>.
+  Поля заповнено тим, що є в каталозі: виправте потрібне. Пропозицію перегляне модератор; прийнята зʼявиться в історії змін проєкту.
+  Значення позначок — у <a href="/guide/" target="_blank">довіднику</a>.
 </p>}
 
 <div class="draft" data-draft role="status" hidden>
@@ -121,6 +125,7 @@ const states: Record<string, string> = {
                   </li>
                 ))}
               </ul>
+              {shared.length > 0 && <p class="hint">Уже є на сторінці як спільні ресурси автора: {shared.map(link => shortAddress(link.url)).join(', ')}. Якщо з ними щось не так, напишіть у коментарі.</p>}
               <div data-new-links></div>
               <template data-new-link>
                 <div class="new-link">
@@ -185,17 +190,17 @@ const states: Record<string, string> = {
   <button type="submit" class="submit">Надіслати пропозицію</button>
   <p class="status" data-status role="status"></p>
   <p class="hint" data-draft-state></p>
-  <p class="hint">IP-адресу не зберігаємо: лише її незворотний відбиток, щоб обмежити кількість пропозицій поспіль. На сторінці «Долучитися» всі бачать лише, якого проєкту й полів стосується пропозиція та чи її прийнято.</p>
+  <p class="hint">IP-адреса не зберігається: лише її незворотний відбиток, щоб обмежити кількість пропозицій. На сторінці «Долучитися» видно тільки проєкт, назви змінених полів і рішення.</p>
   {known && <script is:inline type="application/json" data-known set:html={JSON.stringify(known).replaceAll('<', '\\u003c')} />}
 </form>
 
 <section class="thanks" data-thanks tabindex="-1" hidden>
-  <h2>Дякуємо!</h2>
+  <h2>Пропозицію надіслано</h2>
   {isNew ? <>
-    <p>Пропозицію надіслано. Модератор перегляне проєкт; якщо він підходить, його сторінка зʼявиться в каталозі.</p>
+    <p>Модератор перегляне проєкт; якщо він підходить, його сторінка зʼявиться в каталозі.</p>
     <p><a href={suggestProjectPath}>Запропонувати ще один</a> · <a href="/projects/">До каталогу</a></p>
   </> : <>
-    <p>Пропозицію надіслано. Її перегляне модератор; якщо приймуть, вона зʼявиться в історії змін проєкту.</p>
+    <p>Її перегляне модератор; прийнята зʼявиться в історії змін проєкту.</p>
     <p><a href={`/projects/${channel.slug}/`}>Повернутися до проєкту</a></p>
   </>}
   <p data-follow hidden>Номер пропозиції — <strong data-ref></strong>. <a data-follow-link>Стежити за нею на сторінці «Долучитися»</a></p>
@@ -204,7 +209,7 @@ const states: Record<string, string> = {
 {turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <script>
-  import { addressKey } from '../lib/addresses';
+  import { addressKey, telegramPost, telegramTarget } from '../lib/addresses';
   import { followPath, isRef } from '../lib/community';
   import { implied } from '../lib/classification';
   import { linkIssue } from '../lib/link-policy';
@@ -222,6 +227,8 @@ const states: Record<string, string> = {
     const isNew = !form.dataset.project;
     const known: Record<string, [string, string]> = JSON.parse(form.querySelector('[data-known]')?.textContent || '{}');
     const knownAt = (url: string) => (Object.hasOwn(known, addressKey(url)) ? known[addressKey(url)] : undefined);
+    /** The project whose channel has this post. */
+    const posterAt = (url: string) => (telegramPost(url) ? knownAt(telegramTarget(url)!.page) : undefined);
     /** An address as people type it: «t.me/name» is one too. */
     const addressOf = (input: HTMLInputElement) => {
       const value = input.value.trim();
@@ -396,11 +403,14 @@ const states: Record<string, string> = {
       const note = one<HTMLElement>('[data-issue]', row);
       note.textContent = issue ? `Так не можна: ${issue}.` : '';
       const twin = issue ? undefined : knownAt(url);
-      if (twin) {
+      const poster = issue || twin || !isNew ? undefined : posterAt(url);
+      const found = twin ?? poster;
+      if (found) {
         const page = document.createElement('a');
-        page.href = `/projects/${twin[1]}/`;
-        page.textContent = twin[0];
-        note.append('Уже є в каталозі: ', page, '. Там можна запропонувати правку.');
+        page.href = `/projects/${found[1]}/`;
+        page.textContent = found[0];
+        if (twin) note.append('Уже є в каталозі: ', page, '. Там можна запропонувати правку.');
+        else note.append('Це допис проєкту ', page, ', який уже є в каталозі. Окремо додаються лише самостійні ініціативи.');
       }
       one<HTMLElement>('[data-platform]', row).textContent = url && !linkIssue(url) ? platformName(platformFromUrl(url)) : 'Нове посилання';
     }
@@ -557,7 +567,7 @@ const states: Record<string, string> = {
       if (form.querySelector('.cf-turnstile') && !token) return say('Зачекайте, доки завершиться перевірка, що ви людина.');
       const button = one<HTMLButtonElement>('.submit');
       button.disabled = true;
-      say('Надсилаємо…');
+      say('Надсилання…');
       try {
         const response = await fetch('/api/suggestions', {
           method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...input, website: data.get('website'), turnstileToken: token ?? 'local' }),

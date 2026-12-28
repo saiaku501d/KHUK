@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { kkhuiLink, reportLines, syncAuthors } from '../scripts/lib/kkhui-sync.mjs';
+import { projectFacets, withAuthorResources } from '../src/lib/authors.ts';
+import { descriptionTabs } from '../src/lib/descriptions.ts';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
 const now = '2026-12-22T12:00:00+02:00';
@@ -15,9 +17,9 @@ const dev = (slug, links, extra = {}) => ({
   links: links.map(([url, label = 'Link', roles = ['other'], visible = true], i) => ({ id: `link-${i}`, url, label, roles, public: visible })), ...extra,
 });
 
-test('посилання KKHUI: наша платформа за адресою, https, мітка з дужок, мерч — продаж, заборонене — ні', () => {
+test('посилання KKHUI: наша платформа за адресою, https, підпис лише з уточненням у дужках, мерч — продаж, заборонене — ні', () => {
   assert.deepEqual(kkhuiLink({ url: 'http://sphenodaile.bsky.social/', label: 'BlueSky' }).link, { platform: 'bluesky', url: 'https://sphenodaile.bsky.social/' });
-  assert.deepEqual(kkhuiLink({ url: 'https://x.com/a', label: 'Twitter (NSFW)' }).link, { platform: 'twitter', url: 'https://x.com/a', label: 'NSFW' });
+  assert.deepEqual(kkhuiLink({ url: 'https://x.com/a', label: 'Twitter (NSFW)' }).link, { platform: 'twitter', url: 'https://x.com/a', label: 'Twitter (NSFW)' });
   assert.equal(kkhuiLink({ url: 'https://www.redbubble.com/people/a/shop', label: 'Мерч' }).link.role, 'sales');
   assert.equal(kkhuiLink({ url: 'https://cults3d.com/en/users/A' }).link.platform, 'cults');
   assert.equal(kkhuiLink({ url: 'https://f95zone.to/threads/x.1/' }).skip, 'не за політикою посилань каталогу');
@@ -113,4 +115,23 @@ test('синхронізація на справжніх даних: резул�
   }));
   const { authors: next } = syncAuthors(authors, channels, developers.slice(0, 1), { now });
   assert.deepEqual(validateChannels(channels, undefined, next).filter(line => !validateChannels(channels, undefined, authors).includes(line)), []);
+});
+
+test('ресурси автора видно на сторінках його проєктів, а дані, аудиторія й активність — лише свої', () => {
+  const link = { platform: 'telegram', url: 'https://t.me/a', subscribers: { count: 300, checkedAt: '2026-12-20' }, lastPost: { date: '2026-12-19', checkedAt: '2026-12-20' } };
+  const channel = { ...project('ch-1', 'Крамничка', ['au-00000001'], []), links: [link], categories: [], kinds: [], styles: [], activities: [], depicted: [], interactions: [], tags: [],
+    sourceDescriptions: [{ url: link.url, language: 'uk', observedOn: '2026-12-07', text: 'Канал.' }] };
+  const authors = [
+    { ...author('au-00000001', 'Сфен', null, [{ platform: 'linktree', url: 'https://linktr.ee/a' }, { platform: 'youtube', url: 'https://www.youtube.com/@a', subscribers: { count: 9000, checkedAt: '2026-12-20' } }]),
+      sourceDescriptions: [{ url: 'https://www.youtube.com/@a', language: 'en', observedOn: '2026-12-07', text: 'No porn here.' }] },
+    author('au-00000002', 'Інший', null, [{ platform: 'patreon', url: 'https://www.patreon.com/b' }]),
+  ];
+  const shown = withAuthorResources(channel, authors);
+  assert.deepEqual(shown.links.map(item => item.platform), ['telegram', 'linktree', 'youtube']);
+  assert.deepEqual(descriptionTabs(shown).map(tab => tab.text), ['Канал.', 'No porn here.']);
+  assert.equal(channel.links.length, 1, 'запис проєкту не змінено');
+  const facets = projectFacets(channel, authors);
+  assert.deepEqual(facets.platform, ['telegram', 'linktree', 'youtube']);
+  assert.deepEqual(facets.subscribers, ['500'], 'аудиторія — самого проєкту');
+  assert.equal(withAuthorResources({ ...channel, authorIds: [] }, authors).links.length, 1);
 });

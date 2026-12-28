@@ -65,10 +65,11 @@ export function stylesText(values: readonly Style[]) {
   return values.map((style, i) => i ? styleLabels[style].toLocaleLowerCase('uk') : styleLabels[style]).join(' й ');
 }
 
-export const activities = ['community', 'commissions', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
+export const activities = ['community', 'contributions', 'commissions', 'merch', 'translations', 'reviews', 'news', 'blog', 'streams', 'vtubing', 'education', 'events', 'official'] as const;
 export type Activity = typeof activities[number];
 export const activityLabels: Record<Activity, string> = {
-  community: 'Спільнота',
+  community: 'Чат',
+  contributions: 'Спільне наповнення',
   commissions: 'Замовлення',
   merch: 'Мерч і продаж',
   translations: 'Переклади',
@@ -82,15 +83,16 @@ export const activityLabels: Record<Activity, string> = {
   official: 'Офіційний канал проєкту',
 };
 /** The catalog knows only that an author takes commissions at all: nothing can tell it when they open or close. */
-export const commissionsNote = 'Чи відкриті замовлення зараз, уточнюйте в ресурсах автора.';
+export const commissionsNote = 'Каталог не гарантує достовірності цієї інформації, уточнюйте в ресурсах автора.';
 /** What an author of the category makes to order, for «Можна замовити …». */
 const madeToOrder: Partial<Record<string, string>> = { Арт: 'малюнок', '3D моделі та анімації': '3D-модель чи анімацію', Переклад: 'переклад', Косплей: 'косплей' };
 export const orderedWork = (categories: readonly string[]) => categories.map(name => madeToOrder[name]).find(Boolean) ?? 'роботу';
 export const activityDescriptions: Record<Activity, string> = {
-  community: 'Чат чи група, де спілкуються учасники.',
+  community: 'Є де поспілкуватися: чат, група чи сервер Discord.',
+  contributions: 'Вміст доповнюють самі користувачі: власними роботами й перекладами, через анкету, вікі чи пропозиції. Коментарі й опитування не рахуються.',
   commissions: `Автор створює роботи на замовлення («комішки»). ${commissionsNote}`,
   merch: 'Продаж товарів чи речей: наліпки, друк, костюми. Малюнок на замовлення — це «Замовлення».',
-  translations: 'Переклад чужих робіт українською.',
+  translations: 'Переклад чужих робіт українською, розміщення чи облік таких перекладів.',
   reviews: 'Огляди, відгуки й летсплеї: ігри, аніме, товари.',
   news: 'Новини певної теми: анонси, релізи, оновлення.',
   blog: 'Особистий блог: думки, життя, спілкування з читачами.',
@@ -120,6 +122,11 @@ export type Meaning = {
   tags?: string[];
 };
 
+/** Categories renamed since they were first stored: old edits of the history keep the old name, pages show the new one. */
+export const renamedCategories: Partial<Record<string, string>> = { 'Сайти': 'Ініціативи' };
+/** The same for tags. */
+export const renamedTags: Partial<Record<string, string>> = { 'Аніме': 'Аніме й манґа' };
+
 /**
  * The categories, in the order of the categories page, the home page and a project's list (as the owner set it:
  * animation, 3D, art first, then from the most unique content to the least), with what each means. The list is closed:
@@ -141,9 +148,8 @@ export const categoryMeanings: Record<string, Meaning> = {
   'Просвіта': { origin: 'own', activities: ['education'] },
   'Переклад': { origin: 'others', activities: ['translations'] },
   'Мерч': { activities: ['merch'] },
-  // The site itself is the project; what is on it and whose — apart: a wiki, a library of translations and a catalog differ.
-  'Сайти': {},
-  'Спільнота': { activities: ['community'] },
+  // Something done for the community; what it publishes and whose — apart: a wiki, a library of translations and an event differ.
+  'Ініціативи': {},
   'Новини': { origin: 'others', activities: ['news'] },
   'Добірки': { origin: 'others' },
 };
@@ -161,12 +167,11 @@ export const categoryDescriptions: Partial<Record<string, string>> = {
   'Відео': 'Власні зняті відео. Відеоогляди й летсплеї — «Огляди».',
   'Огляди': 'Автор сам розповідає про ігри, аніме, манґу чи товари: огляди, відгуки, летсплеї.',
   'Просвіта': 'Автор сам розповідає про сексуальність: здоровʼя, стосунки, згоду, безпеку практик.',
-  'Переклад': 'Переклади чужих робіт українською: манґа, комікси, ігри.',
+  'Переклад': 'Автор чи команда перекладає чужі роботи українською: манґу, комікси, ігри. Читанка з перекладами різних команд — «Ініціативи».',
   'Мерч': 'Продаж товарів: наліпки, друк, костюми.',
-  'Сайти': 'Головне — сам сайт: читанка, вікі, каталог, база. Власна сторінка чи крамниця автора сюди не належить.',
-  'Спільнота': 'Місце для спілкування: чат, група, сервер.',
+  'Ініціативи': 'Справа для спільноти, а не власний вміст: читанка, вікі, каталог, подія чи збір. Рубрика чи серія дописів — частина свого каналу.',
   'Новини': 'Переказує чи передруковує новини певної теми: анонси, релізи, оновлення. Власна думка автора — «Огляди».',
-  'Добірки': 'Проєкт збирає й публікує чужі роботи.',
+  'Добірки': 'Канал збирає й публікує чужі роботи. Сайт чи перелік для спільноти — «Ініціативи».',
 };
 
 /** The stored classification of a project: what its categories do not already say. */

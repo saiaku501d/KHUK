@@ -5,7 +5,8 @@ import { shortText } from '../src/lib/descriptions.ts';
 import { facetGroups } from '../src/lib/facet-values.ts';
 import { channelFacets } from '../src/lib/channels.ts';
 import { categoryOrder } from '../src/lib/classification.ts';
-import { cornerFacets, cornerFilters, cornerProjects, corners, cornerLinks, cornersProblems, filtersFrom, livingCorners } from '../src/lib/corners.ts';
+import { emptySelection, matches, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
+import { cornerExclusions, cornerFacets, cornerFilters, cornerFirst, cornerPreviews, cornerProjects, corners, cornerLinks, cornersProblems, filtersFrom, livingCorners, mainOrder, previewSize } from '../src/lib/corners.ts';
 
 const json = name => JSON.parse(readFileSync(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -43,10 +44,10 @@ test('куток збирає проєкти за правилом, а ручн�
 });
 
 test('фільтри кутка: лише названі й лише ті значення, що ділять його список; у короткому списку їх немає', () => {
-  const list = [make(1, { tags: ['Фурі', 'Аніме'], categories: ['Арт'] }), make(2, { tags: ['Фурі'], categories: ['Арт'] }), make(3, { tags: ['Фурі'], categories: ['Арт'], level: 'nude' })];
+  const list = [make(1, { tags: ['Фурі', 'Аніме й манґа'], categories: ['Арт'] }), make(2, { tags: ['Фурі'], categories: ['Арт'] }), make(3, { tags: ['Фурі'], categories: ['Арт'], level: 'nude' })];
   const facets = list.map(channelFacets);
   const groups = facetGroups(['category', 'tag', 'level'], facets, tagGroups, { telling: true });
-  assert.deepEqual(groups.map(group => [group.name, group.values.map(item => item.value)]), [['tag', ['Аніме']], ['level', ['nude']]], 'спільний тег кутка нічого не ділить');
+  assert.deepEqual(groups.map(group => [group.name, group.values.map(item => item.value)]), [['tag', ['Аніме й манґа']], ['level', ['nude']]], 'спільний тег кутка нічого не ділить');
   assert.deepEqual(facetGroups(['category', 'tag'], facets, tagGroups).map(group => group.values.length), [1, 2], 'у каталозі — усі значення');
   const own = corner({ facets: ['tag'] });
   assert.equal(filtersFrom, 4);
@@ -88,9 +89,61 @@ test('сторінки кутків: у шапці й на головній, к�
   assert.match(file('src/pages/index.astro'), /<WayList items=\{corners\} \/>/);
   const page = file('src/pages/corners/index.astro');
   assert.match(page, /categorySummary\(channels\)/);
-  assert.match(page, /container-type: inline-size/);
+  assert.match(page, /<CardRow channels=/);
+  assert.match(file('src/components/CardRow.astro'), /container-type: inline-size/);
   assert.match(page, /<CornerNav \/>/);
   assert.match(file('src/pages/corners/[corner].astro'), /<CornerNav current=\{corner\.id\} \/>/);
   // The list and its filters are the catalog's own.
   for (const path of ['src/pages/projects/index.astro', 'src/pages/corners/[corner].astro']) assert.match(file(path), /<CatalogList /, path);
+});
+
+test('добірки: у кутках за темою спершу приховані, у кутках за категоріями — ні', () => {
+  const list = [make(1, { categories: ['Арт'] }), make(2, { categories: ['Добірки'] }), make(3, { categories: ['Добірки', 'Ініціативи'] }), make(4, { categories: ['Арт'] })];
+  const hidden = { category: ['Добірки'] };
+  const first = (fields, projects = list) => cornerFirst(corner(fields), projects).map(item => item.id.at(-1)).join('');
+  assert.deepEqual(cornerExclusions(corner({ rule: { tags: ['Фурі'] } }), list), hidden);
+  assert.deepEqual(cornerExclusions(corner({ rule: { categories: ['Косплей'], tags: ['Косплей'] } }), list), hidden);
+  assert.deepEqual(cornerExclusions(corner({ rule: { categories: ['Ініціативи'] } }), list), {});
+  assert.deepEqual(cornerExclusions(corner({ rule: { categories: ['Добірки'], tags: ['Фурі'] } }), list), {});
+  assert.deepEqual(cornerExclusions(corner({ rule: { tags: ['Фурі'] } }), list.slice(0, 3)), {}, 'короткий список не має фільтрів, щоб їх повернути');
+  assert.deepEqual(cornerExclusions(corner({ rule: { tags: ['Фурі'] } }), [2, 3, 5, 6].map(number => make(number, { categories: ['Добірки'] }))), {}, 'самі добірки');
+  assert.equal(first({ rule: { tags: ['Фурі'] } }), '14');
+  assert.equal(first({ rule: { tags: ['Фурі'] }, links: [{ project: 'ch-00000003' }] }), '134', 'про кого куток розповідає, той лишається');
+  assert.equal(first({ rule: { categories: ['Ініціативи'] } }), '1234');
+  assert.deepEqual(list.filter(item => matches({ facets: channelFacets(item) }, { include: {}, exclude: hidden })).length, 2);
+  // The filter can be taken off in every corner that has it.
+  for (const { corner: real, projects } of livingCorners(channels, authors)) if (cornerExclusions(real, projects).category) assert.ok(real.facets.includes('category'), real.id);
+});
+
+test('передпоказ кутків: проєкт лише в одному, спершу в головному, неповний рядок доповнюється', () => {
+  assert.deepEqual([...mainOrder].sort(), corners.map(item => item.id).sort(), 'кожен куток має місце в порядку');
+  const block = (id, ...projects) => ({ corner: corners.find(item => item.id === id), projects });
+  const people = (number, count) => ({ links: [{ platform: 'telegram', url: `https://t.me/test_${number}`, subscribers: { count } }] });
+  const [both, more, art, animation] = [
+    make(1, { categories: ['Арт', 'Анімації'], ...people(1, 900) }), make(2, { categories: ['Арт', 'Анімації'], ...people(2, 800) }),
+    make(3, { categories: ['Арт'], ...people(3, 100) }), make(4, { categories: ['Анімації'], ...people(4, 850) }),
+  ];
+  const rows = size => Object.fromEntries([...cornerPreviews([block('art', both, more, art), block('animation', both, more, animation)], size)]
+    .map(([id, projects]) => [id, projects.map(item => item.id.at(-1)).join('')]));
+  assert.deepEqual(rows(3), { animation: '142', art: '3' }, 'анімація рідкісніша за арт, хоч арт і показано раніше');
+  assert.deepEqual(rows(2), { animation: '14', art: '32' }, 'не вмістився в головному — доповнює інший');
+  const shown = [...cornerPreviews(livingCorners(channels, authors)).values()];
+  assert.ok(shown.every(row => row.length <= previewSize));
+  assert.equal(new Set(shown.flat()).size, shown.flat().length, 'на справжніх даних повторів немає');
+});
+
+test('адреса списку, що спершу щось приховує: початковий вигляд без параметрів, знятий фільтр — «all=1»', () => {
+  const usual = { category: ['Добірки'] };
+  const read = query => readQuery(new URLSearchParams(query), usual).selection;
+  const write = selection => writeQuery(selection, '', 'updated', 1, usual).toString();
+  assert.deepEqual(read(''), { include: {}, exclude: usual });
+  assert.equal(write(read('')), '');
+  assert.deepEqual(read('all=1'), emptySelection());
+  assert.equal(write(emptySelection()), 'all=1');
+  for (const selection of [
+    { include: { activity: ['commissions'] }, exclude: { category: ['Добірки'] } }, { include: { category: ['Добірки'] }, exclude: {} },
+    { include: {}, exclude: { category: ['Арт', 'Добірки'].reverse() } }, { include: {}, exclude: { category: ['Арт'] } },
+  ]) assert.deepEqual(Object.fromEntries(Object.entries(read(write(selection))).map(([key, value]) => [key, { ...value, ...(value.category && { category: [...value.category].sort() }) }])),
+    { include: selection.include, exclude: { ...selection.exclude, ...(selection.exclude.category && { category: [...selection.exclude.category].sort() }) } }, write(selection));
+  assert.equal(writeQuery(emptySelection(), '', 'updated').toString(), '', 'каталог нічого не приховує');
 });

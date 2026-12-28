@@ -17,7 +17,7 @@ const salesPlatforms = new Set(['redbubble']);
 
 /**
  * A KKHUI developer's link as one of ours, or the reason it is not taken. The address goes https; the platform is
- * ours, by the host; a label only tells apart two links of one platform («Twitter (NSFW)» → «NSFW»).
+ * ours, by the host; a label only tells apart two links of one platform («Twitter (NSFW)»), otherwise the platform's name says enough.
  */
 export function kkhuiLink(link) {
   if (link?.public === false) return { skip: 'непублічне в KKHUI' };
@@ -28,7 +28,7 @@ export function kkhuiLink(link) {
   if (forbiddenHost(address.hostname.toLowerCase())) return { skip: 'не за політикою посилань каталогу' };
   const platform = platformFromUrl(url);
   const label = /\(([^)]+)\)\s*$/.exec(String(link.label ?? ''))?.[1]?.trim();
-  return { link: { platform, url, ...(label ? { label } : {}), ...(salesPlatforms.has(platform) ? { role: 'sales' } : {}) } };
+  return { link: { platform, url, ...(label ? { label: `${platformName(platform)} (${label})` } : {}), ...(salesPlatforms.has(platform) ? { role: 'sales' } : {}) } };
 }
 
 const descriptionLanguages = new Set(['uk', 'en', 'ru', 'other']);
@@ -152,7 +152,7 @@ export function reportLines({ report, candidates }) {
     }
     const news = entry.added.length || entry.aliases.length || entry.descriptions.length || entry.projectDescriptions.length;
     lines.push(news ? `✓ ${who}` : `· ${who}: нового немає`);
-    for (const link of entry.added) lines.push(`    + ${platformName(link.platform)}${link.label ? ` (${link.label})` : ''}: ${link.url}`);
+    for (const link of entry.added) lines.push(`    + ${link.label ?? platformName(link.platform)}: ${link.url}`);
     if (entry.aliases.length) lines.push(`    + інші імена: ${entry.aliases.join(', ')}`);
     for (const item of entry.descriptions) lines.push(`    + опис (${item.language}, ${item.observedOn}): ${item.url}`);
     for (const item of entry.projectDescriptions)

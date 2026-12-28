@@ -7,7 +7,7 @@
 // yet, so edits of them are left out; deleted and unpublished projects have no page and so no history.
 import { shortAddress } from './addresses.ts';
 import {
-  activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originLabels as ownershipLabels, originsOf, origins, sourcesLabels, styleLabels, styles, traitLabels,
+  activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originLabels as ownershipLabels, originsOf, origins, renamedCategories, renamedTags, sourcesLabels, styleLabels, styles, traitLabels,
   type StoredOrigin,
 } from './classification.ts';
 import {
@@ -80,7 +80,7 @@ export const historyBadge = ({ field, label }: Pick<HistoryField, 'field' | 'lab
 
 const historyFieldsOrder = Object.keys(historyFieldLabels);
 /** Instead of a text that is not on the page any more. */
-export const goneText = 'на сторінці цього вже немає, тому не показуємо';
+export const goneText = 'на сторінці цього вже немає, тому не показано';
 
 const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
 const words = (labels: Record<string, string>, value: unknown) => (value === null || value === undefined ? [] : [labels[String(value)] ?? String(value)]);
@@ -139,11 +139,11 @@ export function changedFields(changes: Change[], channel: Channel, { reveal = fa
     const axis = (key: 'kinds' | 'styles' | 'activities' | 'tags', order: readonly string[], labels: Record<string, string> = {}) =>
       both((value, side) => named(order, labels, [...list(value), ...meant[side][key].keys()]));
     switch (field) {
-      case 'categories': return both(value => named(categoryOrder, {}, list(value)));
+      case 'categories': return both(value => named(categoryOrder, {}, list(value).map(name => renamedCategories[String(name)] ?? name)));
       case 'kinds': return axis('kinds', kinds, kindLabels);
       case 'styles': return axis('styles', styles, styleLabels);
       case 'activities': return axis('activities', activities, activityLabels);
-      case 'tags': return axis('tags', []);
+      case 'tags': return axis('tags', [], renamedTags as Record<string, string>);
       case 'depicted': return both(value => named(Object.keys(depictedLabels), depictedLabels, list(value)));
       case 'interactions': return both(value => named(Object.keys(interactionLabels), interactionLabels, list(value)));
       case 'notInCorners': return both(value => corners.filter(corner => list(value).includes(corner.id)).map(corner => corner.name));

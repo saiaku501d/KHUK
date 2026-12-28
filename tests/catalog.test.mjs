@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { facetNames } from '../src/lib/catalog-filter.ts';
+import { facetNames, openFacets } from '../src/lib/catalog-filter.ts';
 import { hasYoutube } from '../src/lib/materials.ts';
 import { kkhuiPagesOf, kkhuiSite } from '../src/lib/authors.ts';
 import { projectActivity } from '../src/lib/activity.ts';
@@ -15,6 +15,7 @@ import {
 } from '../src/lib/channels.ts';
 import { platformFromUrl, sortLinks } from '../src/lib/platforms.ts';
 import { ageConfirmationValid } from '../src/lib/age-gate.ts';
+import { settled } from '../scripts/lib/channel-editor.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 import { categoryOrder, sortCategories } from '../src/lib/categories.ts';
 import { descriptionBlocks, descriptionTabs, detectLanguage } from '../src/lib/descriptions.ts';
@@ -190,7 +191,7 @@ test('головна: останні додані й оновлені, кате�
   // The catalog lives at /projects/, next to the project pages; the header leads there.
   const layout = file('src/layouts/BaseLayout.astro');
   assert.match(layout, /<a href="\/projects\/"[^>]*>Проєкти<\/a>/);
-  assert.match(file('src/pages/index.astro'), /latestChannels\(channels, 12\)/);
+  assert.match(file('src/pages/index.astro'), /isCollection\(channel\)\), 7\)/, 'один рядок, без добірок');
 });
 
 test('теги: словник без повторів, канали — лише з тегами словника, фільтр «tag» у адресі', () => {
@@ -371,7 +372,7 @@ test('аудиторія каналу — найбільша з його пос�
   assert.deepEqual(withRole('announcements'), []);
   assert.match(withRole('official').join(), /links\[0\]\.role/);
   assert.match(file('src/components/ResourceLinks.astro'), /linkRoles\[link\.role\]/);
-  assert.match(file('src/pages/projects/[slug].astro'), /<ResourceLinks channel=\{channel\}/);
+  assert.match(file('src/pages/projects/[slug].astro'), /<ResourceLinks channel=\{shown\}/);
 });
 
 test('неофіційний ресурс: лише адреса й назва, а про проєкт нічого не каже', () => {
@@ -412,6 +413,8 @@ test('рівень ресурсу: мʼякший за проєкт, у підк
   for (const wrong of [{ explicitness: 'full', maxLevel: 'erotic' }, { explicitness: 'partial' }])
     assert.match(validateChannels([{ ...base, level: 'none', ...wrong }]).join(), /explicitness: .*«Без відвертого»/);
   assert.match(validateChannels([{ ...base, level: 'none', maxLevel: 'none' }]).join(), /maxLevel «none»/);
+  // The panel takes «all of it» away by itself; «partial» may lack the boldest, so the check says of it.
+  assert.deepEqual(['full', 'partial'].map(explicitness => settled({ ...base, level: 'none', explicitness }).explicitness), [null, 'partial']);
   assert.match(file('src/components/BadgedCover.astro'), /resourceLevelNote\(channel\)/);
   assert.match(file('src/components/ResourceLinks.astro'), /levelLabels\[link\.level\]/);
 });
@@ -422,7 +425,7 @@ test('сторінка проєкту: ліворуч обкладинка й п
   assert.deepEqual(subscribersBadge({ below: 3000 }), { text: '<3\u00a0000', label: 'до 3\u00a0000 підписників', title: 'до 3\u00a0000 підписників (за формою)' });
   assert.equal(subscribersBadge(undefined), null);
   const page = file('src/pages/projects/[slug].astro');
-  assert.match(page, /<div class="about">[\s\S]*<ChannelCover[\s\S]*<ProjectTags[\s\S]*<aside class="side"[\s\S]*<ResourceLinks[\s\S]*<\/aside>/);
+  assert.match(page, /<div class="about">[\s\S]*<CoverViewer[\s\S]*<ProjectTags[\s\S]*<aside class="side"[\s\S]*<ResourceLinks[\s\S]*<\/aside>/);
   assert.match(page, /grid-template-areas: 'about body side'/);
   assert.match(page, /'cover head' 'text text' 'resources resources' 'tags tags'/, 'на телефоні — одна колонка, ресурси одразу після опису');
   assert.doesNotMatch(page, /До каталогу/, 'те саме, що «Проєкти» в шапці');
@@ -433,7 +436,7 @@ test('рівень і неактивність: у картці — бейджа
   assert.match(file('src/components/BadgedCover.astro'), /silenceLabel\(channel\)[\s\S]*title=\{\[`\$\{silence\.text\}/);
   const page = file('src/pages/projects/[slug].astro');
   assert.doesNotMatch(page, /<BadgedCover/, 'аватар на сторінці без бейджів');
-  assert.match(page, /<ChannelCover channel=\{channel\} size="page"/);
+  assert.match(page, /<CoverViewer channel=\{channel\}/);
   const facts = file('src/components/ProjectTags.astro');
   assert.match(facts, /title: 'Відвертість', values: \[\s*\.\.\.\(channel\.level/);
   assert.match(facts, /title: 'Активність', values: silence/);
@@ -513,4 +516,9 @@ test('сторінки: номер в адресі, скільки їх і як�
   assert.equal(seen(2, 6), '1 2 3 4 5 6');
   assert.deepEqual([seen(4, 12), seen(5, 12), seen(9, 12), seen(12, 12)], ['1 2 3 4 5 … 12', '1 … 4 5 6 … 12', '1 … 8 9 10 11 12', '1 … 8 9 10 11 12']);
   for (let page = 1; page <= 9; page++) assert.ok(pageNumbers(page, 9).includes(page) && pageNumbers(page, 9).length === 7);
+});
+
+test('групи фільтрів: розгорнуті стоять першими, від категорії', () => {
+  assert.equal(facetNames[0], 'category');
+  assert.deepEqual(facetNames.slice(0, openFacets.length), [...openFacets]);
 });

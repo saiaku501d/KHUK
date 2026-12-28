@@ -54,10 +54,10 @@ const channel = {
   submittedAt: '2026-11-01T10:00:00+02:00', updatedAt: '2026-11-01T10:00:00+02:00',
 };
 
-test('telegram: число стає на своє посилання з датою, межа з форми лишається; опис замінюється лише зміненим', () => {
+test('telegram: число стає на своє посилання з датою, межу з форми воно замінює; опис замінюється лише зміненим', () => {
   const read = { count: 412, description: 'Тут живуть котики й їхні історії.' };
   const first = applyTelegram(channel, 'https://t.me/kotyky', read, { today: '2026-12-17' });
-  assert.deepEqual(first.channel.links[0].subscribers, { below: 500, count: 412, checkedAt: '2026-12-17' });
+  assert.deepEqual(first.channel.links[0].subscribers, { count: 412, checkedAt: '2026-12-17' });
   assert.equal(first.channel.links[1], channel.links[1]);
   assert.deepEqual(first.channel.sourceDescriptions, [{ url: 'https://t.me/kotyky', language: 'uk', observedOn: '2026-12-17', text: 'Тут живуть котики й їхні історії.' }]);
   assert.equal(first.channel.updatedAt, channel.updatedAt, 'updatedAt не змінюється');
@@ -139,4 +139,11 @@ test('telegram: дата допису стає на посилання за Ки
   const broken = await run(new Error('HTTP 500'));
   assert.equal(broken.channels[0].links[0].subscribers.count, 412, 'решта сторінки не губиться');
   assert.deepEqual(broken.report.failed.map(item => item.reason), ['дописи: HTTP 500']);
+});
+
+test('синхронізація: допис-посилання не отримує чисел каналу', async () => {
+  const project = { name: 'Анкета', slug: 'anketa', links: [{ platform: 'telegram', url: 'https://t.me/kotyky/15' }], sourceDescriptions: [] };
+  const { channels: [next], report } = await syncTelegram([project], { fetchPage: async () => assert.fail('читати нічого'), today: '2026-12-27' });
+  assert.deepEqual(next.links, project.links);
+  assert.deepEqual([report.read, report.skipped.length], [0, 1]);
 });

@@ -1,15 +1,16 @@
-// Visitors' suggestions in the panel: taken from the site's Worker (worker/index.js) into a local file, applied to a
+// Visitors' suggestions in the panel: taken from the site's Worker (worker/suggestions.js) into a local file, applied to a
 // project the way the editor would. The file (data/suggestions.json) is not in git: these are unchecked words of other
 // people. No HTML here.
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { urlKey } from '../../src/lib/addresses.ts';
+import { telegramPost, urlKey } from '../../src/lib/addresses.ts';
 import { activities, classification, originsOf, origins, storedOrigin } from '../../src/lib/classification.ts';
 import { suggestionRef } from '../../src/lib/community.ts';
 import { detectLanguage } from '../../src/lib/descriptions.ts';
 import { linkDefaults, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
 import { checkSuggestion, suggestionFields } from '../../src/lib/suggestions.ts';
+import { postOwner } from './candidates.mjs';
 import { channelAt, mainChannelLink } from './channel-readers.mjs';
 import { EditProblem, emptyChannel, kyivNow, settled, writeChannels } from './channel-editor.mjs';
 
@@ -166,19 +167,22 @@ export function withSuggestion(channel, { changes }, { tagGroups, now = kyivNow(
   return settled(next);
 }
 
-/** The channel of a suggested project the panel can read the rest from: Telegram or YouTube. */
-export const suggestedChannel = ({ changes }) => mainChannelLink(changes.links.added);
+/**
+ * The channel of a suggested project the panel can read the rest from: Telegram or YouTube. A post of a channel the catalog
+ * (`channels`) has is not that channel: something of its own is suggested.
+ */
+export const suggestedChannel = ({ changes }, channels = []) => mainChannelLink(changes.links.added.filter(link => !postOwner([link], channels)));
 
 /**
  * The draft of a suggested project for the form. `base` — what is known already: read from its page
- * (lookupChannel) or nothing. What the visitor wrote goes over it.
+ * (lookupChannel) or nothing. What the visitor wrote goes over it. `channels` — the catalog.
  */
-export function projectFromSuggestion(suggestion, { tagGroups, now, base = emptyChannel() }) {
+export function projectFromSuggestion(suggestion, { tagGroups, now, base = emptyChannel(), channels = [] }) {
   const links = { added: [], changed: [], removed: [] };
-  const main = suggestedChannel(suggestion);
+  const main = suggestedChannel(suggestion, channels);
   for (const link of suggestion.changes.links.added) {
     // t.me/s/<name>, a link to a post, a tab of a YouTube channel are the channel itself.
-    const { url, ...rest } = link === main ? { ...link, url: channelAt(link.url).page } : link;
+    const { url, ...rest } = { ...link, url: link === main ? channelAt(link.url).page : telegramPost(link.url) ?? link.url };
     if (!base.links.some(item => item.url === url)) links.added.push({ url, ...rest });
     else if (Object.keys(rest).length) links.changed.push({ url, ...rest });
   }

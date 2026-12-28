@@ -2,10 +2,11 @@
 // YouTube channel (through its API) and fills in what it says — the name, the link with the number of subscribers and
 // the day of the last post (Telegram), the channel's description and the avatar, downloaded into public/covers/.
 // The draft is only shown in the form; nothing is written until it is saved.
+import { telegramPost } from '../../src/lib/addresses.ts';
 import { platformName } from '../../src/lib/platforms.ts';
-import { ownerOf, warnOfCandidate } from './candidates.mjs';
+import { ownerOf, postOwner, warnOfCandidate } from './candidates.mjs';
 import { channelAt, readChannel } from './channel-readers.mjs';
-import { EditProblem } from './channel-editor.mjs';
+import { EditProblem, emptyChannel } from './channel-editor.mjs';
 import { saveCover } from './covers.mjs';
 import { applyLinkReading } from './link-sync.mjs';
 
@@ -22,11 +23,20 @@ function checkFree(pages, { channels, authors }) {
  * Reads an address and returns `{ draft, notes, noPicture, source }`: the draft of a new project for the form, what could
  * not be filled in and, apart, why there is no avatar (null when there is one). `fetchPage` reads a t.me page, `fetchJson` asks the YouTube API, `fetcher` downloads the avatar (all are
  * the network, replaced in the tests); `candidates` are warned about unless `confirmed` (their ids); `today` is the day
- * the numbers and the description were read.
+ * the numbers and the description were read. A post of a channel the catalog has is the beginning of a project of its own
+ * (an initiative): only the post and the channel's authors are put in, and `source` is null.
  */
 export async function lookupChannel(url, { channels, authors = [], candidates = [], confirmed = [], fetchPage, fetchJson, fetcher, coversDir, today }) {
   const found = channelAt(url);
   if (!found) throw new EditProblem('Це не адреса каналу чи групи Telegram (t.me/назва або запрошення t.me/+…) і не адреса каналу YouTube (youtube.com/@назва).');
+  const post = telegramPost(url);
+  const poster = post && postOwner([{ url: post }], channels);
+  if (poster) {
+    checkFree([post], { channels, authors });
+    const draft = { ...emptyChannel(), authorIds: [...poster.authorIds], links: [{ platform: 'telegram', url: post }] };
+    return { draft, noPicture: null, source: null, notes: [`Це допис проєкту «${poster.name}», тож він стане посиланням окремого проєкту. Якщо це лише рубрика каналу, не додавайте.${
+      poster.authorIds.length ? '' : ' Щоб повʼязати обидва проєкти, вкажіть їм спільного автора.'}`] };
+  }
   checkFree([found.page], { channels, authors });
   warnOfCandidate([{ url: found.page }], candidates, confirmed, 'Заповнити');
 
