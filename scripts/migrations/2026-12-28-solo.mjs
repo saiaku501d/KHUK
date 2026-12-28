@@ -1,4 +1,4 @@
-// «Соло» says whose it is: «Ж соло» or «Ч соло» (docs/decisions.md). Named by itself where the pictures are focused on women only or on
+// «Соло» says whose it is: «Жіноче соло» or «Чоловіче соло» (docs/decisions.md). Named by itself where the pictures are focused on women only or on
 // men only; the rest wait for the moderator (the panel's view «Соло не уточнено»). Nothing new is said of a project, so neither
 // `updatedAt` nor the history. Safe to run again, e.g. after a merge of older data.
 // Run: node scripts/migrations/2026-12-28-solo.mjs

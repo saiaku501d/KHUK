@@ -223,7 +223,7 @@ export function bolderLevel(channel: Pick<Channel, 'level' | 'maxLevel'>) {
 
 export const depictedLabels: Record<Depicted, string> = { women: 'Жінки', men: 'Чоловіки', femboys: 'Фембої', futa: 'Фута' };
 export const depictedOrder = Object.keys(depictedLabels) as Depicted[];
-export const interactionLabels: Record<Interaction, string> = { fsolo: 'Ж соло', msolo: 'Ч соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж', solo: 'Соло' };
+export const interactionLabels: Record<Interaction, string> = { fsolo: 'Жіноче соло', msolo: 'Чоловіче соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж', solo: 'Соло' };
 export const interactionOrder = Object.keys(interactionLabels) as Interaction[];
 export const depictedDescriptions: Record<Depicted, string> = {
   women: 'Жінки чи жіночі персонажі.', men: 'Чоловіки чи чоловічі персонажі. Якщо партнер у кадрі лише для дії, досить «Ч/Ж».',
