@@ -1,7 +1,7 @@
 ---
 /**
  * Corners (src/lib/corners.ts): a preview of each — what it is and its top projects in one row — that leads to the
- * corner's own page. Under them all the categories, leading to the filtered catalog.
+ * corner's own page. A project is in one preview only. Under them all the categories, leading to the filtered catalog.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CornerNav from "../../components/CornerNav.astro";
@@ -14,13 +14,13 @@ import {
   categorySummary,
   projectsCount,
   publishedChannels,
-  topChannels,
   type Channel,
 } from "../../lib/channels";
-import { cornerFirst, cornerPath, livingCorners } from "../../lib/corners";
+import { cornerPath, cornerPreviews, livingCorners } from "../../lib/corners";
 
 const channels = publishedChannels(rawChannels as Channel[]);
 const blocks = livingCorners(channels, rawAuthors as Author[]);
+const previews = cornerPreviews(blocks);
 const categories = categorySummary(channels).map((item) => ({
   name: item.category,
   href: item.href,
@@ -51,7 +51,7 @@ const categories = categorySummary(channels).map((item) => ({
           </a>
         </div>
         <p class="corner-lead">{corner.lead}</p>
-        <CardRow channels={topChannels(cornerFirst(corner, projects))} eager={index < 2 ? 4 : 0} />
+        <CardRow channels={previews.get(corner.id) ?? []} eager={index < 2 ? 4 : 0} />
       </section>
     ))}
 

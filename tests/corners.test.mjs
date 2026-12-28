@@ -6,7 +6,7 @@ import { facetGroups } from '../src/lib/facet-values.ts';
 import { channelFacets } from '../src/lib/channels.ts';
 import { categoryOrder } from '../src/lib/classification.ts';
 import { emptySelection, matches, readQuery, writeQuery } from '../src/lib/catalog-filter.ts';
-import { cornerExclusions, cornerFacets, cornerFilters, cornerFirst, cornerProjects, corners, cornerLinks, cornersProblems, filtersFrom, livingCorners } from '../src/lib/corners.ts';
+import { cornerExclusions, cornerFacets, cornerFilters, cornerFirst, cornerPreviews, cornerProjects, corners, cornerLinks, cornersProblems, filtersFrom, livingCorners, mainOrder, previewSize } from '../src/lib/corners.ts';
 
 const json = name => JSON.parse(readFileSync(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
 const file = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -113,6 +113,23 @@ test('добірки: у кутках за темою спершу прихов�
   assert.deepEqual(list.filter(item => matches({ facets: channelFacets(item) }, { include: {}, exclude: hidden })).length, 2);
   // The filter can be taken off in every corner that has it.
   for (const { corner: real, projects } of livingCorners(channels, authors)) if (cornerExclusions(real, projects).category) assert.ok(real.facets.includes('category'), real.id);
+});
+
+test('передпоказ кутків: проєкт лише в одному, спершу в головному, неповний рядок доповнюється', () => {
+  assert.deepEqual([...mainOrder].sort(), corners.map(item => item.id).sort(), 'кожен куток має місце в порядку');
+  const block = (id, ...projects) => ({ corner: corners.find(item => item.id === id), projects });
+  const people = (number, count) => ({ links: [{ platform: 'telegram', url: `https://t.me/test_${number}`, subscribers: { count } }] });
+  const [both, more, art, animation] = [
+    make(1, { categories: ['Арт', 'Анімації'], ...people(1, 900) }), make(2, { categories: ['Арт', 'Анімації'], ...people(2, 800) }),
+    make(3, { categories: ['Арт'], ...people(3, 100) }), make(4, { categories: ['Анімації'], ...people(4, 850) }),
+  ];
+  const rows = size => Object.fromEntries([...cornerPreviews([block('art', both, more, art), block('animation', both, more, animation)], size)]
+    .map(([id, projects]) => [id, projects.map(item => item.id.at(-1)).join('')]));
+  assert.deepEqual(rows(3), { animation: '142', art: '3' }, 'анімація рідкісніша за арт, хоч арт і показано раніше');
+  assert.deepEqual(rows(2), { animation: '14', art: '32' }, 'не вмістився в головному — доповнює інший');
+  const shown = [...cornerPreviews(livingCorners(channels, authors)).values()];
+  assert.ok(shown.every(row => row.length <= previewSize));
+  assert.equal(new Set(shown.flat()).size, shown.flat().length, 'на справжніх даних повторів немає');
 });
 
 test('адреса списку, що спершу щось приховує: початковий вигляд без параметрів, знятий фільтр — «all=1»', () => {
