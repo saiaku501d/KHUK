@@ -66,7 +66,7 @@ test('показ: спершу обрані, далі нові; без прих�
 test('кутки беруть лише розібране: ігровий — за темою, «Відео» — кожне відео', () => {
   const [games, videos, furry] = ['games', 'video', 'furry'].map(name => corners.find(item => item.id === name));
   const all = [
-    video('a', { show: 'corners', tags: ['Ігри'] }), video('b', { show: 'corners', tags: ['Аніме'] }), video('c', { tags: ['Ігри'] }), video('d', { show: 'project', tags: ['Ігри'] }),
+    video('a', { show: 'corners', tags: ['Ігри'] }), video('b', { show: 'corners', tags: ['Аніме й манґа'] }), video('c', { tags: ['Ігри'] }), video('d', { show: 'project', tags: ['Ігри'] }),
     video('e', { show: 'corners' }), post(1, { show: 'corners', tags: ['Ігри'] }), post(2, { show: 'corners' }),
   ];
   const seen = corner => [...letters(cornerMaterials(corner, [make(1)], all))].sort().join('');
@@ -206,12 +206,12 @@ test('автор поза каталогом: матеріал з імʼям і 
 });
 
 test('розбір: змінюються лише змінені рядки, чужа зміна не затирається', () => {
-  const list = [video('a'), video('b', { show: 'corners', tags: ['Аніме'] }), video('c')];
+  const list = [video('a'), video('b', { show: 'corners', tags: ['Аніме й манґа'] }), video('c')];
   const form = (rows, more = {}) => new URLSearchParams([...rows.flatMap((row, i) => Object.entries(row).flatMap(([name, value]) => [value].flat().map(item => [`m.${i}.${name}`, item]))), ...Object.entries(more)]);
   const row = (item, fields = {}) => ({ url: item.url, was: choiceOf(item), show: item.show ?? '', type: '', game: '', tag: item.tags ?? [], ...fields });
-  const saved = saveChoices(list, form([row(list[0], { show: 'corners', type: 'review', game: ' Гра ', tag: ['Аніме', 'Ігри', 'Нема'], featured: '1' }), row(list[1])]), { tagOrder: ['Ігри', 'Аніме'] });
+  const saved = saveChoices(list, form([row(list[0], { show: 'corners', type: 'review', game: ' Гра ', tag: ['Аніме й манґа', 'Ігри', 'Нема'], featured: '1' }), row(list[1])]), { tagOrder: ['Ігри', 'Аніме й манґа'] });
   assert.equal(saved.changed, 1);
-  assert.deepEqual(saved.materials.find(item => item.title === 'a'), { ...list[0], show: 'corners', type: 'review', tags: ['Ігри', 'Аніме'], game: 'Гра', featured: true });
+  assert.deepEqual(saved.materials.find(item => item.title === 'a'), { ...list[0], show: 'corners', type: 'review', tags: ['Ігри', 'Аніме й манґа'], game: 'Гра', featured: true });
   assert.equal(saveChoices(list, form(list.map(item => row(item))), { tagOrder: tags }).changed, 0);
   const rest = saveChoices(list, form(list.map(item => row(item)), { rest: 'project' }), { tagOrder: tags });
   assert.deepEqual([rest.changed, rest.materials.map(item => item.show)], [2, ['project', 'corners', 'project']]);

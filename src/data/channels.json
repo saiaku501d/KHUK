@@ -1205,7 +1205,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Ігри"
     ],
     "comment": null,
@@ -2770,7 +2770,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Ґача-ігри",
       "HoYoverse",
       "Blue Archive"
@@ -3417,7 +3417,7 @@
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": "Переважно аніме",
     "description": null,
@@ -3463,7 +3463,7 @@
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -4484,7 +4484,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -6248,7 +6248,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -6374,12 +6374,14 @@
     "kinds": [
       "comics"
     ],
-    "origin": "own",
-    "sources": null,
+    "origin": "others",
+    "sources": "with",
     "ai": false,
     "styles": [],
     "selfDepicted": false,
     "activities": [
+      "contributions",
+      "translations",
       "official"
     ],
     "explicitness": "full",
@@ -6401,7 +6403,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:55:43+03:00",
-    "updatedAt": "2026-12-24T17:56:59+02:00"
+    "updatedAt": "2026-12-28T01:00:05+02:00"
   },
   {
     "id": "ch-cc42821f",
@@ -6428,13 +6430,12 @@
       }
     ],
     "categories": [
-      "Ініціативи",
-      "Добірки"
+      "Ініціативи"
     ],
     "kinds": [
       "comics"
     ],
-    "origin": null,
+    "origin": "others",
     "sources": "with",
     "ai": false,
     "styles": [
@@ -6442,6 +6443,7 @@
     ],
     "selfDepicted": false,
     "activities": [
+      "contributions",
       "translations",
       "official"
     ],
@@ -6464,7 +6466,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:54:20+03:00",
-    "updatedAt": "2026-12-27T23:38:31+02:00"
+    "updatedAt": "2026-12-28T01:00:05+02:00"
   },
   {
     "id": "ch-05772df7",
@@ -6502,6 +6504,7 @@
       "Ініціативи"
     ],
     "kinds": [
+      "comics",
       "video"
     ],
     "origin": "others",
@@ -6512,6 +6515,8 @@
     ],
     "selfDepicted": false,
     "activities": [
+      "contributions",
+      "translations",
       "official"
     ],
     "explicitness": "full",
@@ -6519,7 +6524,7 @@
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Ігри",
       "Меми"
     ],
@@ -6543,7 +6548,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:52:46+03:00",
-    "updatedAt": "2026-12-27T23:49:24+02:00"
+    "updatedAt": "2026-12-28T01:00:05+02:00"
   },
   {
     "id": "ch-21e40a5b",
@@ -6586,7 +6591,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": "Фрейми манґи",
     "description": null,
@@ -6830,7 +6835,7 @@
       "solo"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Mariverse"
     ],
     "comment": null,
@@ -7560,7 +7565,7 @@
     ],
     "tags": [
       "Фурі",
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -8071,7 +8076,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Mariverse",
       "Ігри"
     ],
@@ -8201,7 +8206,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Mariverse"
     ],
     "comment": null,
@@ -8604,7 +8609,7 @@
       "ff"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Ігри"
     ],
     "comment": null,
@@ -9311,7 +9316,7 @@
       "solo"
     ],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -9671,7 +9676,7 @@
     ],
     "tags": [
       "Косплей",
-      "Аніме",
+      "Аніме й манґа",
       "Ґача-ігри",
       "HoYoverse"
     ],
@@ -9905,7 +9910,7 @@
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -9975,7 +9980,7 @@
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -10427,7 +10432,7 @@
     "depicted": [],
     "interactions": [],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -10662,7 +10667,7 @@
       "ff"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Ґача-ігри"
     ],
     "comment": null,
@@ -10833,7 +10838,7 @@
       "ff"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Ґача-ігри",
       "HoYoverse"
     ],
@@ -10891,7 +10896,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -11011,7 +11016,7 @@
       "solo"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Ґача-ігри"
     ],
     "comment": null,
@@ -11073,7 +11078,7 @@
       "solo"
     ],
     "tags": [
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -11183,7 +11188,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Ґача-ігри",
       "HoYoverse",
       "Blue Archive"
@@ -11377,7 +11382,7 @@
     "tags": [
       "Фурі",
       "Монстри",
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -11755,7 +11760,7 @@
       "solo"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "HoYoverse"
     ],
     "comment": null,
@@ -11947,7 +11952,7 @@
       "solo"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Ґача-ігри",
       "HoYoverse"
     ],
@@ -12008,7 +12013,7 @@
       "mf"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "Меми"
     ],
     "comment": null,
@@ -12069,7 +12074,7 @@
       "Гуро",
       "Дрібні рани",
       "Різні фетиші",
-      "Аніме"
+      "Аніме й манґа"
     ],
     "comment": null,
     "description": null,
@@ -12125,7 +12130,7 @@
       "solo"
     ],
     "tags": [
-      "Аніме",
+      "Аніме й манґа",
       "HoYoverse"
     ],
     "comment": null,

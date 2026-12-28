@@ -104,3 +104,8 @@ test('історія: перейменована категорія показу
   const [row] = changedFields([{ field: 'categories', before: [], after: ['Сайти'] }], publishedChannels(JSON.parse(await read('channels.json')))[0]);
   assert.deepEqual(row.after, ['Ініціативи']);
 });
+
+test('історія: перейменований тег показується під новою назвою', async () => {
+  const [row] = changedFields([{ field: 'tags', before: [], after: ['Аніме'] }], publishedChannels(JSON.parse(await read('channels.json')))[0]);
+  assert.deepEqual(row.after, ['Аніме й манґа']);
+});

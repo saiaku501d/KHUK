@@ -7,7 +7,7 @@
 // yet, so edits of them are left out; deleted and unpublished projects have no page and so no history.
 import { shortAddress } from './addresses.ts';
 import {
-  activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originLabels as ownershipLabels, originsOf, origins, renamedCategories, sourcesLabels, styleLabels, styles, traitLabels,
+  activities, activityLabels, categoryOrder, implied, kindLabels, kinds, originLabels as ownershipLabels, originsOf, origins, renamedCategories, renamedTags, sourcesLabels, styleLabels, styles, traitLabels,
   type StoredOrigin,
 } from './classification.ts';
 import {
@@ -143,7 +143,7 @@ export function changedFields(changes: Change[], channel: Channel, { reveal = fa
       case 'kinds': return axis('kinds', kinds, kindLabels);
       case 'styles': return axis('styles', styles, styleLabels);
       case 'activities': return axis('activities', activities, activityLabels);
-      case 'tags': return axis('tags', []);
+      case 'tags': return axis('tags', [], renamedTags as Record<string, string>);
       case 'depicted': return both(value => named(Object.keys(depictedLabels), depictedLabels, list(value)));
       case 'interactions': return both(value => named(Object.keys(interactionLabels), interactionLabels, list(value)));
       case 'notInCorners': return both(value => corners.filter(corner => list(value).includes(corner.id)).map(corner => corner.name));
