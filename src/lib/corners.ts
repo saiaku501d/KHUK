@@ -4,7 +4,7 @@
 import { isOwn, isWorking } from './activity.ts';
 import type { Author } from './authors.ts';
 import { facetNames, type FacetName, type Selection } from './catalog-filter.ts';
-import { publishedChannels, type Channel, type Depicted, type Interaction } from './channels.ts';
+import { publishedChannels, topChannels, type Channel, type Depicted, type Interaction } from './channels.ts';
 import { classification, type Activity } from './classification.ts';
 import { shortText } from './descriptions.ts';
 import { byOrder, guestMaterials, hasYoutube, isVideo, materialsOf, type Material, type ShownMaterial } from './materials.ts';
@@ -193,6 +193,36 @@ export function cornerExclusions(corner: Pick<Corner, 'rule'>, projects: readonl
 export const cornerFirst = (corner: Pick<Corner, 'rule' | 'links'>, projects: readonly Channel[]) =>
   (cornerExclusions(corner, projects).category
     ? projects.filter(channel => !isCollection(channel) || corner.links?.some(link => link.project === channel.id)) : [...projects]);
+
+/** Cards in the row of a preview (CardRow.astro). */
+export const previewSize = 7;
+/**
+ * Which corner a project of several is first of all in: the first of these that has it. From what says the most of a project
+ * to what says the least: a rare craft or theme before a common one, one's own work before others' (translations, collections).
+ * Not the order the corners are shown in.
+ */
+export const mainOrder: readonly string[] = [
+  'kinbaku', 'animation', 'education', 'initiatives', 'cosplay', 'furry', 'games', 'gay', 'lesbian', 'art', 'translations', 'video', 'collections',
+];
+/**
+ * The previews of all the corners at once, by the corner's id: every project is in one of them at most. Each takes the projects it is
+ * the main corner of; a row that is not full is filled up with those of its projects no preview shows.
+ */
+export function cornerPreviews(blocks: readonly { corner: Corner; projects: readonly Channel[] }[], size = previewSize): Map<string, Channel[]> {
+  const pools = blocks.map(({ corner, projects }) => ({ id: corner.id, pool: topChannels(cornerFirst(corner, projects)) }))
+    .sort((a, b) => mainOrder.indexOf(a.id) - mainOrder.indexOf(b.id));
+  const main = new Map<string, string>();
+  for (const { id, pool } of pools) for (const channel of pool) if (!main.has(channel.id)) main.set(channel.id, id);
+  const previews = new Map(pools.map(({ id, pool }) => [id, pool.filter(channel => main.get(channel.id) === id).slice(0, size)]));
+  const shown = new Set([...previews.values()].flat());
+  for (const { id, pool } of pools) {
+    const row = previews.get(id)!;
+    const more = pool.filter(channel => !shown.has(channel)).slice(0, size - row.length);
+    for (const channel of more) shown.add(channel);
+    row.push(...more);
+  }
+  return previews;
+}
 
 /** The filters of the catalog that mean the theme of a corner, `<facet>=<value>`: choosing one, a visitor is told of the corner. */
 export function cornerFilters({ rule }: Pick<Corner, 'rule'>): string[] {

@@ -7,6 +7,7 @@ import ChannelCard from './ChannelCard.astro';
 import rawAuthors from '../data/authors.json';
 import { projectFacets, type Author } from '../lib/authors';
 import type { Channel } from '../lib/channels';
+import { previewSize } from '../lib/corners';
 
 interface Props {
   channels: readonly Channel[];
@@ -19,7 +20,7 @@ const { channels, eager = 0 } = Astro.props;
 
 <div class="row">
   <ul class="cards">
-    {channels.slice(0, 7).map((channel, index) => (
+    {channels.slice(0, previewSize).map((channel, index) => (
       <ChannelCard channel={channel} facets={projectFacets(channel, rawAuthors as Author[])} eager={index < eager} />
     ))}
   </ul>
