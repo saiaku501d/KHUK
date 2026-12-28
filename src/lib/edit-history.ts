@@ -67,7 +67,7 @@ export const historyFieldLabels: Record<string, string | null> = {
   categories: 'Категорії', kinds: 'Вид вмісту', origin: 'Походження', sources: 'Джерела', ai: traitLabels.ai, styles: 'Стиль',
   selfDepicted: traitLabels.self, activities: 'Діяльність', commissionsUrl: 'Умови замовлення', tags: 'Теги',
   explicitness: 'Частка відвертого', paywall: 'Платний доступ', level: 'Рівень відвертості', maxLevel: 'Найвідвертіше',
-  depicted: 'Хто зображений', interactions: 'Взаємодії',
+  depicted: 'У центрі уваги', interactions: 'Взаємодії',
   comment: 'Коментар', description: 'Опис каталогу', sourceDescriptions: 'Описи з ресурсів', cover: 'Обкладинка', coverNsfw: 'Позначка NSFW на обкладинці',
   inactive: 'Неактивність', verified: 'Перевірено', notInCorners: 'Не в кутках', inRussian: 'Ведеться російською', authorIds: null,
 };

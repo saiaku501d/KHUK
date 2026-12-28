@@ -250,8 +250,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Меми",
@@ -755,7 +755,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -810,7 +810,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -1149,7 +1149,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -1203,8 +1203,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -2310,8 +2310,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [],
     "comment": null,
@@ -2460,8 +2460,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [],
     "comment": null,
@@ -2612,8 +2612,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [],
     "comment": null,
@@ -2770,8 +2770,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -3692,8 +3692,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Фурі"
@@ -3951,7 +3951,7 @@
       "women"
     ],
     "interactions": [
-      "solo",
+      "fsolo",
       "mf"
     ],
     "tags": [],
@@ -4039,8 +4039,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Фурі",
@@ -4211,8 +4211,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа"
@@ -4486,7 +4486,7 @@
       "women"
     ],
     "interactions": [
-      "solo",
+      "fsolo",
       "mf"
     ],
     "tags": [
@@ -4707,8 +4707,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -4831,7 +4831,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -5084,7 +5084,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -5753,7 +5753,7 @@
       "women"
     ],
     "interactions": [
-      "solo",
+      "fsolo",
       "ff"
     ],
     "tags": [],
@@ -6026,9 +6026,9 @@
       "men"
     ],
     "interactions": [
-      "solo",
       "mf",
-      "ff"
+      "ff",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -6301,8 +6301,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа"
@@ -6648,8 +6648,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа"
@@ -6815,8 +6815,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Ігри"
@@ -6893,7 +6893,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -7022,7 +7022,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -7251,7 +7251,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Пишні форми",
@@ -7368,7 +7368,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -7622,7 +7622,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Фурі",
@@ -8133,8 +8133,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -8263,7 +8263,7 @@
       "women"
     ],
     "interactions": [
-      "solo",
+      "fsolo",
       "mf"
     ],
     "tags": [
@@ -8387,9 +8387,9 @@
       "men"
     ],
     "interactions": [
-      "solo",
       "mf",
-      "mm"
+      "mm",
+      "solo"
     ],
     "tags": [],
     "comment": "Фембої",
@@ -8494,8 +8494,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [],
     "comment": null,
@@ -8670,9 +8670,9 @@
       "men"
     ],
     "interactions": [
-      "solo",
       "mf",
-      "ff"
+      "ff",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -8730,7 +8730,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -8789,7 +8789,7 @@
       "women"
     ],
     "interactions": [
-      "solo",
+      "fsolo",
       "mf",
       "ff"
     ],
@@ -8911,7 +8911,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -8976,7 +8976,7 @@
       "women"
     ],
     "interactions": [
-      "solo",
+      "fsolo",
       "mf"
     ],
     "tags": [],
@@ -9030,7 +9030,7 @@
       "men"
     ],
     "interactions": [
-      "solo"
+      "msolo"
     ],
     "tags": [],
     "comment": null,
@@ -9088,7 +9088,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Дрібні рани",
@@ -9148,7 +9148,7 @@
       "men"
     ],
     "interactions": [
-      "solo",
+      "msolo",
       "mm"
     ],
     "tags": [],
@@ -9264,7 +9264,7 @@
       "femboys"
     ],
     "interactions": [
-      "solo"
+      "msolo"
     ],
     "tags": [],
     "comment": null,
@@ -9317,7 +9317,7 @@
       "futa"
     ],
     "interactions": [
-      "solo",
+      "fsolo",
       "ff"
     ],
     "tags": [
@@ -9379,7 +9379,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Аніме й манґа"
@@ -9501,8 +9501,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mm"
+      "mm",
+      "solo"
     ],
     "tags": [],
     "comment": null,
@@ -9561,7 +9561,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Пишні форми"
@@ -9621,7 +9621,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -9679,7 +9679,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -9737,8 +9737,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Косплей",
@@ -9805,9 +9805,9 @@
       "futa"
     ],
     "interactions": [
-      "solo",
       "mf",
-      "mm"
+      "mm",
+      "solo"
     ],
     "tags": [
       "Фурі",
@@ -10664,7 +10664,7 @@
       "femboys"
     ],
     "interactions": [
-      "solo",
+      "msolo",
       "mm"
     ],
     "tags": [
@@ -10727,7 +10727,7 @@
       "women"
     ],
     "interactions": [
-      "solo",
+      "fsolo",
       "mf",
       "ff"
     ],
@@ -10788,7 +10788,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -10846,7 +10846,7 @@
       "femboys"
     ],
     "interactions": [
-      "solo",
+      "msolo",
       "mm"
     ],
     "tags": [
@@ -10957,8 +10957,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа"
@@ -11020,7 +11020,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Меми",
@@ -11078,7 +11078,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -11140,7 +11140,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Аніме й манґа"
@@ -11201,7 +11201,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -11249,8 +11249,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -11315,9 +11315,9 @@
       "men"
     ],
     "interactions": [
-      "solo",
       "mf",
-      "ff"
+      "ff",
+      "solo"
     ],
     "tags": [],
     "comment": null,
@@ -11374,7 +11374,7 @@
       "men"
     ],
     "interactions": [
-      "solo",
+      "msolo",
       "mm"
     ],
     "tags": [],
@@ -11440,9 +11440,9 @@
       "men"
     ],
     "interactions": [
-      "solo",
       "mf",
-      "mm"
+      "mm",
+      "solo"
     ],
     "tags": [
       "Фурі",
@@ -11504,7 +11504,7 @@
       "femboys"
     ],
     "interactions": [
-      "solo",
+      "msolo",
       "mm"
     ],
     "tags": [],
@@ -11627,7 +11627,7 @@
       "women"
     ],
     "interactions": [
-      "solo",
+      "fsolo",
       "ff"
     ],
     "tags": [
@@ -11692,7 +11692,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Дрібні рани",
@@ -11758,8 +11758,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Фурі"
@@ -11822,7 +11822,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -11955,7 +11955,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Меми"
@@ -12014,7 +12014,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -12074,8 +12074,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -12133,7 +12133,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Гуро",
@@ -12192,7 +12192,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -12358,8 +12358,8 @@
       "men"
     ],
     "interactions": [
-      "solo",
-      "mf"
+      "mf",
+      "solo"
     ],
     "tags": [],
     "comment": null,
@@ -12416,7 +12416,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [],
     "comment": null,
@@ -12480,7 +12480,7 @@
       "men"
     ],
     "interactions": [
-      "solo",
+      "msolo",
       "mm"
     ],
     "tags": [
@@ -12539,7 +12539,7 @@
       "women"
     ],
     "interactions": [
-      "solo"
+      "fsolo"
     ],
     "tags": [
       "Аніме й манґа",
@@ -12600,9 +12600,9 @@
       "men"
     ],
     "interactions": [
-      "solo",
       "mf",
-      "ff"
+      "ff",
+      "solo"
     ],
     "tags": [
       "Аніме й манґа",

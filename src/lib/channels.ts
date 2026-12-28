@@ -15,10 +15,13 @@ export type Paywall = 'partial' | 'full';
  */
 export type Level = 'none' | MaxLevel;
 export type MaxLevel = 'light' | 'erotic' | 'nude' | 'explicit';
-/** Who is depicted; several values when the channel shows more than one. */
+/** Whom the pictures are focused on, not everyone in them; several values when there are more. */
 export type Depicted = 'women' | 'men' | 'femboys' | 'futa';
-/** Interactions shown: solo, male/female, male/male, female/female. */
-export type Interaction = 'solo' | 'mf' | 'mm' | 'ff';
+/**
+ * What happens in the pictures, whoever they are focused on: a woman or a man alone, male/female, male/male, female/female. `solo` is
+ * the old «alone» that did not say who: it goes as the moderator names them (namedSolo).
+ */
+export type Interaction = 'fsolo' | 'msolo' | 'mf' | 'mm' | 'ff' | 'solo';
 
 export type Subscribers = {
   /** The form's bound: «fewer than N». */
@@ -220,14 +223,25 @@ export function bolderLevel(channel: Pick<Channel, 'level' | 'maxLevel'>) {
 
 export const depictedLabels: Record<Depicted, string> = { women: 'Жінки', men: 'Чоловіки', femboys: 'Фембої', futa: 'Фута' };
 export const depictedOrder = Object.keys(depictedLabels) as Depicted[];
-export const interactionLabels: Record<Interaction, string> = { solo: 'Соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж' };
+export const interactionLabels: Record<Interaction, string> = { fsolo: 'Ж соло', msolo: 'Ч соло', mf: 'Ч/Ж', mm: 'Ч/Ч', ff: 'Ж/Ж', solo: 'Соло' };
+export const interactionOrder = Object.keys(interactionLabels) as Interaction[];
 export const depictedDescriptions: Record<Depicted, string> = {
-  women: 'Жінки чи жіночі персонажі.', men: 'Чоловіки чи чоловічі персонажі.',
+  women: 'Жінки чи жіночі персонажі.', men: 'Чоловіки чи чоловічі персонажі. Якщо партнер у кадрі лише для дії, досить «Ч/Ж».',
   femboys: 'Хлопці з підкреслено жіночною зовнішністю чи одягом. «Чоловіки» — окремо, лише якщо є й інші.', futa: 'Персонажі з жіночим тілом і чоловічими геніталіями.',
 };
 export const interactionDescriptions: Record<Interaction, string> = {
-  solo: 'Одна людина чи персонаж у кадрі.', mf: 'Чоловік і жінка.', mm: 'Чоловік і чоловік.', ff: 'Жінка й жінка.',
+  fsolo: 'У кадрі лише одна жінка.', msolo: 'У кадрі лише один чоловік чи фембой.', mf: 'Чоловік і жінка, навіть якщо його майже не видно.', mm: 'Чоловік і чоловік.', ff: 'Жінка й жінка.',
+  solo: 'Один персонаж у кадрі; чи це жінка, чи чоловік, ще не уточнено.',
 };
+/** The old «solo» named by whom the pictures are focused on, when they are all of one sex or a named one stands beside it. */
+export function namedSolo(interactions: readonly Interaction[], depicted: readonly Depicted[]): Interaction[] {
+  if (!interactions.includes('solo')) return [...interactions];
+  const female = depicted.some(who => who === 'women' || who === 'futa');
+  const male = depicted.some(who => who === 'men' || who === 'femboys');
+  const known = interactions.includes('fsolo') || interactions.includes('msolo');
+  const alone: Interaction[] = known ? [] : female === male ? ['solo'] : [female ? 'fsolo' : 'msolo'];
+  return interactionOrder.filter(value => alone.includes(value) || (value !== 'solo' && interactions.includes(value)));
+}
 
 /** Whether the site shows the project: checked by the editors and not run in Russian. */
 export const isPublished = (channel: Pick<Channel, 'verified' | 'inRussian'>) => channel.verified && !channel.inRussian;

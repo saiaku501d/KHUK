@@ -5,9 +5,10 @@ import {
   activityLabels,
   categoryMeanings, categoryOrder, classification, classificationProblems, implied, originsText, stylesText, withoutImplied,
 } from '../src/lib/classification.ts';
-import { channelFacets } from '../src/lib/channels.ts';
+import { channelFacets, namedSolo } from '../src/lib/channels.ts';
 import { matches } from '../src/lib/catalog-filter.ts';
 import { fromLegacy } from '../scripts/lib/legacy-classification.mjs';
+import { settled } from '../scripts/lib/channel-editor.mjs';
 import { listViews } from '../scripts/lib/editor-pages.mjs';
 import { validateChannels } from '../scripts/validate-data.mjs';
 
@@ -163,7 +164,7 @@ test('«Просвіта» означає власне й просвітницт
   assert.deepEqual(validateChannels([{ ...base, categories: ['Ініціативи'], activities: ['education', 'events'] }], tagGroups, []), []);
 });
 
-test('Добірка «Без «Хто зображений»»: за рівня «Без відвертого» поле порожнє навмисно', () => {
+test('Добірка «Без «У центрі уваги»»: за рівня «Без відвертого» поле порожнє навмисно', () => {
   const missing = changes => listViews.nodepicted.test({ ...base, ...changes });
   assert.deepEqual([missing({ level: 'none' }), missing({ level: 'light' }), missing({ level: null }), missing({ level: 'light', depicted: ['women'] })], [false, true, true, false]);
 });
@@ -183,4 +184,18 @@ test('категорії «Спільнота» немає: у давніх за
   assert.equal(activityLabels.community, 'Чат');
   const { categories, activities } = fromLegacy({ categories: ['Спільнота', 'Переклад'] }, []);
   assert.deepEqual([categories, activities], [['Переклад'], ['community']]);
+});
+
+test('соло: чиє — за тим, хто в центрі уваги; решта чекає на модератора', () => {
+  assert.deepEqual(namedSolo(['solo', 'mf'], ['women']), ['fsolo', 'mf']);
+  assert.deepEqual(namedSolo(['solo', 'ff'], ['women', 'futa']), ['fsolo', 'ff']);
+  assert.deepEqual(namedSolo(['solo', 'mm'], ['men', 'femboys']), ['msolo', 'mm']);
+  assert.deepEqual(namedSolo(['solo', 'mf'], ['women', 'men']), ['mf', 'solo'], 'невідомо, чиє');
+  assert.deepEqual(namedSolo(['solo'], []), ['solo']);
+  assert.deepEqual(namedSolo(['solo', 'msolo'], ['women', 'men']), ['msolo'], 'уже назване');
+  assert.deepEqual(namedSolo(['mf'], ['women']), ['mf']);
+  // The panel and accepted suggestions keep records through settled(): taking the men away names the rest.
+  const { interactions } = settled({ ...base, depicted: ['women'], interactions: ['mf', 'solo'] });
+  assert.deepEqual(interactions, ['fsolo', 'mf']);
+  assert.deepEqual([listViews.oldsolo.test({ ...base, interactions: ['solo'] }), listViews.oldsolo.test({ ...base, interactions: ['fsolo'] })], [true, false]);
 });

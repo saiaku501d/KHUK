@@ -5,7 +5,7 @@ import { isForeignPlatform, isKnownPlatform, platformFromUrl, sortLinks } from '
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
 import { isOwn } from '../src/lib/activity.ts';
-import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
+import { depictedOrder, interactionOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
 import { corners } from '../src/lib/corners.ts';
 import { danbooruIssue, linkIssue, russianHost } from '../src/lib/link-policy.ts';
 import { authorTypes } from '../src/lib/authors.ts';
@@ -207,7 +207,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     }
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
     if (!subset(channel.depicted, depictedOrder)) problem(`depicted: ${depictedOrder.join(', ')} без повторів`);
-    if (!subset(channel.interactions, ['solo', 'mf', 'mm', 'ff'])) problem('interactions: solo, mf, mm, ff без повторів');
+    if (!subset(channel.interactions, interactionOrder)) problem(`interactions: ${interactionOrder.join(', ')} без повторів`);
     if (channel.cover !== null && !isImage(channel.cover)) problem('cover: адреса https, /covers/… або null');
     if (typeof channel.coverNsfw !== 'boolean') problem('coverNsfw: true або false');
     if (channel.inactive !== undefined) {

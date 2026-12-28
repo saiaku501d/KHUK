@@ -30,7 +30,7 @@ export const facetTitles: Record<FacetName, string> = {
   subscribers: 'Підписників',
   level: 'Рівень відвертості',
   maxlevel: 'Найвідвертіше',
-  depicted: 'Хто зображений',
+  depicted: 'У центрі уваги',
   interactions: 'Взаємодії',
   explicitness: 'Частка відвертого',
   paywall: 'Платний доступ',

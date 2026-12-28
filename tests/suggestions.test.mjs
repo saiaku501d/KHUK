@@ -43,7 +43,7 @@ test('пропозиція: значення лише зі списків, те�
   for (const input of [null, 'x', { projectId: '../x', changes: {} }, { projectId: channel.id, changes: [] }]) assert.ok(checkSuggestion(input).error);
   for (const changes of [{ verified: true }, { cover: 'https://x.example/a.png' }, { __proto__x: 1 }, { level: 'boldest' }, { maxLevel: 'none' }, { kinds: ['drawn'] }, { kinds: list() }, { kinds: list(['drawn'], ['drawn']) },
     { kinds: list(['щось']) }, { links: links() }, { links: links({ changed: [{ url: 'https://t.me/a' }] }) }, { links: links({ removed: ['javascript:alert(1)'] }) }, { sourceDescriptions: [] }]) assert.ok(errorOf(changes), JSON.stringify(changes));
-  assert.match(errorOf({ depicted: list(['хтось']) }), /^Хто зображений: неправильне значення/, 'видно, яке саме поле');
+  assert.match(errorOf({ depicted: list(['хтось']) }), /^У центрі уваги: неправильне значення/, 'видно, яке саме поле');
   assert.match(errorOf({ name: ' ' }), /Назва/);
   assert.match(errorOf({ name: 'Котики https://spam.example' }), /без посилань/);
   assert.match(errorOf({ aliases: list(['www.spam.example']) }), /без посилань/);
