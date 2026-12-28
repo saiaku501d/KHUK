@@ -671,10 +671,12 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
+    "level": "explicit",
     "depicted": [],
     "interactions": [],
-    "tags": [],
+    "tags": [
+      "Аніме й манґа"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [],
@@ -682,7 +684,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-12-05T20:49:46+02:00",
-    "updatedAt": "2026-12-22T22:45:50+02:00"
+    "updatedAt": "2026-12-28T17:14:14+02:00"
   },
   {
     "id": "ch-4524d8ec",
@@ -1774,7 +1776,7 @@
       }
     ],
     "categories": [
-      "Ініціативи"
+      "Просвіта"
     ],
     "kinds": [],
     "origin": null,
@@ -1783,7 +1785,6 @@
     "styles": [],
     "selfDepicted": false,
     "activities": [
-      "education",
       "events"
     ],
     "explicitness": "partial",
@@ -1805,7 +1806,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-25T01:10:07+03:00",
-    "updatedAt": "2026-12-27T18:51:43+02:00"
+    "updatedAt": "2026-12-28T17:16:21+02:00"
   },
   {
     "id": "ch-33ca12b4",
@@ -1981,9 +1982,12 @@
     "ai": false,
     "styles": [],
     "selfDepicted": false,
-    "activities": [],
+    "activities": [
+      "events"
+    ],
     "explicitness": "partial",
-    "level": null,
+    "level": "light",
+    "maxLevel": "light",
     "depicted": [],
     "interactions": [],
     "tags": [
@@ -2003,7 +2007,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-10-24T23:55:43+03:00",
-    "updatedAt": "2026-12-27T18:51:43+02:00"
+    "updatedAt": "2026-12-28T17:15:20+02:00"
   },
   {
     "id": "ch-cdd65608",
@@ -4210,7 +4214,9 @@
       "solo",
       "mf"
     ],
-    "tags": [],
+    "tags": [
+      "Аніме й манґа"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -4229,7 +4235,7 @@
     },
     "verified": true,
     "submittedAt": "2026-09-07T21:26:46+03:00",
-    "updatedAt": "2026-12-22T22:47:42+02:00"
+    "updatedAt": "2026-12-28T17:12:38+02:00"
   },
   {
     "id": "ch-b5ae4fdd",
@@ -6385,10 +6391,12 @@
       "official"
     ],
     "explicitness": "full",
-    "level": null,
+    "level": "explicit",
     "depicted": [],
     "interactions": [],
-    "tags": [],
+    "tags": [
+      "Аніме й манґа"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6403,7 +6411,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:55:43+03:00",
-    "updatedAt": "2026-12-28T01:00:05+02:00"
+    "updatedAt": "2026-12-28T17:11:56+02:00"
   },
   {
     "id": "ch-cc42821f",
@@ -6451,7 +6459,9 @@
     "level": "explicit",
     "depicted": [],
     "interactions": [],
-    "tags": [],
+    "tags": [
+      "Аніме й манґа"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -6466,7 +6476,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-05T13:54:20+03:00",
-    "updatedAt": "2026-12-28T01:00:05+02:00"
+    "updatedAt": "2026-12-28T17:12:12+02:00"
   },
   {
     "id": "ch-05772df7",
@@ -8261,7 +8271,9 @@
     "level": "explicit",
     "depicted": [],
     "interactions": [],
-    "tags": [],
+    "tags": [
+      "Аніме й манґа"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -8276,7 +8288,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:03:57+03:00",
-    "updatedAt": "2026-12-24T21:05:56+02:00"
+    "updatedAt": "2026-12-28T17:13:06+02:00"
   },
   {
     "id": "ch-0c586f39",
@@ -8467,6 +8479,7 @@
       "Переклад"
     ],
     "kinds": [
+      "drawn",
       "comics"
     ],
     "origin": null,
@@ -8476,10 +8489,12 @@
     "selfDepicted": false,
     "activities": [],
     "explicitness": "full",
-    "level": null,
+    "level": "explicit",
     "depicted": [],
     "interactions": [],
-    "tags": [],
+    "tags": [
+      "Аніме й манґа"
+    ],
     "comment": null,
     "description": null,
     "sourceDescriptions": [
@@ -8494,7 +8509,7 @@
     "coverNsfw": false,
     "verified": true,
     "submittedAt": "2026-09-04T18:01:07+03:00",
-    "updatedAt": "2026-12-22T22:45:50+02:00"
+    "updatedAt": "2026-12-28T17:13:43+02:00"
   },
   {
     "id": "ch-2f612fb8",
