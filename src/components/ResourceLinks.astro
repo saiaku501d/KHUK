@@ -15,9 +15,11 @@ interface Props {
   channel: Pick<Channel, 'links'>;
   /** Pages about it known without a link in the data (its author in KKHUI). */
   known?: { name: string; url: string }[];
+  /** Whose they are, beside the heading; `href` — to all the projects of an author of several. */
+  authors?: { name: string; href?: string }[];
 }
 
-const { channel, known = [] } = Astro.props;
+const { channel, known = [], authors = [] } = Astro.props;
 const all = channelLinks(channel);
 const own = all.filter(link => isWorking(link) && isOwn(link));
 const others = [...all.filter(link => isWorking(link) && !isOwn(link)), ...known.map(page => ({ ...page, platform: 'website' }))];
@@ -37,7 +39,13 @@ const tiles = own.map(link => ({
 }));
 ---
 
-<h2 id="resources-title">Ресурси</h2>
+<div class="title-line">
+  <h2 id="resources-title">Ресурси</h2>
+  {authors.length > 0 && (
+    <p class="authors">{authors.length > 1 ? 'Автори' : 'Автор'}: {authors.map(({ name, href }, index) => <>{index > 0 && ', '}{href
+      ? <a href={href} title="Усі проєкти автора">{name}</a> : <span>{name}</span>}</>)}</p>
+  )}
+</div>
 {tiles.length > 0 && (
   <div class="tiles"><ul class="own">
     {tiles.map(link => (
@@ -68,7 +76,7 @@ const tiles = own.map(link => ({
 <slot />
 {others.length > 0 && (
   <>
-    <div class="others-title">
+    <div class="title-line others-title">
       <h2 title={linkRoleDescriptions.foreign}>Неофіційні ресурси</h2>
       <a href="/guide/#resources">Що це?</a>
     </div>
@@ -92,7 +100,12 @@ const tiles = own.map(link => ({
 
 <style>
   h2 { font-size: 1.05rem; margin: 0 0 10px; }
-  .others-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 22px; }
+  .title-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .title-line h2 { flex: none; }
+  .authors { min-width: 0; margin: 0 0 10px; color: var(--muted); font-size: .86rem; text-align: right; overflow-wrap: anywhere; }
+  .authors span { color: var(--text); }
+  .authors a { color: var(--link); }
+  .others-title { margin-top: 22px; }
   .others-title a { color: var(--muted); font-size: .8rem; }
   ul { list-style: none; margin: 0; padding: 0; }
   .tiles { container-type: inline-size; }

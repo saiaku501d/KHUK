@@ -11,7 +11,7 @@ export const facetNames = [
   // To make it more exact.
   'activity', 'interactions', 'origin', 'platform', 'maxlevel', 'explicitness', 'paywall', 'status',
   // Rarely needed.
-  'trait', 'sources', 'subscribers', 'privacy',
+  'trait', 'sources', 'subscribers', 'privacy', 'author',
 ] as const;
 export type FacetName = typeof facetNames[number];
 /** The groups of the catalog's column that are open from the start; the rest unfold when asked or when something in them is chosen. */
@@ -30,12 +30,13 @@ export const facetTitles: Record<FacetName, string> = {
   subscribers: 'Підписників',
   level: 'Рівень відвертості',
   maxlevel: 'Найвідвертіше',
-  depicted: 'Хто зображений',
+  depicted: 'У центрі уваги',
   interactions: 'Взаємодії',
   explicitness: 'Частка відвертого',
   paywall: 'Платний доступ',
   privacy: 'Приватність',
   status: 'Стан',
+  author: 'Автор',
 };
 
 export type CardFacets = Record<FacetName, string[]>;

@@ -22,12 +22,12 @@ export function handlesOf(address: string): string[] {
   return [...(own ? [own] : []), ...parts].filter(part => /^[a-z][\w.-]{2,31}$/i.test(part) && !service.has(part.toLowerCase()));
 }
 
-/** `materials`: of all the projects; the ones picked for corners are found by their titles and games («Lona RPG»). */
-export function searchTexts(channel: Channel, materials: readonly Material[] = []): SearchTexts {
+/** `materials`: of all the projects; the ones picked for corners are found by their titles and games («Lona RPG»). `authors`: their names. */
+export function searchTexts(channel: Channel, materials: readonly Material[] = [], authors: readonly string[] = []): SearchTexts {
   const full = classification(channel);
   const boldest = maxLevelOf(channel);
   return {
-    names: [channel.name, ...(channel.aliases ?? []), ...new Set(channel.links.flatMap(link => handlesOf(link.url)))].join(' '),
+    names: [channel.name, ...(channel.aliases ?? []), ...authors, ...new Set(channel.links.flatMap(link => handlesOf(link.url)))].join(' '),
     about: [
       ...channel.categories, ...full.kinds.map(kind => kindLabels[kind]), ...full.origins.map(origin => originLabels[origin]),
       ...full.styles.map(style => styleLabels[style]), ...full.activities.map(activity => activityLabels[activity]), ...(full.activities.includes('commissions') ? ['комішки commissions'] : []),

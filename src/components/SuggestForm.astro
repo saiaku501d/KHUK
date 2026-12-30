@@ -40,7 +40,8 @@ const choices: Record<string, string> = {
 };
 const lists = (key: string): { title?: string; options: SuggestionOption[] }[] => (key === 'tags'
   ? tagGroups.map(group => ({ title: group.label, options: group.tags.map(tag => ({ value: tag, label: tag, description: (group.descriptions as Partial<Record<string, string>>)[tag] })) }))
-  : [{ options: suggestionFields[key].options! }]);
+  // The old «solo» only where it still is: a new one says whose.
+  : [{ options: suggestionFields[key].options!.filter(option => option.value !== 'solo' || channel.interactions.includes('solo')) }]);
 
 /** Resources of its authors: on its page, but not among its own links, so there is nothing to change here. */
 const shared = (rawAuthors as Author[]).filter(author => channel.authorIds.includes(author.id)).flatMap(author => author.links);

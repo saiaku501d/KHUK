@@ -42,7 +42,8 @@ const blocks: { id: string; title: string; values: Value[]; detail?: string }[] 
     ...of('origin', full.origins, originLabels), ...(full.sources ? of('sources', [full.sources], sourcesLabels) : []),
   ] },
   { id: 'themes', title: 'Теми', values: tags.map(tag => ({ facet: 'tag', value: tag, label: tag })) },
-  { id: 'people', title: 'Хто зображений', values: [...of('depicted', channel.depicted, depictedLabels), ...of('interactions', channel.interactions, interactionLabels)] },
+  { id: 'people', title: 'У центрі уваги', values: of('depicted', channel.depicted, depictedLabels) },
+  { id: 'interplay', title: 'Взаємодії', values: of('interactions', channel.interactions, interactionLabels) },
   { id: 'activity', title: 'Діяльність', values: of('activity', full.activities, activityLabels) },
   { id: 'access', title: 'Доступ', values: [...(channel.paywall ? of('paywall', [channel.paywall], paywallLabels) : []), ...(privacy ? of('privacy', [privacy], privacyLabels) : [])] },
   { id: 'status', title: 'Активність', values: silence ? [{ facet: 'status', value: silence.state, label: silence.text }] : [], detail: silence?.detail },
@@ -65,7 +66,7 @@ const blocks: { id: string; title: string; values: Value[]; detail?: string }[] 
   .chip { display: block; padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--chip-bg); color: var(--text-soft); font-size: .8rem; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
   .content .chip { background: var(--kind-bg); border-color: var(--kind-line); color: var(--kind-text); }
   .themes .chip { background: var(--tag-bg); border-color: var(--tag-line); color: var(--tag-text); }
-  .people .chip { color: var(--category-people-bg); }
+  .people .chip, .interplay .chip { color: var(--category-people-bg); }
   .status .chip { background: var(--neutral-bg); border-color: var(--neutral-line); color: var(--neutral-text); }
   /* The same colours as the badges over the cover in the catalog's card (BadgedCover.astro). */
   .explicit [class*='level-'] { border-color: transparent; font-weight: 700; }

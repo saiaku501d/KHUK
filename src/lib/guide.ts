@@ -34,16 +34,16 @@ export function guideParts(tagGroups: readonly TagGroup[]): GuidePart[] {
       list('activity', 'Що проєкт робить, крім самого вмісту; можна кілька.', activityLabels, activityDescriptions),
       list('trait', '', traitLabels, traitDescriptions),
     ] },
-    { id: 'explicit', title: 'Наскільки відверто й хто зображений', note: 'Рівень каже, чого чекати зазвичай, «Найвідвертіше» — на що можна натрапити.', lists: [
+    { id: 'explicit', title: 'Наскільки відверто й хто в кадрі', note: 'Рівень каже, чого чекати зазвичай, «Найвідвертіше» — на що можна натрапити.', lists: [
       list('level', `${levelNote} Береться те, що видно на сторінках, а не тема: перелік хтивих ігор без зображень — «Без відвертого».`, levelLabels, levelDescriptions),
       list('maxlevel', `${maxLevelNote} Не нижче за рівень відвертості.`, Object.fromEntries(maxLevelOrder.map(level => [level, levelLabels[level]])), levelDescriptions),
       list('explicitness', 'Скільки відвертого поміж усього вмісту. За рівня «Без відвертого» не вказується.', explicitnessLabels, explicitnessDescriptions),
       list('paywall', 'Донати, замовлення й мерч платним доступом не вважаються.', paywallLabels, paywallDescriptions),
       list('privacy', 'Визначається за окремими посиланнями проєкту.', privacyLabels, privacyDescriptions),
-      list('depicted', 'Лише про еротичні й відверті зображення; можна кілька. Ведучого, який просто розповідає на камеру, позначає «Автор у кадрі».', depictedLabels, depictedDescriptions),
-      list('interactions', 'Ч — чоловік, Ж — жінка. Теж лише про еротичні й відверті зображення; можна кілька.', interactionLabels, interactionDescriptions),
+      list('depicted', 'На кому зосереджено кадр, а не всі, хто в ньому є: партнер без обличчя, обрізаний кадром чи такий, якого легко замінити будь-ким, не рахується. Лише про еротичні й відверті зображення; можна кілька. Ведучого, який просто розповідає на камеру, позначає «Автор у кадрі».', depictedLabels, depictedDescriptions),
+      list('interactions', 'Що відбувається в кадрі, хай на кому він зосереджений. Ч — чоловік чи фембой, Ж — жінка чи фута. Теж лише про еротичні й відверті зображення; можна кілька.', interactionLabels, interactionDescriptions),
     ] },
-    { id: 'tags', title: 'Теги', note: 'Тег означає помітну тему проєкту, а не поодинокі дописи. В оглядачів теги, стиль, рівень і «Хто зображений» описують сам канал, а не окремі ігри чи аніме, про які він розповідає.', lists: tagGroups.map(group => ({
+    { id: 'tags', title: 'Теги', note: 'Тег означає помітну тему проєкту, а не поодинокі дописи. В оглядачів теги, стиль, рівень і «У центрі уваги» описують сам канал, а не окремі ігри чи аніме, про які він розповідає.', lists: tagGroups.map(group => ({
       id: `tag-${group.id}`, facet: 'tag' as const, title: group.label, note: group.description ?? '',
       values: group.tags.map(tag => ({ value: tag, label: tag, description: group.descriptions?.[tag] ?? '' })),
     })) },

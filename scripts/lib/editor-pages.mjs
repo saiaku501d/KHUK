@@ -55,7 +55,8 @@ export const listViews = {
   nolevel: { label: 'Без рівня відвертості', test: channel => channel.level === null },
   nomaxlevel: { label: 'Без «Найвідвертіше»', test: channel => channel.level !== 'none' && maxLevelOf(channel) === null },
   // Nothing erotic is shown: the field stays empty on purpose (docs/classification.md).
-  nodepicted: { label: 'Без «Хто зображений»', test: channel => channel.level !== 'none' && channel.depicted.length === 0 },
+  nodepicted: { label: 'Без «У центрі уваги»', test: channel => channel.level !== 'none' && channel.depicted.length === 0 },
+  oldsolo: { label: 'Соло не уточнено', test: channel => channel.interactions.includes('solo') },
   nokind: { label: 'Без виду вмісту', test: channel => classification(channel).kinds.length === 0 },
   transnokind: { label: 'Перекладачі без виду вмісту', test: channel => {
     const full = classification(channel);
@@ -470,7 +471,7 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           <div class="commissions">${field('Умови замовлення — необовʼязково', 'commissionsUrl', record.commissionsUrl, { extra: ' inputmode="url" placeholder="https://…"',
             hint: `Сторінка з умовами й цінами, допис або контакт автора. Чи відкриті замовлення зараз, не відстежуємо: сайт радить уточнити в автора.${suspects.has(record.commissionsUrl) ? ' Не відкривається: знайдіть нову адресу або приберіть.' : ''}` })}</div></fieldset>`)}
 
-      ${block('level', 'Відвертість і хто зображений', `<fieldset><legend>Рівень відвертості — що переважає на найвідвертішому ресурсі проєкту</legend><div class="choices" title="${attr(levelNote)}">${radioList('level',
+      ${block('level', 'Відвертість і хто в кадрі', `<fieldset><legend>Рівень відвертості — що переважає на найвідвертішому ресурсі проєкту</legend><div class="choices" title="${attr(levelNote)}">${radioList('level',
           [['', 'Не визначено'], ...levels.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.level)}</div></fieldset>
         <fieldset><legend>Найвідвертіше — що взагалі трапляється, хай навіть зрідка. Не потрібне за рівнів «Без відвертого» й «Порно»</legend><div class="choices" title="${attr(maxLevelNote)}">${radioList('maxLevel',
           [['', 'Не визначено'], ...maxLevelOrder.map(level => [level, levelLabels[level], levelDescriptions[level]])], record.maxLevel)}</div></fieldset>
@@ -478,8 +479,8 @@ export function editorPage(channel, { token, version = '', tagGroups, known, aut
           [['', 'Не вказано'], ...explicitnessValues.map(value => [value, explicitnessLabels[value], explicitnessDescriptions[value]])], record.explicitness)}</div></fieldset>
         <fieldset><legend>Платний доступ — вміст закрито оплатою; донати, замовлення й мерч не рахуються</legend><div class="choices">${radioList('paywall',
           [['', 'Немає'], ...paywallValues.map(value => [value, paywallLabels[value], paywallDescriptions[value]])], record.paywall)}</div></fieldset>
-        <fieldset><legend>Хто зображений — на еротичному й відвертому; ведучий, який просто розповідає, — це «Автор у кадрі»</legend><div class="choices">${choiceList('depicted', depictedValues, depictedLabels, record.depicted, depictedDescriptions)}</div></fieldset>
-        <fieldset><legend>Взаємодії</legend><div class="choices">${choiceList('interactions', interactionValues, interactionLabels, record.interactions, interactionDescriptions)}</div></fieldset>`)}
+        <fieldset><legend>У центрі уваги — на кому зосереджено кадр, на еротичному й відвертому; ведучий, який просто розповідає, — це «Автор у кадрі»</legend><p class="hint">Чоловіки поруч із жінками — лише коли сюди прийшов би й той, кому цікаві саме чоловіки. Партнера без обличчя, обрізаного чи такого, якого легко замінити будь-ким, позначає саме «Ч/Ж».</p><div class="choices">${choiceList('depicted', depictedValues, depictedLabels, record.depicted, depictedDescriptions)}</div></fieldset>
+        <fieldset><legend>Взаємодії — що відбувається в кадрі</legend>${record.interactions.includes('solo') ? '<p class="hint">«Соло» не каже, чиє воно: виберіть «Жіноче соло», «Чоловіче соло» або обидва. Якщо в центрі уваги лише жінки або лише чоловіки, уточниться саме під час збереження.</p>' : ''}<div class="choices">${choiceList('interactions', interactionValues.filter(value => value !== 'solo' || record.interactions.includes(value)), interactionLabels, record.interactions, interactionDescriptions)}</div></fieldset>`)}
 
       ${block('tags', 'Теги', `<p class="hint">Що означає кожен тег — у підказці й у <a href="${siteBase}/guide/#tags" target="_blank" rel="noopener">довіднику</a>. Новий тег спершу додають із поясненням у групу в <code>src/data/tags.json</code>.</p>
         ${tagGroups.map(group => `<fieldset><legend>${escapeHtml(group.label)}</legend><div class="choices">${group.tags.map(tag =>

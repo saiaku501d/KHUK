@@ -8,7 +8,9 @@ import { createAuthor, deleteAuthor, sharedLinks, updateAuthor } from '../script
 import { deleteChannel, recordVersion, splitChannel, updateChannel } from '../scripts/lib/channel-editor.mjs';
 import { authorPage, deletePage, editorPage, knownValues, splitPage } from '../scripts/lib/editor-pages.mjs';
 import { createPanelServer } from '../scripts/editor-panel.mjs';
-import { authorProjects } from '../src/lib/authors.ts';
+import { authorProjects, authorship, projectFacets } from '../src/lib/authors.ts';
+import { facetValues } from '../src/lib/facet-values.ts';
+import { searchTexts } from '../src/lib/search-texts.ts';
 
 const tagGroups = [{ id: 'theme', label: 'Тематика', tags: ['Фурі'] }];
 const now = '2026-12-19T12:00:00+02:00';
@@ -52,6 +54,7 @@ test('автори: перевірка даних — поля, існуючі �
   assert.match(validateChannels([{ ...project, authorIds: [author.id, author.id] }], tagGroups, [author]).join('\n'), /authorIds: список id авторів без повторів/);
   const twice = validateChannels([project], tagGroups, [{ ...author, links: [{ platform: 'carrd', url: 'https://liyeol.carrd.co' }] }]);
   assert.match(twice.join('\n'), /уже є в авторі «Лійоль» — одна адреса має бути в одному місці/, 'адреса порівнюється без кінцевої «/»');
+  assert.match(validateChannels([], tagGroups, [author, { ...author, id: 'au-0000000a', slug: 'inshyi' }]).join('\n'), /name «.+» уже є в authors #0/);
   const broken = validateChannels([], tagGroups, [{ ...author, id: 'x', type: 'robot', aliases: [''], avatar: 'http://a.png',
     links: [{ platform: 'telegram', url: 'https://t.me/a', level: 'none' }], kkhuiDeveloper: 'Not A Slug' }]).join('\n');
   for (const text of ['au-xxxxxxxx', 'type: person, group, studio', 'aliases', 'avatar', 'рівень мають лише ресурси проєкту', 'kkhuiDeveloper'])
@@ -259,4 +262,23 @@ test('панель: видалення проєкту через сервер', 
     await new Promise(resolve => server.close(resolve));
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('автори на сайті: авторство на сторінці, фільтр — лише для кількох проєктів, пошук за іменем', () => {
+  const many = { ...author, name: 'Кілька' };
+  const single = { ...author, id: 'au-00000009', name: 'Kotyk', aliases: ['Котик'] };
+  const [first, second, own, other] = [
+    { ...project, authorIds: [many.id] }, { ...project, id: 'ch-00000002', name: 'Другий', authorIds: [many.id] },
+    { ...project, id: 'ch-00000003', name: 'Котик', authorIds: [single.id] }, { ...project, id: 'ch-00000004', name: 'Крамничка', authorIds: [single.id] },
+  ];
+  const authors = [many, single];
+  assert.deepEqual(authorship(first, authors, [first, second, own]), [{ name: 'Кілька', count: 2 }]);
+  assert.deepEqual(authorship(own, authors, [first, second, own]), [], 'імʼя повторює назву єдиного проєкту');
+  assert.deepEqual(authorship(other, authors, [other]), [{ name: 'Kotyk', count: 1 }]);
+  assert.deepEqual(authorship(own, authors, [own, other]), [{ name: 'Kotyk', count: 2 }], 'є й інші проєкти');
+  assert.deepEqual(authorship(project, authors, [project]), []);
+  const facets = [first, second, own].map(item => projectFacets(item, authors));
+  assert.deepEqual(facets.map(item => item.author), [['Кілька'], ['Кілька'], ['Kotyk']]);
+  assert.deepEqual(facetValues('author', facets, []).map(item => [item.value, item.count]), [['Кілька', 2]]);
+  assert.match(searchTexts(first, [], ['Кілька']).names, /Кілька/);
 });

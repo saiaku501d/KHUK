@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { isForeignPlatform, isKnownPlatform, platformFromUrl, platformName, sortLinks } from '../../src/lib/platforms.ts';
-import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../../src/lib/channels.ts';
+import { depictedOrder, interactionOrder, levelOrder, linkRoles, maxLevelOrder, namedSolo } from '../../src/lib/channels.ts';
 import { validateChannels } from '../validate-data.mjs';
 import { channelId, parseTimestamp, slugify, urlHandle, urlKey } from './sheet-import.mjs';
 import { descriptionLanguages, detectLanguage } from '../../src/lib/descriptions.ts';
@@ -15,7 +15,7 @@ export const levels = levelOrder;
 export const explicitnessValues = ['full', 'partial'];
 export const paywallValues = ['partial', 'full'];
 export const depictedValues = depictedOrder;
-export const interactionValues = ['solo', 'mf', 'mm', 'ff'];
+export const interactionValues = interactionOrder;
 
 /** The order of a record's fields in channels.json; fields the panel does not know stay after them. */
 export const channelFields = [
@@ -204,6 +204,7 @@ export function settled(record) {
   // Nothing explicit is shown, so there is no share of it; «partial» stays for the check: «the boldest» may be forgotten.
   if (next.level === 'none' && next.explicitness === 'full') next.explicitness = null;
   if (!next.aliases?.length) delete next.aliases;
+  next.interactions = namedSolo(next.interactions, next.depicted);
   // A resource level equal to the project's says nothing: «as the project».
   next.links = next.links.map(link => {
     if (link.level !== next.level) return link;

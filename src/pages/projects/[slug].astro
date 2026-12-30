@@ -15,7 +15,7 @@ import rawAuthors from '../../data/authors.json';
 import rawChannels from '../../data/channels.json';
 import rawMaterials from '../../data/materials.json';
 import { primarySubscribers, publishedChannels, subscribersLabel, type Channel } from '../../lib/channels';
-import { kkhuiPagesOf, withAuthorResources, type Author } from '../../lib/authors';
+import { authorship, kkhuiPagesOf, withAuthorResources, type Author } from '../../lib/authors';
 import { materialsOf, type Material } from '../../lib/materials';
 import { readableQuery } from '../../lib/catalog-filter';
 import { categoryDescriptions, categoryTone } from '../../lib/categories';
@@ -26,11 +26,14 @@ import { parseHistory, projectHistory, type HistoryRow } from '../../lib/edit-hi
 export function getStaticPaths() {
   const published = publishedChannels(rawChannels as Channel[]);
   const history = parseHistory(rawHistory);
-  return published.map(channel => ({ params: { slug: channel.slug }, props: { channel, history: projectHistory(history, channel, published) } }));
+  return published.map(channel => ({
+    params: { slug: channel.slug },
+    props: { channel, history: projectHistory(history, channel, published), authors: authorship(channel, rawAuthors as Author[], published) },
+  }));
 }
 
-interface Props { channel: Channel; history: HistoryRow[] }
-const { channel, history } = Astro.props;
+interface Props { channel: Channel; history: HistoryRow[]; authors: ReturnType<typeof authorship> }
+const { channel, history, authors } = Astro.props;
 const materials = materialsOf([channel], rawMaterials as Material[]);
 
 // With the resources of its authors: the page leads to all of them.
@@ -38,6 +41,8 @@ const shown = withAuthorResources(channel, rawAuthors as Author[]);
 const kkhuiPages = kkhuiPagesOf(channel, rawAuthors as Author[]);
 // Above the name: the categories, the project's main choice. All the rest it is described with is in ProjectTags.astro.
 const categoryLinks = channel.categories.map(category => ({ label: category, href: `/projects/?${readableQuery(new URLSearchParams({ category }))}`, tone: categoryTone(category) }));
+// An author of several projects leads to all of them: the catalog filtered by the name.
+const named = authors.map(({ name, count }) => ({ name, href: count > 1 ? `/projects/?${readableQuery(new URLSearchParams({ author: name }))}` : undefined }));
 const commissions = classification(channel).activities.includes('commissions');
 const description = [channel.categories.join(', '), subscribersLabel(primarySubscribers(channel))].filter(Boolean).join(' · ')
   || 'Проєкт у Хтивому каталозі.';
@@ -77,7 +82,7 @@ const description = [channel.categories.join(', '), subscribersLabel(primarySubs
 
       <aside class="side" aria-label="Ресурси">
         <div class="resources">
-          <ResourceLinks channel={shown} known={kkhuiPages}>{commissions && <CommissionCard channel={channel} />}</ResourceLinks>
+          <ResourceLinks channel={shown} known={kkhuiPages} authors={named}>{commissions && <CommissionCard channel={channel} />}</ResourceLinks>
         </div>
       </aside>
     </article>

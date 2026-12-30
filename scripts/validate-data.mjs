@@ -5,7 +5,7 @@ import { isForeignPlatform, isKnownPlatform, platformFromUrl, sortLinks } from '
 import { descriptionLanguages, descriptionLimit } from '../src/lib/descriptions.ts';
 import { sortCategories } from '../src/lib/categories.ts';
 import { isOwn } from '../src/lib/activity.ts';
-import { depictedOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
+import { depictedOrder, interactionOrder, levelOrder, linkRoles, maxLevelOrder } from '../src/lib/channels.ts';
 import { corners } from '../src/lib/corners.ts';
 import { danbooruIssue, linkIssue, russianHost } from '../src/lib/link-policy.ts';
 import { authorTypes } from '../src/lib/authors.ts';
@@ -109,14 +109,15 @@ function checkDescriptions(record, problem, whose) {
 /** Problems of the authors, each a line «authors #index slug: what». */
 function validateAuthors(authors, problems) {
   if (!Array.isArray(authors)) return problems.push('authors.json: має бути масивом');
-  const seen = { id: new Map(), slug: new Map() };
+  // The name too: the catalog's filter tells authors apart by it.
+  const seen = { id: new Map(), slug: new Map(), name: new Map() };
   authors.forEach((author, index) => {
     const where = `authors #${index} ${author?.slug ?? author?.id ?? ''}`.trim();
     const problem = text => problems.push(`${where}: ${text}`);
     if (typeof author !== 'object' || author === null) return problem('запис має бути об’єктом');
     if (!/^au-[0-9a-f]{8}$/.test(author.id ?? '')) problem(`id «${author.id}» не схожий на au-xxxxxxxx`);
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(author.slug ?? '')) problem(`slug «${author.slug}»: лише a–z, 0–9 і дефіси`);
-    for (const key of ['id', 'slug']) {
+    for (const key of ['id', 'slug', 'name']) {
       if (seen[key].has(author[key])) problem(`${key} «${author[key]}» уже є в authors #${seen[key].get(author[key])}`);
       seen[key].set(author[key], index);
     }
@@ -206,7 +207,7 @@ export function validateChannels(list, groups = tagGroups, authors = authorsData
     }
     const subset = (value, allowed) => Array.isArray(value) && value.every(item => allowed.includes(item)) && new Set(value).size === value.length;
     if (!subset(channel.depicted, depictedOrder)) problem(`depicted: ${depictedOrder.join(', ')} без повторів`);
-    if (!subset(channel.interactions, ['solo', 'mf', 'mm', 'ff'])) problem('interactions: solo, mf, mm, ff без повторів');
+    if (!subset(channel.interactions, interactionOrder)) problem(`interactions: ${interactionOrder.join(', ')} без повторів`);
     if (channel.cover !== null && !isImage(channel.cover)) problem('cover: адреса https, /covers/… або null');
     if (typeof channel.coverNsfw !== 'boolean') problem('coverNsfw: true або false');
     if (channel.inactive !== undefined) {
